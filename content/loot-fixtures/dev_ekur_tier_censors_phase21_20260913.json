@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_tier_censors",
+  "display_name": "Tier Censors",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__upper_archive",
+  "encounter_id": "ekur_tier_censor_encounter",
+  "combat_board_ref": "board_ekur_upper_archive_stack",
+  "encounter_anchor_id": "ekur_tier_censor_anchor",
+  "faction_id": "ekur_home_order",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "zone_id",
+    "elimination": "faction_standing_gated",
+    "notes": "A censor only becomes hostile when your standing does not match the tier. At sufficient standing the encounter does not trigger at all."
+  },
+  "loot_table_id": "ekur_tier_censor_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": ["archive_floor", "stair", "terrace"],
+  "lore_note": "Rank-checking sentinels. Their hostility is a verdict on your standing."
+}

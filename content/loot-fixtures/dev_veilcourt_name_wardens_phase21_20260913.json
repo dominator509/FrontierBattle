@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "veilcourt_name_wardens",
+  "display_name": "Name Wardens",
+  "region_id": "astral_plane_veilcourt",
+  "zone_id": "astral_plane_veilcourt__outer_threshold",
+  "encounter_id": "veilcourt_name_wardens_encounter",
+  "combat_board_ref": "board_astral_plane_veilcourt__outer_threshold",
+  "encounter_anchor_id": "veilcourt_tutorial_mentor_anchor",
+  "faction_id": "veilcourt_chancery",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "veilcourt_name_wardens_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": [
+    "veil_floor",
+    "threshold_arch",
+    "mists"
+  ],
+  "lore_note": "They keep the Hall of Names, where a name is a form of custody."
+}

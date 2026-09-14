@@ -1,49 +1,58 @@
 # Repo Brief
 
-Status: generated for the Baseline v1 Trinity Retrofit pass.
+Compact context anchor for Codex, Serena, Obsidian, and delegated backend workers. Keep this brief linked from notes rather than copying large repo content into Obsidian.
 
 ## Purpose
 
-FrontierBattle is a clean-room, canon-driven tactical RPG/universe protocol scaffold. The repo is moving Phase 21 production-readiness software forward while preserving strict authority boundaries: client/UI/runtime previews are not canonical, indexer/database mirrors are rebuildable, validator decisions are prebroadcast evidence, and settlement becomes canonical only after confirmed chain execution.
+FrontierBattle is a clean-room, canon-driven tactical RPG / universe protocol scaffold. Current work advances Phase 21 production-readiness software while preserving authority boundaries: client/runtime previews are not canonical, indexer/database mirrors are rebuildable, validator decisions are prebroadcast evidence, and settlement becomes canonical only after confirmed chain execution.
 
 ## Stack
 
-- Godot 4.6.3 GDScript client under `apps/godot-client/project`.
-- TypeScript operator tooling, validators, indexer APIs, telemetry, release evidence, and gameplay matrices.
-- Solidity/Foundry contracts under `chain/contracts`.
-- Python phase validators under `tests/run_phase*_tests*.py`.
-- Vitest for TypeScript coverage and Godot headless scripts for client scaffold checks.
+- Godot 4.x client scaffold under `apps/godot-client/project`.
+- TypeScript + Node tooling for operator CLIs, validators, indexer APIs, telemetry, release evidence, and gameplay matrices.
+- Solidity + Foundry contracts under `chain/contracts`.
+- Python 3.11 validation harnesses under `tests/run_phase*_tests*.py`.
+- Vitest for TypeScript tests; Godot headless scripts for client scaffold checks.
+- Postgres-oriented indexer persistence and rebuild tooling; real production DBs remain external.
 
-## Main Apps / Packages
+## Important Entrypoints
 
-- `content/canon-packages/dev/dev_seed_universe_package.json`: dev canon package and origin/species data.
-- `indexer/runtime` and `indexer/api`: non-canonical read APIs for canon, settlement, economy, title, and governance mirrors.
-- `tools/settlement`, `tools/indexer`, `tools/contracts`, `tools/release`: operator CLIs and evidence plumbing.
-- `networking`, `telemetry`, `tools/gameplay`, `tools/rpg`, `tools/world`, `tools/visual`: local non-canonical readiness matrices.
+- Control docs: `SOURCE_OF_TRUTH_INDEX_PHASE21_20260521.md`, `ROADMAP_STATUS_PHASE21_20260521.md`, `GAPS_FOR_CODEX_PHASE21_20260521.md`, `CODEX_IMPLEMENTATION_BACKLOG_PHASE21_20260521.md`.
+- Canon/content: `content/canon-packages/dev/dev_seed_universe_package.json`, `content/schemas`, `content/*-fixtures`.
+- Client: `apps/godot-client/project/project.godot`, `apps/godot-client/project/src`, `apps/godot-client/project/tests`.
+- Contracts: `chain/contracts/src`, `chain/contracts/test`, `chain/contracts/script`, `chain/contracts/foundry.toml`.
+- Indexer/API: `indexer/runtime`, `indexer/api`, `indexer/persistence`.
+- Operator tools: `tools/settlement`, `tools/indexer`, `tools/contracts`, `tools/release`, `tools/production-evidence`.
+- Repo AI anchors: `docs/ai/ARCHITECTURE_MAP.md`, `docs/ai/API_CONTRACTS.md`, `docs/ai/HANDOFF_LOG.md`.
 
-## Main Commands
+## Commands
 
-Build: `rtk npm run build:contracts`, `rtk npm run build:godot:headless`
+- Use RTK for noisy commands: `rtk npm run ...`, `rtk git status`, `rtk git diff --stat`.
+- Install: `npm install` only when dependencies are absent or intentionally refreshed.
+- Typecheck: `rtk npm run typecheck`.
+- TypeScript tests: `rtk npm test` or targeted `rtk npm run test:<name>`.
+- Phase validators: `rtk npm run validate:phase19-21`, `rtk npm run validate:phase06-21`.
+- Contracts: `rtk npm run build:contracts`, `rtk npm run test:contracts`, `rtk npm run test:contracts:gas`.
+- Godot: `rtk npm run build:godot:headless`, `rtk npm run test:godot:phase`.
+- Retrofit/gap checks: `rtk npm run retrofit:validate`, `rtk npm run gap:validate`.
+- Full local gate: `rtk npm run release:local`.
 
-Test: `rtk npm test`, `rtk npm run test:contracts`, `rtk npm run test:godot:phase`
+## Data / Auth / External Services
 
-Typecheck: `rtk npm run typecheck`
-
-Full local gate: `rtk npm run release:local`
-
-Retrofit overlay validation: `rtk npm run retrofit:validate`
-
-## Important Constraints
-
-- Use `rtk` for every shell command.
-- Treat `SOURCE_OF_TRUTH_INDEX_PHASE21_20260521.md` and `GAPS_FOR_CODEX_PHASE21_20260521.md` as active control sources.
-- Do not invent non-canonical readiness gates or production evidence.
-- Build executable plumbing up to external boundaries; do not claim external proof exists without real artifacts.
+- Local `.env.local` may contain placeholders only; real secrets must stay uncommitted.
+- Common env keys: `BASE_SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `BASESCAN_API_KEY`, `DATABASE_URL`, `PHASE08_INDEXER_DATABASE_URL`, release/signing PEM path variables.
+- Base Sepolia/Base mainnet RPCs, deployer keys, managed secrets, production DBs, storage/CDN, audits, app-store approvals, and legal/privacy/security approvals are external evidence, not local proof.
+- Indexer and telemetry reports must redact URLs/secrets and keep mirror/readiness outputs non-canonical unless backed by deployed evidence.
 
 ## Do Not Touch Without Approval
 
-- secrets, `.env` files, deployer keys, signing keys, RPC credentials
-- production databases/services or external approvals
-- unrelated UI/branding/assets
-- destructive git operations such as `git reset --hard` or `git checkout --`
+- Secrets, `.env` files, deployer keys, signing keys, RPC credentials, production databases/services, deployment credentials, and external approval artifacts.
+- Unrelated UI/branding/assets or broad design changes delegated to backend workers.
+- Generated/vendor/local state: `node_modules`, `.serena/cache`, `.obsidian`, Godot `.godot/.import`, Foundry `out/cache/broadcast`, `chain/contracts/lib`, release artifacts, dated `production-evidence/phase21/20*/` output.
+- Destructive git operations such as `git reset --hard`, `git checkout --`, or deleting files without explicit approval.
 
+## Current Unknowns / TODOs
+
+- Confirm exact production hosting provider(s), vault, database, CDN/storage, and telemetry/symbolication services before wiring deployment docs.
+- Keep Base Sepolia/mainnet claims separated from local mock/dry-run evidence.
+- Refresh this brief when Phase 21 control docs are superseded or when a real production environment is provisioned.

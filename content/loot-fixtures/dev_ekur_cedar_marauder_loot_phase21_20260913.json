@@ -1,0 +1,56 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_cedar_marauder_loot",
+  "display_name": "Cedar Marauder Kit",
+  "mob_family_id": "ekur_cedar_marauders",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Wilderness war zone. Lootable PvP rules apply to the zone as a whole, so contribution is the fair basis."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "chunk_coordinate",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "ridge_iron",
+      "item_id": "item_ridge_iron_scrap",
+      "weight": 45,
+      "quantity_min": 1,
+      "quantity_max": 4,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "caravan_ration",
+      "item_id": "item_caravan_ration",
+      "weight": 30,
+      "quantity_min": 1,
+      "quantity_max": 2,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "cedar_bow",
+      "item_id": "item_cedar_recurve_bow",
+      "weight": 12,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "spine_map",
+      "item_id": "item_cedar_spine_route_map",
+      "weight": 6,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "Reveals marauder camp placements; consumed by the client as map knowledge only."
+    }
+  ],
+  "lore_note": "Marauders carry what they took from the caravan road they ambushed."
+}

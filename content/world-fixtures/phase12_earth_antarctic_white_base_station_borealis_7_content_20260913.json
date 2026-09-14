@@ -1,0 +1,360 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_earth_antarctic_white_base_station_borealis_7_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_earth_antarctic_white_base_station_borealis_7_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_earth_antarctic_white_base_station_borealis_7_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__receiving",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__receiving",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving/0/0/0",
+      "terrainTags": [
+        "corridor",
+        "bulkhead",
+        "blast_door"
+      ],
+      "biomeTags": [
+        "polar_subsurface",
+        "station_interior"
+      ],
+      "poiTypes": [
+        "arrival_airlock",
+        "mentor_office",
+        "standing_orders_board"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "receiving_airlock"
+        ],
+        "safeReturnAnchors": [
+          "receiving_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "borealis_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "borealis_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:5dbd1e8b33386a13740cb470e44214072a1eff3c923a45e97a2bace4b8a8753b"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__operations",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__operations",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/0/0/0",
+      "terrainTags": [
+        "corridor",
+        "control_room",
+        "gantry"
+      ],
+      "biomeTags": [
+        "station_interior",
+        "industrial"
+      ],
+      "poiTypes": [
+        "ops_centre",
+        "supply_depot",
+        "surface_lift"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "ops_corridor"
+        ],
+        "safeReturnAnchors": [
+          "ops_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "surface_lift_leads_outside"
+      ],
+      "encounterAnchors": [
+        "borealis_ops_dispute_anchor"
+      ],
+      "mapEvents": [
+        "borealis_surface_departure"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:02ac9f24cf8c30476148aeb7b2e9c56ee24e9096e1b254679663dfc15671e70c"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__habitation",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__habitation",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/0/0/0",
+      "terrainTags": [
+        "corridor",
+        "bunk_room",
+        "mess_hall"
+      ],
+      "biomeTags": [
+        "station_interior",
+        "crowded_living"
+      ],
+      "poiTypes": [
+        "bunk_block",
+        "mess",
+        "crew_board"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "hab_wing_door"
+        ],
+        "safeReturnAnchors": [
+          "hab_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "crew_tensions_high"
+      ],
+      "encounterAnchors": [
+        "borealis_crew_dispute_anchor"
+      ],
+      "mapEvents": [
+        "borealis_crew_meeting"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:8643a793bb8f4d0d087383c36aee79347e2fc6e24f8a76be3924084fa25b2410"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__lab_wing",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__lab_wing",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/0/0/0",
+      "terrainTags": [
+        "lab_floor",
+        "corridor",
+        "cold_room"
+      ],
+      "biomeTags": [
+        "station_interior",
+        "containment"
+      ],
+      "poiTypes": [
+        "sample_vault",
+        "cold_storage",
+        "isolation_cell"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "lab_wing_door"
+        ],
+        "safeReturnAnchors": [
+          "lab_return"
+        ],
+        "restrictedZones": [
+          "isolation_cell_block",
+          "sample_vault_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "containment_breach_risk"
+      ],
+      "encounterAnchors": [
+        "borealis_containment_escapee_anchor"
+      ],
+      "mapEvents": [
+        "borealis_containment_alarm"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:e045fb2ff5804d3054631235bcddc573c43608636d877a66d1c5c8daaf49778b"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__hangar_deck",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__hangar_deck",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/0/0/0",
+      "terrainTags": [
+        "hangar_floor",
+        "gantry",
+        "blast_door"
+      ],
+      "biomeTags": [
+        "industrial",
+        "polar_subsurface"
+      ],
+      "poiTypes": [
+        "hangar_bay",
+        "gantry_crane",
+        "vehicle_pool"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "hangar_main_door"
+        ],
+        "safeReturnAnchors": [
+          "hangar_return"
+        ],
+        "restrictedZones": [
+          "sealed_bay_seven"
+        ]
+      },
+      "travelWarnings": [
+        "gantry_movement",
+        "sealed_bay_unlisted"
+      ],
+      "encounterAnchors": [
+        "borealis_gantry_crawler_anchor"
+      ],
+      "mapEvents": [
+        "borealis_bay_seven_attempt"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:81a2e9259f307f0df7a7e54ba68d923f5e2490cd26c135fd3ecb79ee5b69ec7b"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__borehole",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__borehole",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/0/0/0",
+      "terrainTags": [
+        "borehole_shaft",
+        "gantry",
+        "ice_wall"
+      ],
+      "biomeTags": [
+        "subglacial",
+        "classified"
+      ],
+      "poiTypes": [
+        "borehole_head",
+        "descent_cage",
+        "ice_core_sample"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "borehole_gate"
+        ],
+        "safeReturnAnchors": [
+          "borehole_return"
+        ],
+        "restrictedZones": [
+          "borehole_bottom"
+        ]
+      },
+      "travelWarnings": [
+        "classified_depth",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "borehole_custodian_anchor",
+        "borealis_climax_anchor"
+      ],
+      "mapEvents": [
+        "borehole_descent_attempt"
+      ],
+      "memoryEstimateBytes": 327680,
+      "contentHash": "sha256:f7680dfc9f52175e23e9b6e81e557c1a249ee5b6cb43492aa61ddc295d41e671"
+    },
+    {
+      "caseId": "earth_antarctic_white_base_station_borealis_7:earth_antarctic_white_base_station_borealis_7__ice_shelf",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__ice_shelf",
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/0/0",
+      "terrainTags": [
+        "ice_field",
+        "crevasse",
+        "rubble"
+      ],
+      "biomeTags": [
+        "polar_surface",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "surface_camp",
+        "crevasse_marker",
+        "boundary_flag"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "ice_shelf_exit"
+        ],
+        "safeReturnAnchors": [
+          "ice_shelf_return"
+        ],
+        "restrictedZones": [
+          "hostile_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "blizzard_exposure",
+        "leaving_station_territory"
+      ],
+      "encounterAnchors": [
+        "borealis_shelf_raider_anchor",
+        "borealis_exterior_patrol_anchor",
+        "borealis_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "borealis_surface_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:98ab78cecaeb0fa0d43280187bbe56c1733584123daa3b2acfffe7c156eb81fb"
+    }
+  ]
+}

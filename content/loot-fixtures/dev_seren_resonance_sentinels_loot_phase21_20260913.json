@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "seren_resonance_sentinels_loot",
+  "display_name": "Resonance Sentinels Remains",
+  "mob_family_id": "seren_resonance_sentinels",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "seren_core_fragment",
+      "item_id": "item_seren_core_fragment",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "seren_harmonic_seat",
+      "item_id": "item_seren_harmonic_seat",
+      "weight": 14,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare"
+    },
+    {
+      "entry_id": "seren_true_tone",
+      "item_id": "item_seren_true_tone",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "Stationed at high resonance, where the city's tuning is enforced."
+}

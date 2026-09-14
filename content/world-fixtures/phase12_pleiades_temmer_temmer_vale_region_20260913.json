@@ -1,0 +1,1221 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_pleiades_temmer_temmer_vale_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "pleiades_temmer",
+  "worldRecordId": "0xe7a5dddc86fa134e9e186b7ed064adb60f31b751f17cf6e1c26ed61bf7cd5dc0",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "pleiades_temmer_temmer_vale",
+      "recordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "parentWorldRecordId": "0xe7a5dddc86fa134e9e186b7ed064adb60f31b751f17cf6e1c26ed61bf7cd5dc0",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 63,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:7a92c8bb07cad624bc27bd7ca0dd337bf056564707e5957c8e67d5ccd285fbdf",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale",
+      "status": "APPROVED",
+      "approvalProposalId": "0xc768850c3af0aab23fd70da626da2946c39a4e98f3aaa9d1e7f01642191431d6"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__vale_head",
+      "recordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:1d3ca3c6a7873dc5d6f9a73d5b6bf406cb1b9092ce1324c3d5ad0af8c1f73aa2",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__home_terraces",
+      "recordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:c87ec78e1ad0ed38c9027a636658583660757026ac4610a2e77ab0396a178997",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__resonance_springs",
+      "recordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:40866b42cc0037dd04546961ebc94dfea430bc94788c1ac5d41268eba374cf6a",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__lower_vale",
+      "recordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:1eb124f294ff2c144a958d787c5be0170cd48703feb8c6adff20a7fc6fc499cb",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__high_scarp",
+      "recordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:d21b558248c5785df484b266837193dcfec03b9fb4948c0c1e642c7bd8a6ef18",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_temmer_temmer_vale__open_frontier",
+      "recordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "parentRegionRecordId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 63,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:e249cf096b581aff925e3f3ea49647a9263ef599576a185fc10280a8f2f845fd",
+      "assetManifestRef": "cid://frontier/pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/0/0/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e8a24722835745d9e962fc7629ee8ed702f253da9b0332da818fcd17b626ff80",
+      "collisionHash": "sha256:fe3db829d45b89f13d616606f62b031ef7fbc4966e60b56a8f13c4994388b7ed",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/1/0/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:75143748c35a9018f7e4a25b5acc075707b4156859d66744e667fe6b63b92eda",
+      "collisionHash": "sha256:dfbf5a2d219dc3b316d4e1531fcb9c566218dff9c3254b94dfa1e33cf240541a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/2/0/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9c0977fe38e7c32d88cc03a7fdebe5aa1d0712c9318217a4b632f09ee9be4bc2",
+      "collisionHash": "sha256:bf826492aca97fc9760ce20f03c7b9c28a84e4fdd4106e4c3e75f0b8773ca49c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/0/1/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4a8a85c40823abcce23595caa681b2d3b62370e84286aacc2312fab199589550",
+      "collisionHash": "sha256:cf0751cfd583973a2e5067e349e07f429d2c6c832b53d5d2917d79dde5db263e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/1/1/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:099e109e4d1f1491f2b7eb195996e8133c6479dcb562348a770b9cd66d52f2ae",
+      "collisionHash": "sha256:0f8cc6573c4cabd89a8281e16f793de198a5e3162a915d264249faf15560e430",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/2/1/0",
+      "zoneRecordId": "0x3b63c10dc64e50c0325077e7cd4084cdcfd8b406e04845d54b939c8f7ec997db",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3f79eacd9b71c0f03ac989f9c9a3fda527633ea03f09d177be4c0c433c86374",
+      "collisionHash": "sha256:3575be8f2a463c53714478f05fcee3616dfa4add33a7882b2e0a86aed96430cc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/0/0/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f034d849a7ac9cd01fcf17835f5b10482ab3dfcfc43c99c1fc86ad43228dc95d",
+      "collisionHash": "sha256:711bfb160d744b4c97dcb9ea16d495f607efa8974a99ba3ea0e77e7fcac1f2f7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/1/0/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cda40ccb35890163ac92fd27f0dd51c47aaecd79e6c582f622d7ecc4c5a9701c",
+      "collisionHash": "sha256:ee5a5c0fc27c0fb1e92dfd24b8b8a29cf8af3614e80e08298ccfb1089f45a1be",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/2/0/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e9447a8f45f3a6dbd9f389413120e8c0114ca519622306bad1daea0d6b23c92c",
+      "collisionHash": "sha256:02ebd5c69008b4557ad395af8341bc70695d1dcf24075dfbf9330b2395cf7ad6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/0/1/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b6d70d95c32021ec825d901e52245f2ed78a1af7331b0295513ed6a7b2fd51a8",
+      "collisionHash": "sha256:0111bc70be340627e78df5a318e702513be59a26d74292ce7e301740aff3ac4f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/1/1/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a17d57a9806da4294d491063c7a83c422b2d8eaaac46a02d0b67b8836d66ee83",
+      "collisionHash": "sha256:a4e23d77099316529dbe8f733581c54d4a61dd3edaa7cdbb462ea90ae0de7dda",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/2/1/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:26c25f42e4aa686971872defffdc57bbb0b4cfe95fd3f871c136ccddd6691169",
+      "collisionHash": "sha256:080c3ef3cd5e737d872127d839ed1e2b21502430551fc84566bee84773e8201d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/0/2/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6cd6379c28f41661085600bca0c071bec67612d85ae4e56305f5cbcf99cd53cc",
+      "collisionHash": "sha256:8f7a3cb8370c0a280cd69fe53f152569c6a1ad4dc8d34625dabfb9bd60506376",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/1/2/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:31b34be74540b05bee7552e6ab6f62a208a670470eb963e61fdb6668f5343729",
+      "collisionHash": "sha256:ea1b49a46368e172d3b96077a060774d46082dd838c80f6a0113128244b77df2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/2/2/0",
+      "zoneRecordId": "0x45fd6c53fde6145832653d2ca508cffdf035fb3d9c56b4e705bfb32f753666f8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:508c559887d999f232dcadde3999b96faf5ca10e55567075f420b9309da4be6d",
+      "collisionHash": "sha256:5efe4122f765cf99208e256318bee9ddd6618e362326fa5941cd2d86e94bef3c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/0/0/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:828965bd927bf926fa7062e07b146bece9d674ccf51e44dbf64cc9cdc0631296",
+      "collisionHash": "sha256:5f865ca8c6d9551f7598c448334e9a8dc0dfe56589e480caf1a27ce07b518e53",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/1/0/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fb7164fc9a215d109acdcfb8c4b508dd7e08cbac7c9b1e60cc847f21989608ee",
+      "collisionHash": "sha256:a4dce6a1da1fcb777b961d4b1cc9094027080efbe941248898e5eafc9d9b1410",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/2/0/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cf0a7bfed24590c6efabc96af85e3d8875510f59f000de53c5c611b9d8a34370",
+      "collisionHash": "sha256:33ce5bfed1ab5267e8b65cb2dbbb15ae6be5f2335c1dfb912b847f52b5746a6f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/0/1/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff314650fd6d1957725aa1b5ab57bc0d72aaf3d66f1cab4814e0284aaa05a2ac",
+      "collisionHash": "sha256:8192ecdcd6960e0350b216358825827c5c3035bce3b26005f1bb0b7ceaa76b5a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/1/1/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dfef035f51e97773f78f4ef68776f7affac03a535532787152a99d060af47f67",
+      "collisionHash": "sha256:fca43085ce23f67c52904e0c6c819a7ae4b4f8925894830322b45f6e9cadcd6a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/2/1/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b3acf078016ca55456e8809c514e9ee602b3b3307f237be567f5f482afd0e571",
+      "collisionHash": "sha256:d2da6e3e55ccc540c9a3de638a7538291c12ba5dd226a40e3e2cda275c139f74",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/0/2/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:883c56a9fa324b87fd58cf61531b4f0b57566e9bd7dbfa3ad3e713256ac21fda",
+      "collisionHash": "sha256:38a8da2311c855fd05d11bf8e533a730887f0ff728c1c6d4a5850fc86fe21add",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/1/2/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7b456472fde572ea38a54b0295fed8459306a7c2959a7eb7e779e60f73233219",
+      "collisionHash": "sha256:e2abdbd896853b31ec248cb677f94954d73620152327c519eb25846d56796d58",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/2/2/0",
+      "zoneRecordId": "0x1fdd701799e02fc80e7c899b1aa34d666eddcb8690a83a92f0e22e7ce6de6dc7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9d9acf13a6d3a4cfc450c6f72db2c11c8fc15985986d81d7192b4ee7369f9ee",
+      "collisionHash": "sha256:d27f3e088ab3e2cdc556d60cb0d726e5b97ed011973c744457572fde4e39b5ce",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/0/0/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3977eb51de06ed02dd5bd4b5810e6abf461d5b0b7947b52c5b81cfd95516d64b",
+      "collisionHash": "sha256:c59d5aff40804a91323c941e7b0fe9371eecd723097b68f0ab8161684e446064",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/1/0/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:865ca445dc9265f40fcbc1d7b3eaf77a6e30fcdc32de49d69370ca36e77c3c2e",
+      "collisionHash": "sha256:f3a5ab15ee4959ab40edea9470dd62fb38a70c583d9267999877d2f1580052a4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/2/0/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e1652cc440fb200d8a0d60a985dd79573371035e94238f02c6489b8c6a5237b2",
+      "collisionHash": "sha256:e5577efcb2b313fde88869c7023be664081b47440ef770cc5e8d4e35bb4db9bd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/3/0/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:43fcfa33a902d0306d1786660e907098ffa43f53b96feb6e96af2fe8c193fdd3",
+      "collisionHash": "sha256:d1749c6a12926d9812686d9317be319f0f484912fc9a1cd8f80865b3248434da",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/0/1/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:068c4ece7e15bd563c1bbae77026dbd9ac3b3c8ca554ee95927478bf3f2fb56e",
+      "collisionHash": "sha256:306000f2ed07a1df5314f1de9c063f342f11ce6e4db9e628ec11ccd769b40fe8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/1/1/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c35c37c5c00f9249f8fa63d50e0a1ea47e80685ee525d58fed18ddf40aed610b",
+      "collisionHash": "sha256:86f74f79a1a55a5a1ec36890e836d1770695acccca4b3a4c7a3b3933a2581dd1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/2/1/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:37f0123abee583fcdc9ea2126d4ce798e8ad05b3d40c21e4d1a4c7b948a95394",
+      "collisionHash": "sha256:06f3c134712ad86bfeb9f37ca0f55cd43a1355b793dc4719327cd75338c67215",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/3/1/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f491be7326eecb7ce544632d0791b3d699d84d60a1b2adfe6f4e675cf9b41c84",
+      "collisionHash": "sha256:bd4299cc6799529081a220c43549f9c9cdbc23ccbc7f6722e84a300c8baca450",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/0/2/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0f715ee300bf92bc8ef42b4d9803509cacc830f812f18ba2640e22da54545ce6",
+      "collisionHash": "sha256:e96e84bcbbdd75f593d9dac71542c486372dec1b7da8c7d57ad97c80bced04a5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/1/2/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:53b356a270e5bd705f50d0097a6759bcf1aecf750b603e8507427eb92acb026b",
+      "collisionHash": "sha256:196015b1aeda2e70af70a065117116962c5653e80fdfa9e970d4cc09dc54cc1f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/2/2/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:af271a28ae80dcd885f69e2c114fc9ecf2894853b52e9338ad03b6414d26a45e",
+      "collisionHash": "sha256:fa0fef3c58a996a5044987e31e83faf620fe0971144ed67b20841c65f0688166",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/3/2/0",
+      "zoneRecordId": "0x6428ba0e2138ad4c5bded204a01de3bfeee442c12c698dbe3bff3af1bf92a875",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:09cc255d61c73c3721e4f20caee9c52e98b6d6a25c1cacdd680266f1f0f2a3b7",
+      "collisionHash": "sha256:0c4ae2116b71798244d8bc45f38bbed835852210935677a3d177a93791a9d976",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/0/0/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:44ae70beeb6b6aa9d4eea5dfbf42a3f1abe429609db79c6beb9af8e583621927",
+      "collisionHash": "sha256:8de7e5714e88d376257ee4d43f5593be4f80d19f277bdac2647803e43c0d8291",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/1/0/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70cc1160b5bd22eac11c092408f40ac88fc379756d522f5edeef49e59412ab7f",
+      "collisionHash": "sha256:47637609a9148519fb3197aeefea891acd592b53d595931c7d86bd5ec4913651",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/0/1/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e0dc9350a9d07ee92079eaee7f24675b5318d16d4594b9156e26b89a03d93bba",
+      "collisionHash": "sha256:d23832a1e0600a80ab4180aac88c3d023666378df64df1e7f3b2d00c6cf4f344",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/1/1/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d67258523bd579678c9afb38a4cef0b4fb7d6676f1c321bad4992a39782056d2",
+      "collisionHash": "sha256:5ed592604e4d47779f82baaf40cddbae27d358e4e65e992ac22097ab488f3cd8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/0/2/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:de17415747afc8f0d9055df7df108d8ff74d4246d1095b70a5a76178b3304d9f",
+      "collisionHash": "sha256:03f8aefa4f9953c2882c839b37d894f91a5e37bbfec3bb205a773163a1c4498e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/1/2/0",
+      "zoneRecordId": "0x3cb15d114601469a14dff57e9e248bd2fa23fd14c922f626457fd42755018d9a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:428a251ad2ea49690d5f1a9439b74672accbc20601993090520abe3cba515cdb",
+      "collisionHash": "sha256:934d82a409af157e6bc52941e8ba0871f0f4e145fac5a94fc587ca05128086c3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/0/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:04326a84428ad9c1af71205ac690b0ef24341a4538dacac66dd78ebbeb4b4882",
+      "collisionHash": "sha256:d9b9ba7deb598b1f6a94c18f8486c895946ce1c5b90ee326ffef30ceff22246a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/1/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:55b716bdd01cecf2b6a18fdf1104eafcfea778a722407d7fbbaa053e0104b2e2",
+      "collisionHash": "sha256:a791a67381ad1f76bece83b486ce83d31f781bfd87d5cf6cee3d82dc57f7adb9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/2/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e73b53ae0bb209ffc9f4ec3bff3cb1253413cace311b60b66080c97e72fc99e5",
+      "collisionHash": "sha256:b65261b36da109232d83239a5acda35eb2031b8d92de995fa88c6f94306ccf12",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/3/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f6d1f56a01430048b94f10b6286d74460718926f34c894239111ca770357fc73",
+      "collisionHash": "sha256:3b58cba8aeedab2169305431f25fd0205266570bdfd04add8f8e750c3eaaacb8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/4/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fa73d26ca2967977c5040724f7fe79cdc05fff59637c2a732df2cbd74e4e083f",
+      "collisionHash": "sha256:ef3d372f71b516917eaa11f1ae1062978e86ebf59f933dfaa9980d4544dd8573",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/5/0/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4dd0e135d181a6809d90b9e8c4cb0ecc07e05eb9960e77db3b298973da8d9d65",
+      "collisionHash": "sha256:c0dd75af835254131d35d54ec0b1132a696609645895190392268b8c293af40e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/0/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f32b932700fa33a7b073ae4746f93d88ace8f1698cd220ef9b51131eaf84ab51",
+      "collisionHash": "sha256:daa1fb27f9b34b7f4ebea840d048730373e948a64686b9737db748b42f1fe057",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/1/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:047d488e09deea592ce911652b2327c5a569b6efe792d1a1ad89a2498bedcfca",
+      "collisionHash": "sha256:c562280c9a8ecd59122eb66af1e8414dc6f7ae7f6c9a901854401fe7296361fe",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/2/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ece56d40468ef33285798438764b003579c7cbbb313fd7013b9fbf9f2c61fa18",
+      "collisionHash": "sha256:7a9b184866e5132e5a76389f792a6c2ea455cced840d0d4299a947128a3cfe38",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/3/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:23a7bed5fe83cc706f0700613ec1d49855bba4786104a2366f32ea479a058a81",
+      "collisionHash": "sha256:5ba79354ad024640196d7a4b55f48d8696d5dc1be07d9e6cdcbb42c813560dc0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/4/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:47cb6e075ac7470ac04ccf4bb7948b58bbb04beb1c9bac6e768c092473aa883c",
+      "collisionHash": "sha256:5738c26f8f290b421a5acfc4492ce5bb33a05229372420c4c640f29e6a0083f6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/5/1/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dd97c2e1baa431177518988ad44ca107d18ee943d86bd52a41820489d9e4d5d4",
+      "collisionHash": "sha256:d1841c6099976c0f8e758b7c4653dec7d8bd3905c7b0d760b8f6911c5a492346",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/0/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f4587835fb682ca50e9b010c6586f45ad03aa2f712a695689c2689503e7ecce3",
+      "collisionHash": "sha256:ef8e4ec0af7bac06250fd1af990d7f61b363de8cd01334e6671cd5c4a9048faa",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/1/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d4de11f46a5fb65be188e726526d3696e3477f0cc2da903618fcc08cb6c327b9",
+      "collisionHash": "sha256:16a01ebd9554e832be6795f6dc9e8eb3feac9a40880cef187ef8a130134f9e86",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/2/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f364d268868517cadcbaddcf7f6328e16358489a088115d2ccd566a2a0aeb748",
+      "collisionHash": "sha256:bcc082840cf28e61a6953aca574b4a14d359ddbae0ab3af60e0059bde785401e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/3/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33c48e6a1506eb2bb6f1b11554ce2d10a3dde17ba3c8aa368f2dda3ab655a1c2",
+      "collisionHash": "sha256:f6791e79fb5831827eb003cb98e7ddac53a7c8bd347f4f7a970e0c128bcf26a5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/4/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:988af3e03f1420b0d36a9a38e34024cdc932ec873b17030c656ed70457dd0b29",
+      "collisionHash": "sha256:6854a051814093f409ca6221bf6b8ba2efebc4e76f06c4ef76a2bc2970cef459",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/5/2/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c6639be6f81c73b0af821cda228de37a6a758a9966178fbbfbad07250a5ec2a5",
+      "collisionHash": "sha256:9bdd73e35725aabac7f6c2041ff35a463e9009fecc6c6accf4b0dc7790251c0d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/0/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f7625eca431be46c2e9eee04d16b8b8240ca33388e51a377c31e122ebfd2d75a",
+      "collisionHash": "sha256:86737b006112842d683680f18ed20f22afed13642bd856ffc5fdd44bfbea9668",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/1/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a6074f55dc4d90867eaf84ed81a47d636b818409e797d874f721e8a7d89b9855",
+      "collisionHash": "sha256:2b6c4c1b8510936a889d8dc50537d721bb6bc22145a49d4a808588dbeb6b17cb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/2/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8c1f08436f551a9d9a19fcb553c1f9fc81d15a9c694509145bc74ebb0a8688d9",
+      "collisionHash": "sha256:36dd533c1d7d0bf9f694e77779ebfe3a559c13a4905fdbb76c17a113a4f5bf6b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/3/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5d4240d81b6e54c325044bd56b257acf0aade8b2a9ee1efa0213dd88f513c973",
+      "collisionHash": "sha256:fb3a8320d21ab7f718c5cf2a409b8e053b37415c0d838d3299afd0ee4e8e2063",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/4/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7f6b2a96bb801b62b10e567e05db808c58d47fb267e579fa4221eeeb6125103b",
+      "collisionHash": "sha256:4d8820191a2668b2aa3437c9754e2343f23cf13a31989de39a6ab640de31d2af",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/5/3/0",
+      "zoneRecordId": "0xbb22e1fc99859dc4beab6866a1efa4a437000658d286fbacaa3c755ad99c1f01",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7089549614029e1fb4b4725a8ec69437d0fd54fd91d8311e3e1a5ba62187e93c",
+      "collisionHash": "sha256:1abe91c8a42bf9f99dc4de5268d0e2efd329dab31a37dee46a29dc494d1fca6b",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:pleiades_temmer_temmer_vale:region",
+      "titleKind": "region_title",
+      "titleId": "0x10599d27c626547b372c69dec26b7d8da5f832c314eab19b19d06f22471f80a6",
+      "targetLocationId": "0x43cad9bb5d2b86102777e9b416ef4b30c31384c757d3690bc5a9e4935297f2ea",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 66,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

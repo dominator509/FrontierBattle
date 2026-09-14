@@ -1,0 +1,414 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_nibiru_ekur_nibiru_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_nibiru_ekur_nibiru_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_nibiru_ekur_nibiru_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__arrival_court",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__arrival_court",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court/0/0/0",
+      "terrainTags": [
+        "plaza",
+        "processional_way",
+        "stair"
+      ],
+      "biomeTags": [
+        "urban_monumental",
+        "arid_highland"
+      ],
+      "poiTypes": [
+        "arrival_gate",
+        "mentor_dais",
+        "law_stele"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "arrival_court_gate"
+        ],
+        "safeReturnAnchors": [
+          "arrival_court_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_zone_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "ekur_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "ekur_mentor_briefing",
+        "ekur_law_briefing"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:3de11bbbffcb22d649855019aa535176ccfc21053e9647577882677840cb1b34"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__dry_quays",
+      "categories": [
+        "travel_route",
+        "poi_taxonomy",
+        "base_layout"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__dry_quays",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/0/0/0",
+      "terrainTags": [
+        "dry_quay",
+        "canal_bed",
+        "plaza"
+      ],
+      "biomeTags": [
+        "urban_monumental",
+        "desiccated_basin"
+      ],
+      "poiTypes": [
+        "portal_nexus",
+        "market_stall",
+        "outfitter",
+        "mustering_yard"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "dry_quays_west_gate"
+        ],
+        "safeReturnAnchors": [
+          "dry_quays_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "cedar_gate_leads_to_war_zone"
+      ],
+      "encounterAnchors": [
+        "ekur_quay_pressure_cell_anchor"
+      ],
+      "mapEvents": [
+        "ekur_nexus_attunement"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:1116991299a50310e2029fb90bbf3f95ce3f926c0a67bb4b425327b7ad43ff46"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__lower_archive",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__lower_archive",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/0/0/0",
+      "terrainTags": [
+        "archive_floor",
+        "terrace",
+        "rubble",
+        "flooded_vault"
+      ],
+      "biomeTags": [
+        "archive_interior",
+        "subsided_ground"
+      ],
+      "poiTypes": [
+        "public_record_hall",
+        "collapse_scar",
+        "sink_ledge"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "lower_archive_terrace_gate"
+        ],
+        "safeReturnAnchors": [
+          "lower_archive_return"
+        ],
+        "restrictedZones": [
+          "ekur_the_sink"
+        ]
+      },
+      "travelWarnings": [
+        "lower_archive_partial_collapse"
+      ],
+      "encounterAnchors": [
+        "ekur_cinder_scribe_anchor",
+        "ekur_ash_bound_house_anchor"
+      ],
+      "mapEvents": [
+        "ekur_record_fire_aftermath"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:039efa699c8fbe50b73df2d4e18fd58f9c5ae0c63ba65aafe9642a74aba484a5"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__scribal_quarter",
+      "categories": [
+        "encounter_anchor"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__scribal_quarter",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/0/0/0",
+      "terrainTags": [
+        "scribal_hall",
+        "archive_floor",
+        "terrace"
+      ],
+      "biomeTags": [
+        "archive_interior",
+        "artisan_quarter"
+      ],
+      "poiTypes": [
+        "inscription_workshop",
+        "faction_hall",
+        "crafting_bench"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "scribal_quarter_gate"
+        ],
+        "safeReturnAnchors": [
+          "scribal_quarter_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "faction_halls_require_standing"
+      ],
+      "encounterAnchors": [
+        "ekur_faction_recruiter_anchor"
+      ],
+      "mapEvents": [
+        "ekur_pressure_front_offer"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:253ab14ac5b848e819ce6a703f240858d16db63c412bf796d93a995e345aaebc"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__canal_rings",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__canal_rings",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/0/0/0",
+      "terrainTags": [
+        "canal_bed",
+        "canal_bridge",
+        "stair",
+        "processional_way"
+      ],
+      "biomeTags": [
+        "riparian_ritual",
+        "urban_monumental"
+      ],
+      "poiTypes": [
+        "bridge_checkpoint",
+        "lock_gate",
+        "engine_vent"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "canal_ring_lower_stair"
+        ],
+        "safeReturnAnchors": [
+          "canal_ring_return"
+        ],
+        "restrictedZones": [
+          "engine_vent_gantry"
+        ]
+      },
+      "travelWarnings": [
+        "bridges_are_ambush_points",
+        "engine_vents_scalding"
+      ],
+      "encounterAnchors": [
+        "ekur_ledger_warden_anchor",
+        "ekur_bridge_ambush_anchor"
+      ],
+      "mapEvents": [
+        "ekur_bridge_audit"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:abc2070f4e9059c7bd1d4af7382e3e03345fef37c2ab956c9cdf7869df16ace7"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__upper_archive",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__upper_archive",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/0/0/0",
+      "terrainTags": [
+        "archive_floor",
+        "stair",
+        "terrace"
+      ],
+      "biomeTags": [
+        "archive_interior",
+        "restricted_stack"
+      ],
+      "poiTypes": [
+        "sealed_stack",
+        "censor_post",
+        "bloodline_ledger"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "upper_archive_censor_gate"
+        ],
+        "safeReturnAnchors": [
+          "upper_archive_return"
+        ],
+        "restrictedZones": [
+          "sealed_stack_alpha",
+          "sealed_stack_beta"
+        ]
+      },
+      "travelWarnings": [
+        "tier_access_requires_warden_permit",
+        "censors_hostile_on_low_standing"
+      ],
+      "encounterAnchors": [
+        "ekur_tier_censor_anchor",
+        "ekur_restricted_stack_anchor"
+      ],
+      "mapEvents": [
+        "ekur_permit_challenge"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:8e01cff978020e2709d64ff4db668593d71f32ea82846c45a90a40d997afc275"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__summit_engine",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__summit_engine",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine/0/0/0",
+      "terrainTags": [
+        "engine_gantry",
+        "stair",
+        "terrace"
+      ],
+      "biomeTags": [
+        "engine_core",
+        "arid_highland"
+      ],
+      "poiTypes": [
+        "celestial_engine",
+        "gantry_lift",
+        "summit_temple"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "summit_engine_lift"
+        ],
+        "safeReturnAnchors": [
+          "summit_return"
+        ],
+        "restrictedZones": [
+          "engine_core_ring"
+        ]
+      },
+      "travelWarnings": [
+        "engine_gantry_unstable",
+        "summit_hostile_zone"
+      ],
+      "encounterAnchors": [
+        "ekur_gantry_custodian_anchor",
+        "ekur_engine_climax_anchor"
+      ],
+      "mapEvents": [
+        "ekur_engine_activation_attempt"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:9dec8ea9c776e03bf7c35701f3e23c44a546c2c1ce27a51a134fdc123de46530"
+    },
+    {
+      "caseId": "nibiru_ekur_nibiru:nibiru_ekur_nibiru__cedar_spine",
+      "categories": [
+        "ship_layout"
+      ],
+      "regionId": "nibiru_ekur_nibiru",
+      "zoneId": "nibiru_ekur_nibiru__cedar_spine",
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/0/0",
+      "terrainTags": [
+        "cedar_grove",
+        "rubble",
+        "dry_quay"
+      ],
+      "biomeTags": [
+        "cedar_ridge",
+        "frontier_wilderness"
+      ],
+      "poiTypes": [
+        "marauder_camp",
+        "ridge_lookout",
+        "boundary_marker",
+        "caravan_landing"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "cedar_spine_gate"
+        ],
+        "safeReturnAnchors": [
+          "cedar_spine_return"
+        ],
+        "restrictedZones": [
+          "marauder_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_capital_territory"
+      ],
+      "encounterAnchors": [
+        "ekur_cedar_marauder_anchor",
+        "ekur_pressure_agent_patrol_anchor",
+        "ekur_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "ekur_frontier_warning"
+      ],
+      "memoryEstimateBytes": 1474560,
+      "contentHash": "sha256:779b6a3b27970d9d4fa6955e606be00193e843b6051147b1f725b4beb7fdb744"
+    }
+  ]
+}

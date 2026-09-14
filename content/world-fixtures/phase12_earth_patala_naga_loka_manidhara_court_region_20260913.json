@@ -1,0 +1,1365 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_earth_patala_naga_loka_manidhara_court_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "earth_patala_naga_loka",
+  "worldRecordId": "0x2419ad72b4791cb2c825ba447b9e0849514de23a8ad4fe89d9b796ba368c9e1f",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "recordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "parentWorldRecordId": "0x2419ad72b4791cb2c825ba447b9e0849514de23a8ad4fe89d9b796ba368c9e1f",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:d5246849c8fd6b35713fcac273483c04ff855c7e9879eb1a35926afad5fe1639",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court",
+      "status": "APPROVED",
+      "approvalProposalId": "0xd4ccbc9411c4ea17030d64b888ed7b9ff53cb7868c80ca75ca4f120fcc09beb8"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__outer_threshold",
+      "recordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:0ca1a9974765e2ad20e9daaf6162cc3d3e1b3e2cab9829952ebdd50aaca032dd",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__water_court",
+      "recordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:2c8da784ce40d4d7c4b49850aa691afec6b8dd59f8b5460bc7ff9a321e81fbcb",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__jewel_galleries",
+      "recordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:6384b2d58ab08115491d1b8cfa3dd6aba49e4cb8c1f01c791079810c4b8f92c9",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__guardian_terraces",
+      "recordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:82c6074f265aaa7252f93d5fcb04ec1c2f425fe7008f5ae98e42d94db466abe0",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__shaft_temple",
+      "recordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:15ac07c929d8d02a8a69caabdd39b90a0f2ef34f055fded2fb09eda487b8bb8c",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__deep_loka",
+      "recordId": "0x6fb701f9d7f460514a001cccee09c82c6789a678d1c467d84c1d75a1924db4bd",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:ed873c6bc2369af438aacd1d924e1b190e031b012e0ce6812b479eb1c3973058",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_patala_naga_loka_manidhara_court__dry_reaches",
+      "recordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "parentRegionRecordId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:ebf64c653be671548a10aa57dfbbd008f9d7374974cece0240bedec9c0f247b3",
+      "assetManifestRef": "cid://frontier/earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/0/0/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ffb46c0ece2733413f5755e9c6505c10b90c4f9b5f068ba507069350ed273ded",
+      "collisionHash": "sha256:f2d4186b61c0dc9356dbc2a31674000d8ef54e9b408ea118b9ace28ffe4a2d92",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/1/0/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:817668758decc295aba9ac329dba84549deb2f5cd403e582df6f9ad9caab0c1e",
+      "collisionHash": "sha256:821976cdf31d5d4a30837cfbfd93dfc8f5b00e5e4bf69d5492e723e04c85f836",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/2/0/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:97a482b9fb8cc22ba9fc72679e22c76b4e9466043d8e320fff575a27ae43997f",
+      "collisionHash": "sha256:9217e0ec1340546b40e4626a5bca7ea91e949fb60049e09ef694eda7bd6eb5d9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/0/1/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d52989ff4c53b26cb9bdfc058e78615a52e51680480ba4ed2d897ec481777687",
+      "collisionHash": "sha256:53612532680819c4119219ffa610012f7770e52c4f975e3645614c6d9199bd5b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/1/1/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5055da4d6dfb9530cb1adaabfcbedd3e031b9250bcaeaa85f3849f22375117c3",
+      "collisionHash": "sha256:44c7683f33d26e4b2628ead950de6ae541fabebb0fdf64c81021055044304434",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/2/1/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1d8ec0dfdd7527925db0f34e1294ddba9bb5439a2d14686367949dd543d6ad61",
+      "collisionHash": "sha256:8255e82657d52a95ede5a161e6c7158950ecbc7c254fd7c02332f0ff9f9336f7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/0/2/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ecbdeb45ba91c75a55d87b94bb49c1c068b23dcf4ec8932fc8daa192c04010a1",
+      "collisionHash": "sha256:6d2b0f876558e8741714b01895f02bd146a3d934dfc508ec73f5a83f2b63415d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/1/2/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6de02c690fc430beaaf7f47f7da1ca0d444625e4d1701dd852f0cc10d985b0dd",
+      "collisionHash": "sha256:8059afb4033bb7694e8902be603eda651eb79175b3e02120e7b48a654559e7a4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/2/2/0",
+      "zoneRecordId": "0x9e6bfee4a81e7a4b9200ba25415e66c6fe262abe399ecafb837393791a11255d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e07b68f082ff690aa655715b28e0df247dddf9d15b0c5f74a425a947d9a0a71",
+      "collisionHash": "sha256:41ad444e5add3315fca45f581c5ae17b949d131784498390137f5fa4718b11b6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/0/0/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:55dd5fccd210f60fbb65c2b9189e3ee615fd05c51997b48458bf3275213c8aa7",
+      "collisionHash": "sha256:1c7223e000146e624d6d358c3899a7c77fcca139a505388d99e773971b0bfc71",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/1/0/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c88652bcfd2896930179095d39d8029f8cca628085e7c2834a3e1763f69abcde",
+      "collisionHash": "sha256:665858d65b67e7f4dec94dab8d7d0eb5bf18334a760d80bd530dacf43e9c34c6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/2/0/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:125b4fab29842f0b1a215618d7122220e82360fdb5069604b9da7de5464355e7",
+      "collisionHash": "sha256:70a1f98dd3b64ebca6e515357180ebefb2171e1c73c5b572a1c15aa36c5b3687",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/0/1/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:865dd70125e06c80932851eb1c8d66c7cd47ea71583aa87e10f4203d9bcf5ccd",
+      "collisionHash": "sha256:203451a86f2c60843d48b24ea2ed7969077e7d9d54046787b2b5707b9a15a594",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/1/1/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e8aa42f03e88533a33edd1978d988fabb5c3da3798f1a91fea6a2a13127744ec",
+      "collisionHash": "sha256:56c27c6a285f6332483b05b0cdf1d169d1a6a96b92817f020bda7ae598a73c1f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/2/1/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ca565b50bc438aeee64cb8c3cb8f0d8345b7d7e9f5027617a63cc09997d35e5e",
+      "collisionHash": "sha256:f7f0b77637abd5921e573d07decb1081b260ed9e338e63fb5d6284c975ea596d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/0/2/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1d7d32502d7e5e1272a6f53dcefe9f571f214e179d7269fd2b10bf8dd2dede4c",
+      "collisionHash": "sha256:236621a8052673b3bdc87d15eb0d02e9d4642e4a7f31ee65cf9d015d0e43c498",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/1/2/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a02f6cd2ea9019a8cee1774ebe73875c58b5fd1383e39bcb7d7690adc2bd4ead",
+      "collisionHash": "sha256:6811c7be0b99b1d6b69c21ee8318d64d6de64c3658a6a8f71605d09583cb7f15",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/2/2/0",
+      "zoneRecordId": "0x05ad13d4eceacd72e92fc3f4aa490ff2f33df52c0ae5136173a7695ecec2d385",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7dba0a86084a5d824e7b509a2e4c2e137683ed4cabd28b66941912d699790a56",
+      "collisionHash": "sha256:c84f0555c775ff1546fee34bbf215f5bc40de2190e90e552d3899b26c5ef995a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/0/0/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:84d4b6fa58faace6d6c375e87d90b7810b9e6523431fff6a4da3d25cf56e5289",
+      "collisionHash": "sha256:b077e25296a86a7282b204c9758b5c853bae64e8e3793e5daa9943f2d06108cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/1/0/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:65cfcdb9307a83dd9110d19ab2740e6c346b1f68f0216a49950611d53e51526b",
+      "collisionHash": "sha256:d96c716e9e1af23f738d76b200da685377c2f38c1c7e9b931dbe0b7a00ca697d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/2/0/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f9d0b05367a2e7d71742a09be4f86547d74573298081cd52b1447810f587f206",
+      "collisionHash": "sha256:46aa6a1ea0a88a3eebe9e4bb98af3142dd94627fb9644a1bcd3917ccb06fa5de",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/3/0/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bc3624133149175bb4fb7dd0343a1fa8eb22755dcb618cf0d98fae9f4645420f",
+      "collisionHash": "sha256:07a5931bca070a3663184ccf84ba6fcc347ec738746c5cddd157203ed0cba7b8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/0/1/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3ec9d3a080dd35adb9c3b618693dd1f9a6cc0f1ba95cab3bd9cc279629dcb07b",
+      "collisionHash": "sha256:ed237c894f8fb3866ebc2c821e03fce77f6e8917253264a103f37320804ba9b9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/1/1/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:93f3cf6d20089c04e91ef0ccfa97206cb8408f091f81df9aae78cb1639b2088c",
+      "collisionHash": "sha256:9c98426aee31338658aaa2f153fca7c400e27865fa6b3f3eaeb8e8569bbfa2e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/2/1/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:afad2f1f893e03fccc556c972a5ff936de4754fd9d8d690e86b0e2dd87057016",
+      "collisionHash": "sha256:ec12f6eb7d85394457e7ed4d79b5f49237ef353b611bea0dc8978ab17bbbce1a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/3/1/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:39c8864b94ce412d5c0374f3e16234ab9a18c2bfbe5f333ca4c0de895d55f716",
+      "collisionHash": "sha256:1617015f56c133e0bdac3b790bedd0f7e25a4dcdec73f1301cf8358c705c00df",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/0/2/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:48240e2b54cc143808a9d83f9d6dafacabee400226aa265c7a62dff6198b1b24",
+      "collisionHash": "sha256:15911a57128f519755dbf09a9a3883c71871c08ee617b4f3f0e6dae51b1aaee3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/1/2/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:26f0058afbc086c89b1f12bcfb21ab67cd2ef347655a7853ca9ca88da84f067f",
+      "collisionHash": "sha256:44faebb9fb1b79a51b32a1d0e9bb02a3efdd55a212d6b60d78e08d94a71e1b53",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/2/2/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:89feea99ce98dc02b73ae00864b923e39a1e3064225d654e5fa9088303c88d73",
+      "collisionHash": "sha256:5d0eec5818ebacdb73583484b4858f5516b09472cd74c421d0e6a23223b16b93",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/3/2/0",
+      "zoneRecordId": "0x593bfacb18d1f39af4ecc0df2e1d52a0c74f6f26ff2f88b7430b1b356ca6bdc0",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b70a8aeba2871a6191643fce727f8db864e7c168652b839da06ea68d504226c9",
+      "collisionHash": "sha256:9471c9f3ccfd32504bb04fa46828c1c1712073e92130d8997b660821a290824a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/0/0/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cd30d15b3b9d06493bc20b467e1c294f851f306d5b3ca0cee6e8fdf8906fedac",
+      "collisionHash": "sha256:dfff1000844f10163e32831be8ad9f9212da07e7e3934438485475c1885c64b8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/1/0/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:88aaf04aa91e33c3e931cfadc3e69cf7b1dd1c08cf4b01384a00df4cab84ed64",
+      "collisionHash": "sha256:bff8751f1242554581730a02549dc4c606e177f96687088041f2f87bc2a304ed",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/2/0/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e4c6ecda7688971909be911493146dc7f389482a9feeb6e228f6875b6b95be7f",
+      "collisionHash": "sha256:d16a50d2bbc11e31a5685cccae069cd1f5d24b61644c4c51e77fa879f95e0624",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/0/1/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8bf2f98d00d346fb1d390e8a73afbb3b2839225e439420f8ae5237e582ec8d63",
+      "collisionHash": "sha256:ef725050d68a1451f39bccfcbcec047b09757616fb906b4b0c444bad48a963f1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/1/1/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:20e4190fd70b507d68f11430d6d5c209d48efa61b3115963d26c3485215a1f40",
+      "collisionHash": "sha256:77e14508f95a15abdda76dae6c9a6c38906206549a0ba656ec378e1165bdabd8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/2/1/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3ca0fde276660c75146f24b62404a03909fbbdd18ba710a94ce51d9da05b3d77",
+      "collisionHash": "sha256:0d7e448167e0bd9942887958169345cf780497fe8e091b973f34bd02a74eb821",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/0/2/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2de3c386c1c5ee22c238908bb02210ed0619bb55a12720e056db457a90e52d80",
+      "collisionHash": "sha256:f156297d7b86b2c91a7cfaab5e71b69259652e90c267379ee4f147ccb4780aba",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/1/2/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d1c1a26aee74eb7d3c798a43da604be36aecd4f43eb152ae23033792f2b47683",
+      "collisionHash": "sha256:648c6e09906cd3441928bae9441b32e4b9bcdb511503c1d85590faf423e37aaf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/2/2/0",
+      "zoneRecordId": "0x3afe4e9eca692dd7918573d2a55e90af1ec9159426f8d9a80041dd0bba12d325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6771eb5520c8c0908414952cee003658a6036fb620ad074cc2bf48f6dec2a2cb",
+      "collisionHash": "sha256:8db7266bc222c1e754f50b17b846beceffdd5cc3798f9e334ee463dc52621fc3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/0/0/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aa63d0a26a8a0e31126d742921404a740c150e473183860a77b9b7c2ffd935d7",
+      "collisionHash": "sha256:3202b3daaff5fdbde5376d56bd43adf4a01bd04d26b4a20261a67f016581eb3a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/1/0/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e374603cc0e16a1533ac000a9d5a8753501fc166034411b2e1f0e1e4a06d852f",
+      "collisionHash": "sha256:a578cfb5ac595eb8616d8d540a65a42c80ff2ce2cd8091666e473b74661f917b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/0/1/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:48e36358b1063092fff5d6292ee7f9a4080c30c592035a78f95a3585a9f0e51c",
+      "collisionHash": "sha256:abc98c045617d8ade2555c1647b7b61b327c52ab87621a63311a00423d635d9c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/1/1/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:27f98e3b760b60cb421e06736a9275206a35c07ef708e951408666f2455fe16c",
+      "collisionHash": "sha256:fdef5d55a63e57a872cb565b6702becf0234558c23ddaab5fdf6a6db5f57872c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/0/2/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:50570717019b966f5a6bdbdeef29145264fb39fb64e387c7d3fdc83da2217bbe",
+      "collisionHash": "sha256:8f0c69345f76de89f88e2cd56c0c27080d12d8e2e862dfca21ae56390a5e3f4a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/1/2/0",
+      "zoneRecordId": "0x00b462693b41ad8ff916f452193ccdf933c887c8d163c31a4737c39d08ff63fd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9286a09085a06cb41a2ebbe88632410b3e7fd5b5ce99f224f43f1bfa055373e6",
+      "collisionHash": "sha256:3ef1ab67ed79f31c4835cb31cb433eb0c1c4f102dd218469d05201e1ae5146c7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka/0/0/0",
+      "zoneRecordId": "0x6fb701f9d7f460514a001cccee09c82c6789a678d1c467d84c1d75a1924db4bd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fd7508e9ab315d9e387c9b8a1c7c70264dedb0cd1f4e39e793f312a35ca1caf6",
+      "collisionHash": "sha256:234cf2318384fd29047964543a8b223a70b9f4c1d32914ca59fef08ddb303bb7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka/1/0/0",
+      "zoneRecordId": "0x6fb701f9d7f460514a001cccee09c82c6789a678d1c467d84c1d75a1924db4bd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:179b32279b7a296da851e08fe3b7a9a3f05d032d02096a049fe555e68645999d",
+      "collisionHash": "sha256:afffafd3626606f0818dda06db206c27eb5567a0e1b6dfcbe3135baa14ddcd7e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka/0/1/0",
+      "zoneRecordId": "0x6fb701f9d7f460514a001cccee09c82c6789a678d1c467d84c1d75a1924db4bd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6bb028f3b50c9dbec96a0b7e65a06102140eb0f1f50a78a75c82aade5e4e686e",
+      "collisionHash": "sha256:0a892cf2fcc449553e2600ad54190985dc5be7577f91f93bd772b84ad4f35b5b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka/1/1/0",
+      "zoneRecordId": "0x6fb701f9d7f460514a001cccee09c82c6789a678d1c467d84c1d75a1924db4bd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fd34d214de90bbaf69c48625effc2711134e2445765bd68c825aea822d35ed13",
+      "collisionHash": "sha256:680c64755aa1d7e428472d5a88572ec89d480ef2115744376d6c9c214bdd89c5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/0/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f1ceafefbf583acbe5f0e9ad0b511ebc5fc3b837101aaac231b0890212dd7c51",
+      "collisionHash": "sha256:1107b209523c58342adbb95c8973505e7f2ee3d58688dd471561505c04ecb8b5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/1/0/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1c26988cddb95dbd52175846637c7d8e5339c3a03a45136738df4baa8af05027",
+      "collisionHash": "sha256:30442f6d310bd3f9c12a6ec6c51f3bfaed4bac6986047b3ad43a295e453ddc4d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/2/0/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f67c8c6b9be5a2f471d59abf4c4e645c6d51f3c3c72a5aeb0710a55c86f3644a",
+      "collisionHash": "sha256:1cafffab8c1484850b2fd7dffe5609cc5f6507767349a170ee41904b5f28c8c6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/3/0/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8887520517716badbbda76bc3de17259fa7f90849a8b49a2fab852a36e1de6f8",
+      "collisionHash": "sha256:bb0fdca10ea3bc947f4098eb7316f8b68791b80c5dc68b88de6cf4ba71e22819",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/4/0/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8f12e998af601ddec96e62249a81bae2a004d56a0f64ac37696ce9b74260c19a",
+      "collisionHash": "sha256:52f7451b47ca658053955a214cc34356276941678fc8a711bde861f950bf9ad9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/1/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:87105d9295971f1c694f09dd25dfcd4a2bdd4f38974aae9640ca580fd98eca3d",
+      "collisionHash": "sha256:8bf430d886c110c829ad53e5749bcf3b00d3ca61fa352b76be8be31b23f619ca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/1/1/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8d26972fa01d7657ff0bc916174847b53de72b7a70824acb8c9cd48fbc9744bc",
+      "collisionHash": "sha256:e2adee4242f299e079e9676bef309609cd2f72b1cdfec7b7779ea0272dcada0a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/2/1/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4bbc6e94b3c157e3befe4322a81e33901edb6ad53538b0dcc2040eb8a94bc142",
+      "collisionHash": "sha256:4f669f30c1e05c2b406f07d6b0a79b47f2a83e6ed743a1fb1b9aa5e0adab7102",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/3/1/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:219c14fa678dce04437f150a81a0bc743a6eaca3593caa9b8970fe743bbaef21",
+      "collisionHash": "sha256:0aacdc139287d4e2d4a43aa2b858d6e0ceb87d669d9389e4d4e2a68bec24b6ff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/4/1/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9097649b1efa4e87bb930ece7f7eee8700421f900be19f2b99d50beef9fe454b",
+      "collisionHash": "sha256:30d32249638107eaf9829ef3a1b636b793eabfdfa11d03f31f24058e362063ec",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/2/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ae86e39a86867a35ff371ac57b7fe522d6c937917a8d397ca02b23a728d60295",
+      "collisionHash": "sha256:93849ea7ff16562b24afecf6f0ae3151d84bebf7963b59ef8a6f987add790950",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/1/2/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:261002f57b2b37baa4a0f379b043ae1c50a5cb49a4b32c0debf70137e1e6b6de",
+      "collisionHash": "sha256:c607e4a3bae5e35c52f1aeff4dbd1dfb51d2ecc3b5519e564010c4dadeb19def",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/2/2/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:96f68fee919ec8d7baf1203b8539970929d57df588179b15f880eec81dc0ed93",
+      "collisionHash": "sha256:b2545b9618b4564f3449f8555e757dd643b3493ef0aa43e3d1ec312c6b8e22e0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/3/2/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c52eb01baeb4fc468ac971ec50df7343176bde134a8e46d36d5d03612523240a",
+      "collisionHash": "sha256:9235fb1ac48e01791cd2d2942dd729a9bc21ac2787952abaa94d9687863dfcf4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/4/2/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:18645fd5c047794ed7d6e1c4ee3410dc0a52883eee458e7862e985600e945326",
+      "collisionHash": "sha256:8305fe37e1f7525f25d90d7b0aa8eba465bd3cbd8176bf4564655e7988f6a90c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/3/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5da9a2ffc2bbfd9ed67b5da4783e40b9d732c76bfdf359112b6418a8ed3c2b91",
+      "collisionHash": "sha256:c82ce3f65d95f06815578401027078cea2f70045a916efbe16d26a571ad9d4c3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/1/3/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:363266d90721b51979c3ae8a7e42b49becf135597882471d94623766ece1ed79",
+      "collisionHash": "sha256:bc79cbd93ae46bd5e046206805b3c2a9498643ed0914bc816b5e93d68d063c4f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/2/3/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:811e7acb43fe6a8f569add78137fbc70de566a943ca405c43809de2a1a0aa8a2",
+      "collisionHash": "sha256:ed4489d74461c125165b7956ac5e417dda305c4e3daea4bd419f573c8ad746d8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/3/3/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:943da2cd5bd1b68a8dc1da7b0cb2f395deef5d1638f96804c6ce0793161d340a",
+      "collisionHash": "sha256:f0d2b41106dca12f032e6a008198bf62733b4942606ac1161d4e2b21eaa77f08",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/4/3/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:eb6fe620d10b90b34c3a4b1239e61f7316689f97821f6f5507ddc09658ba78c8",
+      "collisionHash": "sha256:54e416d1959eddeffbbf97ff1d31345f868cdeaae8e087668dcbf3f00b825898",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/4/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:45d34158a3f78e942afac6bb13e109ba959d0566f4ae4c9b643c8ea09bdd3423",
+      "collisionHash": "sha256:8f258417bfefcdfdd727b93f95c70a8204503236d2dd8a360a683fc10bef1332",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/1/4/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:25d4a29d4c1081b04885f3d30e6273d89b4125db6f8a55c0d6d934f4511ecddf",
+      "collisionHash": "sha256:eec8d05399163a484958ffafd9be20562599aee9830d635a542609bc362320ec",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/2/4/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:85912e509c8f02af3e96f420ee5bc0be6334922f221e5509daf0cc3ce58fefab",
+      "collisionHash": "sha256:e42f3904f60df6967e980a0bfb24d894bc84caf3cc02ed788d8e1f16efb45de1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/3/4/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:73ec67121df9be403ed77172e7a82735e5c9248ae6994debc2a53c32589d76ec",
+      "collisionHash": "sha256:938dcebe8bfa8874151f0119c937b28a9a79c9c32bb118aa70b98a3024a92c80",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/4/4/0",
+      "zoneRecordId": "0x868bfec6a9ab200a3a8a301345146d19646640dc182c6986ea90088ebf63ddcd",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bf9f51f20694d5437e6e2731d76e8280f2beff496307b731c6274a80127e1526",
+      "collisionHash": "sha256:5fd9f34284b118e26085f8bacb072b38fb57f129675bc1e7d143bd4fa0915c6f",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:earth_patala_naga_loka_manidhara_court:region",
+      "titleKind": "region_title",
+      "titleId": "0x28dfe3ba339856b7ed14d5687c32d490f769c777327d55154b250d6730bb8792",
+      "targetLocationId": "0xd097d75ac0cc43d5195ae521cdf41be8271b568469b1cf307001cfabf64291d6",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 7,
+    "chunkCount": 74,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

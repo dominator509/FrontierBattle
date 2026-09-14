@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "borealis_containment_escapees_loot",
+  "display_name": "Containment Escapees Remains",
+  "mob_family_id": "borealis_containment_escapees",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "borealis_sample_vial",
+      "item_id": "item_borealis_sample_vial",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "borealis_isolation_key",
+      "item_id": "item_borealis_isolation_key",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "borealis_breach_log",
+      "item_id": "item_borealis_breach_log",
+      "weight": 7,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "Something in the lab wing stopped being a sample."
+}

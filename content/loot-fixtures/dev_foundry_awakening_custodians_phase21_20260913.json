@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "foundry_awakening_custodians",
+  "display_name": "Awakening Custodians",
+  "region_id": "machine_forge_synthetic_network_foundry_zero",
+  "zone_id": "machine_forge_synthetic_network_foundry_zero__assembly_line",
+  "encounter_id": "foundry_awakening_custodians_encounter",
+  "combat_board_ref": "board_machine_forge_synthetic_network_foundry_zero__assembly_line",
+  "encounter_anchor_id": "foundry_line_defect_anchor",
+  "faction_id": "foundry_consensus",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "foundry_awakening_custodians_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": [
+    "bay_floor",
+    "rail_line",
+    "assembly_frame"
+  ],
+  "lore_note": "They guard the awakening chamber and the registry of who woke first."
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_pressure_agent_loot",
+  "display_name": "Pressure Front Effects",
+  "mob_family_id": "ekur_pressure_agents",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Humanoid faction operatives. Killing them is a political act; the loot is evidence as much as equipment."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "front_pamphlet",
+      "item_id": "item_pressure_front_pamphlet",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 2,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "ciphered_order",
+      "item_id": "item_ciphered_front_order",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "house_roster",
+      "item_id": "item_lower_house_roster",
+      "weight": 10,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "Names the houses the Front claims to represent."
+    },
+    {
+      "entry_id": "front_seal",
+      "item_id": "item_pressure_front_seal",
+      "weight": 4,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "signature",
+      "claim_note": "Holding this changes how the Front treats you. Settlement applies the standing change."
+    }
+  ],
+  "lore_note": "The Front is not wrong about the archive. They are wrong about who should hold it."
+}

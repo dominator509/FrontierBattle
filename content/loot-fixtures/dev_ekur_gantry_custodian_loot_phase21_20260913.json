@@ -1,0 +1,49 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_gantry_custodian_loot",
+  "display_name": "Gantry Custodian Core",
+  "mob_family_id": "ekur_gantry_custodians",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Rare engine constructs. The engine is the city's infrastructure, so these claims are politically loaded."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": false
+  },
+  "entries": [
+    {
+      "entry_id": "gantry_bearing",
+      "item_id": "item_gantry_bearing",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "engine_shard",
+      "item_id": "item_celestial_engine_shard",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "Signature item. Requires engine-district progress before settlement will grant it."
+    },
+    {
+      "entry_id": "custodian_mandate",
+      "item_id": "item_custodian_mandate_fragment",
+      "weight": 8,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "signature",
+      "claim_note": "Proof the engine is failing. The Home Order would rather this stayed lost."
+    }
+  ],
+  "lore_note": "They were built to maintain the engine. They are still maintaining it, long past the point it should have been shut down."
+}

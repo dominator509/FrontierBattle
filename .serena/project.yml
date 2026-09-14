@@ -34,8 +34,6 @@ project_name: "FrontierBattle"
 languages:
 - typescript
 - solidity
-- markdown
-- python
 - yaml
 - json
 - toml
@@ -55,8 +53,7 @@ line_ending: "lf"
 # Valid values: LSP, JetBrains
 # Note: the backend is fixed at startup. If a project with a different backend
 # is activated post-init, an error will be returned.
-language_backend:
-
+language_backend: LSP
 # whether to use project's .gitignore files to ignore files
 ignore_all_files_in_gitignore: true
 
@@ -79,6 +76,8 @@ additional_workspace_folders:
   - chain/contracts
   - apps/godot-client
   - indexer
+  - networking
+  - telemetry
   - tools
 
 # list of additional paths to ignore in this project.
@@ -88,16 +87,35 @@ ignored_paths:
   - build/**
   - dist/**
   - node_modules/**
+  - .env
+  - .env.*
+  - .tmp*/**
+  - .pytest_cache/**
+  - .ruff_cache/**
+  - .venv/**
+  - __pycache__/**
   - .serena/cache/**
   - .serena/memories/**
+  - docs/ai/repomix-summary.xml
+  - chain/contracts/lib/**
   - apps/godot-client/project/.godot/**
   - apps/godot-client/project/.import/**
+  - apps/godot-client/project/export_presets.cfg
+  - apps/godot-client/project/export_credentials.cfg
   - chain/contracts/out/**
   - chain/contracts/cache/**
   - chain/contracts/broadcast/**
+  - production-evidence/phase21/20*/**
   - release/artifacts/**
   - release/checksums/**
   - coverage/**
+  - '*.tsbuildinfo'
+  - "*.zip"
+  - "*.pck"
+  - "*.pem"
+  - "*.key"
+  - "*.p12"
+  - "*.keystore"
   - .obsidian/**
 
 # whether the project is in read-only mode

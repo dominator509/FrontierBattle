@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_ash_bound_houses",
+  "display_name": "Ash-Bound Houses",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__lower_archive",
+  "encounter_id": "ekur_ash_bound_house_encounter",
+  "combat_board_ref": "board_ekur_the_sink",
+  "encounter_anchor_id": "ekur_ash_bound_house_anchor",
+  "faction_id": "ekur_pressure_front",
+  "respawn_class": "common",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "chunk_coordinate",
+    "elimination": "always",
+    "notes": "Bloodline remnants in the flooded quarter; they re-form with the water."
+  },
+  "loot_table_id": "ekur_ash_bound_house_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": ["flooded_vault", "rubble", "archive_floor"],
+  "lore_note": "The lower house that drowned. Their seals still prove they existed."
+}

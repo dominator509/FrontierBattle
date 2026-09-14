@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_cinder_scribes",
+  "display_name": "Cinder Scribes",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__lower_archive",
+  "encounter_id": "ekur_cinder_scribe_encounter",
+  "combat_board_ref": "board_ekur_lower_archive_terrace",
+  "encounter_anchor_id": "ekur_cinder_scribe_anchor",
+  "faction_id": null,
+  "respawn_class": "common",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "encounter_anchor",
+    "elimination": "always",
+    "notes": "Archive workers still filing. Repopulate on the next tick bucket so a cleared terrace refills after real elapsed play."
+  },
+  "loot_table_id": "ekur_cinder_scribe_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": ["archive_floor", "rubble", "terrace"],
+  "lore_note": "Burned by the record-fire, still working the stacks they died in."
+}

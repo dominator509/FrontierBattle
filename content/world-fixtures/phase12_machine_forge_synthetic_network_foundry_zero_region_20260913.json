@@ -1,0 +1,1365 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_machine_forge_synthetic_network_foundry_zero_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "machine_forge_synthetic_network",
+  "worldRecordId": "0x801eb562b3873ca46f4d4d049b52b7fc01bb82f0a3f56b56e992f47b0ba052cf",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "recordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "parentWorldRecordId": "0x801eb562b3873ca46f4d4d049b52b7fc01bb82f0a3f56b56e992f47b0ba052cf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:87968436763d3437b83ed1201cc2e3d109223d24e9bfa42f3351f19eb4614608",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero",
+      "status": "APPROVED",
+      "approvalProposalId": "0x1db25f4990bbceca51fea5f6261e64758d1f484c4d6522f61933f356e3f9a1de"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__receiving_bay",
+      "recordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:2763c574d7ac3b78a68e5bf540a9df5635b398b1532676fb488d0d5ef05ff183",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__parts_stores",
+      "recordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:37af34dcd8621ec2679a391d928f557d16f6dad1ed2b648519bb399bd2c390a0",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__assembly_line",
+      "recordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:1c7a6aa8a50c1797835b90e99dd0840d1995b2dd4c9fb247d7f5053c320eeafa",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__network_hall",
+      "recordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:ebc9e216db464b651eeaec66d5ff1468f9899ad416507474d010facb15810079",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__awakening_chamber",
+      "recordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:9175d218706745fbd129f0f714ab230009654f89f8356ccc6d143d1a8ecc1434",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__scrap_field",
+      "recordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "parentRegionRecordId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:0a0bfbdaa0f15c2d662de9e20867d2db3c8553fb97f81d677e7a6c75a17461cf",
+      "assetManifestRef": "cid://frontier/machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/0/0/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:00ca2182ba3f8b8194535443b9f203e6f6ec9aa8d675f2233b80fc521018bdfc",
+      "collisionHash": "sha256:f8c2687d1b47599168580fdc1c131cdf07b707ec57d5e5e1497cb5ffdcd04737",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/1/0/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6aa42936a926c570ad0dfaa89c45f963f2d6606a84f8576869e9f8d3d58609a4",
+      "collisionHash": "sha256:17a5b52d04cd61d52d3d048f8bdd5165d728da8fe662121cfdd88709f59daee8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/2/0/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:265852898b663f35a7589f6fc6eda6e1431a257d22e159e854cf712c488c5174",
+      "collisionHash": "sha256:96ded8414e09dd05931724b4e9a914145186dfce29b7e37e17ac7bba0634f468",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/0/1/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:71098bb3ea58aac1b37b0924b81a7e76e94a50d6849901d32c60b56e33b5f344",
+      "collisionHash": "sha256:9be17bd4e364726195070ee2fdf97ea2c49515b3ab4c516e130bcc24b8e7cfe4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/1/1/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e60985c14012924199a080ec58e5d3866c41ecbe9473fa58a859077ec9e4930c",
+      "collisionHash": "sha256:8b57b5140f731ef9b107630a30bd646faa747ece751869efcaa56ceef1322fa3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/2/1/0",
+      "zoneRecordId": "0x37513f79a755ee29735a36608765e0887d7036300aa914987844b53b6ad2cd15",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7da21c12dc84c7e6d907d97bbc19dd9f9525bb513e1d2fcd28ec4de436538770",
+      "collisionHash": "sha256:6f429a611fa37d4801e3c03004537e32868ec11064eff6320932e22c83ef893b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/0/0/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:59d5cade4dde89c07492cc6fefc335ccaa46f48cc3cd69db6f1e64616d8615fd",
+      "collisionHash": "sha256:0f2750f06b2a57498315f13a2f4cb24fa75478b663da1321429767dd32d175d3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/1/0/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7d8c401fd67bbaa2ed0cfb77507abe348674a3ac6f03d7ad1d37c3dc81e7a425",
+      "collisionHash": "sha256:94223307fbeaf41cd5a92a919058e72d66b8e556794b16050cdcfab1fd027b99",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/2/0/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2810f06c4f2d66d1f9d21257aacdf17ec2097b5c0f06a4628d47d1323deb3f58",
+      "collisionHash": "sha256:4b0b3bc29779d59b891208ad5ffc92dd23df8b408cfcaac98817dc160bd615b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/0/1/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e62414ebfbb3540f71be70dc94890da94c397a7b6de28b01127a30897b00d436",
+      "collisionHash": "sha256:3882340b771b6f0b8a1883296ffea0516abd57ad5ca6dd956f926bca26332dfe",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/1/1/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cdae65c9a7d9fb7b28fe9c840ac834aa7bbefc226f0b871b490614c5c91ca143",
+      "collisionHash": "sha256:44af36fc913f489f1cbaebb83ae1423a681b815e039f344471c68a3d584de6b4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/2/1/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:deacf4bec6e6a309f330c01b38a75411b736e132b000aeba3465b106087096e0",
+      "collisionHash": "sha256:90e0127890765b5bb5180ab630b753e532e3ea43f7779cf15fcfc095bada4d24",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/0/2/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:128b38cc4345d21a62c55d2db2fd31356a9eb205713c44e4dcbe4c092c6eb9f5",
+      "collisionHash": "sha256:5ed13d830f06df89e37e721aed0537801267248f8888bd8ba2703906d85cda9c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/1/2/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8a3364e33ab1435de2fe3961570285b3a3d1d9221e3c2ea5ccd05d002019326d",
+      "collisionHash": "sha256:8e9817e5879c6e91918de44f971c6c3d9d88c784c612d8a2d21445d23288153e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/2/2/0",
+      "zoneRecordId": "0x35cf649f4663f0ece9f71fc0a9c37e8875d3837d1295726546db1c94bc268157",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:08b8fcdc0908ef9bd3ab8de4dced43b31e08efd231f9b7f99b8008a51662969d",
+      "collisionHash": "sha256:a08d145459629f899d480f2c60edcabc407f62e665304af5f405da4b648c939e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/0/0/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:733071e47cff6d474494638ca42fcc2fb0fe0bc7e59ca1fa048d9a8cdaa71d80",
+      "collisionHash": "sha256:57832343b8c83aae5ccc4ef26677e89b7d5bc2a99dd4310ce41d16fe837b9782",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/1/0/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ab34bb887d6f6f96efeef96ee7c91b38c4cb22fc84aed061ab57da5bbd4be039",
+      "collisionHash": "sha256:b945a604a5c90e1a28d317932924c54b0fca6bc72b911bd8a82be6970e298ede",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/2/0/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21e4aeb96ea73b345881aeee1c781667885257fe495cb5693bfdf994f2439b32",
+      "collisionHash": "sha256:08d75328c33b9e0a135aa411f8d917fa3d0ad00b88d8ab41f5af121e5bbe405f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/3/0/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1e09d040c624a7b2b3220fbcdc47e1e6da03b76504d875ac036c26e28a5dda95",
+      "collisionHash": "sha256:d29515b36acee0ef413c89d9dbedba55acc3a0144d1ceb146b797e8db6391a57",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/4/0/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8f838032bfc155410f46570d0760906bcdbdba0e71be54eafcb0dd024d2c1045",
+      "collisionHash": "sha256:b5266549a3be67f22ad7c81055725cffe6ee6fa459301fc1929ca32e9265556c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/0/1/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d4946b5c6537636643d9e036cf783f5e0d843fd031d7748c0504e53991811617",
+      "collisionHash": "sha256:146793c65ef2a37bf6d852b923c1dfba036c53e5101e240a3eeef561a165a09d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/1/1/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b0785d0d6a2962e6d3c58a720eb8ca6cff93116fb7c5c8810592a43b5f1887d4",
+      "collisionHash": "sha256:9d6ae84cb12468c3f4aa6627173b96ee9c569dabdb8b83a22e5729c55bfd3b80",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/2/1/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6f963bf6f369ddac8acc97767c8ae2031af41cf3cedee53e4621e29774b030d6",
+      "collisionHash": "sha256:2466a47b0e1c6dcc2dc889505ccc97dc4f22acdd49cb6c445bf52881ff17416f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/3/1/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6d615910094902a1c4f8864bec48be94932a3932ad4170cb00c723b53bf8c812",
+      "collisionHash": "sha256:a354b8c6b00c2ac557995d7fe9bb5b3f11371ef603d0931054f6b44fbcf5f086",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/4/1/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d9e913653192525f7d422dccfa0cd8fbfcc3e169025fa2ed32c726b8ac9142b6",
+      "collisionHash": "sha256:6a17240922098c0ad7b78741d772e3174f408fd2596759280a861dc4450c1d5f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/0/2/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b4eee24506530bc74cc31c735622ecf9bc3eb522bd5d8d62e6b0cebb53ee8846",
+      "collisionHash": "sha256:463e15cce62b3fd0fdc3f705603073eff37db6ea77f849d9ebeaac34da50540f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/1/2/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:10e4473613cea33c981dfd59f9a59a8e9102aa8ee267d655942647d59afdf987",
+      "collisionHash": "sha256:485eb1d5f852511c387422c7b6fd12a6142ca9b7cca90e34de4611bd275fa6f2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/2/2/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3b8337a9040df7ef430dcef729b32178c1b2bec61ac08bfa1a0262d34b49002a",
+      "collisionHash": "sha256:7b473ffcd2a90b77f669d2a98055526b277ddcd2d71af9ee8e30a8f1a3d60a59",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/3/2/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:986c9970e509ee529c4cdac8c9bb789dfc7c793b904e1583801e705749e93d01",
+      "collisionHash": "sha256:297d9961093242b12dda63e789db9c336d4eba25d888c9a182ba561ec2c5460c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/4/2/0",
+      "zoneRecordId": "0x9275c866336e372c44e730d7ac59af9f1b92a6b26ca58651243a4057b24dc077",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:38be324c365f12c13a6afcf269d825cb50826c970d44fa9a5d04abb27682542f",
+      "collisionHash": "sha256:a6430ec75390d82a2d7a802804e3bb65846169beaef8256dd1e58df647377cda",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/0/0/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:41fdbed53259a1c7cc0fafabc23875ce8aadfb10d456f1d000645393a105dfa9",
+      "collisionHash": "sha256:511941543b9d56ff7d0f2f522afed037a8d351b0c057db1b805b921e950eb2a5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/1/0/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:358297dcbeb944a3d38787576b5ae77a9fd099e200d10e30836a25cb69b776b9",
+      "collisionHash": "sha256:2205258401739db2d5cbdbb664ae5c1d857c538ed2001939fa0998481d381279",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/2/0/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:676c0e3c22e36e5fe90821d318c8c95694bcdfc7edbd37baaee0766aeef21083",
+      "collisionHash": "sha256:a81e4599a61cbf133da810b284a0f0ff56780a35b7d8dba55e28e2ae2f6eb6f0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/0/1/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9c00665e0c3634e3e456e601483b07133fe7bcffe6a9ba9acca311d1c202f793",
+      "collisionHash": "sha256:91b99cb8ce7cf26cb6eb683bbd89a96c973137d06bc3ae5a4faa8444ee730b47",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/1/1/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:db178586990e03539225213b1e42c9a82fda2fcd891516feb63f5ac58591f82b",
+      "collisionHash": "sha256:8b0d2e1b644bafc721ce0a7f0b94f6d74c66a1bc67b1fb3edb276e36fa004a7a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/2/1/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9be12c6d7408dec5c2dac617aba61efc4c8dbe164ff51e3a32a58161feb62810",
+      "collisionHash": "sha256:013bf7c513c4b8d5b28e519ddb0bc947d8e7855fb7d71fba9208b99e98deecd4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/0/2/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bdf2dde36cf5c8543ae47ff4a14f788d024bd8a1c924eac0519b48e28db54a95",
+      "collisionHash": "sha256:84e9aa710893aad78ac8bb1ab59c6eb0ac6249941d1bed76a30c415a89c9455c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/1/2/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:995d0e71eb6a506d27deed26c40e2a4b7653c95bf4a23c35a76afb3cae95c495",
+      "collisionHash": "sha256:b153bb6d392519e4559e977fa09284ebea4ae2801e1ef7e3f212d37d61c07d04",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/2/2/0",
+      "zoneRecordId": "0x1e2eb9fdba8292d8f1ed57a77132ff0c5f907487b9d33f3262ec5b6db7a7ea34",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:186f01fec1c9f3ba29d02ae312e382ff28452fb39547e0ec3568a2574b014cb0",
+      "collisionHash": "sha256:60c1d113e391b7d8407452f0317d6d08bc91b56a2dc2646bece5d7e20083a459",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/0/0/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f8701c0548cc7beb4cd5a143e223080426a23a2f7667c4a1a59e98748b078a96",
+      "collisionHash": "sha256:6fe4130316c654c314ec2b445aab3be48565f6de430de2c8e61afb797dd10264",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/1/0/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b8caa0500869cb05ecbe2b51f660a1b6bdc30c1c81637f51e4f0f09f79920b5c",
+      "collisionHash": "sha256:39c2146a5cd5fcc2c581546bcd35a890929c920c537b3eab9c854d62df58c7d4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/0/1/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e292f0ede7fc0828e9679fe61c5e317694e526c5121cb7ff2d86895fc4f8a19a",
+      "collisionHash": "sha256:2c44cd89ad6e75377a67815efc2a4820a9346c931ca5835ae3a0b6cf8c0096d7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/1/1/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0c620191ac30212911e90bb5c5ac166b1f1d89230e0c190630a5cea7406f5baa",
+      "collisionHash": "sha256:52f3406e8068f0e00b9e2b80de750c52799f912d83a6e28c24b319d3700f0195",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/0/2/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21293e719a57ba4078bc8a7aa8794d1c6bad76938629961ac2cd53add2af5a4b",
+      "collisionHash": "sha256:fd9fa205391adebf37c0a6dc40161bab7a9d42bb2a1a107ccf51a7e839106f56",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/1/2/0",
+      "zoneRecordId": "0x5367f17d2f837abf8b1d3197180b5536624af94c9bb8d5ee276ebf4126ab6288",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ca2c9f8b79725d67615b886799183819960e41a4697d6c3a8c4325103d5812f9",
+      "collisionHash": "sha256:9f2537d1f4ab2c52d6d5813c4dcdcffaa3d032e9964e5940cba22e9c6230977b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:09f9af30bbca6fe11ffb51a586598a304e0e7524f22abffa8a90e2582a8cf303",
+      "collisionHash": "sha256:5aa79b7ac9139c7e0e83f6909b8c1db1f0b6fa8e20960cf08dd72c8a1d640a54",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/1/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33c65f836240f8405df65dd1044994682aff591c7c5e58325d83d168b3d9aea8",
+      "collisionHash": "sha256:3f230102dfed584e019bd0a44b492c1f3d9e1fb57b2b8cef54e1870b0503ffc0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/2/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9a2fc21e88f13963395dadeac95f859ba040e99573f2a3cf0aee15c4fffa582b",
+      "collisionHash": "sha256:5854c7ef5b236dab40c06b463afc7c1ba6265198434409d31bb3023e5fafcc76",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/3/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:28761fcf9a4590f14a1e1b195b0f21ed8d8dfd53202d68e9b92d19ac9a02d3ba",
+      "collisionHash": "sha256:2e5bee63bc4dd879805ce02c408c618b1016eedc18f33854d92ef57425b9f7cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/4/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0e4c098bf2b244035c25678639e6b53747efb892d9ae9aa8ae802b9ac975b3f6",
+      "collisionHash": "sha256:16c5d336964f24de8ea6b773184c9230e65dedac5e7b1ce7c847bed48da219ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/5/0/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f8c0cb4da06077dd5f117d1598a73c76d17f4859ff5ab5989adf91cd0e6be48d",
+      "collisionHash": "sha256:33f591304440a210168c728c43990eb3962a55a58caf8f1f7faa82f54fcb5a43",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e94aa3a3ef78c8026678dc3b6c529d1fb8be63d26b312f5c100a2a44f08cc42c",
+      "collisionHash": "sha256:0a918d461f92a6007a62a78bc3f89151592df75323fe9c2146050b8e60c40c47",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/1/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6b13446521bfcbea47358dcb25f31d7b772d2c020f1e8b92be397b47cd9f07d1",
+      "collisionHash": "sha256:fe7c1720ce009c13c9ad8702852976f2372edbd878eb341039898a8a58907926",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/2/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:77b8d7944c07c75e20f4c459e0b795f9144abef7e8d18565e76a7b982db3c4b7",
+      "collisionHash": "sha256:67fee9855a1b09f54983a3e73db4206877e05e24389cb9868c1ee6ae105ab2be",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/3/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2a2500834292198e9fb19df86b21945528fa8ea80e959af0c3735c418520ccf2",
+      "collisionHash": "sha256:2869a537b9b10d801832d0e00284ca956e7bf0a9d9cec764bb7f102fa7514005",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/4/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:76703b3201e3baa558882888756b2873ec914010303f6724bec39f9109c187c6",
+      "collisionHash": "sha256:f2ecd37a178afe2dc287c3d5ce85df282f062863adde41fd1ce72b734ad7ffea",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/5/1/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:574c3ab4bfe79ea473b6765c95cad87b58cd1ccfa7806aa79397bbb99e12a228",
+      "collisionHash": "sha256:e7f40a9dd8d99b2d89b9897c576e6f225a45c44f0c65b2dbf502265002fd8a63",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f6cdf67234c5f0a52b81c94b5d794036fca3a0c9660202235837ceb4095711a1",
+      "collisionHash": "sha256:3b94477fc78287d6220b1613cb2d47e9616cceff51540f81fa9d287356ac93ee",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/1/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bd02d5edcd623a8d6eb8bc6f6823acc4ef4e391035f2c3da6d60cd177dd3d089",
+      "collisionHash": "sha256:1e3c71dc539622de1d6b95d515360c008ae5dfafe450bc3c89e5757f372ac46c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/2/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c94bdb2a716ef3d380e3f5e6c862b66303689c523ff160fb87542d22edf0521e",
+      "collisionHash": "sha256:7ad640a246b4811e413d6ef6c38c2d90bbcc05d0a2e396e6dbfd601e2c2e7c28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/3/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4e3055a36bc9b85b3776d80fc5b5bc32dde3c0ffcb327ee2fa98b8b012cae5d6",
+      "collisionHash": "sha256:fc0e56601338fd71268386915e8c3a624682c19a1ba623ce8d09732a889065ea",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/4/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4f12590b5cf73fa50f6e48d32203c3a6a2cefb19a90c0aba5d679a789cf67f94",
+      "collisionHash": "sha256:0fc8f9de2befbc568555161fc02de1027bb19cbf4ca310d31680051a3098bd85",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/5/2/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:81472a4a7f2643af7adfc8bf08e575e67da67dc72ac741217f739f12dccd4c07",
+      "collisionHash": "sha256:428f738025cb35c1ca42ec903c177bc44732dde92e7c04844f23ce642e33e0ec",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dc2d99579e1e81fbb6d2f9e2cc6c1280bee5668e33cb1392dd7e31a0f31da7fc",
+      "collisionHash": "sha256:442adb945d008d91241437ae48efb1e04b1886eecc854b033fbe34fd262b6404",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/1/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f430f973c7f80b1fc73772b826c164fb37f638bc1503fd6612e131ef5e347094",
+      "collisionHash": "sha256:1fe44d8300f8652b12030f5e1673ac5ff10d6372f3981c8d755c1ce4e30bb321",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/2/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:15377319b681bfb795570de3427d41a24f6e20a4924b790002eba8f0f7967f3e",
+      "collisionHash": "sha256:85de639720ea7bf1cb91f4f9c91803e9e4f8b974dac2af32d138ff46eb64c409",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/3/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:95243078764ef284e979abd148692f1240e98ff7b6a2e032b62776d91b1adf97",
+      "collisionHash": "sha256:79368d4b957951b9c69a8b11db34ac7ef5c2001eb33b02c8dfbec36fb1b8ece1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/4/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bb1a8d0dea45d4c08504fdde0b4a8948c52688d19d1935c1dc2039343862e7e6",
+      "collisionHash": "sha256:d8f34f19e357b44841c464bb0f9ec15ef3307d159bc3fcb8f9cb09f531672246",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/5/3/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a8cf7585c9bc8f6ee616633ac3c8d240630b3edee6bbb10a3faef80104436535",
+      "collisionHash": "sha256:e6a33f9c750f36cb5f8543c89a89896a8f88bf60f69e5b9279257257696003e3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c0cd36b2e74f0c16a93161642f9361899d2c874736fb591dc1d714dfd414088b",
+      "collisionHash": "sha256:e2da718fce9e513dbd25e714f8c083dc7ecb74d2ec9938bd8d814c7c87290984",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/1/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d1f1e308407e1d6cefbd286a39ba420bb3cc2a4323c88b380e66775dda47dcc1",
+      "collisionHash": "sha256:8260a3ccfae6cdd6dfe7965061175cacebb13c2ad5f7e5f98af228fd46ae766e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/2/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a88df4a1d3e1316018a8dd0e23c2771a81b35a856eda9d6d0262fd54900fa00a",
+      "collisionHash": "sha256:e8e97b2fe0dc0e3e3935234571499139dbc6ef4f1acd959e244bc14a68299571",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/3/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3d9d92e5d7dd860fa7f5061c477ce3cf7507288f3db0132bad5b146776fa3ed",
+      "collisionHash": "sha256:4a4dd3a07b0447e73809cb1b52b130f1776376a543ea9997700fe9e5a88e4ed3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/4/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21b952fb341cdeb8a0e40856902bd5a6fb5f2ddaedb943937c84b6d222d12439",
+      "collisionHash": "sha256:ea3834fea7a7a23e91dd8df52eb955f4cc10cfe0776be66074b26701925571f7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/5/4/0",
+      "zoneRecordId": "0xb47b11779be5b38bfecc1caeb8839972d0d07fbf9006987f47f9657bf9a8ccca",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:288f6a9bf8406cc8aa627cbccbe9df3beb242f1599807c2e7a2f9a97037ba98d",
+      "collisionHash": "sha256:ebce1bc08f6347606a81d66d6b60a6dbf3d76b8d4c373b77d751557caf0f94c6",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:machine_forge_synthetic_network_foundry_zero:region",
+      "titleKind": "region_title",
+      "titleId": "0xf0e354ad27f6cbb8df748c7bb78f1f38ea326ce23ee618700d2f3471e54f6c52",
+      "targetLocationId": "0xba1fcbb1654804c1026e384decf0b6601e29d15586604c563083e66fca02cb7e",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 75,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

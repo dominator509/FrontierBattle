@@ -1,0 +1,312 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_arcturus_calitha_light_station_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_arcturus_calitha_light_station_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_arcturus_calitha_light_station_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__arrival_ward",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__arrival_ward",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/0/0/0",
+      "terrainTags": [
+        "ward_floor",
+        "light_channel",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "light_architecture",
+        "clinical_calm"
+      ],
+      "poiTypes": [
+        "arrival_ward",
+        "mentor_physic",
+        "station_charter"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "arrival_ward_gate"
+        ],
+        "safeReturnAnchors": [
+          "arrival_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "calitha_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "calitha_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:cbc7927d1c85ad2de3e21cb96f7c56837c11e4e1e7c2e0ac147a77db4c0adddf"
+    },
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__supply_ring",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__supply_ring",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/0/0/0",
+      "terrainTags": [
+        "ward_floor",
+        "storage_bay",
+        "light_channel"
+      ],
+      "biomeTags": [
+        "light_architecture",
+        "logistics"
+      ],
+      "poiTypes": [
+        "apothecary",
+        "outfitter",
+        "transfer_beacon"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "supply_ring_gate"
+        ],
+        "safeReturnAnchors": [
+          "supply_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "transfer_beacon_leaves_station"
+      ],
+      "encounterAnchors": [
+        "calitha_supply_dispute_anchor"
+      ],
+      "mapEvents": [
+        "calitha_transfer_departure"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:3ed137af6ff44c9d72eca78109e99103686ec99937ccac98725c49dc5a976f94"
+    },
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__therapy_wards",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__therapy_wards",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/0/0/0",
+      "terrainTags": [
+        "ward_floor",
+        "light_channel",
+        "rest_cell"
+      ],
+      "biomeTags": [
+        "light_architecture",
+        "recuperation"
+      ],
+      "poiTypes": [
+        "therapy_cell",
+        "light_bath",
+        "records_ward"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "therapy_ward_gate"
+        ],
+        "safeReturnAnchors": [
+          "therapy_return"
+        ],
+        "restrictedZones": [
+          "isolation_ward"
+        ]
+      },
+      "travelWarnings": [
+        "light_therapy_alters_perception"
+      ],
+      "encounterAnchors": [
+        "calitha_ward_anomaly_anchor"
+      ],
+      "mapEvents": [
+        "calitha_ward_anomaly"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:fc12a255697ad1ef9ece4d316e04109c409b085284f885eadefd5edbd0d70577"
+    },
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__concourse",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__concourse",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/0/0/0",
+      "terrainTags": [
+        "ward_floor",
+        "colonnade",
+        "plaza"
+      ],
+      "biomeTags": [
+        "light_architecture",
+        "civic"
+      ],
+      "poiTypes": [
+        "healers_guild",
+        "consultation_hall",
+        "memorial_wall"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "concourse_gate"
+        ],
+        "safeReturnAnchors": [
+          "concourse_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "guild_politics_complicate_care"
+      ],
+      "encounterAnchors": [
+        "calitha_concourse_anchor"
+      ],
+      "mapEvents": [
+        "calitha_ethics_review"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:33d5e2bcd7c1ea0da552bac3035e45cf74cf565cf1c3f2c1026e49970215cc99"
+    },
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__light_core",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__light_core",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__light_core/0/0/0",
+      "terrainTags": [
+        "core_floor",
+        "light_channel",
+        "gantry"
+      ],
+      "biomeTags": [
+        "light_architecture",
+        "core_interface"
+      ],
+      "poiTypes": [
+        "light_core_anchor",
+        "core_gantry",
+        "containment_lens"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "core_approach"
+        ],
+        "safeReturnAnchors": [
+          "core_return"
+        ],
+        "restrictedZones": [
+          "core_interface_ring"
+        ]
+      },
+      "travelWarnings": [
+        "core_exposure_harmful",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "calitha_core_custodian_anchor",
+        "calitha_climax_anchor"
+      ],
+      "mapEvents": [
+        "calitha_core_attunement_attempt"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:80d8222b953437d7a66bfa5432088061f680ad69f306fa0f2a32d1c28b608554"
+    },
+    {
+      "caseId": "arcturus_calitha_light_station:arcturus_calitha_light_station__dark_rim",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "arcturus_calitha_light_station",
+      "zoneId": "arcturus_calitha_light_station__dark_rim",
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/0/0",
+      "terrainTags": [
+        "hull_plate",
+        "rubble",
+        "gantry"
+      ],
+      "biomeTags": [
+        "station_exterior",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "salvage_camp",
+        "breach_site",
+        "boundary_beacon"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "dark_rim_airlock"
+        ],
+        "safeReturnAnchors": [
+          "dark_rim_return"
+        ],
+        "restrictedZones": [
+          "salvage_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_station_territory"
+      ],
+      "encounterAnchors": [
+        "calitha_rim_raider_anchor",
+        "calitha_exterior_patrol_anchor",
+        "calitha_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "calitha_rim_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:bde41042d9233a024ca1ae4445ad167d1a9b76bc7af0a92c5b97d9a4d7db3a4e"
+    }
+  ]
+}

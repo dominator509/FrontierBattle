@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_cedar_marauders",
+  "display_name": "Cedar Marauders",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__cedar_spine",
+  "encounter_id": "ekur_cedar_marauder_encounter",
+  "combat_board_ref": "board_ekur_cedar_spine_wilderness",
+  "encounter_anchor_id": "ekur_cedar_marauder_anchor",
+  "faction_id": null,
+  "respawn_class": "common",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "chunk_coordinate",
+    "elimination": "always",
+    "notes": "Wilderness filler placed procedurally by the Phase 12 generator; chunk-coordinate seeding keeps placement reproducible."
+  },
+  "loot_table_id": "ekur_cedar_marauder_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": true,
+  "terrain_affinity": ["cedar_grove", "rubble"],
+  "lore_note": "Raiders working the caravan road beyond the capital boundary."
+}

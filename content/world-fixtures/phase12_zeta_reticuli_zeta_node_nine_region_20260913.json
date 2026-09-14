@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_zeta_reticuli_zeta_node_nine_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "zeta_reticuli",
+  "worldRecordId": "0x8b7e05baed4de60dc6074a80a7f1b06a9fc77c42e2bfa760845c9ffa87c181b4",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "zeta_reticuli_zeta_node_nine",
+      "recordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "parentWorldRecordId": "0x8b7e05baed4de60dc6074a80a7f1b06a9fc77c42e2bfa760845c9ffa87c181b4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:400122a71b7ed886ac1299b838edf32548c7d4bcd1d70c89d98c87d08199679d",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine",
+      "status": "APPROVED",
+      "approvalProposalId": "0x28974d4b7789c70d380eaa14df5e9892e9f6e1cc96a70d3d39c2ae6d775fbd8e"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__intake_ring",
+      "recordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:472be24e0d29b902d438575223fd07213d497ec42f8dc01f61cd7b7d37aa995a",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__logistics_ring",
+      "recordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:e454bf90371950bac09229aebdbd85f612ff0170afee88540ee1bc8c325e1c41",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__observation_ring",
+      "recordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:144ba9f404ca4b80f4141f47da75026da9b227f0f8c9bc090611c902056a11aa",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__staff_ring",
+      "recordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:8eee23ed4c5d50bd9c09ecebee301f441ace59fb1da5ab37ef16a53b30d00652",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__core_lab",
+      "recordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:1750f1bc5c7ccf3133ce7deb42579e5ccd9d427e5ab99aab61edc79ae880dcfe",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "zeta_reticuli_zeta_node_nine__outer_perimeter",
+      "recordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "parentRegionRecordId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:a0418a8ce73e016206d4624ce930ac25d375ea253f4046cc021f3ab46babe939",
+      "assetManifestRef": "cid://frontier/zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/0/0/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:675e75080a08e8177730f789ba1845f2cb4c7906b3737628b3cac49e29b20902",
+      "collisionHash": "sha256:3c6e337a2182204bc1e6a42124af030d58cdf0d8d4d3d58c89e130b31c911c7e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/1/0/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:54b78340d63800cdfe25ba0f0f4e82ea425e9524a86badc21cfb8da96bb0f14b",
+      "collisionHash": "sha256:00acfa808f16256cf3c72cb1c67e72872e9b126a99599ebe0cdc673ebbec068e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/2/0/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:23617e61a1f77905c7e2c187f15c4fc958794bd357e1e05d6457cd7c69545611",
+      "collisionHash": "sha256:100373bfa324faad9d189e0d43399512723e1c2c3b34a2d7ba058745222392de",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/0/1/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:615b62d3780ffd17b08e7cc4d937628ce5a74b449e112be8713e5a390d36d907",
+      "collisionHash": "sha256:75b2be21383d9d85cba9d8628c1d34dce93e4fd26ceeca0fd3e6460101669c8a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/1/1/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a8056a870240b7dfb89024652c49bb446540bdbccf4a67487c9153e3cbc16629",
+      "collisionHash": "sha256:19d9e5962b6c9b4580741e83f058aa9acef0d5d1c06969c5edd84517b2d954fd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/2/1/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a05cefcb02bf36a26391b6c6551a22ec8946b9ca129218fa0d6f042d1c0d6f58",
+      "collisionHash": "sha256:41ea97d1dcedd28c26108e707ce54831ca7c73465f036b2195c3e6be1e216980",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/0/2/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ddb5b514c295f0deffab61228af17089a4a5c11951491ef59b53617b1c5ed834",
+      "collisionHash": "sha256:45dabed428c91a288d73b2a87ac3bb0faac6bbf238d213dfd576750e27237669",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/1/2/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33ec3890ebcaa26bb60cf273658d223cf1b205b06fac77957c7850706cdf3544",
+      "collisionHash": "sha256:de501cc89c0f1a978e6bf73c8c19183a478621b50c5f7753c66eccd30e8edf3f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__intake_ring/2/2/0",
+      "zoneRecordId": "0x1e6ce67f0c85a99ba40de9696332cba2d6fcb6f3ec2b4309d235cb5c18afc8a8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:55b6fe72ca2a3df51b6e256b12cea6311719dc03dd3fa57780574582a4478c32",
+      "collisionHash": "sha256:e19dea462a599c25f5160f2e341a5f4d4802d669a057f0082fe0ca282e040ed2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/0/0/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0b577bedda61a13172c3d3da65d30fa201042d493f95ee15c163f47b4bed5306",
+      "collisionHash": "sha256:a301663991ccdbd342788cade3ef80f1fe6664dc0050400dc8faf41a214cd57d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/1/0/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6b8781e9aa68f648be3a679bd2b9b79b2a85a23ffcbeaf90672bf4d2fd8cfb34",
+      "collisionHash": "sha256:bf178e0b50740ae55086bb04bebc93ad3bc7353210290e0a1f5538261c1a8e4b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/2/0/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70186bf44615a4c9e79bf5c9891329bd0853fec2e5ce69903a8befc3355906e4",
+      "collisionHash": "sha256:fca32e7b59b922e127118866a22a0af4f94f3721ddf2dde16d97ff451a7ddb1d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/0/1/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4ea5ff05e134967f257dfa48d3d53ec2aae34d75441db30ff87f5268457712e9",
+      "collisionHash": "sha256:40a8fdf3482a35d5b6e0d8f2b20d69e07b750b12d05362c1c3ccb3552b1cce2b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/1/1/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a8aa61bab55a1fc967c852cccc4c4cafe4b05d57f2b7e7956dc98a9de977ec50",
+      "collisionHash": "sha256:3b04438a5c576b75cd858ca4bc3f437363ec8134d46b5c8d31e8c6d6004064c4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__logistics_ring/2/1/0",
+      "zoneRecordId": "0xe85673207c0ab496ef3004ebfc0fce887999ad47dad51a65609c517bae2cbfd3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7c4fde742e952e47213bb59ad2b257c6cab2e4a3c07658e0dbb8fbb1f218b198",
+      "collisionHash": "sha256:624ab576e7010fa585b2407fa37fecea0fe40e7f1c49e928db304b4075b9ebf5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/0/0/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f4fa3d8492d36caaaedc746c977df20afaac078952dc1fbdc1233a5901b35693",
+      "collisionHash": "sha256:361484287a9d62f0348f9d34ce80886d6e034a684a7f81644271465d281daa1f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/1/0/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:efe586e8a972bc6f5d84673e7e8bc323ce18aaba869c474fb7cc59e7a8cb6fa5",
+      "collisionHash": "sha256:90ac440e0ec11399aeee9c0b41f659a42f1273a80df92f5f8c6139a68b2394a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/2/0/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b9b869d5f1d15ab1a38befa011174c9659ffe7bbf1dab6d209779fd351fa798b",
+      "collisionHash": "sha256:9d5ff98860e69a76159d8e011f66df37d7c1c64aa262728c81d26fd8b70b1911",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/3/0/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2794e2e2acf3452bd75191feb8b2bad98a57b4c0791b812918e6b36779750789",
+      "collisionHash": "sha256:dd3555ca00ffcbbd790f5317c235797b48ff1a9c0acc04a5ed92f4c1d9778bc3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/0/1/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e043c2e62cfd3885246a9db4fd3e3899c32e424ba04dbed4fb57b0a061e7f41a",
+      "collisionHash": "sha256:743347da9b56c3b1776e33058dbeeeb339ff6e65c18f403222bdd324538a7660",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/1/1/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f82c6ced46822d9324b1bb2e4639a902b52c2d10254c94a51c83914fb385c5d3",
+      "collisionHash": "sha256:25d5d54695b5af3b3ab1874232b3c871730a131bd6041c745eea489f40b0e5fb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/2/1/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:74d6e791ab72dafcd9f0ba71998f3352605ba3942af8c91fa9303f3ce13fd5fe",
+      "collisionHash": "sha256:4dc370916987c4ce0dabc1b5cd2c9ed540b90fd3dc0b4cb4c8cf2d72de896a0d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/3/1/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:95068e558d01a37c0f1b23ece763017f2f9abd80a5073b743866dc3b85f6c038",
+      "collisionHash": "sha256:5786c4a61703f42a88c8a9bda77d7a3e38c396616ebefd43a9f696eaed1c08c6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/0/2/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:000594b34c9afdf627361ef2b76ed36c6931afd1c99ad30204d9bcb916993e5b",
+      "collisionHash": "sha256:dcc783ac4ea3319900e3b01fa7134c53b0ce717555739d36d934dfd3154f91fe",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/1/2/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7c3c5e80b71d5485032e7a81744129364e498e443f7b0b3c01fcc718411cfb10",
+      "collisionHash": "sha256:41e6c69a1da7ff62b60dde38a70ac50e8c719bd0f0059492be20a6ccbb25c698",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/2/2/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:307e7a02633ec144b8003598ba3b3926ddd50f9bb9bcc96d17929d030116dd41",
+      "collisionHash": "sha256:8cd323d46e6dca27005861f36f27d917d8eb4989870561bf5658568ddeb807ba",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__observation_ring/3/2/0",
+      "zoneRecordId": "0xe25940361d88f28cb1c30e2ea2e98e1add321db6bf118849af3691289d3ca4d8",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bea909c9e84757f4e8533408c0c9229700ab7d0fc3d09ba667935eb82d7195a9",
+      "collisionHash": "sha256:26779939335b5800a6d5d7c6d9daa25be23713e47bcb5462bfe50ec922b5c371",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/0/0/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fd891110d53b9209d1782827c5fe6852c10ab155341fdfd87ede997a9afac72c",
+      "collisionHash": "sha256:2d74c876421fe7c49097f870659bb92c12f3d8fb378b3af8d2b9b8c5ff7cb4f9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/1/0/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:40bde5da8701ca22fea65bb1e55b67592e9d69bc9de46c64766acc9fa22311e7",
+      "collisionHash": "sha256:0715ff42925d890b6b9f55973eba78b6f08d10dc824af5e78a19e2e7f84d2c88",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/2/0/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5f12eb653dab802ebc29915cd1571b7417bb799ae23218c049bfb55161c53958",
+      "collisionHash": "sha256:25b45f9637350ded222fc85aa2c4fd1f1471dab82f3e48dc65e55e747b92dc28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/0/1/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a8b57c5bc6364aa7a1b421b0db85ca851eb9ee923fb4b68ab8af53215ccf522a",
+      "collisionHash": "sha256:1b36137eb254971322dc795d4671670c45dd233cd755c43fd7493c4099bfc8d0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/1/1/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f74ef7e085a0732c57997db1f881cb5b79510b8386d46fbefa188b48183dfae8",
+      "collisionHash": "sha256:03e627e800ba050745de615d25bd7fa233a35b46d6304f0b06bb3c889114a299",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/2/1/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5c9a6b6be55b4dcd84a4511a5b5ca7ca4aa865b160629722d6b24bf581acbfb1",
+      "collisionHash": "sha256:39dcce1afcb1f40eb43b5851b4c715542d56513e34e874d42698b05291b3748f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/0/2/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0a5d075db193a6701fdb61b5923436027bf24eb52b3bddfc90b73701f83ec4a5",
+      "collisionHash": "sha256:9f6eb014070c17e26e591a960df43255ac687d8d6c35fa487f12998eb9d550f5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/1/2/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5aa680ed68aa6a7f38e167ed5d60523982d27e5aabf2f19d758919e78125d94c",
+      "collisionHash": "sha256:a8f45a874acf6b4a52516c686be3181461709c42911d763fc32d9b1923a47fa6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__staff_ring/2/2/0",
+      "zoneRecordId": "0x6f2b5d18455cd6cce1818955a6e8583e683dcc366bee83e5cd2d999717a3d9f1",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b215c6627ffeb87b0dd30d0c3263155b80df2c39ce1ce295e8f091b901bce42d",
+      "collisionHash": "sha256:3166d9ee1c19e7fda8d9245fb7bdb4625683c33eeef8c502f9d2f804dde45eef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/0/0/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:65d175868cb9cee36cdbf24ae0b018dc21b33ea2d9581a2f23301b2b06907ae3",
+      "collisionHash": "sha256:6435d73ada8c2b4b8654727c0ccd143cde4920387fcedc8b8c7ac9b9036f0748",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/1/0/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:61ec528d3a2f2f7118b52772077ba247e0ae6f85cfa16cda925d73d64964de16",
+      "collisionHash": "sha256:6b41d780f4eb2807d67b5adc3da62eb48639e11ef6aedb2d024ea7473c2a8a9f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/0/1/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:18cae03d1fed795356d34a9cc46415783cd9bdf651d7583a2a2eae6ff648f191",
+      "collisionHash": "sha256:ab1fd5cc34a4769be24af9b1b5752a8e0e12a935923967c7724251e3d27a237c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/1/1/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ea7ac8bd55174214ff64b421ae689aae223d94eca68d64f73a2df34e53a8256d",
+      "collisionHash": "sha256:115a9e3015225b75a94c6391713d0c3e8d5b421b0d435bddff2cfd359976678e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/0/2/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:14dfb2a86916687226756077ffbe55b9dc4921b6775105509021ddbbfe15316c",
+      "collisionHash": "sha256:d9e12b35e0c6675a241e5c873906a1820645a821b6540cb8f95cb374ce757f45",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__core_lab/1/2/0",
+      "zoneRecordId": "0xaaf80fce1e7423d6da6d418953bf7eb2d8de2f6c732f641975ad97c496c6ec32",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:033126204cda4dd8d60cb20b69ddf3eda422ff69ff1261812649c91ec2f4c7f0",
+      "collisionHash": "sha256:f8bcbc09853bd284ee4009f08def7b21ba6d96596650bffa08367cb0d538b816",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/0/0/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:81d3b3b0761b053eba8bc656d32951d0f341115a6f3c343466dc32b0c32412bb",
+      "collisionHash": "sha256:79d78b95e34eece05a0f5f12710355ad3837491b9165e98550cf320134126858",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/1/0/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:586c25051cee931724c41943382d73afb0915f83bba7582debecc3465c2a950d",
+      "collisionHash": "sha256:7cea149deec9a5f2e99c49032af451d984620a634bc5d0757b1f52ae26f93b97",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/2/0/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bff17be1c739d7813cb434c3bcc3759936ed2d678414dda8aaec20424c58c5c8",
+      "collisionHash": "sha256:2502140743f43541ab711a15ace04f375acccfe70e20fa5ea8312963db6b9926",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/3/0/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c3f730f252b46833e5b7a30bd9aaa274943cdb90ae5513cd6bf19cc06911f122",
+      "collisionHash": "sha256:04816e05cd1642653eb1e8ea78d23a6c6f0a8e2a39e030b96f32e2a45fedced1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/4/0/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fb39969e9a8c3e2d1f2f32f8c36f226fd11c139e24c73140f39017534d73694e",
+      "collisionHash": "sha256:72ee86b905a8327225e9625246d0ee6201742da7d003cba19035282896e54cd7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/0/1/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ac335ac32153ecd0eb48a9f8fdb2f1b0d0a6ae1f744680189e4da6132e1e811c",
+      "collisionHash": "sha256:a8d0886d28ee63bc2944d7c47d0dbef8b379c40117e924abf581baad3505bc51",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/1/1/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6f077e8e2f751d347be26a8cbdcf5148ae84619543b1e99ea60b635674ec9104",
+      "collisionHash": "sha256:d5c851365bd1cfa795f51d98b8f5896a71fff2fdbd1eeb893bf3d88f048bd4fe",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/2/1/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a4fd38c080db023a640db3acd6cea986e193593ed876ea9c7b3724e55f4d6f9f",
+      "collisionHash": "sha256:a634f0dfa9b81016b5d4ac10342960960948cbd1be2fbe985ebce3100dbf8a99",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/3/1/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:498f3dfc20fe7fca521a0fac6cf6b56923d2658e1b362e46c5fbceccc6204901",
+      "collisionHash": "sha256:a66c0509024259639f4ed708b35acccd33fd72d8382b1d16e0e65c34daaf9d9a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/4/1/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d50409d1bea4a260384be7cf3df4532f0df3ee6ca54f9bf5d2ac25e386ddfd07",
+      "collisionHash": "sha256:ebec515e39a56939db3cdf3e0a54c78dd89030adb2730197ac132349eae0e68a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/0/2/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:099a87952fbd5661df252a5f571a27f36367a18b38662b0bd2167f4c0d8823e2",
+      "collisionHash": "sha256:9dbf7b7f0478dbf0ba67963d16f2d78afa4035e5048818121540a16f14fb8807",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/1/2/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3833c561071bb00657cfe58a47832b809b302eb236bb8c61b830d7121a183156",
+      "collisionHash": "sha256:f27996badd057273de010a6f2821e6eef67a727cf8304d04a94abd275b11e79a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/2/2/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d5a26e3294f14b080ccdcace1e8a4f72440615052dc1a0d2203de71549f7366c",
+      "collisionHash": "sha256:fd5c5c1be1b27a979152d6ab2ccb31410d10844270de4ffd78d062e8fd2f852a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/3/2/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8311cd58791da7f7fca9745e92db6fd9264b05ec98a505894da71d1976e6b985",
+      "collisionHash": "sha256:e2566bd2fca63ee0a840a57c4d606bdf84ef4c06ac4943c6d90199a64908eed5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/4/2/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6a6e4a45497a9e99d0c3ed7a087e1720894e7def258d210d5d8cdf309a566243",
+      "collisionHash": "sha256:b5e918a20b3b2a113809c7ba9849eac9a128df546e9c78825ec9c857f11f15a6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/0/3/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5e315b19535057e0dca4f557968919688abf55dd404379c9bd07e9266f24f7cb",
+      "collisionHash": "sha256:4914f55aa90d587bdcf0ef1ea082bcabdf20a6a56cc42a75432378c3ad149153",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/1/3/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:63c1b56c4d239931587cfa288bfb4b5a69fbab5c6c064f21389a55a4ec92a963",
+      "collisionHash": "sha256:e13ceeb136a7f9e132c70ce045ffd5286743a3152cb837345f474552f86b1b7b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/2/3/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9cdfd908c9ce48ef9b25dcc4c4a34d3e9a876eaa710f88c2f7edbc1d3f02a475",
+      "collisionHash": "sha256:773fbb40e2c1fe0f4862d33ebe16f5cb16b7b1e6f9ad6cc1bd97ba061ac230b5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/3/3/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d6b07501d5d79c746026d09a42c08f608af564295d01e98c7c12fbc9cca8ee17",
+      "collisionHash": "sha256:7e43b501f8f7fac5d182f8863d0fdc68d4f1360c11b8cef4f8de0dcf17aae710",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/4/3/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e867d58ee5017e3aff7c281beecfffc4936717119b2513f72560837c313a419b",
+      "collisionHash": "sha256:6f7c995ff0c14d0a8cb920053005cb8ee77b5f5f8b3dc3781652150febf18ed7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/0/4/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:678987389cd35cd1efbe504e75877cb83f12fbe4e5ccc9f4aeef3735e04c1c24",
+      "collisionHash": "sha256:ec44e4d19a758e3b670920d2a15057ed1e8d09f23400c8bfb39d590cf8fec563",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/1/4/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:00c67f4f50465a99ba8f2edb487043d4b96ba5da25d1dc4d0356f36c65644a1c",
+      "collisionHash": "sha256:6dbdd3ec98c321a4c83234d813db59573eb8a51787d675415d9455828e911489",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/2/4/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ea339683a0e0fd13bd7a4443c54414013657527ee8a09e88abb2a684f1ae4834",
+      "collisionHash": "sha256:5ae4431e2a6ec22e911f40505404282c0b31f33df9f2c269dfe4686811ea3437",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/3/4/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3d6e978ecffb9f4aab78b328daa44918605a2564250ba14dd5ebb59272beadf3",
+      "collisionHash": "sha256:f6c4f007976214369bd4b71d891ecacb2f3471a8bff3b5ced505f0c0306163e8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "zeta_reticuli_zeta_node_nine/zeta_reticuli_zeta_node_nine__outer_perimeter/4/4/0",
+      "zoneRecordId": "0xdcd132f5d34e486304c099a1616abd0026bfb1d2efcdc6382e83d235c3e478e5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5723d4a3c9c6b8dc870a55c26861cd99f11da051e8c815cfd63ace9f98c2faed",
+      "collisionHash": "sha256:d665faddc5dc8c8bd400d56ac63e3acfd632eb26fd0a23e8f4cf88e82869c3e9",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:zeta_reticuli_zeta_node_nine:region",
+      "titleKind": "region_title",
+      "titleId": "0xc18ff0a4d9a114401987be81ba937c04f02a77cfbad316512019ac43c90ee748",
+      "targetLocationId": "0x5a668fd0682f5e5fa495a8be98083c9cade84485a249ced5f88ab68e0900bcc2",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 67,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

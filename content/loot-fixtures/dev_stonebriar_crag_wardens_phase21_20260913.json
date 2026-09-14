@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "stonebriar_crag_wardens",
+  "display_name": "Crag Wardens",
+  "region_id": "orbus_media_stonebriar_freehold",
+  "zone_id": "orbus_media_stonebriar_freehold__old_barrow",
+  "encounter_id": "stonebriar_crag_wardens_encounter",
+  "combat_board_ref": "board_orbus_media_stonebriar_freehold__old_barrow",
+  "encounter_anchor_id": "stonebriar_barrow_wight_anchor",
+  "faction_id": "stonebriar_freehold",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "stonebriar_crag_wardens_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": [
+    "barrow_mound",
+    "stone_circle",
+    "tunnel"
+  ],
+  "lore_note": "They keep the crag watch and the old wards that predate the freehold."
+}

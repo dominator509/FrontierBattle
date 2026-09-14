@@ -1,0 +1,312 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_antares_khepra_brood_citadel_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_antares_khepra_brood_citadel_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_antares_khepra_brood_citadel_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__entry_chamber",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__entry_chamber",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber/0/0/0",
+      "terrainTags": [
+        "chamber_floor",
+        "chitin_wall",
+        "membrane_door"
+      ],
+      "biomeTags": [
+        "living_hive",
+        "entry_level"
+      ],
+      "poiTypes": [
+        "arrival_membrane",
+        "mentor_cell",
+        "brood_law_pheromone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "entry_membrane"
+        ],
+        "safeReturnAnchors": [
+          "entry_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "khepra_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "khepra_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:de8852a3f2177f9d7b92ce91d3a7298ce075b3bbf463fefce57e588f408177e6"
+    },
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__nursery_cluster",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__nursery_cluster",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/0/0/0",
+      "terrainTags": [
+        "brood_chamber",
+        "chitin_wall",
+        "warm_vent"
+      ],
+      "biomeTags": [
+        "living_hive",
+        "brood_function"
+      ],
+      "poiTypes": [
+        "brood_creche",
+        "outfitter",
+        "exit_vent"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "nursery_gate"
+        ],
+        "safeReturnAnchors": [
+          "nursery_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "brood_chambers_are_guarded"
+      ],
+      "encounterAnchors": [
+        "khepra_nursery_dispute_anchor"
+      ],
+      "mapEvents": [
+        "khepra_vent_departure"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:8e5686cc7c69f8aa9e7a999d542227a6d7a847a92dde6d3efd6b3c857eb7d621"
+    },
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__digestive_deeps",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__digestive_deeps",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/0/0/0",
+      "terrainTags": [
+        "brood_chamber",
+        "acid_channel",
+        "membrane_door"
+      ],
+      "biomeTags": [
+        "living_hive",
+        "processing"
+      ],
+      "poiTypes": [
+        "acid_channel",
+        "processing_vat",
+        "waste_vent"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "digestive_deep_gate"
+        ],
+        "safeReturnAnchors": [
+          "digestive_return"
+        ],
+        "restrictedZones": [
+          "processing_core"
+        ]
+      },
+      "travelWarnings": [
+        "acid_channels_corrosive"
+      ],
+      "encounterAnchors": [
+        "khepra_acid_crawler_anchor"
+      ],
+      "mapEvents": [
+        "khepra_channel_surge"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:3566cfe2742ddab9223c8ba59614a7dc3dca537274899465f02360f967ba5248"
+    },
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__brood_market",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__brood_market",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/0/0/0",
+      "terrainTags": [
+        "chamber_floor",
+        "chitin_wall"
+      ],
+      "biomeTags": [
+        "living_hive",
+        "exchange"
+      ],
+      "poiTypes": [
+        "resin_market",
+        "guild_cell",
+        "pheromone_board"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "brood_market_gate"
+        ],
+        "safeReturnAnchors": [
+          "brood_market_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "pheromone_standing_shifts_fast"
+      ],
+      "encounterAnchors": [
+        "khepra_market_anchor"
+      ],
+      "mapEvents": [
+        "khepra_pheromone_shift"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:db10f779873af08a315c8f3889a226ab9586f701724a7bda101d5784c932cb78"
+    },
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__royal_comb",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__royal_comb",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/0/0/0",
+      "terrainTags": [
+        "royal_chamber",
+        "chitin_wall",
+        "warm_vent"
+      ],
+      "biomeTags": [
+        "living_hive",
+        "royal_function"
+      ],
+      "poiTypes": [
+        "royal_cell",
+        "genetic_vault",
+        "pheromone_throne"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "royal_comb_gate"
+        ],
+        "safeReturnAnchors": [
+          "royal_return"
+        ],
+        "restrictedZones": [
+          "genetic_vault_sealed",
+          "royal_cell_precinct"
+        ]
+      },
+      "travelWarnings": [
+        "royal_guards_do_not_parley",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "khepra_royal_guard_anchor",
+        "khepra_climax_anchor"
+      ],
+      "mapEvents": [
+        "khepra_vault_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:28cc366d3e7c6861139e816f1b7c25459b0cdb14edebc824347ed91e4ce0da41"
+    },
+    {
+      "caseId": "antares_khepra_brood_citadel:antares_khepra_brood_citadel__outer_swarm",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "antares_khepra_brood_citadel",
+      "zoneId": "antares_khepra_brood_citadel__outer_swarm",
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/0/0",
+      "terrainTags": [
+        "chitin_wall",
+        "rubble",
+        "spore_field"
+      ],
+      "biomeTags": [
+        "hive_exterior",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "feral_comb",
+        "spore_patch",
+        "boundary_scent_marker"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "swarm_gate"
+        ],
+        "safeReturnAnchors": [
+          "swarm_return"
+        ],
+        "restrictedZones": [
+          "feral_comb_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_citadel_territory"
+      ],
+      "encounterAnchors": [
+        "khepra_feral_brood_anchor",
+        "khepra_swarm_patrol_anchor",
+        "khepra_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "khepra_swarm_warning"
+      ],
+      "memoryEstimateBytes": 1228800,
+      "contentHash": "sha256:707eac9ca230478ce8ede538e440276c74cb0d3f6ac0cb56bdbcc69cb0efc998"
+    }
+  ]
+}

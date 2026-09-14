@@ -1,0 +1,311 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_earth_ancient_greece_asterion_polis_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_earth_ancient_greece_asterion_polis_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_earth_ancient_greece_asterion_polis_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__lower_town",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__lower_town",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/0/0/0",
+      "terrainTags": [
+        "plaza",
+        "processional_way",
+        "stair"
+      ],
+      "biomeTags": [
+        "mediterranean_urban",
+        "civic_stone"
+      ],
+      "poiTypes": [
+        "arrival_gate",
+        "mentor_stoa",
+        "law_inscription"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "lower_town_gate"
+        ],
+        "safeReturnAnchors": [
+          "lower_town_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "asterion_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "asterion_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:7d066f6b4cdb6fc02ae269ca0e6e016ce9282a2779bfb39f883a68e3495689f3"
+    },
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__agora",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__agora",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/0/0/0",
+      "terrainTags": [
+        "plaza",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "mediterranean_urban",
+        "civic_stone"
+      ],
+      "poiTypes": [
+        "market",
+        "outfitter",
+        "road_head",
+        "altar"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "agora_arch"
+        ],
+        "safeReturnAnchors": [
+          "agora_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "roads_lead_beyond_the_walls"
+      ],
+      "encounterAnchors": [
+        "asterion_agora_dispute_anchor"
+      ],
+      "mapEvents": [
+        "asterion_road_departure"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:450531bdbd0c9add11609f34b80289d218b8f188285fd01da57eee5b68419543"
+    },
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__acropolis_flank",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__acropolis_flank",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/0/0/0",
+      "terrainTags": [
+        "stair",
+        "terrace",
+        "grove"
+      ],
+      "biomeTags": [
+        "mediterranean_slope",
+        "sacred_ground"
+      ],
+      "poiTypes": [
+        "temple_terrace",
+        "offering_grove",
+        "watchpost"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "acropolis_flank_stair"
+        ],
+        "safeReturnAnchors": [
+          "flank_return"
+        ],
+        "restrictedZones": [
+          "inner_temenos"
+        ]
+      },
+      "travelWarnings": [
+        "temple_grounds_are_patrolled"
+      ],
+      "encounterAnchors": [
+        "asterion_temple_guardian_anchor"
+      ],
+      "mapEvents": [
+        "asterion_temple_audit"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:fe925c64826713098970c76b45398ecee416791a87b343fb9ae21f4b796571c2"
+    },
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__thesmophorion",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__thesmophorion",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/0/0/0",
+      "terrainTags": [
+        "grove",
+        "terrace",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "mediterranean_slope",
+        "sacred_ground"
+      ],
+      "poiTypes": [
+        "civic_shrine",
+        "record_stoa"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "thesmophorion_gate"
+        ],
+        "safeReturnAnchors": [
+          "thesmophorion_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "rites_are_restricted"
+      ],
+      "encounterAnchors": [
+        "asterion_rite_disturbance_anchor"
+      ],
+      "mapEvents": [
+        "asterion_civic_rite"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:b5caf180685753ba6c7dff1f9c183945755306c20ee0202060dcee2418c89ce1"
+    },
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__acropolis_crest",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__acropolis_crest",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest/0/0/0",
+      "terrainTags": [
+        "temple_floor",
+        "stair",
+        "cliff"
+      ],
+      "biomeTags": [
+        "mediterranean_summit",
+        "sacred_ground"
+      ],
+      "poiTypes": [
+        "great_temple",
+        "oracle_seat",
+        "votive_vault"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "crest_propylaea"
+        ],
+        "safeReturnAnchors": [
+          "crest_return"
+        ],
+        "restrictedZones": [
+          "oracle_seat_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "cliff_falls",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "asterion_crest_sentinel_anchor",
+        "asterion_climax_anchor"
+      ],
+      "mapEvents": [
+        "asterion_oracle_consultation"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:bb24a8ccb719ebe1df513ea3667e4dc692784ba81be5329d61b980b507390b65"
+    },
+    {
+      "caseId": "earth_ancient_greece_asterion_polis:earth_ancient_greece_asterion_polis__hinterland",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor",
+        "map_event"
+      ],
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "zoneId": "earth_ancient_greece_asterion_polis__hinterland",
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/0/0",
+      "terrainTags": [
+        "farmland",
+        "grove",
+        "rubble"
+      ],
+      "biomeTags": [
+        "mediterranean_rural",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "farmstead",
+        "raider_camp",
+        "boundary_herm"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "hinterland_gate"
+        ],
+        "safeReturnAnchors": [
+          "hinterland_return"
+        ],
+        "restrictedZones": [
+          "raider_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_polis_territory"
+      ],
+      "encounterAnchors": [
+        "asterion_hinterland_raider_anchor",
+        "asterion_border_patrol_anchor",
+        "asterion_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "asterion_hinterland_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:b704816360bf804e23710b3f7402db10a452a872e94dfc455baf8cfc3d781ce5"
+    }
+  ]
+}

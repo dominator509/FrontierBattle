@@ -7968,7 +7968,7 @@ describe("Phase scaffold authority boundaries", () => {
       schemaInventoryCount: PHASE21_SCHEMA_FIXTURE_PAIRS.length,
       uncoveredSchemaPaths: [],
     });
-    expect(report.phasesCovered).toEqual(["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+    expect(report.phasesCovered).toEqual(["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "21"]);
     expect(report.checks).toContain("repo_json_schema_validation_uses_ajv_2020");
     expect(report.checks).toContain("all_schema_fixture_pairs_valid");
     expect(report.checks).toContain("required_schema_fixture_phases_covered");

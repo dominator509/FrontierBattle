@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_astral_plane_veilcourt_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "astral_plane",
+  "worldRecordId": "0x2c9ad31a9c7e79a4ca04d518ecc16ed2792eff282a84651295e6d62600a97b9a",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "astral_plane_veilcourt",
+      "recordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "parentWorldRecordId": "0x2c9ad31a9c7e79a4ca04d518ecc16ed2792eff282a84651295e6d62600a97b9a",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:4d81df38dd00c683f449f8aa5f7ba45077ca674c48c6bf994f3dd57795e14b8f",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt",
+      "status": "APPROVED",
+      "approvalProposalId": "0x785ed46705dfe4e600e3fcac4d60fec13fbb45e9109ce0be1b5cd3c2a755ec25"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "astral_plane_veilcourt__outer_threshold",
+      "recordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:00e0f23378b7d15d30102c87d7893836ece619266a7a09cbde7728367b8eed17",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "astral_plane_veilcourt__court_of_petitions",
+      "recordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:26f2d89975bfccf9fae62146cab19602efd64fe8482a31ac9671243dcb5f8e25",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "astral_plane_veilcourt__hall_of_names",
+      "recordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:864b30fb02e3e8f5cb3742ef105644e63511a274b2878f51f50a8fad44172666",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "astral_plane_veilcourt__djinn_quarter",
+      "recordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:4630632c50755b124add9a50ea4120786f33170d3cc906eabe98393fd10bab5a",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "astral_plane_veilcourt__inner_veil",
+      "recordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:3d8f9a78fa4cd016cc0c9e5e7131d5685a8f5a956c37d75f20346963c13a3268",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__inner_veil",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "astral_plane_veilcourt__unclaimed_mists",
+      "recordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "parentRegionRecordId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:cbdfc6d87e363be9d1a791b036affda6496a5525acb7d6b77a0c1fab094edbe0",
+      "assetManifestRef": "cid://frontier/astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/0/0/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9e1e397032a8d92b1268e37c39d7c22828bcd6946f905bb228adb1d2d6d8d29",
+      "collisionHash": "sha256:90b36b682b3b6e7f511aae85d3358d5ba414e94971e220d4b7521d51d805f7ce",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/1/0/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c796ac2bf484136d073a046ac176067b9d683dfdbe73ee54982aa62eb96a8457",
+      "collisionHash": "sha256:2c867925125b88bbe7f8b1f83a2bf98fd0b12797f629cf3c9f64d23585630cf9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/2/0/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:64307ff153ca14f1650f8885602b9bf3835a1904d8f792039dfbdcba96142503",
+      "collisionHash": "sha256:ea4edf8ceb9ad869e90480e55898d5a07f94b28db155cbf4ad8c4446c964afca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/0/1/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8cd4c7d15a6f1be8e5ad845e336611f3ce3379e9679e509f68e8b4ea92a5d816",
+      "collisionHash": "sha256:174c0dbf16e3a32052bca3d799c848e21f6c843ad249b8460252885fbb57c895",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/1/1/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f54fb846f5bb0457ffc200255f9539d7848b9dc7de7064e32feaa3a0fd958f62",
+      "collisionHash": "sha256:37f4b0bd5963438c9025db144686a51d1414637110891c595402501773085281",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/2/1/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:57b4d370452167e5acb785be30dd968ce23bba35a1f468ef69fc532992516dd0",
+      "collisionHash": "sha256:69a34a3b00e10b4ee9e5334ea9ca30db043dab4eb1d91d4b6b52744d3f797271",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/0/2/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ab63577b4da24b64ce4954201dfeff5c0492cbb858adf32b462fe03f45f589e0",
+      "collisionHash": "sha256:2e7fb5c56fada2d68c180a65fdf349f920a37a931cf8f8eefbc3e466c0256e33",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/1/2/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:74b47b584340f7759fef3ac08134bd87515eb3c14ec8fa981d8aa4844474f1ea",
+      "collisionHash": "sha256:a6fbd24f711a410fb6c5c738beaadcee2ab1670b3d4fe8758975fe6eb91107bb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/2/2/0",
+      "zoneRecordId": "0x461e99196c41987f3d1531fa24c7f6ab84ba1b26587560341049a7a9009fa325",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7de063b069ffcc45f7964ccb1d5f79f4bb69602b8e57a19e4b1d16f787131be1",
+      "collisionHash": "sha256:bf2db6bedd9f69c7862b70955bb343fa389f21f14844056fbd80aaea06ec4e51",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/0/0/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a9231eb34f591d79fad51aa4eb39a59e312384fbe5de7402cd7c70eac9d2ca8d",
+      "collisionHash": "sha256:2a68dc2a94bd8c6b5eb3f282f902473438ea63ee5ddfc5f012eb0943cc265f23",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/1/0/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:09f2a5e454453e865bce9be1da6f07fc4b6abcda7c84525ce7714267fce73f3f",
+      "collisionHash": "sha256:7189f332cf9dde95dc9a7bb19308f90fec86d9e13dee3ba3f7ae89d48500a42f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/2/0/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d6b02d1b69cc6f53baf4ca24ffc67d26c51928b86224fabce9d682863d7df380",
+      "collisionHash": "sha256:836fd1fc81871c3ddc8669817cdf78885411a55b50122b55d9604dd23db3f40c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/0/1/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:35e13eee631e2cf4e5148dc35d23f5d7ad4fdf570c34b07272e1a66cd4e54ef1",
+      "collisionHash": "sha256:7c105fd2857a252ce880e31fcf5348810087c76f3d76d1673285d4735c7559fe",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/1/1/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7f154a3358e71042e882e7708b8466120d2d667f1234717ed49136e704ae4ab0",
+      "collisionHash": "sha256:4f0e5ae503c6d68e690b447e93939c6c057733d2aedadca82d5a3264de36ac83",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/2/1/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5336d3551c5557305e9b70df220ebfa40e316a2f6b94d873ca1e67ca7ec887ec",
+      "collisionHash": "sha256:88b5e8c51e9dfd0b0c3e20504fcc26b11a0bb78e7966e0a6f54a6b6d79ed404c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/0/2/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:03ff2d5121297480b9a4bff3bcfd208d6ad07db2504f3daab8f8e8f2a5dd6825",
+      "collisionHash": "sha256:e5ba684c8d8f898e2770543bf266d7bfc837f64028fdbe6adde332dd477f95e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/1/2/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:177cd1aada95cdea0909c91bf2e7a7e137bfdc219d46f611d681ee31be1c0f9d",
+      "collisionHash": "sha256:1c3c3bc7a4fa92d55514bf889c76e85ad1c52b6652dd5fb2f1c804fa6294c889",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/2/2/0",
+      "zoneRecordId": "0x79005afd8b711254c6fab9bda6570871434fb4cc7c73e3d60b31afeecc87b24f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:87568dee67f998ec09df2e813cbaddcf74cc2d65f4e03cfc7fa1fce328b03855",
+      "collisionHash": "sha256:9d601e2d4376ad55809533e3fd91f5f494e3af40a4898314a5e63381790c214b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/0/0/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2a1a2cb77aace0e8956428294a24144d08b01668019aaaa959c025492eb8339a",
+      "collisionHash": "sha256:4d0c10cc07b0b724d5c912cbff2571a88f531b2606798d6fd5e2ba13e3f2bba0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/1/0/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c36e19dfa2c37b7654e1f58d99f1441e8f2f1a1364f3eedef4c9967b92cd23a1",
+      "collisionHash": "sha256:4dd3e611a74684ee2d2ee4f07d3dcfcd9044dad751e3a14289001ada836da1ca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/2/0/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6f3ac7f917b2fb00c272cb5454e19373b883be4c32170247076a13bdfd360407",
+      "collisionHash": "sha256:c4d12a81d922e01b1a32ffc36ad41cba86c8efbded80bad93d1d70172e13ca63",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/0/1/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7541854c9419888b5a9c9dda83e67f845bf2791c2befb3768435d9f3b47b0a0d",
+      "collisionHash": "sha256:5817891a727e943079ce02d1dfbcfebb67326cd2fd0764d31afb20a0e1a284b2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/1/1/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5fd5b8c8b14d67fb2e7265ecd2238b4df61cd9259fefcc269db6d934abaa2f5f",
+      "collisionHash": "sha256:6900d1e68b6ae760dc6d3a10de5f90f223bbfc7899fb274fba0eb269e38486f6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/2/1/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:79d3aacbd39ecc23b3d7fb5527bb14d50bdd28ad247fa78dd3a911093f9befa1",
+      "collisionHash": "sha256:424e4820d7f551f52806ac3efd13c45abf2b1a5f6ad9229c60e7cc25ee099d55",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/0/2/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:17c7702ee30b298cc77c4ea70165b231a20b525f6e9aeeaeb0a90024fcd28cec",
+      "collisionHash": "sha256:09ce9f9ee226da2eae0683004d1c4b404c5b5ab32fbbaee08ed89ff29744d3af",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/1/2/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ee70d2957953b884dd49ed18030b225caa82e6a82597981e0ac1efde11c82e45",
+      "collisionHash": "sha256:f8161a7bb0339e146aceba545c1b330896169b5745e213ccd2502127d5a8d356",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/2/2/0",
+      "zoneRecordId": "0x26904af0ed57f89fe03d652c2fc9f5c3b24c09997ace78428640782ae5291d65",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:82fad2fc6e8f67c82f03bc2d92b2c7e64af9abf18afc58de03386a263b53caf4",
+      "collisionHash": "sha256:903ab8c573390b16316302de1840325091e8fe720b719127fc738ea8dbbf2837",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/0/0/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:98c39e632ea6d88585ef2398d07d5c59607bf8941280c2695061412d81eeb16f",
+      "collisionHash": "sha256:e5bb5818afabd81f0a7e267ecb41104c8f444442afa489b1e8acc148c35a420e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/1/0/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0e029bfb714bea852172867ef962eed90e845f666f085ee4071b4f66a51c926f",
+      "collisionHash": "sha256:e06715d539ce64109933e93977a63b2b70a062d3d1f73c940e03c01f3804bbbf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/2/0/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6e8c892b91734a3f552cc4b793906f942bc76b98fa16e2beb83ff63895997d23",
+      "collisionHash": "sha256:32456405bbeb07f274cb8dff79546930b44242368159f290b2e1388f1265ac71",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/0/1/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70bc1d13d046a6db5c966d7e1262f3790a06e5431680c7729e913eaa2fc85d0b",
+      "collisionHash": "sha256:1ee585f49043d250540f30c5f532fcc6533fe0c5b8d9dbc7ac34fb255589be28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/1/1/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:961dad31d9bea6250eb70460b30bf92bd8abecd46ae644b43c875f198ee47d6e",
+      "collisionHash": "sha256:8c66ce6396805a91b6b06933707757cbe92a87c4dd10bd37822312791c80991a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/2/1/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:de64f14a61b770d7afc5a23ea3c3fa07da311ef6a6b15af35487819805c4dd87",
+      "collisionHash": "sha256:6b146da8426beea8c118829e0ddcd036fc10c1d78d55c62e817e2f65f0da19ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/0/2/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d8e0eff62abe1e261bffa0c04a19e83258e9255045277c3c4783f2b663e0a0d3",
+      "collisionHash": "sha256:dfba164cdf836fc148790801fde305818cf86acfa12e6ce2d74b58ec614888ae",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/1/2/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:13a140c1ee1393b1772726e5853783291f0ea46e1487a8c51b91075ed6e523f2",
+      "collisionHash": "sha256:378be6bac97aee81eae243dd7b3aca1e1fd1432dc810e5673e4b47c38d70ad4d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/2/2/0",
+      "zoneRecordId": "0x1473badca2004560d65a16fb69a2feca0b0fa60fddf12d8c73e505df51a31d89",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7868dcfe544c1aac9df361c8ffb4cf9311a6373bac5344a18d05caa9b4bb2960",
+      "collisionHash": "sha256:71ec2a7068cff33fdc915e96b515f1823edf8f7a1dab6e8161132070f369967c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/0/0/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c0d0c829d030d7693b3bf20d2e94f8cf8e9182296fa3fd031780b9f39b975efa",
+      "collisionHash": "sha256:40ccda347096669eadd13068e659d554575bd245d23c1fd82207e5bff2dcc14a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/1/0/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:228582ca677562e6e477475d74a6bf8a095a81503579dbb4dc1b87d0dbc69cd1",
+      "collisionHash": "sha256:4fb884d1d6f74b183ad35fe3e85ac29c9611662186085adf33d08249c9fbb9c1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/0/1/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:598e850cbc664b9a88de4b6ca12ff6df09c06368ef9593a09aebedb371937356",
+      "collisionHash": "sha256:4908a896c98cdc9a46ff79c87624d198fa90aecbbb864116e06613b702d2925d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/1/1/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1225114ea338af8bb207ff74b6bc593d0a3e73f839bf64ad33bd731c9402dfc7",
+      "collisionHash": "sha256:b3aef361c996c0b35dae4a19e4cde7f753792922b804e5166a2fc32d13496234",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/0/2/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ba03e002026b8cc152b1d72780455387932df25278a094fc6b0862c390b74326",
+      "collisionHash": "sha256:c25841b4936288951b060cfee7e54e1cf77ae87553a2fc59e650f1c7024c787d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/1/2/0",
+      "zoneRecordId": "0xcfeb8c0e760e9aff7eead7aea3a96b4a3fcf682709bd1ed3f4d5489e77b0c151",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3d23957bb6e40cc37f289972cc6d5a5efd298c3378d997c4448801dca91f3fd8",
+      "collisionHash": "sha256:bce1607a807a6e76463bab284f643f15b84ba5e424f5d827ad7deb5e9385ea1e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/0/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:94742b71870af395597510ba8d46bf62e0d9c3d674b8cfe1b7b2f195100d36c8",
+      "collisionHash": "sha256:45e47ff211f0041f9757b8b623c2f873b98ae07f46f8bc0e99b7d0afae13ff17",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/1/0/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:693658b56de1460abd82fe924312f1330d2f4d8b9be91fd2055245e0c5b4d42c",
+      "collisionHash": "sha256:90d7a4d65be041327595ccffdec3a2bfaf4c790c7a4558133c81947e7171694d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/2/0/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d3cd6034d46cc8cfb551585d65022bdffe43f8a421db37b0a6cb6c51c88ccf21",
+      "collisionHash": "sha256:dbe535ddf9a70c4d9078c50c3d6ebba2d445a98c977ef58f13937d5a18dc9f02",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/3/0/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:510d2b06f3867d6a58f8451ccff731fc4150ae5622cba3ab6da26dadbe2056f2",
+      "collisionHash": "sha256:f28e9c5c22461af53562a1c27e956e6fb5b89d13b0ddddc05bc19c52dac40795",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/4/0/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:883324d1be730b287fb7f5eb5575fa30726def1c9b5973942669fc0d994cef4a",
+      "collisionHash": "sha256:1c5cfce6f8eb6f165b423232a8bc71754a98930d5deb0e850bb2892915025610",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/1/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e48d57c6d89de94468c3ce35c211fdc2e3858a67fddd38efad87b0823055d643",
+      "collisionHash": "sha256:f2d649ed409c17d4755a3c83c12abca2f327e35f03904563babaad64eb7ddd58",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/1/1/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:08aab48a35c6b44ec3c12a147b0eb97b051a12825f5d08d7879938abf7a51f28",
+      "collisionHash": "sha256:a7c35992c67e83a2748d0f32f13534fe5a3cc8dd48458c0ec73b52a07061d295",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/2/1/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:247d3e4ae93884d5df1bebeb59c6467504b5ac6dfb233dcf1b24482c143097d4",
+      "collisionHash": "sha256:e21227923419b7e7a43b0ce210a26edeab633fe0f1b5cd0fd8a6c21f5212bd1a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/3/1/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8408c1dd565284b382dd88ff5085063387e3cdc60c1c5d30ddf813a48a0fdf18",
+      "collisionHash": "sha256:66f6fc194f52815fca30e9fa4008d2d9c33ce1b9664bfcf4fc347bc6e843113b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/4/1/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0a10175f4e93c4116491ae443b51178db61b4157d7d95b9cc8aff21e20493c03",
+      "collisionHash": "sha256:2419c8a45d51712aa0be1b0087dada64b56aadcbfc01e0fcc133d30733b298b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/2/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d261001700c053fe8c29711713f4681e06ee12d6355e3eb19d9abedab5d7fd7",
+      "collisionHash": "sha256:e420630e8345bf8edfbdc960c60ef655ad5537856c751d0a65c2e141dfc3429f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/1/2/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7c85460907eb33f7bc40ffbe19ec58d5087facc327828db2655d189e67bf7b16",
+      "collisionHash": "sha256:d3dc9d27cbcb1c35b199a8f2d58a88c8c6cf053e5e77731bc38f4b53fe8b7eeb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/2/2/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4ab2f1fe812d826a778c84428c61912949709c19af1f9d61cec3e15a6b6fab99",
+      "collisionHash": "sha256:b0c355f04c0559bcc202b274834701ae0d420bfe632561e66025f2c0314d0d99",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/3/2/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:59b9af91e5e4a20b4ca2a36b02f748721f7c05a787433e47b559ac9746f84b01",
+      "collisionHash": "sha256:50d54f98659d270369a9bccb3a29c795c8cb484df31fa3beb5cf3a6f1d422f92",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/4/2/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f8547302b6a24fec22c61ec923767fb9c4820a8bc3ad9b71ce94027ff799b56f",
+      "collisionHash": "sha256:90f0cfec6202bca8e1e837d50cd090ebed3c6485efe65ab4b2536f32c8e19d3e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/3/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7f3c39164ffdd4137e3b71a905a2442adac57c07055d82a9a3dd34283a9bc4cd",
+      "collisionHash": "sha256:22280f568be816d352bfd979f05d2e8806e804e54496031619f7155289d4cd6e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/1/3/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:89b929b74911d71390da656338fb8fe9935041c96adf0d50a0679dc06e10e14f",
+      "collisionHash": "sha256:57bb3da8cc48e285d881a4ddd04c8b96580bd91ee15883c27f5054bb829983bd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/2/3/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3cf144de0f4d5cd8aee17c2d186fe0f1d00d356f89e671c28988443e0e3069f2",
+      "collisionHash": "sha256:72d75c890867b084cd3902e3f85db1cab7872b172023752b81614c9bf3d54e82",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/3/3/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8d57c6a174b2d98dbeebdbd9f40c7869092d3cac6d5a0dd16c8bb619ced3a7f0",
+      "collisionHash": "sha256:df23b02502e2a0e7cd9b04743133bbef172004bd63e43430f037d7c691aebc01",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/4/3/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:489b16265ff9edc1954476cdf12ff40dfa10a19d9280ef1f02fce2488184df55",
+      "collisionHash": "sha256:e82854501e7bed443188379a4edb7077bc240f4da2341493863e7e070bb3051a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/4/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5fd9d6bbe4d7f7a90f81dc9ad9f27d60b9171c07ced44d520037ce79478b774d",
+      "collisionHash": "sha256:c39131868220da5cd3d55814dde5c038a77cc88f74800ea2ff0811c8fafda07e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/1/4/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9d9e6f90ea83538c37c517eb274165298402ace7e9282aab7344fdf3649e1db",
+      "collisionHash": "sha256:1c2b0de27dc32996b84df3845356fca3700e7aa68da1e1fff7c52c1d968f3e59",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/2/4/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:da872c294e28b532394f6d50b4e414cfd71a46eecd2a034fdd2a5e082e7bd4c8",
+      "collisionHash": "sha256:a3e96f552d4a30db11bb27f39dbb261ee88892d22f17379fe83695ccb8653007",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/3/4/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:12bab1f99f9610ac1b0f1ff4cb8f6653380a40ab3f1fac8f926193e1da2d2f67",
+      "collisionHash": "sha256:c696f050f1341d0079bad326906a0bc051445f044c1fbb04cb3fc81cc4b41d73",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/4/4/0",
+      "zoneRecordId": "0x04516e4612b3558d5441b806729450dc997372963427083a3bd65c21021ff9b7",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:91c733e8882070d4c0bbe3b84415cf17241b095620186d5c387fa6df614086c5",
+      "collisionHash": "sha256:6dc5dee17ef54c8c1263e63d9a4526f42af02db6f0588f1aebc12bf23c41ae4f",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:astral_plane_veilcourt:region",
+      "titleKind": "region_title",
+      "titleId": "0x0e1e4277f23f724e3f80bd525a6b1a8adcb60302111201e8bc638d5e3276e03f",
+      "targetLocationId": "0xd76314c462e185179af7a8b4eab1d6e79671f754287b3a1a8a971a9205e786bf",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 67,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_earth_patala_naga_loka_manidhara_court_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_earth_patala_naga_loka_manidhara_court_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_earth_patala_naga_loka_manidhara_court_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__outer_threshold",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__outer_threshold",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__outer_threshold/0/0/0",
+      "terrainTags": [
+        "cavern_floor",
+        "carved_gallery",
+        "stair"
+      ],
+      "biomeTags": [
+        "subterranean_jewel",
+        "mineral_light"
+      ],
+      "poiTypes": [
+        "arrival_grotto",
+        "mentor_alcove",
+        "law_carving"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "threshold_grotto"
+        ],
+        "safeReturnAnchors": [
+          "threshold_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "manidhara_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:3eac5270089444888901bf61f703cb825e66fb93888832b24e217fede63d9093"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__water_court",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__water_court",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__water_court/0/0/0",
+      "terrainTags": [
+        "water_course",
+        "cavern_floor",
+        "carved_gallery"
+      ],
+      "biomeTags": [
+        "sacred_water",
+        "mineral_light"
+      ],
+      "poiTypes": [
+        "sacred_pool",
+        "outfitter",
+        "descent_well"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "water_court_stair"
+        ],
+        "safeReturnAnchors": [
+          "water_court_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "wells_descend_beyond_the_court"
+      ],
+      "encounterAnchors": [
+        "manidhara_court_dispute_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_well_departure"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:6671a9b0740144b2a3a386054da2658e6541a3cfb583ef6b15e348237752cd10"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__jewel_galleries",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__jewel_galleries",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__jewel_galleries/0/0/0",
+      "terrainTags": [
+        "carved_gallery",
+        "cavern_floor",
+        "crystal_formation"
+      ],
+      "biomeTags": [
+        "subterranean_jewel",
+        "mineral_light"
+      ],
+      "poiTypes": [
+        "gem_vein",
+        "lapidary_workshop",
+        "vein_shrine"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "gallery_arch"
+        ],
+        "safeReturnAnchors": [
+          "gallery_return"
+        ],
+        "restrictedZones": [
+          "deep_vein_reserve"
+        ]
+      },
+      "travelWarnings": [
+        "vein_collapse",
+        "reserve_is_guarded"
+      ],
+      "encounterAnchors": [
+        "manidhara_vein_guardian_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_vein_audit"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:656ad5904cac4130c5031f817e26e0fb7eb03399478708078f274627e5d65bc3"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__guardian_terraces",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__guardian_terraces",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__guardian_terraces/0/0/0",
+      "terrainTags": [
+        "terrace",
+        "water_course",
+        "carved_gallery"
+      ],
+      "biomeTags": [
+        "sacred_water",
+        "guardian_order"
+      ],
+      "poiTypes": [
+        "guardian_post",
+        "initiation_pool",
+        "oath_carving"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "guardian_terrace_gate"
+        ],
+        "safeReturnAnchors": [
+          "guardian_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "guardians_test_intruders"
+      ],
+      "encounterAnchors": [
+        "manidhara_guardian_trial_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_initiation"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:af51505133ec2190dbb734f5f674e850f174190fdcb64fef29c35c42bb761a15"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__shaft_temple",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__shaft_temple",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__shaft_temple/0/0/0",
+      "terrainTags": [
+        "shaft_wall",
+        "stair",
+        "temple_floor"
+      ],
+      "biomeTags": [
+        "subterranean_temple",
+        "mineral_light"
+      ],
+      "poiTypes": [
+        "shaft_altar",
+        "reliquary",
+        "ascent_chain"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "shaft_temple_base"
+        ],
+        "safeReturnAnchors": [
+          "shaft_return"
+        ],
+        "restrictedZones": [
+          "reliquary_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "shaft_falls",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "manidhara_shaft_warden_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_reliquary_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:c0dd209932da85d331a1754bb55df79ca4a94c8371ad8deba7e75172d26c5668"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__deep_loka",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__deep_loka",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__deep_loka/0/0/0",
+      "terrainTags": [
+        "cavern_floor",
+        "water_course",
+        "rubble"
+      ],
+      "biomeTags": [
+        "deep_subterranean",
+        "flooded"
+      ],
+      "poiTypes": [
+        "sunken_court",
+        "flood_gate",
+        "deep_spring"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "deep_loka_descent"
+        ],
+        "safeReturnAnchors": [
+          "deep_return"
+        ],
+        "restrictedZones": [
+          "sunken_court_core"
+        ]
+      },
+      "travelWarnings": [
+        "flooding_risk",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "manidhara_deep_custodian_anchor",
+        "manidhara_climax_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_flood_gate_attempt"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:078a83370aebcd02c0dc2f45bd0a38dfa1fa69e0e582688861c488fc8dc0e647"
+    },
+    {
+      "caseId": "earth_patala_naga_loka_manidhara_court:earth_patala_naga_loka_manidhara_court__dry_reaches",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "earth_patala_naga_loka_manidhara_court",
+      "zoneId": "earth_patala_naga_loka_manidhara_court__dry_reaches",
+      "chunkKey": "earth_patala_naga_loka_manidhara_court/earth_patala_naga_loka_manidhara_court__dry_reaches/0/0/0",
+      "terrainTags": [
+        "cavern_floor",
+        "rubble",
+        "crystal_formation"
+      ],
+      "biomeTags": [
+        "arid_subterranean",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "exile_camp",
+        "dry_vein",
+        "boundary_cairn"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "dry_reaches_gate"
+        ],
+        "safeReturnAnchors": [
+          "dry_return"
+        ],
+        "restrictedZones": [
+          "exile_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_court_territory"
+      ],
+      "encounterAnchors": [
+        "manidhara_exile_raider_anchor",
+        "manidhara_reach_patrol_anchor",
+        "manidhara_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "manidhara_dry_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:43612f07efdccfb11e584c7684edd33c9c9887d1f6dbab2f60597b14c1c888a0"
+    }
+  ]
+}

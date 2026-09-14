@@ -1,0 +1,1205 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_arcturus_calitha_light_station_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "arcturus",
+  "worldRecordId": "0x82e5eb3ec5c9590d99e699badb8ca47ef34cde7323a494d9ea35c294f4834f4f",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "arcturus_calitha_light_station",
+      "recordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "parentWorldRecordId": "0x82e5eb3ec5c9590d99e699badb8ca47ef34cde7323a494d9ea35c294f4834f4f",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:0ebf08e3fd398811f6780a5ec15e5dc3af29d291c582205bfa57cae4cd0746b0",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station",
+      "status": "APPROVED",
+      "approvalProposalId": "0x48d63381174d7989433416eb31cf61e5026e6aff2c46a721d52f5bd91f5bd322"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "arcturus_calitha_light_station__arrival_ward",
+      "recordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:8a2b92874bd86d6145fb5f19dc5e6ff4d1ef3476cfc41b120524c5a7c3df3abb",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "arcturus_calitha_light_station__supply_ring",
+      "recordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:131fe4b215f517245d73d91b6eac26c21219a95d75aee4feef4b9bf7a10ef5e0",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "arcturus_calitha_light_station__therapy_wards",
+      "recordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:c3526cf28fc9526fb6cbab363a8d755e11aa02e8ccfc4e565f545d37f5105851",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "arcturus_calitha_light_station__concourse",
+      "recordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:0e3ea0503787e880899232e7601a6736a93babfbddc9598d531f950c7d330040",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__concourse",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "arcturus_calitha_light_station__light_core",
+      "recordId": "0xd1bb787cfdcca7ec60b29dc1b46e8926da9525110a81ea04368712644318d497",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:6ed7f8cb356b703ab80fd97380eaa3021c7c29bdae8d610e81bc55d5cb1e1249",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__light_core",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "arcturus_calitha_light_station__dark_rim",
+      "recordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "parentRegionRecordId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:61ad11cb4b25925eb3ef9b4be8cbda96ee576f9a5e1df7dce457a4fc543a2b1f",
+      "assetManifestRef": "cid://frontier/arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/0/0/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:84f67fc2d2c16d13c7fe883426f0c652931dc02f383fddbcd2e02440d7157b16",
+      "collisionHash": "sha256:7c42dc5733fa3d9055dcd91eab152d1f3661ec1911eeedde1a3a9c53107d4282",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/1/0/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:46656cea1f6d65d2f9bb612a292febf50664ce3b6642e2c4394299412f9c47f6",
+      "collisionHash": "sha256:138cd3eac70898142f16868a34c1b49f730895bd983c9b892cc70e7f1e228c60",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/2/0/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a762c6cde681a53099c39e546eea5a16b40954860171bb7f87c8bc756224f1d3",
+      "collisionHash": "sha256:3a79d7a3afd683f83a327c7ae7977c4a4acfb49435bd901fa8e3d1083a598951",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/0/1/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:29888bb21e6068d19bf6250d499df6ac64de00999c3d5c858c1e7fbc617bc85a",
+      "collisionHash": "sha256:892867747e98a7ba928d0bf3dd58dae91abf80e0a24bbf13e878c91f756fac71",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/1/1/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:68ce51e8b7cd4a2e1e5cbb90e1588b65f767adc7a9bbb410dedaff82e057879c",
+      "collisionHash": "sha256:d4974246696a2ce9b81abb47744a11eab5127fcd1ef00aba86894b70ca449b3b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/2/1/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:605923e86b8dbc968c1fb09affc5e0f728baa55ed34fe8c2557b0dc882b5ab9e",
+      "collisionHash": "sha256:fbed059213d3e109b8ee2225ef595b7099aa7bd058d9fa6445b519fb13cb7055",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/0/2/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a1306488801e8d4bde8d2cde81810e9e6a8601813ddcdcb2c3c39bdd84734901",
+      "collisionHash": "sha256:9e8fdd2ce87a6ce40f9d4d54ca0f5eefccb4cf7b60e4a8c20e875bb57e524ed8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/1/2/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e31e333675da46f2e93b15b92bdb7d43162926cb51cf8e926699f1a9816f56ee",
+      "collisionHash": "sha256:4b3e8a329116bf7f0cb4dbd7183595c18a78a6b2e613b145a36a4fbb3159c110",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__arrival_ward/2/2/0",
+      "zoneRecordId": "0x9eac57622e5eaa9a37c3078904791d67be4833d30006a8407489a67f7c00ce8e",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1d0e3dd620a283fe309df14e1c79184e6d5ad92ca577a078dc8a5a6bbbc68f2c",
+      "collisionHash": "sha256:0b04435ee64e45ddafa43dc9b5acd21d2f4f88d40497a5d4929bb97cb916726c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/0/0/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fa7e47724955f2aa0e69b5e05dd29f4868ca9466e94472c31cec14fd0dd17c08",
+      "collisionHash": "sha256:9c180ff625b3440d13aae4615e01be551a7c020cccbcebfe0171d2c7d51abfa0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/1/0/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ecc77a5953985c23262b3e86fc0dd0a94e4cb8f823780ecfe0dd6769d04daa40",
+      "collisionHash": "sha256:7d2801a73155a94fbe6eef8ad62e011a2072b25cc7e26cd5f12944993cf7ae0e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/2/0/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d89f31103aa9c4a9da1eaac91764fb305ad10cc18312403f18c1f51d4d47a087",
+      "collisionHash": "sha256:377bf2bb013d4e6833ed5dd042c0975aa320bfbcb57fb44f5ec1f3780e31d3b2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/0/1/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9e8d718433d1497c21d9e4a640b6d86a0d131594c5839e391a942ff4e4b0ab27",
+      "collisionHash": "sha256:3bb905bd14032702fe4f8dbea06384d70f244ca2b4875b6e35f1612815471c97",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/1/1/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6231e5e748c639a756b157f61f55105a9f4f296fe68f9c4140002fbf02b11b07",
+      "collisionHash": "sha256:a0dba08158359156732ce1fd2177e202ca6d6feb5344f5b299391a679cd13172",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__supply_ring/2/1/0",
+      "zoneRecordId": "0x18425562983d3a6e13f523aa0e32aa4787699c2151ba8f5b530618fe404cecd9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5b6227bd7bc57d08c17dc1a507fb42f7c4a8a1ae74ed7843cabd1d6a6cfcd3b4",
+      "collisionHash": "sha256:241ff561ace21ccf98c432671f5e50d34515e0f515d814833e0d8cf0ceca95b1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/0/0/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ba4b97e72c5b67df00d7084b1a31d3230128492c66cb76be63f3a24570f70ed6",
+      "collisionHash": "sha256:b81bd88d25541007c65541ab45370d6be279eff41ad5bb9e57730922c32a2a28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/1/0/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:34c2595f0450c6ef6f6708f696c025c127aecff3ddd5f1e79f93309b79d47223",
+      "collisionHash": "sha256:260f52e28a0261575ef71cc817931b42c872b239a21fe202b02170398fe7ce1e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/2/0/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:88868519b22b21398debd14ce0491ab673ceab5369bc1496d039957f16b0a146",
+      "collisionHash": "sha256:dca21d256fc8d7de867a33e61a22e36a3fd1b63dd547abfea48917b8e098a046",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/3/0/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b8656641121e8a2edf9cbf95d5a25804b030d970e652fc98831980b795abcd17",
+      "collisionHash": "sha256:8261cb0ba23334902865809b48e73bb0aa2c046631974dc0bd406b07adc40c6e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/0/1/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:17f7a14a173af95b722045684fc28f72c42e92116a3b56f0c72b4bc25ffd38fe",
+      "collisionHash": "sha256:fa674e92f84cab5e0ac3d44a62ebc2959d4fae2625b045d0b436655eecb4dcdb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/1/1/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6ce8d203ff0766be5e3947e874b2f12e64e0ed8c66750bdbef61983c0e1c2aab",
+      "collisionHash": "sha256:b86f80b1af05f61afc488b0f96b567adccfe8b1de2602668ee8bdc47a1bb8874",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/2/1/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:005abfd092d5a0bc4bc5cec8cf03659fd2f100628768dcf3ad99759e82bb417d",
+      "collisionHash": "sha256:be3219598e3cbeb8e1c0d38f60fed5e80dc2bcf8bd587c772951b9a265f7a055",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/3/1/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3608832fde9acdd38fa7c8b384deb319c1042016db35b9c7b58678a983e03142",
+      "collisionHash": "sha256:5b23023798d3041e388ba51c929fdb49cb33babf7ecb1bdaa8755ff047a4fb03",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/0/2/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff72571cf0305ff0ef1da9052d4112400cb8140a8e48211dcc4ed0bdf992204b",
+      "collisionHash": "sha256:5797e209c3f822386fbb0d44092e4cdcfcfd86dd5f77be755b2a51d022dd692b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/1/2/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e7f0ba8ed8bdb7d3846d4b6d7b5ac0fee08027626fe54f14f69a214f6c53d46a",
+      "collisionHash": "sha256:d9c2bf067427e1353a87cc5918a60fb682f6418e9c8931a48b0c60613692bf0a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/2/2/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1260278b6185ba6f83f70bdc7d92ba59016e59fdea59446b92f4d00c173ad6f7",
+      "collisionHash": "sha256:dd17100d4277fad5dfb426d1c057c6fc12038717aac9a82d1b53b3250004f1a3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__therapy_wards/3/2/0",
+      "zoneRecordId": "0xbe1bc41c3a1bb0769ab1efe31f8b143bd37742c0e27cd38710ae608377114944",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6da7798d3419ccc97b3f0ae5517bdc0ce843179eac1341b011327d4566fe80b1",
+      "collisionHash": "sha256:e40a0175427265db0e88f280e8bb38309526ba5bf1221b70f9e96a673bf34a65",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/0/0/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:32121e16a13adc45f60f2fd535d47f086cd75bf8438eabb225ccc1a81afaa314",
+      "collisionHash": "sha256:d175bd583af55a7bfea213df04cca143bd598f689acfa4c294a562e5c15a99c7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/1/0/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:269c6790b685a67a2918d2eb884f6d7a605a5ba245ade5f2d58e1b9f935898fd",
+      "collisionHash": "sha256:c5c7a828db983dc043494b5cade2df12a42a4b40a3a9aa3f88d03823240fb71a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/2/0/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:112b9053c20d5dd9be4d4ec960eb1a1071a67f86a0d5ab607e0214174d55b9b4",
+      "collisionHash": "sha256:e117c4c1acdf81dce53526bdd1a0ff720475abad55da067609d9318c703201f0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/0/1/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:773423862ec2fa648c0c771a88885b40dedba24ea6084cc5d10a64b5556e68e7",
+      "collisionHash": "sha256:ab5828ed852551a0ccc1cedec2d7d7a98c03404d3ce35738db4f83ff3fb58180",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/1/1/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6590d285e86ec200c9c2d1a4a83ce890c1a7519bc2d94a8a918fc51e911d2ba2",
+      "collisionHash": "sha256:f00caf188733056e4528af436aac08bfa5a4e9c4a5491c9e4c341be591103764",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/2/1/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6ac9f1a08ac79c1ae81233a2ecf19628562ecacfb7452c9907b79791fca11ee7",
+      "collisionHash": "sha256:dfaa92e48d7b9497d971fb89ce10571c64ff1a1626e3eb3fc565977926011462",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/0/2/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:94b3d8b3dfa193ada63f0ee6c54bbd27094e2f235b98ff62452af454819d5463",
+      "collisionHash": "sha256:5f6cf90f973ab7d84ed3e10c2fba8303eeb0c63be6687c4e429fbc96472edd46",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/1/2/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f0c5d245fada79bed310241050a6c33c972ef72f92020e17be40c6dfc0934529",
+      "collisionHash": "sha256:7a4512bffcd85602b63e028d1b518b4ee5b1b2c122466eff62d74c25e558a5aa",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__concourse/2/2/0",
+      "zoneRecordId": "0x264766fcf81a65c8c52c1c3490e5a57f49f5ff60cff4e724fa04772b7f108957",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:62b6f4d98dc8cf0ac68e74f383e85f81669ab0ec5236a327823c6f77aa1d26a4",
+      "collisionHash": "sha256:835f509db209b66c6b61fa72f6a86412f09e0e554a52f0044c06f987459d8916",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__light_core/0/0/0",
+      "zoneRecordId": "0xd1bb787cfdcca7ec60b29dc1b46e8926da9525110a81ea04368712644318d497",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bd47f2f738b78e382d982cad8b9731e395751c16082e4bcdf925d4284cf2b0b5",
+      "collisionHash": "sha256:3a8ceddedd387778b06e764d05c394691fcf0c0b8ef16b16615584d4c67a9999",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__light_core/1/0/0",
+      "zoneRecordId": "0xd1bb787cfdcca7ec60b29dc1b46e8926da9525110a81ea04368712644318d497",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:428fda56c578f33bf074f000805f7d962425debfa561d8c918240b02fc8bf2c5",
+      "collisionHash": "sha256:0a52f09fa027a1a9c1512b2ba89d5304c2ba5a73e0e977347c32f992bd45e04d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__light_core/0/1/0",
+      "zoneRecordId": "0xd1bb787cfdcca7ec60b29dc1b46e8926da9525110a81ea04368712644318d497",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5a05a7db3285123ae0ff5b21d1388a108740df4994006106a3160f6feb0d9960",
+      "collisionHash": "sha256:47ad6265bd0ea34a54487b96b1fa40b46b1f75ff8ac3b355e1f7387cd8788822",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__light_core/1/1/0",
+      "zoneRecordId": "0xd1bb787cfdcca7ec60b29dc1b46e8926da9525110a81ea04368712644318d497",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:079db3d16010b441b9dfa15a8bb7a97f59377ed912506e28706d48435552634f",
+      "collisionHash": "sha256:12143af553274b8e4bad446aa85d214e85b0ea50efe67ff5a8c81158c0484f93",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/0/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:18543c58c7f6d8df14c85fc983f7b4cb5c6eb3e2203c5b69a725ed98bd790c45",
+      "collisionHash": "sha256:21f4b0ce1e8b0ce82a66ece90cb71ef8cb5092dc1d4e050353763a724c79ff60",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/1/0/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7f7bc65d9e8523c6d43f169a7272c5df5cee9a4ae55b141e4d31da6a32f8b1be",
+      "collisionHash": "sha256:9535181eea3590e4c1a2bfc305888df77baacf198f0df52734150815f3ff2d5e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/2/0/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aa1a47a30079dc677a71b2f827493bf16389522b14f56616768c13e42488556a",
+      "collisionHash": "sha256:d7069a5831fbfde6c9b9ce900cc6a3b465c3d2bc24ebe9ee97b3553d406050dc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/3/0/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8204c6c0c02ed3aa3b83b7dcb8f7eaa468b1abb83ad0d642a7b023c402a5cc0d",
+      "collisionHash": "sha256:f38d90628be33503fe6931dd0737a5613518a697abe056aa4afa714088037099",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/4/0/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:544d793c04a3517e616b2e5cb0f537016064218ffa7fcb6747c6fce485cea338",
+      "collisionHash": "sha256:9f7a8303239c8972f038b962117139ad9d6a8338611047ac860bc2e57c5cdb3a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/1/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:02a855497ff8d3b23b0c55cddee947327ae415008544c1ccb68fcd07934cda00",
+      "collisionHash": "sha256:374bf97f25e4162322b0ead768f34a057bcd18617d18f737e577e72886c720f9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/1/1/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2b2b493c277b8fdd470f37742cbb8bff05467bae7f1cf985d4449da96ca9714c",
+      "collisionHash": "sha256:0b13ffb6ca4bc41bf0a23b56d590bdf84c4a6a40346b406f81162b96017cd1dc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/2/1/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f4823f591ada3f2f1d9eaab275435c1df72be6d56bb6ae4443567879575c37b7",
+      "collisionHash": "sha256:261fd933d16c1a98d85c12424bdd1907445c4762c0bb7b620e823ceaa82e5a2b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/3/1/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b1eb90d21647a1b1c4e4b298fd65d59c0c0d884aa47648df6cc5aaa1266ea49d",
+      "collisionHash": "sha256:7228bd97b7863626ec7ef77c3d9590bb9baaab4849f60e0f9e93557e0f2ace14",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/4/1/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:628188ad547e56abac6598818029498d929af61d733683695c4244bb4998a1a0",
+      "collisionHash": "sha256:f123f992bd7b5e6112b029622f0edb03b80ed3f66cd6423e20791526d7bad181",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/2/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:27ec9eb171a3f925f0e7c349b31c3056ca3ccf8c8961fa39c46ec7272b6b613a",
+      "collisionHash": "sha256:4b20a5351ac8c2cf5d92b7c06258a0979827024ccb3c80ee1e82150b89cef8da",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/1/2/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7320777fc4a9295d271a2cc12ba3fb804cb9b2c1a11dc1a50abbacd0dcb16fbb",
+      "collisionHash": "sha256:5e3ca1530ba4748080d46abc6268711e41f981070a5d08de62cbb06ba697e94e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/2/2/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bfd94c27520ae706aaa4ba250f67b9cff07568eeb800f3f6ee82f6ebed1950ac",
+      "collisionHash": "sha256:93a25617a3181f7e3bd1c6995752faebed4018471d4507f4b2bfd2aef0e07c37",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/3/2/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:63cd59adea155da5e1e6af231d5a7e4accbd687f7d265917b8f642b129d6877f",
+      "collisionHash": "sha256:d39ea988e7ee6900a1cde41e2b8e725c541a9f9a34b9799791a066cf059c7f81",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/4/2/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0b29e11c0cd79e9a36eb5fed7248d7b3ac6b9582397c41d8c66ec291f02ed06d",
+      "collisionHash": "sha256:903f34da58852cb09ed56baeedfa7fe8a74bc4c34af5ed59f41791ca015cd57f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/3/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b42d574de126e9ecc83949829da419e5cda501ac33691a056b6d6686028bed16",
+      "collisionHash": "sha256:f5c044c31934405c2c9c02ccb2627da92929deee96893b59390b06c74aaadf66",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/1/3/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0e443aab427e0723d5f779574e75f4ed7395c83319b53e470a6a7a7f1d68b7f2",
+      "collisionHash": "sha256:8edb3234ae4abf0562b0684da0c2920728ee6ce014f45c1373c5f61c696faf62",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/2/3/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d6cbb64c82663acd519b89111b8ace882c39e0c56514d925f2220fc48d97970",
+      "collisionHash": "sha256:7c1dfd0957791b874f2440158c7ebb99940ba3a9e500c59261e7eef6d2e28151",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/3/3/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2d158e5f642dd8a0f6865f09b1a011d06b4f6f9ee085315d961c81a3ffd5b179",
+      "collisionHash": "sha256:b9f1ea9e045b37aa5256d4bf9e287f6006c346d05160fe6192c3d0e496d87b49",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/4/3/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:609217c256a7fd75b07091f1fb3096101909706e8eea15db7cd6e9d22e7f15ca",
+      "collisionHash": "sha256:6d1dde44b9bc52136fb9b5568d7099200902fed80c998cead0ba6f20b5db34a9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/0/4/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c0bb52fe64c289012ca2982f328bdbf1ee471ef68dcd0daee87a7c6883f47642",
+      "collisionHash": "sha256:60eaef49a5d08f5da5906db586c345c91a2a078c5c325e73efef23803005e65e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/1/4/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ba625816da48a4486dfe79618df7a82a333c95729f81043777ec27ee60170aa8",
+      "collisionHash": "sha256:2894cec4dc333af20b3acf74821060ad4fbef505eed0136092c5d21ee4b85fd5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/2/4/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9e4079ee33be8947264be16e925a13f18dbc7b392d1bd954f61f00495cd19377",
+      "collisionHash": "sha256:c5c56b0363ca38350b319390bc8255ec8bfde46d3cc8d9fa80ae73b80fd80b4c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/3/4/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4c8274e11199ddfbcf89f1b9e66c5bc74146e89b43544ab92e4094aa8f6ab335",
+      "collisionHash": "sha256:595fbb815f2555ef8c78d7924323b0da1ed7ca535c273ef5843dff67b07fe950",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "arcturus_calitha_light_station/arcturus_calitha_light_station__dark_rim/4/4/0",
+      "zoneRecordId": "0xcb4132119292efa2d1641d4f052f07e3bef692a3674c3dcc91cef799f0a26022",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7385ca92d2e51b196db75d89ca30d98df978d0a3dc43e6a64872dc78c03b1f81",
+      "collisionHash": "sha256:64915a23442fe744367798f6d556edb81290417642e16e5e352ad4157fef3a40",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:arcturus_calitha_light_station:region",
+      "titleKind": "region_title",
+      "titleId": "0xd23bb51df52c360a32d1bc4c6b95a5499360c198f299bdaa106cb5fea317e991",
+      "targetLocationId": "0x19120abcbbea63bdbc7e0ade3152a99f61d3487ac081af16917d7acbcc9a7525",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 65,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

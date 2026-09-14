@@ -1,0 +1,48 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_ledger_warden_loot",
+  "display_name": "Ledger Warden Salvage",
+  "mob_family_id": "ekur_ledger_wardens",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Enforcement constructs audit anyone crossing the bridges; their parts are city property."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "audit_plate",
+      "item_id": "item_warden_audit_plate",
+      "weight": 50,
+      "quantity_min": 1,
+      "quantity_max": 2,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "censor_lens",
+      "item_id": "item_censor_lens",
+      "weight": 25,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "bridge_seal",
+      "item_id": "item_bridge_passage_seal",
+      "weight": 10,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "A valid seal is a travel permission; settlement confirms it before it opens a route."
+    }
+  ],
+  "lore_note": "Wardens do not hate you. They are checking whether your standing permits the crossing."
+}

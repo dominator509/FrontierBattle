@@ -1,0 +1,1317 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_sirius_namaru_tide_temple_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "sirius",
+  "worldRecordId": "0x2e2b4a15b83ea673d38c8bfdfa9b8285cbfffaab7098d521ed265ae0b647e676",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "sirius_namaru_tide_temple",
+      "recordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "parentWorldRecordId": "0x2e2b4a15b83ea673d38c8bfdfa9b8285cbfffaab7098d521ed265ae0b647e676",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:7d31d69d6ac1eb9c961887f1ba870e3f608f097d968a6ede153b9a8c2a408175",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple",
+      "status": "APPROVED",
+      "approvalProposalId": "0xc9f50bcf16a6b848ba61578f24455c6d2bca9f6c5e46c1644f12a269969f67d3"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "sirius_namaru_tide_temple__high_terrace",
+      "recordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:e288278c34661f4fd314df10cebb56fa3b9efbeea3b0f7685730a86f0d3d500b",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "sirius_namaru_tide_temple__tide_gate_yard",
+      "recordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:e42aa0cc652a1bb1b8e9d8ca4a38bb8c7fb52c237198f94486e8e2108722ba4f",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "sirius_namaru_tide_temple__mid_tide_walks",
+      "recordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:2c69482ba9e44c85410e140e57b8e56d5272604759c229231ac6bc50c60ba4a1",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "sirius_namaru_tide_temple__temple_precinct",
+      "recordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:7dce7fc23ea3023f2b15b1ba06db232456f4203c9ad5010af727917ee2c4b8cc",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "sirius_namaru_tide_temple__deep_temple",
+      "recordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:34cc38ff089d952849665e6d6f4b2e1b104a516ed67d427a9d8dfba340589528",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "sirius_namaru_tide_temple__open_water",
+      "recordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "parentRegionRecordId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:67d344075fbbc709af39114b56dd56260f2471fe57087383c6205d6fe2138b3e",
+      "assetManifestRef": "cid://frontier/sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/0/0/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d4e4b820029c5f5e91235d5eb1d71ccfbe5b59d45542f410b4b1d34cd2c24e4b",
+      "collisionHash": "sha256:5432df79b992073a01eb250482b0dc7d33a084f0695764378665f54dd681e4c5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/1/0/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fec565cd5a5078d63c87fdd4015f7811a6e9a35d88c1c369a568c4994fbee5b2",
+      "collisionHash": "sha256:4a878001af1591feb60fba18e974ea968a27ed4578c94bef87bf63dc827af6ff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/2/0/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:602a419b29f7a862f0501b89688d0c39ba69cb97e079015f715b73a31b4ba69c",
+      "collisionHash": "sha256:6b2ec0ccc5f78ef5cabc61e0c1bc167b6f19a19edf35245385faac6e3ad11053",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/0/1/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff5f190a0e72c4698819bee85af488480c74c22135363eb0c1125aea8823fa81",
+      "collisionHash": "sha256:a74de194350f98a9bfbb08dcbd9b4d3690e66320bbec0392e8429441f12e7fe1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/1/1/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1572a187bab54c622d8a224fc74f526e7e9f58e1941409c7a74997f1f8251a89",
+      "collisionHash": "sha256:ac7f6b3f22567e22f7843cd3d06dc872a39c68b24bce74bed11b78c0119c6d5b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/2/1/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aeda99b1933b108f35ee56bb1717835e8692871152fd19bfe715a90e33e2db71",
+      "collisionHash": "sha256:99ee1a5f37c1704564815662ee2d3c1dec97d8cade54adc84c8193b2fd4c63e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/0/2/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0f970da38aef71edbf3ed9ae51fd71678db1799e0d2da6bec49c56ecbf443d3e",
+      "collisionHash": "sha256:7ebe32b7014ecb6e17c8789472ad5bce9b340961cb7d503e47b5310cb2ad85e9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/1/2/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9d0be7fb32772310341f107ae6500336574c90831c87357a56820cd98ec5545",
+      "collisionHash": "sha256:5e8c672f5fcdc2b2fb57f75909f1b9e85a2cd63d3f3d491b241ffb3e0d803cb9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/2/2/0",
+      "zoneRecordId": "0xc4c7d2dcc8c2c7b08a24ba1312cf2220f599a96ede8346ad5a8745da2f71c3c7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:08cdc7c18198ba1e3db97c8773777120ecf7d84ceb4e32d98abf3284fc78fa5a",
+      "collisionHash": "sha256:05444b339a48469b7819119d5fad0ce000d21c5a93f3620645528b71f04edee0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/0/0/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:01bca94ba990f1ca870bda4f4b4ffa59e857574c3e5fe5fa7717fc3e10af4181",
+      "collisionHash": "sha256:d0135642d9e16110273e2084f536a026313982a1cb12d3a45ee17bbbbc8e956e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/1/0/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7965276dc77118b7f13b89555ed47be6156f35aecd617684c7e49b746f8115e6",
+      "collisionHash": "sha256:5c605050e458d754f8c0a40d2a8c2b530cc596ef25072c817084fed37ce5f157",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/2/0/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fa8c7b088231853c59671795492035a46a9f53f9ffdcf5200ffc0a668e91ea9c",
+      "collisionHash": "sha256:680ea37c9ca47c7711c7932a46ad1aa4d6048b89439888e6d11ad10070bb28c8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/0/1/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a26b1c2f29e67bf23c4b823c1384dd072c0f7483f134d5bd918b4a3f75ce38ac",
+      "collisionHash": "sha256:90f5d3367ffc264438c25a66061f9af1f6f67edcec1383aa34fa596344a3bcf1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/1/1/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:37f3da47f2f90e636cefbbaeab780ff3e03d3ab66dd8081649b93fd60bf14a4c",
+      "collisionHash": "sha256:f6c461518dc4598d95de1abd97960d456fd945a3206769e8837ebd208cb607a6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/2/1/0",
+      "zoneRecordId": "0xaea9038c0ef418ac2eca71759094377aaf3119f238257584a4d3f87e6dad1647",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cf099d2a6abdcc5f60e5f92de8327ecfe02f59c990f0e92d761fc52b9d31409f",
+      "collisionHash": "sha256:ab12a0fd4bcf63a06c848e29136044bac503bb0f437ba879995210aeddad0ab4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/0/0/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ae54f2d68a8d0ef83238d2a52efbc9177ff586feaceca1e6b047746021186fc8",
+      "collisionHash": "sha256:c1eff85000d960ff488f793d8cfd96bf6c585220013d81eb998a3454ee2eaff4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/1/0/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ed7b80de077926c42931b832783d48381a5caf89c89b233dfacd3d8765228383",
+      "collisionHash": "sha256:5b8536610ce797a16eee8f26bab66b6d81538adcb0ddee7d3975f06f5997e3cf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/2/0/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2ecb19e961ed0a75622994074c7fd9cd0d4a7a83d8028f8c2e56b1a0e64fc8ab",
+      "collisionHash": "sha256:ec6f783c45e0ff30319fb78855a9262543bf10a755566e864a4306a6b471a2e3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/3/0/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:37759eebf16cc05f733af2658ae6d965b99a3a83f8791fe0d02210bbb074fbc6",
+      "collisionHash": "sha256:5ad39f84c354c8828c5d672d9d4181e292970857b14f6768b17865a6cc41f569",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/0/1/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3fb9e3548e2d5363684ab0aea2b60c6fbc9f21c75fc5cb993af6c4001c0e93ba",
+      "collisionHash": "sha256:f98c5fd93bc0a1436a17ed0b1e02c659c9df05bed5219da6097374cfdeeac3bf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/1/1/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3813fa04277fd54a950707b88495a21c2668e1cb408b6c8be7748c0db0b5131e",
+      "collisionHash": "sha256:e8c79988833e4cde20cdedfe3d7fc130d39cb8ce6e13ea8cebec271a4727827a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/2/1/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:206aff056b377bc1c32d099386e325d4fa8079774a3f95d105558d6d18260fe4",
+      "collisionHash": "sha256:ad6a594fb71c8cfc31283c6a57807f434de2428bd2d1244e7cc08c236aec069c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/3/1/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0e5f1e7e566c80dddf2e852dc99b42f7074400b2d55e9c9bd41b5e017c84c4e7",
+      "collisionHash": "sha256:12421f472bd5262f426a63a3c67b811b61be505d7e1f8e4651a0b3543abf639d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/0/2/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4c367f9117b3ecd94d82861648cc928b5ac990467c6ee23b4169aa352309a8f3",
+      "collisionHash": "sha256:a8d6deb18b82fd58f1cd700f5d21d84e3ebf7ac0e86eb5c58a6b52098779260a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/1/2/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b49017b44202625d290f983a3e432359c2129430ef7580fbc91f606abac08494",
+      "collisionHash": "sha256:1f15ad49e30065867dfd947cf2be5181ba32c4c45591f1e89e75baf43b9545a3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/2/2/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1670b8452c17f541ffcf0512fb3876ef2ce80046a1f1df748f3ad51680492d20",
+      "collisionHash": "sha256:9ffaf92eaebffe78b40555d98f9e4f30a613c754470eadd3837fb1b93823c790",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/3/2/0",
+      "zoneRecordId": "0xe6fb48dc38762314542db6fd87813c6f5aca92deeabba749be193bb1a5c22058",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fd07e4e09ae143db4e69409cc838d881ec2b2a0b81aeffa0b3c96e100e76f54a",
+      "collisionHash": "sha256:70b8cb0234294c403027b7df1d28cdffa5c9578fe9e799ce0cec64a13fda2a3f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/0/0/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8a979ecc1a325fe8fe82d20e70661533b06106ea7b6ea59558d2d1d066d87b24",
+      "collisionHash": "sha256:57604f849d76a88d55667a49b4bb72570ea0037df295fb543f27ff9d1276037e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/1/0/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3dd8acaae972ba7c674ff25d0ae0331340d310c83876ea152b7b43f2cc47813e",
+      "collisionHash": "sha256:ebd2b18758a31ceae13ddec9a4e218b12351760ca54b175d88de8a6334aa0107",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/2/0/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8fe78dc79993f6632e1c82ae9f68979794e9fb3716c7bbbb51772b251ff0212d",
+      "collisionHash": "sha256:0c35909a8ba1ff4464f09cf7c7245d50e26c618c1c39fecd968215243d41ed95",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/0/1/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d51167864a685d86cc04ffe4243a2c5a3b589ec0912ee4c1eaed43bae76b7e3",
+      "collisionHash": "sha256:c68abfad18bdd03a3c4a951aba8d23c478b5022c2e6727b8bc8709c4df60cba5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/1/1/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0ce528d0d0db190d105798aaa441ba5dba443bcff61167c5e1c26bf6cd2a7329",
+      "collisionHash": "sha256:d1f79fcfb96a9b2c9dac548b5dc578b32944eb72ff7131078f9c7209f4684952",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/2/1/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:85c52926f21a54556378d1c4b82ecafd4d004654171317e6a77c7df2426adb42",
+      "collisionHash": "sha256:8e9c460e3486ad7a1aae0646440854c7662f8232cd71505e4229d443a3c981ba",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/0/2/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ac5828191959ebbb84c24937678ea471150a33b4b3d18c8e0b0f1e56f99ae773",
+      "collisionHash": "sha256:897bc577788e23f7a58b709d5fae99afe014c96de5e1b9d5b01fd08a60df2ff8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/1/2/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e6dea377969c7f176ad588dfd7a72dc0d60baf039c8f2cd2a6a99bb0de0abded",
+      "collisionHash": "sha256:945daeeb51a2d3e8b59b843bdfd3635311b5e0e4210e336682a3d898b329c1a4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/2/2/0",
+      "zoneRecordId": "0x2d222f106a34aa1a463a007283842735e9606d1caaa3aa5d12a9585054a5da17",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1455f19830f8a636767e8a43163f0e261dc6b7f65d42afa362a787739158b411",
+      "collisionHash": "sha256:3f38dff218926b3d899439ac0ca666cb26f9e87b10454f6b014271756c263c30",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/0/0/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bee068848d570054780a256a2ee5b6bdfa28b919e1536aee277f33e519507e96",
+      "collisionHash": "sha256:85396eae0d7366cb3d06874fa88c6281669cbf474006db8ef0e438aca5c27891",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/1/0/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:798ba8f7a539b8fb17c21619b87e5a8acd4a15ceb0f06860b59932adb2081219",
+      "collisionHash": "sha256:aaf5501e9a6b2d8e706920b36df5d23cafa7bf66b6480758eaf4b49f1a8d5927",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/0/1/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b1d5fbe5c87dc58fb37aedd9e6bcf05e9c26b0e93e04d1f7ae6da904a976a790",
+      "collisionHash": "sha256:965baf303d8b651b3b8be4f4cf028657b6de59b7f17d31f1337674f2a65b98fa",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/1/1/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:926b3b71c231f43c78118308091e33c8c76feb48f64b3b8675d79b4f1f7b7794",
+      "collisionHash": "sha256:fbd2f549886f058ca5a6bd0c82eb15c6ebd0e0857a538fa6f6eb0f34f1a6713c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/0/2/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:19fb35cfa3fe1163a5cf48d0ed7126dea5d1be85b545e5e03c3c21f1e447a750",
+      "collisionHash": "sha256:c7559055bac41b00eeabbeaf9a1cd6f2a570bd6665daaed8aff47d42c16e63e9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/1/2/0",
+      "zoneRecordId": "0xf2c148758e7cfb15065e5f2788f3e40b6bc5ee014c4cc925a7e9a2c2468b353b",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a256c336eb95b4f4a8f316cbb30846ae8a0b91da55e5a326cbd59ce8c8d5b478",
+      "collisionHash": "sha256:b0b67834937fc9cc4067c188e584ee940b681dde958ec74890a12c0b33cf4f9c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e721ace50281d7b28961a29af20e5bdd98ca148bde3cf13dea0e37f4a25c2dbe",
+      "collisionHash": "sha256:7701aec2401a48ee670ea46ecc3c5d06a17f8130d56a5a2336fefaee1a7fbf71",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/1/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a70f054ccc309b9b07f9c188a1dfb4a76f20d381f2cd504fe4156ae01cee0a97",
+      "collisionHash": "sha256:5d6d205c445e5d3d8195b2be7a971a043562ebc99b6307067047ff39597e8e47",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/2/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b73898f8e2e52f69f87ded09d4a23dd13a8bcf5f2b1b6e0159c2cc7ebe688501",
+      "collisionHash": "sha256:e0889f7e173e6e405fd397f0b90b120f89812ce40a6e834b321a4f2933723a9c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/3/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:079269c7e685a0147188d0199327b0f8182771ac48d3f9dcd411373481b36784",
+      "collisionHash": "sha256:ada95fa93b1e8e0c4b7856f97dfac0b2c79f2440fc8291484d6549db94b860cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/4/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b000a18d0f64721e6e3e668d1d0430a9f10f90b15040472a92bb5de6e006a325",
+      "collisionHash": "sha256:c9c25c12733ec6575737abce8af223cba8f77842b72fa289c35e641f19c83c0a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/5/0/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f09bc894eb00e6875485392b0da85cb3a314f72e3e62544ed9b1ea276d4a6d5e",
+      "collisionHash": "sha256:02fa1091ed49995dc0579f81d79d7c068ca2313eda40293721c9c5ee66c58569",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0534bd6b118f3de0027dc542d894215b9235a9c60d7213fa404272dee2048008",
+      "collisionHash": "sha256:05b5a8d538bf087f99e524e8c6afcf1c50fe812e68bde5c34995fb446efa8233",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/1/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:08fddb937ffe8d1bf51813704e2794f08f80c8ce76f255ab59cf24e8f1b0b538",
+      "collisionHash": "sha256:30036cdc3e7e3c1aa57e247c99050f9417d4e93e579be45cd9877d6a356edb5d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/2/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:09ec10fcad1f04a8df10bf2e706c3556f70889eedf40d23b350298e7705a2121",
+      "collisionHash": "sha256:167f4452ca92c7c7497bc3a5788f74e193d9b9640eae336daf27f883cd07d03c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/3/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d2bb398b49dafc3d6a452c70f5a07331533d4a7692a5acf6366c104cca08cae3",
+      "collisionHash": "sha256:7ae493b737d9a0235a6e4f7d72135d0b217e5f27792c79f0d498f871a4087b84",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/4/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e47f6799cf4c520dad878418af0cd04ded406b89c09b00a2a1a9f57516cba796",
+      "collisionHash": "sha256:fd1588cd1addbaa0fffb9bd8765d251bf87e067bf4268d1032c6b9f9bddea5f4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/5/1/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8164cf41071fda75ffc96d1642f35796fcd2249ae0bd94641349d49154b3e843",
+      "collisionHash": "sha256:6a1bcbcb87abce8d52e9e31b82342bc3275a218193a0ef8e8b2664d083f03c78",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a129245a7ca74169aac0b9f86d682d18462f5fe196823f438405ee66568b1cb2",
+      "collisionHash": "sha256:eec4770b8bfc4e0690a2377c468501b3efabcbe5467844e6959694b3dd9d2893",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/1/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:79d820116445ac6f2346850dcc45d9303685785e1f3fbd88fb24258e9e246507",
+      "collisionHash": "sha256:bbd3913f7036b1661ca26e16bcc036bacd5de07dfc32de90de68ca0973bb989b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/2/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c3ba33dc4360382f9c4e740d1adc5f019db044b982119d4fe34cb6fd2ca45121",
+      "collisionHash": "sha256:10bacd5885b6b83e270c80d189ceb28ec0bfb69ea89d2b941dcd26b9e4a0010c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/3/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:eb02e726158a7cd6cfb4a309885ed15632fd7db60146c81ab332be0892483776",
+      "collisionHash": "sha256:a0d2a479bc8c78521d6a370bdd1bcf64a4d1991ca7715a838cdbb25524531120",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/4/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cdd15eda287adccacdd371208cede0db855ac08038fa1362ebe2cec84527005c",
+      "collisionHash": "sha256:791347c1173889e245070645d5757d351faefb2c47f585e8fa8947edeacb4168",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/5/2/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d2155d69a6f465d2b70bf9a2de59b9f19ab7e91a1f53e5552dfeb4646656eda4",
+      "collisionHash": "sha256:7c8777cde4082f8e1d2618d8ca997cc71cd81826e3a86c99cd7415b26ecd55b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33beb1afc1db07c1a019d7f5a8290d24eb5d83bf625b2a8b91a672303f1395cc",
+      "collisionHash": "sha256:0ae318e69e542fbb5f15bef2295a54c4d0ede478ae3685e3ae0ebba499fe43c1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/1/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8a08644d564ecbfd729facb6bba53732447224aab4707c507ad011767f27e868",
+      "collisionHash": "sha256:3b780c45301019ef7f51f04ebbe550d66079fa82ff905933d7f8b156d6281b68",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/2/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f4006dba1b1ede6513e4e573f2cb338e1ddc4b5ca8430878106ef0a31dfa5612",
+      "collisionHash": "sha256:7634517a565a5914c9f4a478bba8e7c0866db4bc4076be83e4e37d19bd2598ce",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/3/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:038b8ab53d9b8622a6794efd1f6856c1c9e59bb273e1ea13e31d71cf3a0fb11e",
+      "collisionHash": "sha256:34e454855103202ab8765b2309b25aa00aae6f6db62c37791ef2c10a6bf321dd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/4/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c76722b5ac4d7f11d6c6eb5ddb03f5a865abc6e654a724af1c853cdaa04eaaeb",
+      "collisionHash": "sha256:4491e9caf42823081e7aca68192de14b8ea421ce285b8b2b188cd38d61d3c1bb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/5/3/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:faf715da13e3ff8cf9fb1bb0d6e22f273286b4c95bb9d511a58fe6dfa62a3826",
+      "collisionHash": "sha256:7c966cc87cbca9d0fac17573f625a569d5026fc9f393ec95760073426f06ebf8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:905515141b2d52c2c71fb26b6b81b263d3a82c9807fbd67b4b04a61a7efac48f",
+      "collisionHash": "sha256:b1f8727bbd1e8265cc8745dcdea468bf50798f0d10b8070084b92e3905d72e8e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/1/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:efbd3196805a157cbdd587c544fdbac23069657f9b630afea1ede4c697da3a91",
+      "collisionHash": "sha256:c8a59f94e9d6ba555c3e853246d44b603f402a9ff327753db09ae63a9b6eabd4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/2/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:282775b3a287429943b9379e75c84c3d72ac85c75dc55d9fb0e1555ff074902d",
+      "collisionHash": "sha256:53902677f9062b8cc8e78aa3d949c5a81fdc8a6551c9d835fab7d35448c916d0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/3/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8c204436efb708eeac3ceb84a4739a45b9a69b59575186c1bfa6dc0914aa4bca",
+      "collisionHash": "sha256:beaecbbf0ba4b970cc6dc866e354c6cf0434fb39839cfed2423c399aadd47459",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/4/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f6c8f3727bac3eccf4e68b974618375a9b9f82f3d8cd7b2518a25bdff3192350",
+      "collisionHash": "sha256:a8a7ce98f3b437d01624ccdfc5edc57454e7363cd2f4b1a101f70e6aa6a8f951",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/5/4/0",
+      "zoneRecordId": "0xf0b862c6d8f82aaea06572dee5c59c9f7d62f634d7f07a062ae71ebd1e15285f",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ca67fccd04d6d9c2c755efe015177d0455e03024849d9867a197dbe294d59568",
+      "collisionHash": "sha256:abb0f0941e68dcafe9501f1ea7619bbfdfcc5186e65a0ac7553a32fdde22dbd4",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:sirius_namaru_tide_temple:region",
+      "titleKind": "region_title",
+      "titleId": "0x17e1b95ed7807528f88b92a27e3180f4e0fe53704b7c3b161db0ea4a126bd2c8",
+      "targetLocationId": "0x2a115cfeeb11d5bfe74c0a6ac4dcf0a77a870f9ee62621aeeec78a933d2d8c79",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 72,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

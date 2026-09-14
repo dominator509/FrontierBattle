@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_alpha_draconis_thuban_dominion_spire_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "alpha_draconis_thuban",
+  "worldRecordId": "0x040959ca6d05fd9d62791a0a7194aba0d82fff33f3e6ef144b9d5d353a463b35",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "recordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "parentWorldRecordId": "0x040959ca6d05fd9d62791a0a7194aba0d82fff33f3e6ef144b9d5d353a463b35",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:6218affdebbc2f1b128f6303abc8b4ee996cdaaad21bb9f4c34e9681caabb305",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire",
+      "status": "APPROVED",
+      "approvalProposalId": "0xff96a9512eeaf03ef38b6546d8c3305746428db7c47d8948b95b2539dc2b00f1"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__base_platform",
+      "recordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:75e55ed7c3342392071fe9dbd36f2680a8b4a76ca097b432d2d0ef52b2408267",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__mustering_band",
+      "recordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:bab30c9815c2a55353ed74aae5a7f040d54454a03dd38dbede5ad8feb2bfca6c",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__lower_house_bands",
+      "recordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 63,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:8cd12c0c2b4d7ac514de9bdbd57eef7bb8db16123ae0aefacd88ca67b0d5cb33",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__great_hall_band",
+      "recordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:042828da0982e17a994a6725919e59c9a45d2eaaefe5deda3bb194d8c7a9f274",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__dominion_crest",
+      "recordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:9b161c7e06bd7139b5049dfc5f6fb65dd33fc0d0113779477df77ff3c44e2e7a",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_draconis_thuban_dominion_spire__spire_shadow",
+      "recordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "parentRegionRecordId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:ad0dc3200ddf62db8f0563ddf933ab9d003479df7672f5435547f1c80b100fa6",
+      "assetManifestRef": "cid://frontier/alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/0/0/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:19c4741377a4f1c6e70eda06794d4ccc48e8a08c656e7842be9cc679a9d48034",
+      "collisionHash": "sha256:00a4ef426f55f3b7da28222a368aa8f26bfbe21ca1c3e35640c8dc1dd05accef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/1/0/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:82d48f5a62cd5631ef965c94feb1e283739d660dc7175bdf3f5f0986db4dfe2d",
+      "collisionHash": "sha256:d8b06ad143ef0accc60a794a38b0a3ad37381252d4f77f8e57f6195f565b382a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/2/0/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8c89889155dfb4e11ee1db2c415d9d967d7fe7318cf3c4d7f9eafa478a904cc1",
+      "collisionHash": "sha256:3af14bfb14f82904493905e86e71023fb1311440d308b290279266a88da69cb5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/0/1/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:71a8ff47351dcf1c36db52c0d20d9340f6b17faccce1e963ae76ea76589ec15d",
+      "collisionHash": "sha256:168e963f323bcb3045467dea2e5affe80537533d836540b73925407dc355d409",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/1/1/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ed8e2475efe2d7432566da9b3142180775972c2b34a0615ad477a037b8854b52",
+      "collisionHash": "sha256:aeaff09df9c0e3581d4d3cf1272d71c6bc288923105f9697c726cfa69ded013b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/2/1/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a75a5d6c2d6f23f524cedbb895331f5d954042a8e3a10ac7422d0f2596e73833",
+      "collisionHash": "sha256:cb72c954d98b73ce1dfd2126246616930e81f18b96932522b82e004188da5e6c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/0/2/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9581a279e431fd6441dde230faf0b87d7974b9b3f6bad838e342904b013eed9",
+      "collisionHash": "sha256:9d74560c422d176e44a49800cd16c15cdbc21bb971c207d5176acafd8dc4c593",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/1/2/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:df28831ed47a538bb447bb6a6e8f379ed9c6b68832063194bedab068170211b2",
+      "collisionHash": "sha256:a1b8ff331a1b8ff1773f1be98485e76020c83deee5df0f5b929caecafd7c25cb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/2/2/0",
+      "zoneRecordId": "0x4279ddad758026f4e156bfa430cea75886a9e78e07c7ed66b961d44f2a1993b3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:31cc9dc04c50e88fea7f533fd486987806fa168d942de673996c7c0937c2c2d7",
+      "collisionHash": "sha256:7f3170be36923d6b7f6a9d65a65048aafd8cce9ee7f43537e029abfa54334452",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/0/0/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ffc06a6bcb65ec8f66e1011c2f8df729abec26c6172c9102a5d20a322fcae222",
+      "collisionHash": "sha256:484a4a4ac37bacb1bc3c657baaedd7206fcad10ca49b769e4b17cbd2e92801bf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/1/0/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b1cc7f77b3fabf75c4735b614f8408e253940140a774ed79b8042e5863988f65",
+      "collisionHash": "sha256:46716f33d9bd86fba646a82198471bafeb59a471234599451a80e657b43a3888",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/2/0/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:309f777ff66ae07471bf1cb0db68d2dfc65a826ef8ee27fe42925a9557c4e22e",
+      "collisionHash": "sha256:e1e09707f11db71b6ac21ce0a1dff68d353f2edecb8d3a2c4096adc572cfa51c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/0/1/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3eb7349fc38d3818b3636f2e5e9856115e3bb932e05459a010ed27ef69451ed9",
+      "collisionHash": "sha256:292efd773110d1b7a6ea02d4324f7a567ec164b8c7ddb6d3c162d6aabf35f408",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/1/1/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:72d89cd8da2b8a01844091402d9581c448dbf188a393673c18fb7958948c17a7",
+      "collisionHash": "sha256:d3dcaa99a36ce897441a0309dbadff3558d12265e1ff0a6be502f24963bab68d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/2/1/0",
+      "zoneRecordId": "0x081e23d0db367c697409a469d00bbb2936adbf9c195ab11bbac3019284851c39",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:97e5f42ba3942f00de0ba6e190829cebc327768da9674035b7d05f75d1ed167a",
+      "collisionHash": "sha256:8313ad5e2d3aeae51547ec0bfd23005bf52d8c7fe7eb0b15a094b1f5f29cba28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/0/0/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f7398afe13cdbc5d1db8546f286b51a5c51f537f206cab0c173aaa5dc4bdf572",
+      "collisionHash": "sha256:c78394e79c2ea05db2f8ec5719fdadb06810c6934ecff9fd24a0c38ed2d2b9f7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/1/0/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:882fdb7b26dd1b3dd71e35fa935738a321e60c6e35242c83b05e3f3ff960f804",
+      "collisionHash": "sha256:47288c81fe11395d47d30c6b2e6eead58437a1766ecb7428ec38f7f69c50cc00",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/2/0/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f457726e75a051bf4bbd84d39b57aaf05a58a76c5a4bb8967ed3b1f6167c4a85",
+      "collisionHash": "sha256:d35e849dcb32f958675ddb866c2444dd7574fa0c5842100e11c6295b0f13481b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/0/1/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cbb80bc1f53dcfade2fd15cfc213d9309386b3fefe9c5e3d43bea926edf9fa9a",
+      "collisionHash": "sha256:716ad00559d7cb7736e4e05f20b9fade3e584c7b9af0715d100f54573337b5a9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/1/1/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d405827f933663757b5cf9d7c04280b92d11e8b84dd460c63d93fc1030ad9e69",
+      "collisionHash": "sha256:a5dec1b77aadcadf43583fccd990f31139c3a3c3eb245e20703c502728738e6e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/2/1/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8a1989036dcd32e65f82aea70642e5dbc59fc841c6ef61e1e560b7fdcc098632",
+      "collisionHash": "sha256:7b4791a13488982454acbbdb25fba29741d289091724d7ef76043ba02baa542f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/0/2/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:68ae181619acabbdc079c1f6db203ab78d935eacbb30ba15c924cce5026c9080",
+      "collisionHash": "sha256:d1536951e72b02096e8569d9fe207f0b7d6861940552536833f72c6faec1ff36",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/1/2/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:174c913834dd6ab7c2c602995f2cefca2898edd467b569ddd422c4d274ab7c85",
+      "collisionHash": "sha256:aa2e201b04ef627cb1e230096f5de0a7b169763e783d19d57b0d5de376e2654a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/2/2/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5c1ba7fed5f3177b692000a831c09ace24cae012b89d9a3f25ab9a5e5f479847",
+      "collisionHash": "sha256:2a7732a96dfd1332dcc794b27eaa29bccb30aced993020bb93894bfa6f193ccd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/0/3/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a28c82c2aa480def18f03a4e8f45cf5a92bc7591d79f745a8a5628bdef643a6d",
+      "collisionHash": "sha256:2b1a4a3ed969f404f443ae661551b1fd4fd54ac91cc1e7e4917eba9bc225ab00",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/1/3/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:779121fa46720e5c4712080abc599673a849863a0290e31d433e15d241cc0c02",
+      "collisionHash": "sha256:5db881247067a8c3f4bca652368e6fd37f1b7763a37e74e6e54baa81aa709a7b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/2/3/0",
+      "zoneRecordId": "0xe40dc59011489036aefcb2c877858babee5d42acd8c2b878aaf079cef1f9ec16",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7b20b68d279ccfa8760248ea498e7eb19c662180bfab0ecfa4a8cba3cb138933",
+      "collisionHash": "sha256:4d43fc7dcce572a38d531b76201379ffde331bb705640e0b692bafb462a7a0f1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/0/0/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5eeb522d2b60980f30a579d234eac109afccd1e98764a2e3b7b49f50b78ddce1",
+      "collisionHash": "sha256:795ac0a938a12947d6de374f07e9f707d057ffbf9269675d09cfb45c02f381a1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/1/0/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5e57bf88a99ce8fd1ab2f72c01baeaad6731c75054821d46d48dc342d978c83e",
+      "collisionHash": "sha256:3f7e155d99407a6ccd78e9ae121e062735d37b17e7f8c3fdb5cc29ade27dbb54",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/2/0/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3b943e54360efdbc5d111d1a3d70a1ecc2a88fbb7fb4d0cf6c2e3b8ef63e0d86",
+      "collisionHash": "sha256:d192bfd01e2704a0e782331c611a954a884944a5eda9ebef8d4d51d84ab29ab7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/0/1/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c794cb1aeae55fbef968c9e17c8eb1199b6ae47c54723d080e6eec7b23abdc3f",
+      "collisionHash": "sha256:7c52b8c2fa023d98d3e3cadf3a75ef0a2d82c587555297d06447bf8d9b39ef79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/1/1/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9724bf59924e8cc9504254b828c4370bf19c656c6d70d0315db7424f0957db69",
+      "collisionHash": "sha256:bb6b377d717ae7a6fa2c73be92eab5e317d19c51a6e89388bafcd9e4cc99adf9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/2/1/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1ca52efc182153d0bbda5a40fb89406daa5cf38491e1386e87de8a734ff9cbd7",
+      "collisionHash": "sha256:93ec50f5b50bc8dce84c29303bd723afdd9178360974b1bc4c13c567189b526e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/0/2/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3268f125e8da96d95514c32983df6f824184ba117df1d4df671aab5f8d61b5ba",
+      "collisionHash": "sha256:1bb8338af0a989d2a08a517afe0a8862579c1f8127c9a94518ae4e0fef799a74",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/1/2/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:985a08b25cd091830d8d8b0e18cbec7e1fced776a3fcbc6e75353aaa933a3938",
+      "collisionHash": "sha256:8fca81550a1869a72e0e920e1d24c83ab578bfbcb7741e7490e24594a02cb02c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/2/2/0",
+      "zoneRecordId": "0x5821077357e03642886a4c5c6cd8747168ab2ee98b241a6620b70abd93c8db6f",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:804b2778b00c05191db4a7358464048e4642802a500b15a59108d352168b03d4",
+      "collisionHash": "sha256:41ceb0ac8c78112db01c13d11ca64adba0509b95d15d2e96f70a2a0722e7c7ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/0/0/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9e5b28df1dddbace2a2e53b4c94b6455ae984c818f75e45d08bb03cccaa24676",
+      "collisionHash": "sha256:766037cd56848bd1f80ca8c636546fdefb31f0e6e50514cb04cd70a1d99df05a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/1/0/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5a319097cf84e77242350e7f4e44e422e709afeeb2aeb3b10b984615699dc636",
+      "collisionHash": "sha256:c9dd3ac20a14fc84f9cccb7a69109e102f281008641f980304f6fedbf5d7644f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/0/1/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f8daf2b86feaea1bfa3c0ae05bf301303926ea72174a79b0fff772241bdaf8d4",
+      "collisionHash": "sha256:3a4a5891ec2c8ae8768821f0b935173f0dcb5544017a1dbb8ac3b894009c8953",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/1/1/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:80424919b95f34823590175756ccfc3531bbe7df1842547f8262ff4fabfae97e",
+      "collisionHash": "sha256:9938583fb15ccadd3871f207b378b73ee0e45937834d2c8644e351609f5b90bc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/0/2/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ea41108ca64c0806d1832086f3ed5a2d6321d8a984e5dfdf11eebba82a551ff3",
+      "collisionHash": "sha256:29c844ce2f7c8dc9d7adadd1b1cec552e0691eb3f35c45aeb866dd340b5a8e9b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/1/2/0",
+      "zoneRecordId": "0x47fae146b7b921eef3cf36c159eb0812c9007c1ddfff76f87fd12016b0223cc1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:904df5c04697b52ba08087e28109aecfb1442f599301ee731c5d9a1667dcabbd",
+      "collisionHash": "sha256:9a7bc2ad33812941e7a35a8c74118068f9359bf2a2f810ff241f879f8c0611c9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/0/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:97758dd041bf2f48a2c765fb0a5f8c5d6852b2fbf3b27a97154bb9b50ad71e2c",
+      "collisionHash": "sha256:91e7fdaeb9886a5adc66e2e5d6e4d61dc9d21ed35a40bdf8445be1da6590a566",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/1/0/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b4e2798cc852b7235e65af8d26f35c14a96e7bc3c77e6e59cd936240a7e21e0f",
+      "collisionHash": "sha256:76062cc59f9671a566895354aaefbcb1d9410b618974a1c6cbdbab10dcc91ec9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/2/0/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ad2baf6c97c994aefb86f793ad895f0d82baa76f7a431dff9a8a4954bc257bba",
+      "collisionHash": "sha256:cc638ed0aadc745a6a0009edce93fe516176a200774f15836300ebef82b77a2f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/3/0/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff54682d81c9b36f067cab0bca85bbbca3118b21489c258e2849e91973f9d9bb",
+      "collisionHash": "sha256:a27558116c86ee433f477cf6beb7f80342c22d89e53ff301859d914dbf59c614",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/4/0/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c3b33e75486a23ed466abbbe63a674bdf45ffb3a3b58ac237a0597727492d208",
+      "collisionHash": "sha256:2e49e50e40e2c6a2f4ec3940824ed927e4ee2be34a691080e973e5c320258902",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/1/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d9859dc2848a747602b126f07ee0cc19e6fce82bc4950d001c11b77531f0dd34",
+      "collisionHash": "sha256:2f2722af0b0c970b662e6e993409310d35dc0248703fe0f1ef6d8be0c5d562ed",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/1/1/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:53ffbd5a8ea8fed08f225f5645380fd255e5cecdcdc2fc9d989cf30cb132930b",
+      "collisionHash": "sha256:02061f4f72b38b3367abf08a2bf0b1752de1d1a4625001cfabfb2968abc5d17a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/2/1/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9bfa3a436510f71ac9647428641ef0ffbd20dadd29aae09e1481e548bafc1d25",
+      "collisionHash": "sha256:6a3e9d785226564befae5834d96b51c95a835a996dafc83f352244263a52f3a4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/3/1/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bdc8dfba433cbf00de93d6d846ca80927d0cf69ea8ac6725eb0ad5b4547ed664",
+      "collisionHash": "sha256:1533870ae5689d49d711cf3dc003157bfbb24caeebad779ebfbd744cb39a2034",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/4/1/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3f3d3177faa8db1073e072c5ad2a63fc1772efd7556b4f89ee5b404c78d7d9b2",
+      "collisionHash": "sha256:af0d0d8f581a0bdbf6d0dce3e9ba98cd5c99f209412803c4cf6e51153c7c940b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/2/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a66e985e915c0f8e33ccd51ee51c619e6145d22daa342565b565ee5d006dec28",
+      "collisionHash": "sha256:b9d940d8f837b718314bf00fdadfcd64f5f3e76686a178a1bdead0d1461ce166",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/1/2/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1302f494b242b68514144de6d18b1f31f3f69f47a18b1190ae35ef199f35a280",
+      "collisionHash": "sha256:203ad8f60c826dc2f964d23e5f991457f697f6f1a083e9b1d3738ada7aebbf10",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/2/2/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:edc95519cd7213415b3bdcbd5e1b1145ccffa9fc421eabc362f7f7b432c991c6",
+      "collisionHash": "sha256:65a3825a11633c39cadc2611eec93db128cccec4933883520e4b39cc5e01469f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/3/2/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:73bc4d8679a8dff85737fe10e0d18eb17d959166e8260fc9a18166b860ca5b13",
+      "collisionHash": "sha256:5ff9d3cf96cf75cd0e90e197e751b5b569e66d5f8af0a166bb9104ed209c5422",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/4/2/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:96308bf21facc1b5e7e773a82184d85e3a9e2b2703563e67863181b8889b19a5",
+      "collisionHash": "sha256:35612753befeb6ee48cbb4bd6bb27d331116db74921de11c218547c8ab4ad8fb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/3/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5b30398a371c22ce202c37d9577331e22ac5bdce6a37d33652f9efc36251af2c",
+      "collisionHash": "sha256:dfd582f3358426ed79e38ba5de6c7fbdd6b1ffa649ae37a0e13c81d0e2b716e3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/1/3/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4a3f334e986759e5a924205c20a8eb4ed4f3c68d313f5f2e09a8cdc9184480e1",
+      "collisionHash": "sha256:6aed2d9333f598b17cabf04aa9d18425bf69e341e222fdbc64a6fe87819aa0a2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/2/3/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:809cc51c68280b629b5c8650b2e2de1d730342c3c7cf27c8554ed912d7d32773",
+      "collisionHash": "sha256:fa04cca3b8bab3a69568666cd7851855a7046275dae84a0319629903d97b5f39",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/3/3/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7b448ae670c70f682719c20d5bb9d8be495a7f323d1c6cca7f6576f0322384ac",
+      "collisionHash": "sha256:2e67767d89108555d4b058d4ee8b9bd3f7cf09db01b2bf218b44baeb63ff24ba",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/4/3/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2cea07c592f9d2157d4de0b05652dc671ceaf14cd92fd9956aa2dc614210c9ee",
+      "collisionHash": "sha256:1bc5b2445df782e32502f46aaf11f4652840a10f3de05c00bda597d0dbb08eba",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/4/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:867cf5c98373690377bbccaa0bc77c5707041f8e8eb76c99200b54c744067c22",
+      "collisionHash": "sha256:06470bccdcfda2e9ddab8aa6be2948a28e72b65622f04e342d6ff63356e5b718",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/1/4/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b9985c4f0d8ca76f1dc13dafcd82257ae3d9012b8489d6f11530b8bfb9643efd",
+      "collisionHash": "sha256:567246a4990223f0754782e10e9a98e8365b8d3f8734d47532cf4ad377e6bd79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/2/4/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0d8fff530e621aafb023f74f0fd22d1f114ca4458d4afbfa182dff34614af676",
+      "collisionHash": "sha256:9a8e6bd5401e1cd8a205e38211ad1d95606862f13d3d85c6d5274421ca374b79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/3/4/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d438673f95fdfbbc195f2c9833438dee47f815447f0acd1bf10868b6945f7fe5",
+      "collisionHash": "sha256:2cdf3a7a19eab21b3b9653dcbf0f0704e5632235fb5fe7afc7fff2e7d0d05fab",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/4/4/0",
+      "zoneRecordId": "0x33e622305662bcd08b34e6b2814a3c952ff64ff7deeb912864e5a87b561bddc4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c52d922c7aa44fe96a6d50097221c5d6c865da47856fdaf8d322538ac054d78e",
+      "collisionHash": "sha256:503f2b5c27821626948b3ee3f2a7e1f3539b924fb90f65f94a880bc77a52a8ac",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:alpha_draconis_thuban_dominion_spire:region",
+      "titleKind": "region_title",
+      "titleId": "0x7155d683b0c8efb7cff960bac45d0b1757f43714e281cce7604b80166668db70",
+      "targetLocationId": "0x746fc6bc07eb0e1fa77f952612c862141d2421e93f4049fd44750e960bc574b3",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 67,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

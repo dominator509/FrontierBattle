@@ -1,0 +1,1285 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_pleiades_erra_seren_erra_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "pleiades_erra",
+  "worldRecordId": "0x8796f923dba8ed8204c8cbed235efaee1b0be42476b59fe5b18802bd46b2054e",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "pleiades_erra_seren_erra",
+      "recordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "parentWorldRecordId": "0x8796f923dba8ed8204c8cbed235efaee1b0be42476b59fe5b18802bd46b2054e",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:cc82b5befede43e0096f8ad890878d71e5dda894cfc4fd0b7f5815004537707b",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra",
+      "status": "APPROVED",
+      "approvalProposalId": "0xbc158c2c3f52408f323bebfbec381955e9a87b90d895d1c15c2d82b88da9763f"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "pleiades_erra_seren_erra__first_shell",
+      "recordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:c43b2de4015f4fb2ffc33d848b8af8d485e785129f2c5655704ed9f6219eebc3",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_erra_seren_erra__tuning_halls",
+      "recordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:33a4172d0e16337e50daefe170ce9eb8ddebb325887a24b39186dea3c914d1c4",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_erra_seren_erra__echo_vaults",
+      "recordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:f615971d30f3bcd0718b627d329921f3e051cc26675bde7da8d8acdce3dc5c10",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_erra_seren_erra__dissonant_quarter",
+      "recordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:46195d4711db6eb37b2bece19305fd23f260faaa57e45e3660808c345c736a18",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_erra_seren_erra__high_resonance",
+      "recordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:857a85bc3bd19985a6e8b135e6bbd341ddcb215e21ea3822b7339d37ec68508d",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "pleiades_erra_seren_erra__outer_discord",
+      "recordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "parentRegionRecordId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:247875387cd5c2177143ef0e150abc41ab2fe57f9a1fa05556595f5a11c908c7",
+      "assetManifestRef": "cid://frontier/pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/0/0/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3e36a6646f4228374d2ed30cb8939f7d2392f4c7fd1ba17d559ce8a09dc3499d",
+      "collisionHash": "sha256:59e0dd73da301a4bd711561d73b21881514085dbd93ba1d5a3c77038f199b025",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/1/0/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cf9a2dcdbb5c6391f5d4a250adcd50b8d29412ac269182c2f8a7f0c913b04ec4",
+      "collisionHash": "sha256:f3c2459c83b0211ce6716855fc876f285affcdd462909673b9555679812ac55b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/2/0/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f71ecbdc26709b879bf1af697a1cd8b68d6932757a2c47b3728ea317553bd6a3",
+      "collisionHash": "sha256:41bd715d32d176e05c84a1d5e96e34a87c3d770bb13f6e7dc17d66e6246cbbfc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/0/1/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:87bb9a43888f37b1c36f60ab440b38b4f80e1f743ccb2f54c91290137281041d",
+      "collisionHash": "sha256:bd5124b9c347fae72c40a4a00f47db6d415f47b62988efdf65b623c0f8ce2f62",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/1/1/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:010038fc5327bf06e60a7646d46d9f1f31c290ad845649af41bc2d65339810b3",
+      "collisionHash": "sha256:30050e474bf32d9addd6132bbf062278159083ad3c78c2c1c681a16b0ede6592",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/2/1/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6481588f4b5e85859fdb731b473bb3130704da67b9fe17fa32aee686eccc89d6",
+      "collisionHash": "sha256:ca719353bfce109d757b8aee3e174ead5d53e61140c2206d04728ef9d72317e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/0/2/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:170745ffcf1ffb1377d19abcc1321047a2f59f397fd3d5b6aa7a9efdf5be570f",
+      "collisionHash": "sha256:b340786d223734cce928b2df497385df05fb48559de3fd979fe11818c99d8ae2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/1/2/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4d73e566e35239df18924d2d680a10528a5b420ef7d70b92effd52f7a426ed91",
+      "collisionHash": "sha256:1f1712eed72df57986e97cc106ac97cd14bbb901b864aecfb4dc1539bc663b25",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/2/2/0",
+      "zoneRecordId": "0x6472c58552d23c1546ec071565a726d7b36e25c5dd890e1824138f6208b7a8f5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:87fc15f649468a594134d0552de91cd81709db438bf3431dc77c2729b1ff5918",
+      "collisionHash": "sha256:b18f5067875dc4923c28b9912415bf099639dfe1899543b586c822460b9ee10f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/0/0/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c1db0496ea2774d87f05ea7f270fa647f22301c724cd64fff8c26ed1f341999f",
+      "collisionHash": "sha256:9ab91f22761ce09ea0729f5ac16e5650f70e7578bda7bd10e1c47a848e04146a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/1/0/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:18813dffff44d5fa858a84fde4a27336ac370fb36d7644f21889dda14207ebf5",
+      "collisionHash": "sha256:ce7813fd4e87a67eaa93ed153b86aab0cabe6d31542946f01ca7ae8f80f644da",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/2/0/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a4e4be65e870c0926a49cf5345547a252c118a46172cecd96f60b6f69faa67f4",
+      "collisionHash": "sha256:a2506d4b87cd8f2dfad5d2a644ecb8a23ab2908a969cf37063203e77b6c57311",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/0/1/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3ecd0a6f878cb4242b169df6a117217c5a59219cbf6213055a60454371e288eb",
+      "collisionHash": "sha256:d718c655fef57a9332bc30702b945a904d1d13cac8d59ad8948c70fb61dc7707",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/1/1/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8cb3c9ac59ece8c8ec7c2e0c9dfb8abe7f8d1962011c17dfafd7890573f286f4",
+      "collisionHash": "sha256:d83c4ab8fe8d8d3b565ba8f4a07949693cff53f83a06c58bd3233159d44449f0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/2/1/0",
+      "zoneRecordId": "0xf7b1db3091e3b1c71d9cd37e01b6834ac3b2509854431740d16446a49ce7b555",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7d81fe1a30e317877173bfb278946162945a4aafec78d327622723acd32634f8",
+      "collisionHash": "sha256:4dc694ba84245d2f80f5e454d9d8d5214af62bbd4ab29ccc8198c12e922b67e9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/0/0/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:79647709e5ba0e4b7988a66e54f148f1009211b508a5e74ebab911e21df0510b",
+      "collisionHash": "sha256:8e1fc0b892709ea7665a7de32ab5715489f8d156755fb5105294d24a08de380b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/1/0/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:08eaee94e321030014fac5e27688896792001e0997e690f1dec85db780cafc35",
+      "collisionHash": "sha256:1b16479e314338cbb28a3951c2e218df72ec9aee2d47ea66e6c6daf0b0b49c14",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/2/0/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f32ff8873f19a6585e66abb029df6f898c7a2d5d008e1669365b00e8d44c70df",
+      "collisionHash": "sha256:599b2728f58c99a7529b16f53edb2bfde0aaad80c51ef9f04202426869b6a4ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/3/0/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1a243b93c78f862014c2eee67e542291b2029718b8b1825a7811c941f1919d8e",
+      "collisionHash": "sha256:726ce86a3def1c4d67ccb8a70a9beda57cb2b5bbe5e7018da8e6b4cf0f270a7d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/0/1/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e96c65afaf946f817a8649ddff43b5b6d3930402a4aed3776f652913c017cbff",
+      "collisionHash": "sha256:934d872e39d9a121d091c0c6746c83efd737b66403e322367690255d35d188d8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/1/1/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0af8a5069c3352505797b63a9fd411ac98953d78d37583742eb6c255ffd9aa01",
+      "collisionHash": "sha256:8ecb37c4e5ced2017453f8c840cd5d20188dc2a9d1a88eb555eeb95f583bd37b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/2/1/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e3fc00b076c28edaf454a73419c706ad6e02b0f61a6a1286722e0165b1658fe5",
+      "collisionHash": "sha256:8096e7a32399e9d427fd2ff2f1355c05ee949cec9a30ddcab8741dbf82054419",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/3/1/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:051c13a258c9d1cfb8bd57556f9fd78c25b3b70e5a512737e510b6131b2fd36b",
+      "collisionHash": "sha256:70f81701e3fd8afe7a9e3ca3093d1446ec913a0f5a3f75b4af1da7327f83d0e8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/0/2/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:067b2d8663e9bca6612eec41a4b8e5ad9a1a1d6be735024b538a88982b42ea53",
+      "collisionHash": "sha256:9fe05194037fb87f6459fd0cb86328e602ed34df9914987f6fc2e14175928e79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/1/2/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8d44c5d09ef31e4ad0abfd225aedd8d4e4693b1da71af3008bc4baffab4c21dd",
+      "collisionHash": "sha256:e485226b0dff86eaaefcf3356906770cb556ac4de7039378b05e4cbf3c526edb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/2/2/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bb4ccfc39096fbfc937e4402f40ee84ab34283f676eda990a456a6c3f71fb887",
+      "collisionHash": "sha256:c04be06fefdabdf575a6d2fd3c56ee868c903a10260804f67a05251b2e653cce",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/3/2/0",
+      "zoneRecordId": "0x6ba6f52da7bc956e88691f381aa2bd32fff6b454b9c066edb1b57ea41f103ac7",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0b8f0b48a92d4f7e5db3d9d82d970740f35a503b4cdf961d8b6803fc1945b54f",
+      "collisionHash": "sha256:5535db06a8138419d4fc9673091de672d8b25c31eaae108eff53789f3da9b8b2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/0/0/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:80b20e84e32fc4c9da62f66fda8945d8296122c9facaa2c3b779370aad851c14",
+      "collisionHash": "sha256:a9576ae95097853d6d57aa15b2b83f27a31a276d9ab95d4f9704156aea9d9bb5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/1/0/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a411396e1635bb3155f392e69d4121d60db95e338e5fcd759ce36b51b6185e8d",
+      "collisionHash": "sha256:3a01aedd93620fe1dcbc49b114da699495bab495ab3b6c5cb0cc3a3a4c9d1cf5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/2/0/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2124d45ddb2c1c4495df30497f9f3111d0b28adc54ef3b604ecbc12b7a9c7888",
+      "collisionHash": "sha256:49a23d137e8380e5f97b973c8e0aec906a68229ba6854ffafc102e4925009d93",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/0/1/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:173be1260bb131b1e0e09aa1ce56c0f7757f0cb5bd4e5f892fcb4817bca07344",
+      "collisionHash": "sha256:6c965cbd3b704dbb5884ac7a34ae9bf8a40992845fd0256dd299366ef35631d8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/1/1/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5ea4123e0ac37cc09c726b7751977345c2b54a49bad6ea10825ef4b269e9717e",
+      "collisionHash": "sha256:6de9796377e0e6af3b6fdca20d03fb4bb8fb04b6fb40adfb77864b053a151b36",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/2/1/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:38fae05bb5dfb82adbc00b7d8eb530c695707ecb68294e60b42890f16c4e1e7a",
+      "collisionHash": "sha256:f8bdf33b78cdbfb15b5559c0f8bfdc27722bdba3cd65551274ef18a7808a7f1e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/0/2/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:460f6f3a4084c96e2889c58fa1bdcf4988553069a0ed8e7d31be9c7f08d3a02a",
+      "collisionHash": "sha256:af483c0ede316e96a1cce4e6a7193acbe3967edd57c6d78e5922fd4784921e34",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/1/2/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d5162b8ccd2466e1341ebcc2f6f97460275e3f6a62ebf0332d6b0302939ce555",
+      "collisionHash": "sha256:e345991e0f7f2ec5d5bac259ad8a2b8bfd3d29f96949de8afac29c2f070d3b7a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/2/2/0",
+      "zoneRecordId": "0x2b5e53a9e9cd389331604765d6a6c7e8278dbff3d80fbb61a8f393ed7de9d579",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2aeec66ff47ff5fb4fc5a0d862ce1fdf156d98fb0eff7833e044c5e524d8d1e4",
+      "collisionHash": "sha256:dd87694d2e140cda222aafb82e169b9e1f19a3c030f4f83dd1964de20c01b238",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/0/0/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4e7f1b8f770583b1d3128f96862ded1565dfd3e1715211d0fd3af1071982eaa5",
+      "collisionHash": "sha256:7100553a217d1bedbec1caeac176a99e071549f78e893f51753c483fc42c2e05",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/1/0/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4dda5c00ef242b8a05c98531c39fd8e6c158ab37e940d099ba8d9a2d2876a7ff",
+      "collisionHash": "sha256:70e6ff9deccdead828a0315e1e8f31099477a2d8f27578bd2d9ef4e183702f1c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/2/0/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fa4ee9ec84800d159075df7367ed99fad7ef8f3faf0b24afefd3e252c04c899d",
+      "collisionHash": "sha256:9a4ea6897ebc82296f78087b98da00661767dd37b88d99118e1ebf4d2e322a62",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/0/1/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0ca186c923972a3ede49db547ec8bc5a59daae7d16a14b1f953e13915c1e78bc",
+      "collisionHash": "sha256:3dd31c571fb3990c0e078de54f06b5200d48b440062691cc749d4808a5903778",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/1/1/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bed24f118cd675aa967aef2121b32e4f4d4d6054bf7e2621d72fb196edc8271e",
+      "collisionHash": "sha256:0fe1793f74ce65244fc6191cc5aa6d55e677aec97338055f46d89c2d72c5926f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/2/1/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cf4d6883403921d9717fd3f7a202f7ebae7fc014e9995ae60314b218fa370f4b",
+      "collisionHash": "sha256:4d4199b1d5614c07d024c161e6fa3662a83be76ad45dc4b4cd1032019cf0075f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/0/2/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:04480088f8bb46764c64e8c8edb09cc836e56c7b5204727abffa0f8c091f3b8d",
+      "collisionHash": "sha256:87ce9668dfdffec13fc47c55f328c2a110058e210c54a05ecaa8c80690ceb114",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/1/2/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1722e0fe33a8b7ff91abe4ae23be1071139e2335bd092f8daae65ad31db247fe",
+      "collisionHash": "sha256:fd91d089f568c46e69ba73fa3142f9221b66fd514260b4443e910002092bb13c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/2/2/0",
+      "zoneRecordId": "0xe7a9d77df8443c1561f8174ef38dbad64a72a9bacb61f8b6cc959757d6a4fbb8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3f70369c28ba069e73ede8af9e97efabb6f63bad0339d2967fb72fa682364d43",
+      "collisionHash": "sha256:d6b111a88a0c2070f420415d2289cc865119d4fd2cbe6995ce157ba4489d1449",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/0/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:230fddbff75002cd0ea0d1048a6e3ad40124b8ad77059a3fb700aa194a947426",
+      "collisionHash": "sha256:e76aa7ddb869dc2dafa2cb4366fffa4a67b4a58b4381946a6c32204db0ec9e61",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/1/0/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1a7851d815a07fb1a8e439f52049763005a85f59568065f8d0ea1a0f1ba95457",
+      "collisionHash": "sha256:1c61f610882c195a1e34364cd96933ab0412e85f7d7192d2ed1c1daaa9498224",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/2/0/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:67a055ee8f52d574160e1e116bb1f24b53fe0e407a5f94357b332c561bc0a0a0",
+      "collisionHash": "sha256:ba095a500d20fd10e810f2aedcbda57ed8e173cc4c435380ba5aece30c2953a4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/3/0/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9c91e9fff9255987e70837dd33bb1420f99a3a33bca0e69bdd5085b57471edc1",
+      "collisionHash": "sha256:8592bc64a6346eccbc19fcf502ffbae1cc1faf0e0e70eacb301952248ab0b14c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/4/0/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f7f186b5997b04823d3ea3a40fca2ef820b783c071c5c96451ef03ef8bff492e",
+      "collisionHash": "sha256:4eecb98925fafb118755d03f0f8d687c19df615dc732c44deaea51d6ad3c5100",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/1/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9f932ca08708c1fc5d157616eaef1df8f26e8d316ed42d835ce5efbb0feb16b0",
+      "collisionHash": "sha256:69bd13a9a5a472d8795049eba2f359cc12bb4487582d61dc5138f1e641d0d799",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/1/1/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:40bbd40d0ded8c40ea86c49bb4371eb97f0eb9dadc9541bd1aa5d0be9925722f",
+      "collisionHash": "sha256:855ef5c5ea051184f63bbeabd66e8e515d85845fb32c330dfc53ed32a992d3cb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/2/1/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:406a74abe12651fd7fc2d789c09501a668b69ed23f0612c118ad5763a3393fdc",
+      "collisionHash": "sha256:0bb3ee672cc7a0247b465f4a1a9608956396fa30a8ef345061ed15c66a18c1af",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/3/1/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6b0aef20f8ded07046e5a8039085cc16c267d8b6b41198a768b5ab4709c2cfa3",
+      "collisionHash": "sha256:57e5553cf73ef7bb2b8ff43ec1cde35d2ec31b818c4e69645c692e81421a6568",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/4/1/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2cb41b368c680d9dfaab668a4a5823171e5f123c1307f56b4df72ab618353c83",
+      "collisionHash": "sha256:12163f6707b241690acf089ffbbb69ee947ea1f1e936574c102e19dc70cdd6c1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/2/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b579cc02c133b49cd2af959dbc670ff2a8fd78808735d8daff4d8297919534b3",
+      "collisionHash": "sha256:6f2f6c3ccbf2d3cd930c18cf5f0f87086f9596701c0fedc303efe079fd8f22d7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/1/2/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d7b3fd2f577f5bed0c0b82c6908c6e6a180589e774df7ef000c77c0b7b084187",
+      "collisionHash": "sha256:31fffb4cb30602b6f7c9757317ebe262c1ee6d1dfa0cdb9b6eb7101c8afec8f9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/2/2/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3d830012bd439e64a8385677971c54a055c4f0c053b495c7a78b73f3aa7f13d",
+      "collisionHash": "sha256:c0e75fa95c4998aa788ee878952561e995e8db180bfdcaad8b0659f9ae783c3e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/3/2/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:50643f4894de53a11d14a28857bfc9b1392fb463b9d45777b2f79824290984f3",
+      "collisionHash": "sha256:1729bda278f561596d8c6639550e0458fcf295e3ffaf11324faf93236528c3e2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/4/2/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5007b6cb7e6ba74049c8673f3a2ce539899dc10c329c7d159766e73ff9150910",
+      "collisionHash": "sha256:c0befc230448fbda04334143638f64f058224931cdadfb40480aa97e5d669048",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/3/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5e7e40e25c77f48f426f8eaed6c9716e4766681ca3bcbfc8bb882392474b494f",
+      "collisionHash": "sha256:d76f675d6391278e6d984a19a916cecb54c60a1cbd4009f21d92cd0713fafb38",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/1/3/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e8bc8efbe5ed1f5279b1a8fc1b08a83809c76906d481c20332a534a5bbe17648",
+      "collisionHash": "sha256:4f44d333d011dfd6dbaaff6c1f89bfa717a20637e7a9d6ad00c7528aa2f77964",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/2/3/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:20ed89c3aacdf6a29cf11416a3250b3025c959dfd8478e71b773681e64bd2935",
+      "collisionHash": "sha256:3a53707be5b571f0aa6008938afbef6595a51e33b42c690ca14cccc1c39712c2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/3/3/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:17ca0971583c9114b34587e5c13c537d4d372fa66172b096cc715f2e36dc07e6",
+      "collisionHash": "sha256:1168c26f0fd3a88ca7f8c008cb26ab4df350d1bc5b391394ed367d7cd26fbf76",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/4/3/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a95f16c6783d83b79cec0f518750162c9f7e4e362cca5183de28e5c39d574ae6",
+      "collisionHash": "sha256:8a71412473ed166ebf2a2f5a85c7c22cb7c75004fe5f927438f111a8e630bb3c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/4/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6e0840cd571284889a3f5534a203756dff4cfc0d27289016dd592c0866a044b9",
+      "collisionHash": "sha256:b040ee0e113177474c78ff488b2235521181f0c08bfff276b4a88dbcca6522e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/1/4/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c0b32196d8e17e1282edc17d1b3a58f0cff9aac598c32dfe729faa3a6e834fa9",
+      "collisionHash": "sha256:009ae92c9bc1e157716b5412e244a03c9f9bfdd6ac79dd17de75e86efb9eb966",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/2/4/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:13b360f808a5c276aa54f605b7ec5bf710d6d09f5882eca76ceaa43f65fec3ea",
+      "collisionHash": "sha256:e420159fcbd7b8362c882a28a1a830567ddabc251f8d9c4d6c005b8b7f338373",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/3/4/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a90326ef93b958b2a2c12550a81eba56f52e094ae22ff1af43af2eacead14cbc",
+      "collisionHash": "sha256:7e30b86e5a178468df35a5cde1e50a702024fd5bccef6fd5854c28deb3102629",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/4/4/0",
+      "zoneRecordId": "0xfc77bae4f12ca966bb4fa574ba22351a0f89c342a921466bea93480a6b42c098",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a56c3ab02092cad09ca16443341cda18dcee7e522f0eabc1c6d67c6351daebea",
+      "collisionHash": "sha256:b8661532e7cd23d90659c939cae276b26adb9de7aa88f6f0dcf4ada4998bfeaf",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:pleiades_erra_seren_erra:region",
+      "titleKind": "region_title",
+      "titleId": "0xea2c265a9b488e9b3c1cc8634c207243677d4255fbc9149e9c6202d9c64f8cf7",
+      "targetLocationId": "0x8009df266aea7dd390eae57d4c6ff1a3469b30b1d706c373d8d73636f312ecc4",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 70,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

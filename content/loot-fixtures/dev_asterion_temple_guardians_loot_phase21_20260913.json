@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "asterion_temple_guardians_loot",
+  "display_name": "Temple Guardians Remains",
+  "mob_family_id": "asterion_temple_guardians",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "asterion_votive_plate",
+      "item_id": "item_asterion_votive_plate",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "asterion_temple_key",
+      "item_id": "item_asterion_temple_key",
+      "weight": 18,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare"
+    },
+    {
+      "entry_id": "asterion_oracle_token",
+      "item_id": "item_asterion_oracle_token",
+      "weight": 6,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They keep the temenos, and they decide who counted as purified."
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "asterion_temple_guardians",
+  "display_name": "Temple Guardians",
+  "region_id": "earth_ancient_greece_asterion_polis",
+  "zone_id": "earth_ancient_greece_asterion_polis__lower_town",
+  "encounter_id": "asterion_temple_guardians_encounter",
+  "combat_board_ref": "board_earth_ancient_greece_asterion_polis__lower_town",
+  "encounter_anchor_id": "asterion_tutorial_mentor_anchor",
+  "faction_id": "asterion_temenos",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "asterion_temple_guardians_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": [
+    "plaza",
+    "processional_way",
+    "stair"
+  ],
+  "lore_note": "They keep the temenos, and they decide who counted as purified."
+}

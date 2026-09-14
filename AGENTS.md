@@ -1,4 +1,6 @@
-﻿# AGENTS.md
+@C:\Users\domin\.codex\RTK.md
+
+# AGENTS.md
 
 ## Project
 
@@ -129,14 +131,18 @@ Forbidden unless explicitly approved:
 - overwriting notes
 - treating Obsidian notes as more authoritative than repo code
 
-Preferred Obsidian paths:
+Note paths live in the repo itself, so they are inside the agent sandbox and
+versioned with the code. Open `C:\dev\FrontierBattle` as the Obsidian vault.
 
-- Projects/FrontierBattle/Repo-Brief.md
-- Projects/FrontierBattle/Architecture.md
-- Projects/FrontierBattle/API-Contracts.md
-- Projects/FrontierBattle/Codex-Reviews.md
-- Projects/FrontierBattle/DeepSeek-Handoffs.md
-- Projects/FrontierBattle/Decisions.md
+- `docs/ai/obsidian/FrontierBattle-Memory.md` — index, read first
+- `docs/ai/obsidian/FrontierBattle-System-Map.md` — environment facts and rules
+- `docs/ai/obsidian/Where-To-Look.md` — navigating the oversized docs
+- `docs/ai/obsidian/Decisions.md` — architecture/process decisions
+- `docs/ai/obsidian/Codex-Reviews.md` — append review summaries here
+- `docs/ai/obsidian/DeepSeek-Handoffs.md` — append handoff summaries here
+
+These are plain Markdown — edit them by hand, newest entry at the top. Newest-first keeps
+the most relevant material where it is seen first.
 
 ## RTK Usage
 
@@ -160,13 +166,37 @@ For cost and cache efficiency, process context in this order:
 
 1. Stable instructions: AGENTS.md, CLAUDE.md
 2. Stable repo docs: docs/ai/REPO_BRIEF.md, ARCHITECTURE_MAP.md, API_CONTRACTS.md
-3. Current task brief
-4. Current changed files
-5. Current diff
-6. Current test output
-7. Current errors/logs
+3. Targeted memory: docs/ai/obsidian/FrontierBattle-Memory.md
+4. Current task brief
+5. Current changed files
+6. Current diff
+7. Current test output
+8. Current errors/logs
 
 Do not put timestamps, random IDs, branch noise, temp paths, or verbose logs before stable context.
+
+## Context Safety On A Large Repo
+
+This repo contains files that exceed the model context window. One careless read can
+consume the whole session. `read` is the dangerous tool: unlike `glob`/`grep`/shell
+output, it is **not** capped by the harness's output-retention layer.
+
+Never read these in a session:
+
+- `GAPS_FOR_CODEX_PHASE21_20260521.md` — ~185k tokens
+- `CHANGELOG.md`, `CHANGELOG_PHASE21_20260521.md` — ~85k and ~78k tokens
+- any future `docs/ai/repomix-summary.xml` build artifact (a ~1.13M-token copy was
+  deleted on 2026-09-13; do not recreate or read one)
+
+Instead:
+
+- Search first (`grep` / Serena), then `read` with an explicit `offset` and `limit`.
+- Never `read` a file over ~2k tokens without a line window.
+- Never `Get-Content -Raw` a large file in PowerShell; the full output lands in context.
+- Cap shell output deliberately: `Select-Object -First/-Last`, `-TotalCount`.
+- Orientation cost is bounded: `ARCHITECTURE_MAP.md` (~850), `API_CONTRACTS.md` (~490).
+  Prefer these over reading `ARCHITECTURE.md` (~5.5k) or control docs wholesale.
+- See `docs/ai/obsidian/Where-To-Look.md` for a map of the oversized files.
 
 ## MCP Safety
 
