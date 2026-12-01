@@ -2409,6 +2409,24 @@ func _test_campaign_opening_controls() -> void:
 	name_input.text_changed.emit(name_input.text)
 	confirm.pressed.emit()
 	_expect(heading.text == "Ekur-Nibiru" and FileAccess.file_exists(path), "Beginning the journey saves the party and opens its starting area")
+	var mentor_tile := view.find_child("CampaignTile1_2", true, false) as Button
+	var blocked_tile := view.find_child("CampaignTile2_2", true, false) as Button
+	var mentor := view.find_child("CampaignMentor", true, false) as Button
+	var briefing := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(mentor.disabled and not mentor_tile.disabled, "The party must walk to the mentor before speaking")
+	mentor_tile.pressed.emit()
+	_expect(not mentor.disabled and blocked_tile.disabled, "Origin movement reaches the mentor and cannot enter blocked cells")
+	mentor.pressed.emit()
+	_expect(briefing.visible and briefing.text.contains("archive seals"), "Speaking to the mentor reveals the Ekur-Nibiru briefing")
+	var mark_route := view.find_child("CampaignMarkReturn", true, false) as Button
+	_expect(mark_route.disabled, "The party must reach the return anchor to mark it")
+	for step in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
+		var tile := view.find_child(step, true, false) as Button
+		_expect(not tile.disabled, "The route back contains walkable adjacent steps")
+		tile.pressed.emit()
+	_expect(not mark_route.disabled, "The mentor briefing and return position unlock the route marker")
+	mark_route.pressed.emit()
+	_expect(briefing.text.contains("return anchor is marked"), "Marking the return path updates the briefing")
 	view.free()
 	var resumed := view_script.new()
 	resumed.configure(progression, path)
@@ -2418,6 +2436,9 @@ func _test_campaign_opening_controls() -> void:
 	resume_button.pressed.emit()
 	var resumed_heading := resumed.find_child("CampaignHeading", true, false) as Label
 	_expect(resumed_heading.text == "Ekur-Nibiru", "Resume returns to the first origin")
+	var resumed_return_tile := resumed.find_child("CampaignTile0_4", true, false) as Button
+	var resumed_briefing := resumed.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(resumed_return_tile.text == "●" and resumed_briefing.text.contains("return anchor is marked"), "Resume restores the party position and marked route")
 	resumed.free()
 	DirAccess.remove_absolute(path)
 	progression.free()
@@ -2451,6 +2472,12 @@ func _test_local_campaign_opening() -> void:
 	_expect(campaign.start(companion, hero).get("errors", []).has("campaign_already_exists"), "Starting again preserves the existing campaign")
 	var resumed := campaign_script.new(progression, path).load_checkpoint()
 	_expect(resumed == started, "A new campaign instance resumes the committed party and origin")
+	_expect(not campaign.move_to(Vector2i(5, 2)).get("ok", true), "Campaign movement cannot jump across the map")
+	_expect(not campaign.meet_mentor().get("ok", true), "Mentor contact requires the mentor tile")
+	_expect(not campaign.mark_safe_return().get("ok", true), "Return anchor requires the briefing and a visit")
+	_expect(campaign.move_to(Vector2i(1, 2)).get("ok", false), "Campaign accepts a single walkable step")
+	_expect(not campaign.move_to(Vector2i(2, 2)).get("ok", true), "Campaign rejects a blocked tile")
+	_expect(campaign.meet_mentor().get("ok", false), "Campaign persists mentor contact from the correct tile")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"schema_version": 1, "hero": hero, "companion": companion, "origin_world_id": "earth"}))

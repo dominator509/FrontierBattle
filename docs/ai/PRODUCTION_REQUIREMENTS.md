@@ -72,7 +72,9 @@ production accounts can proceed while engineering works through G0.
 The regular client opens in the Halls and uses the packaged species and class
 catalogs for main character creation. The player then chooses a companion and
 enters the main character's resolved starting area. On subsequent starts the
-client can resume the private party and origin checkpoint. These records live
+client can resume the private party and origin checkpoint. The starting area
+uses its packaged map layout and spawn anchors. Legal movement and mentor
+dialogue update the local checkpoint. These records live
 in the player's local saves and are outside official progression or rewards.
 
 This implements character creation, party formation, origin arrival and local

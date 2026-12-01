@@ -18,6 +18,12 @@ var _body_input: OptionButton
 var _origin_input: OptionButton
 var _back: Button
 var _confirm: Button
+var _map_grid: GridContainer
+var _mentor: Button
+var _return: Button
+var _briefing: Label
+var _tiles: Dictionary = {}
+var _origin_map: Dictionary = {}
 var _hero: Dictionary = {}
 var _checkpoint: Dictionary = {}
 
@@ -70,6 +76,22 @@ func _ready() -> void:
 	_confirm.pressed.connect(_advance)
 	_back = _button("Back")
 	_back.pressed.connect(_back_to_hero)
+	_map_grid = GridContainer.new()
+	_map_grid.add_theme_constant_override("h_separation", 4)
+	_map_grid.add_theme_constant_override("v_separation", 4)
+	_map_grid.hide()
+	_layout.add_child(_map_grid)
+	_mentor = _button("Speak to the mentor")
+	_mentor.name = "CampaignMentor"
+	_mentor.hide()
+	_mentor.pressed.connect(_speak_to_mentor)
+	_return = _button("Mark the route back")
+	_return.name = "CampaignMarkReturn"
+	_return.hide()
+	_return.pressed.connect(_mark_route_back)
+	_briefing = _label("", 15)
+	_briefing.name = "CampaignMentorBriefing"
+	_briefing.hide()
 	_species_input.item_selected.connect(_refresh_choice.unbind(1))
 	_body_input.item_selected.connect(_refresh_choice.unbind(1))
 	_origin_input.item_selected.connect(_show_origin.unbind(1))
@@ -218,9 +240,103 @@ func _arrive(state: Dictionary) -> void:
 	_confirm.hide()
 	var origin: Dictionary = state["origin"]
 	var quest: Dictionary = _origins.act_i_content_snapshot(origin["resolved_starting_area_id"])
+	_origin_map = _origins.starting_area_snapshot(origin["resolved_starting_area_id"])
 	_heading.text = str(origin["resolved_starting_area_name"])
 	_description.text = str(quest.get("opening_scene_beat", ""))
 	_feedback.text = str(state["hero"]["name"]) + " and " + str(state["companion"]["name"])
+	_build_map()
+	_refresh_map()
+
+func _build_map() -> void:
+	var layout: Dictionary = _origin_map.get("map_layout", {})
+	_map_grid.columns = maxi(1, int(layout.get("width", 0)))
+	var anchors: Dictionary = _origin_map.get("spawn_anchors", {})
+	var marks := {
+		"arrival": ["A", "Arrival"],
+		"mentor": ["M", "Mentor"],
+		"safe_return": ["R", "Safe return"],
+		"first_conflict": ["!", "Conflict edge"]
+	}
+	for y in range(int(layout.get("height", 0))):
+		for x in range(int(layout.get("width", 0))):
+			var cell := Vector2i(x, y)
+			var tile := Button.new()
+			tile.name = "CampaignTile%d_%d" % [x, y]
+			tile.custom_minimum_size = Vector2(44, 44)
+			tile.text = "·"
+			tile.tooltip_text = "Move to %d, %d" % [x + 1, y + 1]
+			for id in marks:
+				if _coordinate(anchors.get(id, {})) == cell:
+					tile.text = marks[id][0]
+					tile.tooltip_text = marks[id][1]
+			for blocked in layout.get("blocked_cells", []):
+				if _coordinate(blocked) == cell:
+					tile.text = "×"
+					tile.tooltip_text = "Blocked"
+			tile.set_meta("caption", tile.text)
+			tile.pressed.connect(_move_party.bind(cell))
+			_tiles[cell] = tile
+			_map_grid.add_child(tile)
+	_map_grid.show()
+	_mentor.show()
+	_return.show()
+
+func _refresh_map() -> void:
+	var travel: Dictionary = _checkpoint["travel"]
+	var cell := _coordinate(travel["cell"])
+	var first_choice: Button
+	for position in _tiles:
+		var tile: Button = _tiles[position]
+		var delta: Vector2i = (position - cell).abs()
+		tile.text = "●" if position == cell else str(tile.get_meta("caption"))
+		tile.disabled = delta.x + delta.y != 1 or tile.text == "×"
+		if first_choice == null and not tile.disabled:
+			first_choice = tile
+	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
+	var return_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("safe_return", {}))
+	_mentor.disabled = cell != mentor_cell or travel["mentor_met"]
+	_return.disabled = cell != return_cell or not travel["mentor_met"] or travel["safe_return_marked"]
+	if not _mentor.disabled:
+		_mentor.grab_focus()
+	elif not _return.disabled:
+		_return.grab_focus()
+	elif first_choice != null:
+		first_choice.grab_focus()
+	_briefing.visible = travel["mentor_met"]
+	if travel["mentor_met"]:
+		if travel["safe_return_marked"]:
+			_briefing.text = "The return anchor is marked. Follow the path back to the entry court if you need shelter."
+		elif _origin_map.get("area_id") == "nibiru_ekur_nibiru":
+			_briefing.text = "The archive seals were changed before dawn. Until we know who issued the order, keep to the court and learn the way back."
+		else:
+			_briefing.text = "Stay on the marked paths. Learn the route back to safety before you approach the conflict edge."
+
+func _move_party(cell: Vector2i) -> void:
+	var result := _campaign.move_to(cell)
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_map()
+	else:
+		_feedback.text = "The party could not move there."
+
+func _speak_to_mentor() -> void:
+	var result := _campaign.meet_mentor()
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_map()
+	else:
+		_feedback.text = "The mentor is out of reach."
+
+func _mark_route_back() -> void:
+	var result := _campaign.mark_safe_return()
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_map()
+	else:
+		_feedback.text = "Meet the mentor, then find the marked return anchor."
+
+func _coordinate(value: Dictionary) -> Vector2i:
+	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
 
 func _hide_creation() -> void:
 	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _back]:
