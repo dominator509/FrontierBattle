@@ -2,8 +2,34 @@ extends RefCounted
 class_name Phase21CanonPackageMirrorLoader
 
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
+const PACKAGED_MANIFEST := "res://assets/canon/dev_seed_manifest_phase06.json"
+const PACKAGED_PACKAGE := "res://assets/canon/dev_seed_universe_package.json"
+const PACKAGED_MIRROR := {
+	"mirror_id": "packaged_dev_seed_package",
+	"kind": "project_resource",
+	"resource_path": PACKAGED_PACKAGE,
+	"canonical_authority": false,
+	"settlement_authority": false
+}
 
 var _hasher := DeterministicStateHasher.new()
+
+func load_packaged_dev_seed() -> Dictionary:
+	var manifest := _read_json_resource_path(PACKAGED_MANIFEST)
+	var expected_hash := str(manifest.get("package_sha256", ""))
+	if not _is_sha256_hex(expected_hash):
+		return {}
+	var result := _load_mirror(PACKAGED_MIRROR, expected_hash)
+	if result.get("status") != "loaded":
+		return {}
+	var package: Dictionary = result.get("package", {})
+	var blockers: Array[String] = []
+	var checks: Array[String] = []
+	_validate_loaded_package(package, str(manifest.get("package_path", "")), blockers, checks)
+	return package if blockers.is_empty() else {}
+
+func packaged_dev_seed_snapshot() -> Dictionary:
+	return mirror_loading_snapshot_from_resource(PACKAGED_MANIFEST, [PACKAGED_MIRROR])
 
 func mirror_loading_snapshot(manifest_repo_path: String, mirror_records: Array) -> Dictionary:
 	var manifest := _read_json_repo_path(manifest_repo_path)

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "phase11.class_archetype_readiness_manifest.v1",
+  "manifestId": "phase11_class_archetype_readiness_manifest_20261113",
+  "authority": "development_preview_noncanonical",
+  "canonClassSource": "dev_seed_universe_package",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "officialRewardsAllowed": false,
+  "statTendencySemantics": {
+    "meaning": "relative_priority_weight",
+    "appliedAsBaseStatModifier": false,
+    "weightsAreProvisional": true
+  },
+  "balanceBudgets": {
+    "class_balance_warrior_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_engineer_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_medic_healer_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_scout_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_commander_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_trader_craftsman_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_medium_psychic_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5},
+    "class_balance_witch_warlock_preview_v1": {"status": "draft_unreviewed", "statTendencyWeightBudget": 5}
+  },
+  "profiles": [
+    {
+      "classId": "warrior",
+      "displayName": "Warrior",
+      "roleTags": ["frontline_combat"],
+      "statTendencies": {"health": 2, "physical_power": 2, "defense": 1},
+      "allowedSkillTrees": ["combat", "martial", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_warrior_preview_v1"
+    },
+    {
+      "classId": "engineer",
+      "displayName": "Engineer",
+      "roleTags": ["utility_and_systems"],
+      "statTendencies": {"action_capacity": 1, "special_power": 1, "accuracy": 1, "focus": 2},
+      "allowedSkillTrees": ["systems", "crafting"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_engineer_preview_v1"
+    },
+    {
+      "classId": "medic_healer",
+      "displayName": "Medic / Healer",
+      "roleTags": ["support_and_recovery"],
+      "statTendencies": {"health": 1, "special_power": 2, "focus": 2},
+      "allowedSkillTrees": ["medicine", "support", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_medic_healer_preview_v1"
+    },
+    {
+      "classId": "scout",
+      "displayName": "Scout",
+      "roleTags": ["recon_and_mobility"],
+      "statTendencies": {"movement_capacity": 2, "evasion": 1, "initiative": 1, "accuracy": 1},
+      "allowedSkillTrees": ["recon", "survival", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_scout_preview_v1"
+    },
+    {
+      "classId": "commander",
+      "displayName": "Commander",
+      "roleTags": ["coordination_and_tactics"],
+      "statTendencies": {"action_capacity": 2, "initiative": 2, "focus": 1},
+      "allowedSkillTrees": ["tactics", "leadership", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_commander_preview_v1"
+    },
+    {
+      "classId": "trader_craftsman",
+      "displayName": "Trader / Craftsman",
+      "roleTags": ["economy_and_crafting"],
+      "statTendencies": {"focus": 2, "accuracy": 1, "initiative": 1, "action_capacity": 1},
+      "allowedSkillTrees": ["commerce", "crafting", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_trader_craftsman_preview_v1"
+    },
+    {
+      "classId": "medium_psychic",
+      "displayName": "Medium / Psychic",
+      "roleTags": ["perception_and_mental_focus"],
+      "statTendencies": {"special_power": 2, "focus": 2, "resistance": 1},
+      "allowedSkillTrees": ["psionics", "perception", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_medium_psychic_preview_v1"
+    },
+    {
+      "classId": "witch_warlock",
+      "displayName": "Witch / Warlock",
+      "roleTags": ["ritual_and_occult_specialist"],
+      "statTendencies": {"special_power": 2, "focus": 1, "resistance": 1, "initiative": 1},
+      "allowedSkillTrees": ["ritual", "occult", "systems"],
+      "equipmentSlotPermissions": ["primary", "secondary", "body", "utility", "accessory"],
+      "minimumLevel": 1,
+      "prerequisites": [],
+      "legalityTags": [],
+      "balanceBudgetRef": "class_balance_witch_warlock_preview_v1"
+    }
+  ]
+}

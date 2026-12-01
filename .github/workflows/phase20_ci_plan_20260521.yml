@@ -83,7 +83,7 @@ jobs:
         with:
           version: ${{ env.GODOT_VERSION }}
           use-dotnet: false
-          include-templates: false
+          include-templates: true
       - name: Verify runner tools
         run: |
           node --version
@@ -113,8 +113,11 @@ jobs:
           npm run deploy:contracts:dry-run
       - name: Run Godot headless scaffold checks
         run: |
+          npm run godot:sync-runtime-data
+          godot --headless --path apps/godot-client/project --editor --import
           npm run test:godot:phase
           npm run build:godot:headless
+          npm run test:godot:pack
           npm run test:exports
           npm run test:export-execution
           npm run test:godot-web-evidence

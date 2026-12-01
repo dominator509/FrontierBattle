@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "phase21.manifest_trust_bundle.v1",
+  "authority": "LOCAL_MANIFEST_TRUST_BUNDLE_NOT_PRODUCTION_ROOT",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "validationPolicy": {
+    "requiresLocalNonProductionRoot": true,
+    "requiresPayloadHashMatch": true,
+    "requiresSignatureMetadata": true,
+    "requiresManifestKindCoverage": true,
+    "clientCanPromoteTrustRoot": false,
+    "clientCanSettleCanon": false
+  },
+  "manifests": [
+    {
+      "manifestId": "phase09_gui_dev_manifest",
+      "manifestKind": "gui",
+      "manifestPath": "content/gui-manifests/dev_gui_manifest_phase09_20260521.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:8c520756096e9688abf1ae45e50a6f9c24724f33d644139786d27b9fccdb4448",
+        "publicKey": "spki-base64:MCowBQYDK2VwAyEAoROCzs8fYy/9WBkbF5KvCxMsQPq4dgsnGJXu7VcSqrQ=",
+        "signature": "BSUXo9YW6sI7Pd8ONmNyB+yGugjbF6KyEPV4829DBif22sA6+MR12q4x4y/xepGjvySoPbJg8lV1DUJgJjOSCg==",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase14_visual_style_manifest",
+      "manifestKind": "visual",
+      "manifestPath": "content/visual-fixtures/dev_visual_style_manifest_phase14_20260521.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:d068ac54e1ad519210bc2ad49fcc67366dd10777f864c3474977d73ca3308132",
+        "publicKey": "spki-base64:MCowBQYDK2VwAyEAzvhNfnWtkkXzQSAQPqa78ZOl+e9wKNFX4kst2TgG020=",
+        "signature": "hDSGcNtjgUrAcp9qmESF1UU+DzUu3FCHVrEAhipwu4Zyc3gx4Yq0hHRE75Nl1x8aUgb1R6sp0A+QAlNaaZMODA==",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase06_canon_manifest",
+      "manifestKind": "canon",
+      "manifestPath": "content/manifests/dev_seed_manifest_phase06.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:b230dad79987d945093dc291311104455c3054fab076301dbe2fb6fbaa657d55",
+        "publicKey": "spki-base64:MCowBQYDK2VwAyEAWMheyQFcDzElS1tHkp30PgOlAvrfE6MTLJorULszgGc=",
+        "signature": "2rbZmfT+LqWEKeCA8Xt+3pxWtcVTJkHgSDxp26FKSOxBMENjGxgfQgLPjkUgOquo9i82tNLrxrIlDOF2Sy23AQ==",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    },
+    {
+      "manifestId": "phase21_gameplay_scene_content_manifest",
+      "manifestKind": "content",
+      "manifestPath": "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json",
+      "trustedRecord": {
+        "schemaVersion": "phase21.local_manifest_trusted_record.v1",
+        "trustRootId": "local_non_production_test_root",
+        "algorithm": "ed25519_test_fixture",
+        "signatureScope": "manifest_without_trusted_record",
+        "signedPayloadHash": "sha256:3d2cea6691a82bc334d79ad8de161420641bad65bf6f36b32d9c1b5884c913c3",
+        "publicKey": "spki-base64:MCowBQYDK2VwAyEAXepElvHGRizookZjlIPLQNdolKxCFx0NREmBZ9v6pc4=",
+        "signature": "HYigDApVTRDWlnR6KuIDtMcvArHAch8v1NGWkS4ZZIShaPzzuY7hYgyZ/C2bTq3P2ePUplfjghST5RCg1ClvCw==",
+        "localFixture": true,
+        "canonicalAuthority": false,
+        "settlementAuthority": false
+      }
+    }
+  ]
+}

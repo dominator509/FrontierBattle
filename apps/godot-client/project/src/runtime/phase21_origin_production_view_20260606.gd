@@ -4,7 +4,7 @@ class_name Phase21OriginProductionView20260606
 const DeterministicStateHasher = preload("res://src/simulation/DeterministicStateHasher.gd")
 const Phase21RepoLocalization = preload("res://src/runtime/Phase21RepoLocalization.gd")
 
-const CANON_PACKAGE_REPO_PATH := "content/canon-packages/dev/dev_seed_universe_package.json"
+const CanonMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
 
 var canon_package: Dictionary = {}
 var _hasher := DeterministicStateHasher.new()
@@ -32,12 +32,7 @@ func _ready() -> void:
 func load_canon_package() -> Dictionary:
 	if not canon_package.is_empty():
 		return canon_package
-	var text := FileAccess.get_file_as_string(_repo_path(CANON_PACKAGE_REPO_PATH))
-	var parsed = JSON.parse_string(text)
-	if parsed is Dictionary:
-		canon_package = parsed
-	else:
-		canon_package = {}
+	canon_package = CanonMirrorLoader.new().load_packaged_dev_seed()
 	return canon_package
 
 func origin_creation_snapshot() -> Dictionary:
@@ -821,8 +816,6 @@ func _origin_start_button(control_name: String, display_text: String) -> Button:
 func _localized(key: String, fallback: String = "") -> String:
 	return _localization.text(key, fallback)
 
-func _repo_path(relative_path: String) -> String:
-	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()
 
 func _controls_present(control_names: Array) -> bool:
 	for control_name in control_names:

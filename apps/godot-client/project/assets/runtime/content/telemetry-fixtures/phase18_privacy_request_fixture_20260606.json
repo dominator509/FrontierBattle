@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "phase18.privacy_request_input.v1",
+  "authority": "LOCAL_PRIVACY_REQUEST_FIXTURE_NOT_PRODUCTION_OPERATION",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "policy": {
+    "requiresAcceptedTelemetry": true,
+    "requiresDocumentedDeletionExportProcess": true,
+    "performsLiveDeletion": false,
+    "performsLiveExport": false
+  },
+  "operations": {
+    "privacyNoticePublished": true,
+    "telemetryCategoryListPublished": true,
+    "redactionPipelineEnabled": true,
+    "offlineQueueBehaviorDocumented": true,
+    "deletionExportProcessDocumented": true,
+    "attachmentConsentRequired": true,
+    "environmentEndpointsSeparated": true,
+    "clientTelemetrySecretsAbsent": true,
+    "abuseSpamThrottlingConfigured": true,
+    "adminAccessLoggingConfigured": true,
+    "crashSymbolHandlingConfigured": true,
+    "retentionJobConfigured": true
+  },
+  "retentionPolicy": {
+    "rawReportDays": 30,
+    "groupedSummaryDays": 365,
+    "allowUserDeletionRequest": true,
+    "publishSanitizedIncidentReportsOnly": true
+  },
+  "privacyRequest": {
+    "requestId": "privacy-export-20260606-001",
+    "requestType": "export",
+    "subjectHash": "userhash:phase18-local-subject",
+    "requestedAtUnix": 1770001200
+  },
+  "dashboardFilter": {
+    "classification": "NETWORK_DESYNC",
+    "appVersion": "0.0.0-phase21",
+    "chainNetwork": "base-sepolia",
+    "sinceUnix": 1770000000
+  },
+  "generatedAtUnix": 1770001800,
+  "reports": [
+    {
+      "reportId": "phase18-privacy-report-a",
+      "receivedAtUnix": 1770001210,
+      "submitterHash": "userhash:phase18-local-subject",
+      "schema_version": "phase18_20260521",
+      "classification": "NETWORK_DESYNC",
+      "severity": "critical",
+      "message": "Network desync during reconnect with [REDACTED_AUTH_HEADER].",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "platform": "windows-dev",
+        "chain_id": 84532,
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:a027df38308bc948ef143a97f348fa0c05c8fccd444678e8106acb2cd3a10664",
+        "gui_manifest_hash": "sha256:366fc3426ebf94117cf1f61b00dff7e6aed26973ac533952fb1ba385613d02ba",
+        "world_checkpoint": "region:frontier-dev",
+        "last_zone_id": "zone-origin-preview",
+        "content_pack_id": "dev-seed-universe",
+        "content_pack_status": "canon-dev",
+        "mod_status": "none",
+        "on_chain": false,
+        "normalized_stack": "network/session/reconnect",
+        "top_failing_module": "phase15_transport_simulation",
+        "attachment_consent": true
+      },
+      "attachments": [
+        {
+          "type": "screenshot",
+          "redacted": true
+        }
+      ]
+    },
+    {
+      "reportId": "phase18-privacy-report-b",
+      "receivedAtUnix": 1770001260,
+      "submitterHash": "userhash:phase18-local-subject",
+      "schema_version": "phase18_20260521",
+      "classification": "NETWORK_DESYNC",
+      "severity": "fatal",
+      "message": "Network desync repeated after safe replay rebuild.",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "engine_version": "4.6.3",
+        "protocol_version": "phase21",
+        "build_channel": "dev",
+        "platform": "windows-dev",
+        "chain_id": 84532,
+        "chain_network": "base-sepolia",
+        "canon_manifest_hash": "sha256:a027df38308bc948ef143a97f348fa0c05c8fccd444678e8106acb2cd3a10664",
+        "gui_manifest_hash": "sha256:366fc3426ebf94117cf1f61b00dff7e6aed26973ac533952fb1ba385613d02ba",
+        "world_checkpoint": "region:frontier-dev",
+        "last_zone_id": "zone-origin-preview",
+        "content_pack_id": "dev-seed-universe",
+        "content_pack_status": "canon-dev",
+        "mod_status": "none",
+        "on_chain": false,
+        "normalized_stack": "network/session/reconnect",
+        "top_failing_module": "phase15_transport_simulation",
+        "attachment_consent": true
+      }
+    }
+  ]
+}

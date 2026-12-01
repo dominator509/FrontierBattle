@@ -1,0 +1,68 @@
+# FrontierBattle production requirements
+
+The release target is a 20–30-hour premium Acts I–IV campaign for adults, with
+Windows, macOS, Linux, Web, Android, and iOS launching together. The service
+admits up to 500 concurrent players at launch and must demonstrate capacity for
+1,000. The [Phase 21 index](../../SOURCE_OF_TRUTH_INDEX_PHASE21_20260521.md)
+continues to govern individual game and protocol requirements.
+
+Codex owns client, architecture, integration, and review. DeepSeek handles
+scoped backend implementation under Codex review. The owner controls accounts,
+funding, creative direction, production approvals, and signer selection.
+Specialist approvals require evidence signed or issued by the responsible party.
+
+| Requirement | Gate and owner | Implementation or prerequisite | Acceptance and production evidence |
+|---|---|---|---|
+| Reproducible baseline | G0 · Codex | Phase validators, TypeScript, Foundry, Godot and release tooling | Clean-checkout local gate and hosted CI on the reviewed commit. |
+| Self-contained Godot runtime | G0 · Codex | Shared models under Godot resources and checked runtime data mirrors | Run the main scene from a resource pack in a directory without the checkout. Verify origin and RPG catalogs and fail on any runtime error. |
+| Signed and versioned canon delivery | G0–G2 · Codex/DeepSeek | Dev manifest, verifier, signed packages, content-addressed storage, bootstrap API | Reject stale, tampered, or unsupported payloads. Load a verified package through staging and prove offline cache recovery. |
+| Prologue and first playable journey | G1 · Codex | Halls, original origin tutorial content, combat, progression and save integration | Unaided playtest of the 45–60 minute slice on each platform with gamepad, keyboard, or touch where supported. |
+| Account, recovery, wallet link | G1–G2 · DeepSeek | Recoverable identity, server sessions, optional wallet challenge and revocation | Exercise registration, recovery, revoked devices and a used wallet challenge. Show account-first campaign access. |
+| Premium purchases and shared saves | G1–G2 · DeepSeek | Server verified receipts, refund events, storefront entitlements and versioned checkpoints | Restore each storefront's sandbox purchase, process a refund once and resume the same account save across devices. |
+| Platform capability policy | G1–G2 · Codex/owner | Versioned bootstrap capability profile, server authorization, platform-specific builds | Test disallowed NFT-dependent unlocks and transferable high-risk modes through UI, APIs and matchmaking. Obtain policy review before launch. |
+| Durable multiplayer | G2 · DeepSeek | Hosted relay, lobbies, invites, co-op, PvP admission, signed commands, snapshots and ordered transcripts | Two independent clients recover from interruption with matching hashes. Exercise mobile suspend/resume and stale confirmations. |
+| Validation and finality | G2 · DeepSeek | Headless shared simulation, validator, operation status, outbox and testnet settlement | Complete signed command through replay, validation, chain confirmation, and indexed readback. Reconcile retry, restart, duplicate and reorganization cases. |
+| Canon and indexer recovery | G2/G6 · DeepSeek | Staging/prod Postgres, append-only chain events, migrations and rebuild jobs | Rebuild and compare cursors, records and confirmed chain state. Verify migration/restore under the designated environment. |
+| Species/classes and character growth | G3 · Codex | 18 species, eight classes, avatar choices, traits, stats, growth, skills and equipment | Run build legality over the complete matrix, with budgets, sidegrades, overlays, class restrictions and equivalent deterministic outcomes. Review tuning. |
+| All origin arcs | G3 · Codex/owner | 16 authored origins using world, quest, dialogue, encounter and NPC content | Play every origin. Verify main character origin controls initial party travel, both Nephilim routes, Pleiadian choice and Starseed inheritance. |
+| Acts II–IV and Collider | G3 · Codex/owner | Authored campaign plus Convergence story and progression gates | Complete Acts I–IV in 20–30 hours without mandatory grind. Verify Act II scripted travel, Act III level/story gate and three approved destinations, and calibrated Act IV routes. |
+| Tactical encounters and party | G3 · Codex | Scene assembly, terrain, abilities, cover, AI, status, encounter objectives, roster and equipment | Real player journey from exploration through combat, rewards, loadout changes and world return. Verify supported client replay parity. |
+| Quests, faction and law | G3 · Codex/DeepSeek | Journal, objective transitions, decisions, local laws, contraband, reputation and bounties | Play legal and illegal choices across relevant origins. Test persistence, recovery and validator requirements for official changes. |
+| Economy and property | G3 · Codex/DeepSeek | Earned credits, inventory, equipped/at-risk items, crafting, shops, training/rest, storage, land/base/shop, and vehicle titles | Exercise product flows and reconcile transfers, escrow, grants and failures against authoritative state. Verify protected inventory and no sold power. |
+| Death and high-risk play | G3 · Codex/DeepSeek | Lootable arenas, hostile zones, corpse escrow, ghost guardian, hardcore and resurrection timers | Show explicit consent, test expiry and reconnect, race simultaneous claims and enforce safe-storage and platform restrictions. |
+| Final art, audio and UX | G3 · Owner/Codex | Original assets and approved licenses, localized player UI, platform budgets | Asset provenance and localization QA complete. Reference devices meet performance targets. Test remapping, reduced motion, contrast and 200% text scale. |
+| Creator tools and moderation | G4 · Codex/DeepSeek | Data-driven editors, local sandbox, import, validation, submission, moderation and appeal | Independent creator produces and submits a pack. Reject broken and oversized inputs. Unapproved packs cannot grant official outcomes. |
+| Governed canon expansion | G4/G6 · DeepSeek/owner | Votes, multisig, approved timelock, activation, pause, supersession and sync | Rehearse proposal to activation and deprecation with real testnet readback, approved signer custody and independent review. |
+| Load, fairness and stability | G5 · Codex/DeepSeek | Cross-platform beta with representative sessions and anti-farm monitoring | Sustain 500 concurrent players for 72 hours and 1,000 for 24 hours. At least 1,000 beta sessions per platform targeting 99.8% crash-free. |
+| Privacy, support and moderation | G5 · Owner/DeepSeek | Consent, diagnostic redaction, retention, export/delete, abuse reports and escalation | Verified privacy workflows and alert routing, reviewer approval, staffed response and live beta exercise. |
+| Independent security and legal approvals | G5 · Owner/specialists | Scoped contract audit, application assessment, asset/economy/privacy/platform review | Signed review records scoped to the release. Resolve and retest all high and critical findings. |
+| Release artifact qualification | G6 · Codex/owner | Native installers, iOS and Android store packages, hosted Web, managed signing, provenance | Six actual artifacts from approved source and package revisions. Verify signatures, notarization where needed, browser/device behavior, update/rollback and store approvals. |
+| Mainnet and operating readiness | G6 · Owner/DeepSeek | Approved production environment, RPC failover, multisig, backups, alerts and incident response | Approved audited contract bytecode, deployed readback, migration and recovery drills. RTO four hours and RPO 15 minutes for recoverable off-chain data. |
+| Coordinated launch and stability | G7 · Owner/Codex | Six approved release builds, support coverage, status page and incident playbooks | Admit 10, 50, 200 and 500 concurrent players with health checks between cohorts. Demonstrate 30 days of stable operation and reconciliation. |
+
+## Recording evidence
+
+Use the existing [operator checklist](../../production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json)
+and release tooling. Record the requirement, environment, release commit,
+artifact digest, test or reviewer identity, timestamp, scope and expiry where
+applicable. Treat staging and historical evidence as evidence for those specific
+environments and versions. An implementation or fixture pass cannot clear an
+external approval requirement.
+
+G0 precedes G1. G2 and G3 can proceed in parallel after G1. Begin G4 once its
+content contracts stabilize. G5 needs G2–G4. G6 needs G5 and G7 needs G6 across
+all platforms. Owner procurement of devices, signing, independent reviews, and
+production accounts can proceed while engineering works through G0.
+
+## Baseline commands
+
+- Run `npm run godot:sync-runtime-data -- --write` after changing a source
+  catalog or fixture used by the Godot client. The command without `--write`
+  verifies the packaged copies. Review changes to the dev canon package and
+  update the source manifest pin before regenerating its Godot mirror.
+- On a fresh checkout, import Godot resources with
+  `godot --headless --path apps/godot-client/project --editor --import`,
+  then run `npm run release:local`.
+- `npm run test:godot:pack` builds the Godot resource pack and boots it from
+  an isolated directory. Platform export and device qualification remain
+  separate acceptance checks.

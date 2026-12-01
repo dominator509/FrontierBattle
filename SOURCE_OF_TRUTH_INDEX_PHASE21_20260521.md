@@ -29,6 +29,7 @@
 25. `CREATOR_DIALOGUE.md` - player-facing Creator prologue dialogue draft.
 
 ## Control Sources
+- [Production requirements and acceptance gates](docs/ai/PRODUCTION_REQUIREMENTS.md)
 - `ROADMAP_STATUS_PHASE21_20260521.md`
 - `BUILD_ROADMAP_PHASE21_20260521.md`
 - `DECISIONS_PHASE21_20260521.md`

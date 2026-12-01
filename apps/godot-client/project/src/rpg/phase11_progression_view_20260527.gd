@@ -50,6 +50,17 @@ const DEFAULT_SKILL := {
 	"prerequisites": ["systems_basics"]
 }
 
+const CanonMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
+const RuntimeData = preload("res://src/runtime/PackagedRuntimeData.gd")
+
+const SPECIES_READINESS_REPO_PATH := "content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json"
+const CLASS_READINESS_REPO_PATH := "content/rpg-fixtures/phase11_class_archetype_readiness_manifest_20261113.json"
+const _species_model = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
+const _class_model = preload("res://src/exported_runtime/phase11_class_archetype_model_20260521.gd")
+const _stat_model = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
+const _skill_model = preload("res://src/exported_runtime/phase11_skill_tree_model_20260521.gd")
+const _build_validator = preload("res://src/exported_runtime/phase11_build_validator_20260521.gd")
+
 var character_state: Dictionary = {}
 var source_event_hash := "sha256:phase10_dev_combat_result"
 var last_progression_candidate: Dictionary = {}
@@ -62,9 +73,16 @@ var last_review_handoff: Dictionary = {}
 
 var _hasher := DeterministicStateHasher.new()
 var _localization := Phase21RepoLocalization.new()
+var _species_catalog: Dictionary = {}
+var _class_catalog: Dictionary = {}
+var _catalog_load_errors: Array[String] = []
+var _rpg_catalogs_initialized := false
+var last_character_spec_preview: Dictionary = {}
+var last_stat_candidate: Dictionary = {}
 var _layout: VBoxContainer
 var _title_label: Label
 var _character_label: Label
+var _spec_label: Label
 var _xp_label: Label
 var _skill_label: Label
 var _quest_label: Label
@@ -72,12 +90,16 @@ var _inventory_label: Label
 var _authority_label: Label
 
 func _ready() -> void:
+	_load_rpg_catalogs()
 	_build_ui()
 	load_character(DEFAULT_CHARACTER)
 
 func load_character(next_character: Dictionary) -> void:
+	_load_rpg_catalogs()
 	_build_ui()
 	character_state = next_character.duplicate(true)
+	last_character_spec_preview = _build_character_spec_preview(character_state)
+	last_stat_candidate = {}
 	last_progression_candidate = {}
 	last_skill_candidate = {}
 	last_quest_candidate = {}
@@ -99,7 +121,11 @@ func preview_progression_from_source(source_hash: String, xp_delta: int = 25) ->
 	var after_state_candidate := _candidate_character_state()
 	after_state_candidate["quest_state"] = last_quest_candidate
 	after_state_candidate["reputation_tracks"] = last_reputation_candidate
-	after_state_candidate["stat_block"] = _apply_stat_delta(character_state.get("stat_block", {}), stat_delta)
+	last_stat_candidate = _apply_stat_delta(character_state.get("stat_block", {}), stat_delta)
+	var original_stats: Variant = character_state.get("stat_block", {})
+	var original_stat_block: Dictionary = original_stats if original_stats is Dictionary else {}
+	after_state_candidate["stat_block"] = last_stat_candidate.get("stats", original_stat_block.duplicate(true))
+	last_character_spec_preview = _build_character_spec_preview(after_state_candidate)
 	var after_hash := _hasher.stable_hash(after_state_candidate)
 	var result_hash := _hasher.stable_hash({
 		"source_event_hash": source_event_hash,
@@ -148,8 +174,162 @@ func progression_snapshot() -> Dictionary:
 		"inventory_summary": last_inventory_summary.duplicate(true),
 		"result_package": last_result_package.duplicate(true),
 		"review_handoff": last_review_handoff.duplicate(true),
+		"character_spec_preview": last_character_spec_preview.duplicate(true),
+		"stat_candidate": last_stat_candidate.duplicate(true),
+		"species_catalog": {
+			"valid": bool(_species_catalog.get("valid", false)),
+			"species_ids": _species_catalog.get("species_ids", []).duplicate(true),
+			"readiness_gaps_by_id": _species_catalog.get("readiness_gaps_by_id", {}).duplicate(true),
+			"readiness_metadata_loaded": bool(_species_catalog.get("readiness_metadata_loaded", false)),
+			"readiness_metadata_only": bool(_species_catalog.get("readiness_metadata_only", true)),
+			"client_preview_only": bool(_species_catalog.get("client_preview_only", true)),
+			"official_rewards_allowed": bool(_species_catalog.get("official_rewards_allowed", false))
+		},
+		"class_catalog": {
+			"valid": bool(_class_catalog.get("valid", false)),
+			"class_ids": _class_catalog.get("class_ids", []).duplicate(true),
+			"incomplete_specs": _class_catalog.get("incomplete_specs", []).duplicate(true),
+			"specification_gaps_by_id": _class_catalog.get("specification_gaps_by_id", {}).duplicate(true),
+			"readiness_manifest_id": String(_class_catalog.get("manifest_id", "")),
+			"specifications_complete": bool(_class_catalog.get("specifications_complete", false)),
+			"client_preview_only": bool(_class_catalog.get("client_preview_only", true)),
+			"official_rewards_allowed": bool(_class_catalog.get("official_rewards_allowed", false))
+		},
+		"catalog_load_errors": _catalog_load_errors.duplicate(),
 		"authority": "CLIENT_PREVIEW_NOT_CANONICAL"
 	}
+
+func get_available_species_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for species_id in _species_catalog.get("species_ids", []):
+		ids.append(String(species_id))
+	return ids
+
+func get_available_class_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for class_id in _class_catalog.get("class_ids", []):
+		ids.append(String(class_id))
+	return ids
+
+func get_species_spec(species_id: String) -> Dictionary:
+	return _species_model.get_species_definition(_species_catalog, species_id)
+
+func get_class_spec(class_id: String) -> Dictionary:
+	return _class_model.get_class_definition(_class_catalog, class_id)
+
+func preview_species_origin(species_id: String, selection: Dictionary = {}) -> Dictionary:
+	return _species_model.resolve_starting_origin(_species_catalog, species_id, selection)
+
+func preview_skill_unlock(skill_definition: Dictionary, state: Dictionary) -> Dictionary:
+	return _can_unlock_skill(skill_definition, state)
+
+func preview_stat_allocation(base_stats: Dictionary, allocation: Dictionary, available_points: int) -> Dictionary:
+	return _stat_model.allocate_points(base_stats, allocation, available_points)
+
+func preview_class_stat_allocation(class_id: String, base_stats: Dictionary, available_points: int) -> Dictionary:
+	var class_definition := get_class_spec(class_id)
+	var tendencies: Variant = class_definition.get("stat_tendencies", {})
+	if class_definition.is_empty() or not bool(class_definition.get("stat_tendencies_valid", false)):
+		return {"valid": false, "errors": ["class_stat_tendencies_unavailable:" + class_id], "allocation": {}}
+	if typeof(tendencies) != TYPE_DICTIONARY:
+		return {"valid": false, "errors": ["class_stat_tendencies_invalid:" + class_id], "allocation": {}}
+	var preview: Dictionary = _stat_model.suggest_point_allocation(base_stats, tendencies, available_points)
+	preview["class_id"] = class_id
+	preview["tendency_profile_status"] = "provisional_preview"
+	return preview
+
+func preview_species_stat_allocation(species_id: String, base_stats: Dictionary, available_points: int) -> Dictionary:
+	var species_definition := get_species_spec(species_id)
+	var tendencies: Variant = species_definition.get("stat_tendencies", {})
+	if species_definition.is_empty() or not bool(species_definition.get("stat_tendencies_profiled", false)):
+		return {"valid": false, "errors": ["species_stat_tendencies_unavailable:" + species_id], "allocation": {}}
+	if typeof(tendencies) != TYPE_DICTIONARY or tendencies.is_empty():
+		return {"valid": false, "errors": ["species_stat_tendencies_unavailable:" + species_id], "allocation": {}}
+	var preview: Dictionary = _stat_model.suggest_point_allocation(base_stats, tendencies, available_points)
+	preview["species_id"] = species_id
+	preview["tendency_profile_status"] = String(species_definition.get("stat_tendencies_status", "provisional_preview"))
+	return preview
+
+func preview_build_stat_allocation(class_id: String, species_id: String, base_stats: Dictionary, available_points: int) -> Dictionary:
+	var class_definition := get_class_spec(class_id)
+	var species_definition := get_species_spec(species_id)
+	var class_tendencies: Variant = class_definition.get("stat_tendencies", {})
+	var species_tendencies: Variant = species_definition.get("stat_tendencies", {})
+	if class_definition.is_empty() or not bool(class_definition.get("stat_tendencies_valid", false)):
+		return {"valid": false, "errors": ["class_stat_tendencies_unavailable:" + class_id], "allocation": {}}
+	if typeof(class_tendencies) != TYPE_DICTIONARY:
+		return {"valid": false, "errors": ["class_stat_tendencies_invalid:" + class_id], "allocation": {}}
+	if species_definition.is_empty() or not bool(species_definition.get("stat_tendencies_profiled", false)):
+		return {"valid": false, "errors": ["species_stat_tendencies_unavailable:" + species_id], "allocation": {}}
+	if typeof(species_tendencies) != TYPE_DICTIONARY or species_tendencies.is_empty():
+		return {"valid": false, "errors": ["species_stat_tendencies_unavailable:" + species_id], "allocation": {}}
+
+	var combined_tendencies: Dictionary = {}
+	for profile_value in [class_tendencies, species_tendencies]:
+		var profile_weights: Dictionary = profile_value
+		var total_weight := 0.0
+		for stat_id in profile_weights.keys():
+			var weight_value: Variant = profile_weights[stat_id]
+			if (typeof(weight_value) != TYPE_INT and typeof(weight_value) != TYPE_FLOAT) or float(weight_value) < 0.0:
+				return {"valid": false, "errors": ["stat_tendency_weight_invalid:" + String(stat_id)], "allocation": {}}
+			total_weight += float(weight_value)
+		if total_weight <= 0.0:
+			return {"valid": false, "errors": ["stat_tendencies_have_no_positive_weight"], "allocation": {}}
+		for stat_id in profile_weights.keys():
+			var normalized_weight := float(profile_weights[stat_id]) / total_weight
+			combined_tendencies[stat_id] = float(combined_tendencies.get(stat_id, 0.0)) + normalized_weight
+
+	var preview: Dictionary = _stat_model.suggest_point_allocation(base_stats, combined_tendencies, available_points)
+	preview["class_id"] = class_id
+	preview["species_id"] = species_id
+	preview["tendency_semantics"] = "equal_share_class_and_species_relative_priority_weights"
+	preview["tendency_profiles"] = {
+		"class": String(class_definition.get("readiness_manifest_id", "")),
+		"species": String(species_definition.get("readiness_manifest_id", ""))
+	}
+	preview["authority"] = "CLIENT_PREVIEW_NOT_CANONICAL"
+	preview["official_rewards_allowed"] = false
+	return preview
+
+func preview_derived_stats(base_stats: Dictionary, target_stats: Dictionary = {}) -> Dictionary:
+	return _stat_model.derive_preview_stats(base_stats, target_stats)
+
+func preview_character_build(state: Dictionary, equipped_items: Array = [], skill_defs: Array = []) -> Dictionary:
+	if not _species_catalog.get("valid", false) or not _class_catalog.get("valid", false):
+		return {"legal": false, "errors": ["packaged_rpg_catalog_unavailable"], "official_rewards_allowed": false}
+	var species_id := _species_model.canonical_species_id(String(state.get("species_id", state.get("speciesId", ""))))
+	var origin_selection := _origin_selection_from_state(state)
+	var physical_species_definition: Dictionary = {}
+	if species_id == "starseed":
+		var physical_species_id := String(origin_selection.get("physical_species_id", origin_selection.get("physicalSpeciesId", "")))
+		physical_species_definition = get_species_spec(physical_species_id)
+	return _build_validator.validate_build(
+		state,
+		get_class_spec(String(state.get("class_id", state.get("classId", "")))),
+		get_species_spec(species_id),
+		equipped_items,
+		skill_defs,
+		true,
+		physical_species_definition
+	)
+
+func _origin_selection_from_state(state: Dictionary) -> Dictionary:
+	var origin_value: Variant = state.get("origin_selection", state.get("originSelection", {}))
+	var origin_selection: Dictionary = origin_value.duplicate(true) if typeof(origin_value) == TYPE_DICTIONARY else {}
+	var field_aliases := {
+		"physical_species_id": "physicalSpeciesId",
+		"sub_origin_world_id": "subOriginWorldId",
+		"lineage_branch": "lineageBranch"
+	}
+	for field_id in field_aliases.keys():
+		var alias_id := String(field_aliases[field_id])
+		if origin_selection.has(field_id) or origin_selection.has(alias_id):
+			continue
+		if state.has(field_id):
+			origin_selection[field_id] = state[field_id]
+		elif state.has(alias_id):
+			origin_selection[field_id] = state[alias_id]
+	return origin_selection
 
 func _build_ui() -> void:
 	if is_instance_valid(_layout):
@@ -169,6 +349,9 @@ func _build_ui() -> void:
 	_character_label = Label.new()
 	_character_label.name = "CharacterLabel"
 	_layout.add_child(_character_label)
+	_spec_label = Label.new()
+	_spec_label.name = "CharacterSpecLabel"
+	_layout.add_child(_spec_label)
 	_xp_label = Label.new()
 	_xp_label.name = "XpLabel"
 	_layout.add_child(_xp_label)
@@ -189,7 +372,30 @@ func _redraw() -> void:
 	if not is_instance_valid(_layout):
 		return
 	_title_label.text = _localized("phase11.rpg.title", "Progression Preview")
-	_character_label.text = "%s: %s | %s/%s" % [_localized("phase11.rpg.character", "Character"), character_state.get("character_id", "unloaded"), character_state.get("species_id", ""), character_state.get("class_id", "")]
+	var species_definition: Dictionary = last_character_spec_preview.get("species_definition", {})
+	var class_definition: Dictionary = last_character_spec_preview.get("class_definition", {})
+	var stat_validation: Dictionary = last_character_spec_preview.get("stat_validation", {})
+	var build_validation: Dictionary = last_character_spec_preview.get("build_validation", {})
+	var build_is_legal := bool(build_validation.get("legal", build_validation.get("valid", false)))
+	var class_spec_complete := bool(last_character_spec_preview.get("class_specification_complete", false))
+	var species_id := String(character_state.get("species_id", ""))
+	var class_id := String(character_state.get("class_id", ""))
+	var species_name := String(species_definition.get("display_name", species_definition.get("name", species_id)))
+	var class_display_name := String(class_definition.get("display_name", class_definition.get("name", class_id)))
+	_character_label.text = "%s: %s | %s (%s) / %s (%s)" % [
+		_localized("phase11.rpg.character", "Character"), character_state.get("character_id", "unloaded"),
+		_localized("phase11.rpg.species", "Species"), species_name,
+		_localized("phase11.rpg.class", "Class"), class_display_name
+	]
+	_spec_label.text = "%s: %s | %s: %s | %s: %s | %d races, %d classes" % [
+		_localized("phase11.rpg.stats", "Stats"),
+		_localized("phase11.rpg.valid", "valid") if bool(stat_validation.get("valid", false)) else _localized("phase11.rpg.review_required", "review required"),
+		_localized("phase11.rpg.build", "Build"),
+		_localized("phase11.rpg.legal", "legal") if build_is_legal else _localized("phase11.rpg.review_required", "review required"),
+		_localized("phase11.rpg.class_spec", "Class spec"),
+		_localized("phase11.rpg.complete", "complete") if class_spec_complete else _localized("phase11.rpg.incomplete", "incomplete"),
+		_species_catalog.get("species_ids", []).size(), _class_catalog.get("class_ids", []).size()
+	]
 	_xp_label.text = "%s: %d -> %d | %d -> %d" % [
 		_localized("phase11.rpg.xp_level", "XP and level"),
 		int(last_progression_candidate.get("before_experience", character_state.get("experience", 0))),
@@ -204,6 +410,77 @@ func _redraw() -> void:
 
 func _localized(key: String, fallback: String = "") -> String:
 	return _localization.text(key, fallback)
+
+func _load_rpg_catalogs() -> void:
+	if _rpg_catalogs_initialized:
+		return
+	_rpg_catalogs_initialized = true
+	var canon_package := CanonMirrorLoader.new().load_packaged_dev_seed()
+	if canon_package.is_empty():
+		_catalog_load_errors.append("packaged_canon_verification_failed")
+		return
+	var readiness_manifest := _read_runtime_json(SPECIES_READINESS_REPO_PATH)
+	var class_readiness_manifest := _read_runtime_json(CLASS_READINESS_REPO_PATH)
+	if not readiness_manifest.is_empty():
+		_species_catalog = _species_model.load_catalog_from_package(canon_package, readiness_manifest)
+		_record_catalog_errors("species", _species_catalog)
+	if not class_readiness_manifest.is_empty():
+		_class_catalog = _class_model.load_catalog_from_package(canon_package, class_readiness_manifest)
+		_record_catalog_errors("class", _class_catalog)
+
+func _build_character_spec_preview(state: Dictionary) -> Dictionary:
+	var species_id := String(state.get("species_id", ""))
+	var class_id := String(state.get("class_id", ""))
+	var origin_selection := _origin_selection_from_state(state)
+	var origin_preview := preview_species_origin(species_id, origin_selection)
+	var species_definition := get_species_spec(species_id)
+	var class_definition := get_class_spec(class_id)
+	var raw_stats: Variant = state.get("stat_block", {})
+	var stat_block: Dictionary = raw_stats if raw_stats is Dictionary else {}
+	var stat_validation := _stat_model.validate_stat_block(stat_block, true)
+	var derived_stat_preview := _stat_model.derive_preview_stats(stat_block)
+	var stat_allocation_preview := {
+		"valid": false,
+		"errors": ["available_stat_points_unprovided"],
+		"allocation": {},
+		"authority": "CLIENT_PREVIEW_NOT_CANONICAL",
+		"official_rewards_allowed": false
+	}
+	var available_points_value: Variant = state.get("available_stat_points", state.get("availableStatPoints", null))
+	if typeof(available_points_value) == TYPE_INT:
+		stat_allocation_preview = preview_build_stat_allocation(class_id, species_id, stat_block, int(available_points_value))
+	elif available_points_value != null:
+		stat_allocation_preview["errors"] = ["available_stat_points_must_be_integer"]
+	var equipped_items: Array = []
+	var raw_equipped_items: Variant = state.get("equipped_items", [])
+	if raw_equipped_items is Array:
+		equipped_items = raw_equipped_items
+	var build_validation := preview_character_build(state, equipped_items, [DEFAULT_SKILL])
+	return {
+		"species_id": species_id,
+		"class_id": class_id,
+		"species_definition": species_definition,
+		"class_definition": class_definition,
+		"origin_preview": origin_preview,
+		"stat_validation": stat_validation,
+		"stat_allocation_preview": stat_allocation_preview,
+		"derived_stat_preview": derived_stat_preview,
+		"build_validation": build_validation,
+		"species_catalog_valid": bool(_species_catalog.get("valid", false)),
+		"class_catalog_valid": bool(_class_catalog.get("valid", false)),
+		"class_specification_complete": bool(class_definition.get("specification_complete", false)),
+		"authority": "CLIENT_PREVIEW_NOT_CANONICAL"
+	}
+
+func _read_runtime_json(source_path: String) -> Dictionary:
+	var parsed := RuntimeData.read_json(source_path)
+	if parsed.is_empty():
+		_catalog_load_errors.append("packaged_json_unavailable_or_invalid:" + source_path)
+	return parsed
+
+func _record_catalog_errors(catalog_name: String, catalog: Dictionary) -> void:
+	for catalog_error in catalog.get("errors", []):
+		_catalog_load_errors.append(catalog_name + ":" + String(catalog_error))
 
 func _build_progression_candidate(state: Dictionary, xp_delta: int, level_thresholds: Array) -> Dictionary:
 	var before_xp := int(state.get("experience", 0))
@@ -230,22 +507,11 @@ func _candidate_character_state() -> Dictionary:
 	return candidate
 
 func _can_unlock_skill(skill_definition: Dictionary, state: Dictionary) -> Dictionary:
-	var level_ok := int(state.get("level", 1)) >= int(skill_definition.get("level_required", 1))
-	var points_ok := int(state.get("skill_points", 0)) >= int(skill_definition.get("skill_point_cost", 1))
-	var learned: Array = []
-	for skill_id in state.get("learned_skills", []):
-		learned.append(skill_id)
-	var prereq_ok := true
-	for prereq in skill_definition.get("prerequisites", []):
-		if not prereq in learned:
-			prereq_ok = false
-	return {
-		"skill_id": skill_definition.get("skill_id", "unknown_skill"),
-		"can_unlock": level_ok and points_ok and prereq_ok,
-		"level_ok": level_ok,
-		"points_ok": points_ok,
-		"prerequisites_ok": prereq_ok
-	}
+	var skill_state := state.duplicate(true)
+	var class_definition := get_class_spec(String(state.get("class_id", "")))
+	if not class_definition.is_empty():
+		skill_state["class_definition"] = class_definition
+	return _skill_model.can_unlock_skill(skill_definition, skill_state, true)
 
 func _mark_objective_complete(quest_state: Dictionary, objective_id: String) -> Dictionary:
 	var out := quest_state.duplicate(true)
@@ -279,10 +545,7 @@ func _summarize_inventory_risk(item_refs: Array) -> Dictionary:
 	return out
 
 func _apply_stat_delta(base_stats: Dictionary, delta: Dictionary) -> Dictionary:
-	var out := base_stats.duplicate(true)
-	for key in delta.keys():
-		out[key] = int(out.get(key, 0)) + int(delta[key])
-	return out
+	return _stat_model.apply_delta_checked(base_stats, delta)
 
 func _format_progression_result(input: Dictionary) -> Dictionary:
 	var result_hash: String = input.get("result_hash", _hasher.stable_hash(_progression_result_hash_input(input)))
