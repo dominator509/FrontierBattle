@@ -21,6 +21,7 @@ const Phase14ProductionUiSurfaces = preload("res://src/visual/phase14_production
 const Phase17CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 const Phase21GameplayFlowView = preload("res://src/runtime/phase21_gameplay_flow_view_20260605.gd")
 const Phase21CanonPackageMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
+const CampaignOpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
@@ -103,6 +104,10 @@ func _ready() -> void:
     engine_logger.info("Bootstrap complete. Packaged canon mirror checked; deployed canon sync remains external evidence.")
     if "--verify-packaged-runtime" in OS.get_cmdline_user_args():
         _verify_packaged_runtime()
+    elif DisplayServer.get_name() != "headless":
+        var opening := CampaignOpeningView.new()
+        opening.configure(progression_view)
+        add_child(opening)
 
 func _verify_packaged_runtime() -> void:
     var catalog_preview := progression_view.last_character_spec_preview

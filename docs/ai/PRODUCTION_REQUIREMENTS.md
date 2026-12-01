@@ -66,3 +66,15 @@ production accounts can proceed while engineering works through G0.
 - `npm run test:godot:pack` builds the Godot resource pack and boots it from
   an isolated directory. Platform export and device qualification remain
   separate acceptance checks.
+
+## Campaign opening
+
+The regular client opens in the Halls and uses the packaged species and class
+catalogs for main character creation. The player then chooses a companion and
+enters the main character's resolved starting area. On subsequent starts the
+client can resume the private party and origin checkpoint. These records live
+in the player's local saves and are outside official progression or rewards.
+
+This implements character creation, party formation, origin arrival and local
+resume. The complete origin introduction, encounter and progression loop,
+account and purchase exercises, and six-platform playtesting remain G1 work.
