@@ -250,7 +250,7 @@ func preview_species_stat_allocation(species_id: String, base_stats: Dictionary,
 	preview["tendency_profile_status"] = String(species_definition.get("stat_tendencies_status", "provisional_preview"))
 	return preview
 
-func preview_build_stat_allocation(class_id: String, species_id: String, base_stats: Dictionary, available_points: int) -> Dictionary:
+func preview_build_stat_allocation(class_id: String, species_id: String, base_stats: Dictionary, available_points: int, physical_species_id: String = "") -> Dictionary:
 	var class_definition := get_class_spec(class_id)
 	var species_definition := get_species_spec(species_id)
 	var class_tendencies: Variant = class_definition.get("stat_tendencies", {})
@@ -264,9 +264,18 @@ func preview_build_stat_allocation(class_id: String, species_id: String, base_st
 	if typeof(species_tendencies) != TYPE_DICTIONARY or species_tendencies.is_empty():
 		return {"valid": false, "errors": ["species_stat_tendencies_unavailable:" + species_id], "allocation": {}}
 
+	var profiles := [class_tendencies, species_tendencies]
+	var profile_shares: Array[float] = [1.0, 1.0]
+	if species_id == "starseed" and not physical_species_id.is_empty():
+		var physical_definition := get_species_spec(physical_species_id)
+		var physical_tendencies: Variant = physical_definition.get("stat_tendencies", {})
+		if physical_species_id == "starseed" or not physical_definition.get("stat_tendencies_profiled", false) or not physical_tendencies is Dictionary or physical_tendencies.is_empty():
+			return {"valid": false, "errors": ["physical_stat_tendencies_unavailable:" + physical_species_id], "allocation": {}}
+		profiles.append(physical_tendencies)
+		profile_shares = [1.0, 0.5, 0.5]
 	var combined_tendencies: Dictionary = {}
-	for profile_value in [class_tendencies, species_tendencies]:
-		var profile_weights: Dictionary = profile_value
+	for index in range(profiles.size()):
+		var profile_weights: Dictionary = profiles[index]
 		var total_weight := 0.0
 		for stat_id in profile_weights.keys():
 			var weight_value: Variant = profile_weights[stat_id]
@@ -276,13 +285,15 @@ func preview_build_stat_allocation(class_id: String, species_id: String, base_st
 		if total_weight <= 0.0:
 			return {"valid": false, "errors": ["stat_tendencies_have_no_positive_weight"], "allocation": {}}
 		for stat_id in profile_weights.keys():
-			var normalized_weight := float(profile_weights[stat_id]) / total_weight
+			var normalized_weight := profile_shares[index] * float(profile_weights[stat_id]) / total_weight
 			combined_tendencies[stat_id] = float(combined_tendencies.get(stat_id, 0.0)) + normalized_weight
 
 	var preview: Dictionary = _stat_model.suggest_point_allocation(base_stats, combined_tendencies, available_points)
 	preview["class_id"] = class_id
 	preview["species_id"] = species_id
 	preview["tendency_semantics"] = "equal_share_class_and_species_relative_priority_weights"
+	if profiles.size() == 3:
+		preview["physical_species_id"] = physical_species_id
 	preview["tendency_profiles"] = {
 		"class": String(class_definition.get("readiness_manifest_id", "")),
 		"species": String(species_definition.get("readiness_manifest_id", ""))

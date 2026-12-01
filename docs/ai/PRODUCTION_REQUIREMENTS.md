@@ -73,10 +73,47 @@ The regular client opens in the Halls and uses the packaged species and class
 catalogs for main character creation. The player then chooses a companion and
 enters the main character's resolved starting area. On subsequent starts the
 client can resume the private party and origin checkpoint. The starting area
-uses its packaged map layout and spawn anchors. Legal movement and mentor
-dialogue update the local checkpoint. These records live
-in the player's local saves and are outside official progression or rewards.
+uses its packaged map layout and spawn anchors. At Ekur-Nibiru the mentor
+directs the party to mark the safe return, then confront the Pressure Agent at
+the archive. The party can assign the mentor’s practice vest for one point of
+defense. The encounter uses the shared tactical board, targeting, and combat
+resolver and retains the starting loadout for its replay. Defeat sends the
+party back to the return anchor for a retry.
+A nonlethal victory earns both characters 180 local XP and opens the final
+return objective. After the First Oath, the Warden at the archive gate briefs
+the party for a practice-court trial against a Ledger Warden construct.
+Bringing the result back to the Warden awards 220 local XP per character and
+the permit that opens the lower stair into the Canal Rings.
 
-This implements character creation, party formation, origin arrival and local
-resume. The complete origin introduction, encounter and progression loop,
-account and purchase exercises, and six-platform playtesting remain G1 work.
+At the bridge approach, the Ledger Warden audits the tier permit for
+60 local XP per character and clears the crossing. Stepping onto the bridge
+saves the move and starts the ambush together. Defeat or withdrawal returns
+the party to the lower stair, records a failed crossing, and suspends
+clearance. The party can present the permit again without repeating the
+award. Subduing the ambusher awards 240 local XP per character and opens the
+far bank and its lock gate approach. Settlement-bound loot stays outside
+this local flow. Saves made on the far bank before the audit was introduced
+resume at the audit checkpoint with their prior progression.
+
+The far-bank lock gate requires the bridge victory and a visit to its
+control. Opening it grants access to the gantry and pressure wheel. Crossing
+live steam sends the party back to the lock gate and records the incident.
+Diverting steam opens the lift approach. Each ascent requires confirmation of
+the hostile Summit warning, and the resulting checkpoint saves the Summit
+landing and discovery together. The same lift returns the party to the
+Canal Rings pad. Older far-bank saves start with the gate closed and retain
+their saved position and bridge outcome.
+
+New encounters allocate an eight-point starter budget using the packaged
+species and class tendencies. A Starseed's overlay and physical species share
+the species contribution. Health, power, defense, movement, initiative, and
+focus affect combat. The save keeps those opening stats and the loadout with
+the command history. Earlier First Oath fights replay with their original
+balance. Local campaign saves carry no official progression or settlement
+authority.
+
+The Godot phase check and the standalone pack check both exercise the campaign
+through the player controls, including equipment assignment, combat resume,
+permit turn-in, the bridge audit, defeat and re-audit, and travel to the
+Summit and back. The rest of the playable slice, account and purchase
+exercises, and six-platform device playtesting remain G1 work.

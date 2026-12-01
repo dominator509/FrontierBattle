@@ -1,0 +1,204 @@
+extends RefCounted
+
+const Board = preload("res://src/exported_runtime/phase10_tactical_board_20260521.gd")
+const Pathfinder = preload("res://src/exported_runtime/phase10_pathfinder_20260521.gd")
+const Targeting = preload("res://src/exported_runtime/phase10_targeting_model_20260521.gd")
+const Initiative = preload("res://src/exported_runtime/phase10_initiative_tracker_20260521.gd")
+const Resolver = preload("res://src/exported_runtime/phase10_combat_resolver_20260521.gd")
+
+const AREA_ID := "nibiru_ekur_nibiru"
+const ID := "tutorial_conflict_nibiru_ekur_nibiru"
+const LEGACY_RULES_VERSION := 1
+const RULES_VERSION := 2
+const XP_AWARD := 180
+const TRIAL_ID := "ekur_warden_checkpoint_trial"
+const TRIAL_XP_AWARD := 220
+const AMBUSH_ID := "ekur_bridge_ambush_anchor"
+const AMBUSH_XP_AWARD := 240
+const MAX_COMMANDS := 96
+const PRACTICE_VEST_DEFENSE := 1
+const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
+const PARTY := ["hero", "companion"]
+const OPPONENT := "nibiru_ekur_nibiru_first_conflict_actor"
+const TRIAL_OPPONENT := "ekur_ledger_warden_anchor"
+const TRIAL_BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 1}, {"x": 4, "y": 3}]
+const AMBUSH_OPPONENT := "ekur_bridge_ambusher"
+const AMBUSH_BLOCKERS := [
+	{"x": 0, "y": 0}, {"x": 0, "y": 3}, {"x": 2, "y": 0},
+	{"x": 3, "y": 2}, {"x": 4, "y": 3}, {"x": 5, "y": 3}
+]
+
+var _board: Board
+var _initiative := Initiative.new()
+var _encounter_id: String
+var _opponent: String
+var _blockers: Array
+var _units := {
+	"hero": {"unit_id": "hero", "x": 0, "y": 1, "hp": 8, "attack": 4, "defense": 1, "initiative": 3},
+	"companion": {"unit_id": "companion", "x": 0, "y": 2, "hp": 7, "attack": 3, "defense": 1, "initiative": 2},
+	OPPONENT: {"unit_id": OPPONENT, "x": 3, "y": 1, "hp": 6, "attack": 4, "defense": 1, "initiative": 1}
+}
+var _status := "active"
+var _moved := false
+var _command_count := 0
+var _events: Array[Dictionary] = []
+
+func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}) -> void:
+	_encounter_id = encounter_id
+	_board = Board.new(5 if encounter_id == ID else 6, 4)
+	_blockers = BLOCKERS
+	_opponent = OPPONENT
+	match encounter_id:
+		TRIAL_ID:
+			_blockers = TRIAL_BLOCKERS
+			_opponent = TRIAL_OPPONENT
+			_units.erase(OPPONENT)
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 9, "attack": 4, "defense": 1, "initiative": 1}
+		AMBUSH_ID:
+			_blockers = AMBUSH_BLOCKERS
+			_opponent = AMBUSH_OPPONENT
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 2
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 11, "attack": 5, "defense": 1, "initiative": 1}
+	for id in PARTY:
+		var unit: Dictionary = _units[id]
+		unit["movement"] = 2
+		if party_stats.has(id):
+			var stats: Dictionary = party_stats[id]
+			unit["hp"] = stats["health"]
+			unit["attack"] = maxi(stats["physical_power"], stats["special_power"])
+			unit["defense"] = stats["defense"]
+			unit["initiative"] = stats["initiative"]
+			unit["movement"] = stats["movement_capacity"]
+			unit["guard_bonus"] = 3 if stats["focus"] >= 4 else 2
+	if vest_wearer in PARTY:
+		_units[vest_wearer]["defense"] += PRACTICE_VEST_DEFENSE
+	for cell in _blockers:
+		_board.add_blocker(cell)
+	for id in _units:
+		var unit: Dictionary = _units[id]
+		unit["max_hp"] = unit["hp"]
+		unit["guarding"] = false
+		_board.place_unit(id, _position(id))
+	_initiative.build_order(_units)
+
+func snapshot() -> Dictionary:
+	var actor := _initiative.current_unit()
+	var attack := _forecast(actor, _opponent)
+	return {
+		"id": _encounter_id,
+		"opponent": _opponent,
+		"status": _status,
+		"width": _board.width,
+		"height": _board.height,
+		"blocked_cells": _blockers.duplicate(true),
+		"units": _units.duplicate(true),
+		"active_unit": actor,
+		"moves": _legal_moves(),
+		"strike_damage": attack.get("damage", 0) if _status == "active" else 0,
+		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
+		"events": _events.duplicate(true)
+	}
+
+func apply(command: Dictionary) -> bool:
+	if _status != "active":
+		return false
+	var actor := _initiative.current_unit()
+	if command.get("actor") != actor:
+		return false
+	var action: Variant = command.get("action")
+	var cell: Variant = command.get("to")
+	match action:
+		"move":
+			if command.size() != 3 or not cell is Dictionary or cell.size() != 2 or not _legal_moves().has(cell):
+				return false
+			_events.clear()
+			_move(actor, cell)
+			_moved = true
+		"strike", "finish":
+			var forecast := _forecast(actor, _opponent)
+			if command.size() != 2 or forecast.is_empty() or ((action == "finish") != (forecast["defender_hp_after"] == 0)):
+				return false
+			_events.clear()
+			_attack(actor, _opponent, forecast)
+			if action == "finish":
+				_status = "won"
+			else:
+				_advance()
+		"guard":
+			if command.size() != 2:
+				return false
+			_events.clear()
+			_units[actor]["guarding"] = true
+			_advance()
+		_:
+			return false
+	_command_count += 1
+	if _status == "active" and _command_count >= MAX_COMMANDS:
+		_status = "withdrawn"
+	return true
+
+func _position(id: String) -> Dictionary:
+	return {"x": _units[id]["x"], "y": _units[id]["y"]}
+
+func _legal_moves() -> Array:
+	if _status != "active" or _moved:
+		return []
+	var start := _position(_initiative.current_unit())
+	var options := Pathfinder.movement_range(_board, start, _units[_initiative.current_unit()]["movement"])
+	options.erase(start)
+	return options
+
+func _move(id: String, cell: Dictionary) -> void:
+	_board.move_unit(id, cell)
+	_units[id]["x"] = int(cell["x"])
+	_units[id]["y"] = int(cell["y"])
+
+func _forecast(attacker: String, defender: String) -> Dictionary:
+	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
+		return {}
+	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), 1, _board):
+		return {}
+	var target: Dictionary = _units[defender].duplicate()
+	if target["guarding"]:
+		target["defense"] += target.get("guard_bonus", 2)
+	return Resolver.resolve_basic_attack(_units[attacker], target)
+
+func _attack(attacker: String, defender: String, forecast: Dictionary) -> void:
+	_units[defender]["hp"] = forecast["defender_hp_after"]
+	if _units[defender]["hp"] == 0:
+		_board.remove_unit(defender)
+	_events.append({"attacker": attacker, "defender": defender, "damage": forecast["defender_hp_before"] - forecast["defender_hp_after"]})
+
+func _advance() -> void:
+	_moved = false
+	var actor := _initiative.advance()
+	while _status == "active":
+		if actor == _opponent:
+			_enemy_turn()
+		elif _units[actor]["hp"] > 0:
+			_units[actor]["guarding"] = false
+			return
+		actor = _initiative.advance()
+
+func _enemy_turn() -> void:
+	var position := _position(_opponent)
+	var best_path: Array = []
+	var target := ""
+	for ally in PARTY:
+		if _units[ally]["hp"] == 0:
+			continue
+		var path := Pathfinder.shortest_path(_board, position, _position(ally))
+		if not path.is_empty() and (best_path.is_empty() or path.size() < best_path.size()):
+			best_path = path
+			target = ally
+	if target.is_empty():
+		return
+	if best_path.size() > 2:
+		_move(_opponent, best_path[1])
+	var forecast := _forecast(_opponent, target)
+	if not forecast.is_empty():
+		_attack(_opponent, target, forecast)
+	if _units["hero"]["hp"] == 0 and _units["companion"]["hp"] == 0:
+		_status = "defeated"

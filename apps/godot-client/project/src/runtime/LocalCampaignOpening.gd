@@ -1,10 +1,46 @@
 extends RefCounted
 
 const SCHEMA_VERSION := 1
-const MAX_SAVE_BYTES := 16_384
+const MAX_SAVE_BYTES := 32_768
 const DEFAULT_PATH := "user://frontierbattle-campaign-opening.json"
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const CanonMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
+const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const XpCurve = preload("res://src/exported_runtime/phase11_xp_level_curve_20260521.gd")
+const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
+const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
+const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
+const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+
+const STARTER_POINTS := 8
+const STARTER_STATS := {
+	"health": 8, "action_capacity": 2, "movement_capacity": 2, "physical_power": 3, "special_power": 3,
+	"defense": 1, "resistance": 0, "accuracy": 0, "evasion": 0, "initiative": 2, "focus": 0
+}
+const TRIAL_CELL := Vector2i(5, 1)
+const STAIR_CELL := Vector2i(5, 0)
+const CANAL_ZONE := "canal_rings"
+const CANAL_ENTRY := Vector2i(0, 2)
+const BRIDGE_AUDIT_ID := "ekur_bridge_audit"
+const BRIDGE_AUDIT_CELL := Vector2i(2, 2)
+const BRIDGE_CELL := Vector2i(3, 2)
+const BRIDGE_AUDIT_XP := 60
+const MAX_FAILED_CROSSINGS := 2_147_483_647
+const PRE_AUDIT_CANAL_SIZE := Vector2i(5, 4)
+const CANAL_MAP := {
+	"area_id": CANAL_ZONE,
+	"map_layout": {"width": 5, "height": 6, "blocked_cells": [
+		{"x": 1, "y": 1}, {"x": 2, "y": 1}, {"x": 1, "y": 3}, {"x": 2, "y": 3},
+		{"x": 3, "y": 0}, {"x": 3, "y": 1}, {"x": 3, "y": 3},
+		{"x": 0, "y": 4}, {"x": 1, "y": 4}, {"x": 2, "y": 4}, {"x": 3, "y": 4},
+		{"x": 0, "y": 5}, {"x": 1, "y": 5}, {"x": 2, "y": 5}, {"x": 3, "y": 5}
+	]},
+	"spawn_anchors": {
+		"arrival": {"x": 0, "y": 2}, BRIDGE_AUDIT_ID: {"x": 2, "y": 2},
+		"bridge": {"x": 3, "y": 2}, "lock_gate": {"x": 4, "y": 2},
+		"engine_vent": {"x": 4, "y": 4}, "gantry_lift": {"x": 4, "y": 5}
+	}
+}
 
 var _catalog: ProgressionView
 var _save_path: String
@@ -36,20 +72,34 @@ func move_to(cell: Vector2i) -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	var map := _map(state)
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	var map := _travel_map(state)
 	var current := _cell(state["travel"]["cell"])
 	var distance := (current - cell).abs()
 	if distance.x + distance.y != 1 or not _is_walkable(cell, map):
 		return {"ok": false, "errors": ["campaign_move_not_allowed"]}
-	state["travel"]["cell"] = {"x": cell.x, "y": cell.y}
+	if state["zone"] == CANAL_ZONE:
+		if not canal_step_allowed(state, cell):
+			return {"ok": false, "errors": ["bridge_audit_required"]}
+		if cell.y >= SummitRoute.VENT_CELL.y and not state["summit_route"]["lock_open"]:
+			return {"ok": false, "errors": ["far_bank_lock_closed"]}
+		if cell == BRIDGE_CELL and ambush_status(state) != "won":
+			_set_cell(state, cell)
+			return _start_encounter(state, ArchiveEncounter.AMBUSH_ID)
+		if cell == SummitRoute.LIFT_CELL and not state["summit_route"]["steam_diverted"]:
+			var route: Dictionary = state["summit_route"]
+			route["steam_incidents"] = mini(route["steam_incidents"] + 1, SummitRoute.MAX_STEAM_INCIDENTS)
+			_set_cell(state, SummitRoute.LOCK_CELL)
+			return _write_checkpoint(state)
+	_set_cell(state, cell)
 	return _write_checkpoint(state)
 
 func meet_mentor() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	var mentor := _cell(_map(state).get("spawn_anchors", {}).get("mentor", {}))
-	if _cell(state["travel"]["cell"]) != mentor:
+	if not _at_anchor(state, "mentor"):
 		return {"ok": false, "errors": ["mentor_out_of_reach"]}
 	if state["travel"]["mentor_met"]:
 		return state
@@ -61,12 +111,209 @@ func mark_safe_return() -> Dictionary:
 	if not state.get("ok", false):
 		return state
 	var travel: Dictionary = state["travel"]
-	var anchor := _cell(_map(state).get("spawn_anchors", {}).get("safe_return", {}))
-	if not travel["mentor_met"] or _cell(travel["cell"]) != anchor:
+	if not travel["mentor_met"] or not _at_anchor(state, "safe_return"):
 		return {"ok": false, "errors": ["safe_return_not_ready"]}
 	if travel["safe_return_marked"]:
 		return state
 	travel["safe_return_marked"] = true
+	return _write_checkpoint(state)
+
+func enter_archive_conflict() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	var status: String = state["archive_status"]
+	if state["origin"]["resolved_starting_area_id"] != ArchiveEncounter.AREA_ID or not _at_anchor(state, "first_conflict") or not state["travel"]["safe_return_marked"] or status in ["active", "won"]:
+		return {"ok": false, "errors": ["archive_conflict_not_ready"]}
+	return _start_encounter(state, ArchiveEncounter.ID)
+
+func combat_command(actor: String, action: String, destination := Vector2i(-1, -1)) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") != "active":
+		return {"ok": false, "errors": ["archive_conflict_inactive"]}
+	var encounter_id: String = state["encounter"]["id"]
+	var record := _encounter_record(state, encounter_id)
+	var encounter := _replay_conflict(record)
+	var command := {"actor": actor, "action": action}
+	if action == "move":
+		command["to"] = {"x": destination.x, "y": destination.y}
+	if not encounter.apply(command):
+		return {"ok": false, "errors": ["archive_command_illegal"]}
+	record["commands"].append(command)
+	_set_encounter(state, encounter)
+	if state["encounter"]["status"] in ["defeated", "withdrawn"]:
+		if encounter_id == ArchiveEncounter.AMBUSH_ID:
+			state["canal"]["clearance"] = false
+			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
+			_set_cell(state, CANAL_ENTRY)
+		else:
+			var anchor := "first_conflict" if encounter_id == ArchiveEncounter.TRIAL_ID else "safe_return"
+			_set_cell(state, _cell(_map(state)["spawn_anchors"][anchor]))
+	return _write_checkpoint(state)
+
+func confirm_archive_return() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["archive_status"] != "won" or not _at_anchor(state, "safe_return") or state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["archive_return_not_ready"]}
+	if state["conflict"]["returned"]:
+		return state
+	state["conflict"]["returned"] = true
+	return _write_checkpoint(state)
+
+func speak_to_warden() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not state["conflict"].get("returned", false) or not _at_anchor(state, "first_conflict"):
+		return {"ok": false, "errors": ["warden_not_available"]}
+	var quest: Dictionary = state["warden"]
+	if not quest["briefed"]:
+		quest["briefed"] = true
+	elif state["encounter"].get("id") == ArchiveEncounter.TRIAL_ID and state["encounter"]["status"] == "won" and not quest["trial"]["returned"]:
+		quest["trial"]["returned"] = true
+		_update_progression(state)
+	else:
+		return state
+	return _write_checkpoint(state)
+
+func begin_warden_trial() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	var encounter: Dictionary = state["encounter"]
+	if not state["warden"]["briefed"] or not _at_origin_cell(state, TRIAL_CELL) or encounter.get("status") == "active":
+		return {"ok": false, "errors": ["warden_trial_not_ready"]}
+	if encounter.get("id") == ArchiveEncounter.TRIAL_ID and encounter["status"] == "won":
+		return {"ok": false, "errors": ["warden_trial_already_won"]}
+	return _start_encounter(state, ArchiveEncounter.TRIAL_ID)
+
+func use_canal_stair() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not state["warden"]["trial"].get("returned", false):
+		return {"ok": false, "errors": ["warden_permit_required"]}
+	if _at_origin_cell(state, STAIR_CELL):
+		state["zone"] = CANAL_ZONE
+		_set_cell(state, CANAL_ENTRY)
+	elif state["zone"] == CANAL_ZONE and _cell(state["travel"]["cell"]) == CANAL_ENTRY:
+		state["zone"] = "origin"
+		_set_cell(state, STAIR_CELL)
+	else:
+		return {"ok": false, "errors": ["canal_stair_out_of_reach"]}
+	return _write_checkpoint(state)
+
+func present_bridge_permit() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["zone"] != CANAL_ZONE or _cell(state["travel"]["cell"]) != BRIDGE_AUDIT_CELL or state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["bridge_audit_out_of_reach"]}
+	# Access to the Canal Rings already requires the Warden permit.
+	var canal: Dictionary = state["canal"]
+	if canal["clearance"]:
+		return state
+	canal["audited"] = true
+	canal["clearance"] = true
+	_update_progression(state)
+	return _write_checkpoint(state)
+
+func open_far_bank_lock() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if ambush_status(state) != "won":
+		return {"ok": false, "errors": ["lock_requires_bridge_victory"]}
+	if not _at_zone_cell(state, CANAL_ZONE, SummitRoute.LOCK_CELL):
+		return {"ok": false, "errors": ["far_bank_lock_out_of_reach"]}
+	if state["summit_route"]["lock_open"]:
+		return state
+	state["summit_route"]["lock_open"] = true
+	return _write_checkpoint(state)
+
+func divert_engine_steam() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not state["summit_route"]["lock_open"] or not _at_zone_cell(state, CANAL_ZONE, SummitRoute.VENT_CELL):
+		return {"ok": false, "errors": ["engine_vent_out_of_reach"]}
+	if state["summit_route"]["steam_diverted"]:
+		return state
+	state["summit_route"]["steam_diverted"] = true
+	return _write_checkpoint(state)
+
+func use_engine_lift(accept_hostile_zone: bool = false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not state["summit_route"]["steam_diverted"]:
+		return {"ok": false, "errors": ["engine_lift_unavailable"]}
+	if _at_zone_cell(state, CANAL_ZONE, SummitRoute.LIFT_CELL):
+		if not accept_hostile_zone:
+			return {"ok": false, "errors": ["summit_warning_requires_confirmation"]}
+		state["zone"] = SummitRoute.ZONE
+		state["summit_route"]["summit_reached"] = true
+		_set_cell(state, SummitRoute.LANDING_CELL)
+	elif _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.LANDING_CELL):
+		state["zone"] = CANAL_ZONE
+		_set_cell(state, SummitRoute.LIFT_CELL)
+	else:
+		return {"ok": false, "errors": ["engine_lift_out_of_reach"]}
+	return _write_checkpoint(state)
+
+static func ambush_status(state: Dictionary) -> String:
+	var encounter: Dictionary = state["encounter"]
+	return encounter["status"] if encounter.get("id") == ArchiveEncounter.AMBUSH_ID else ""
+
+static func canal_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x < BRIDGE_CELL.x or ambush_status(state) == "won" or (cell == BRIDGE_CELL and state["canal"]["clearance"])
+
+func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
+	match encounter_id:
+		ArchiveEncounter.AMBUSH_ID:
+			return state["canal"]["ambush"]
+		ArchiveEncounter.TRIAL_ID:
+			return state["warden"]["trial"]
+		_:
+			return state["conflict"]
+
+func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
+	var party_stats := {}
+	for id in ArchiveEncounter.PARTY:
+		var character: Dictionary = state[id]
+		var species_id: String = character["species_id"]
+		var physical: String = character["origin_selection"].get("physical_species_id", "")
+		var build := _catalog.preview_build_stat_allocation(character["class_id"], species_id, STARTER_STATS, STARTER_POINTS, physical)
+		if not build.get("valid", false):
+			return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
+		party_stats[id] = build["stats"]
+	var record := {
+		"id": encounter_id, "rules_version": ArchiveEncounter.RULES_VERSION, "commands": [],
+		"returned": false, "vest_wearer": state["vest_wearer"], "party_stats": party_stats
+	}
+	match encounter_id:
+		ArchiveEncounter.AMBUSH_ID:
+			state["canal"]["ambush"] = record
+		ArchiveEncounter.TRIAL_ID:
+			state["warden"]["trial"] = record
+		_:
+			state["conflict"] = record
+	_set_encounter(state, ArchiveEncounter.new(encounter_id, state["vest_wearer"], party_stats))
+	return _write_checkpoint(state)
+
+func assign_practice_vest(wearer: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not _has_practice_vest(state) or state["encounter"].get("status") == "active" or not _valid_vest_wearer(state, wearer):
+		return {"ok": false, "errors": ["practice_vest_unavailable"]}
+	if state["vest_wearer"] == wearer:
+		return state
+	state["vest_wearer"] = wearer
 	return _write_checkpoint(state)
 
 func _write_checkpoint(state: Dictionary) -> Dictionary:
@@ -76,7 +323,13 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"companion": state["companion"],
 		"origin_world_id": state["origin"]["resolved_world_id"],
 		"starting_area_id": state["origin"]["resolved_starting_area_id"],
-		"travel": state["travel"]
+		"travel": state["travel"],
+		"conflict": state["conflict"],
+		"warden": state["warden"],
+		"canal": state["canal"],
+		"summit_route": state["summit_route"],
+		"zone": state["zone"],
+		"vest_wearer": state["vest_wearer"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -114,15 +367,208 @@ func load_checkpoint() -> Dictionary:
 	var safe_return: Variant = travel.get("safe_return_marked", false)
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
+	var zone: Variant = save.get("zone", "origin")
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE]:
+		return {"ok": false, "errors": ["campaign_zone_invalid"]}
+	state["zone"] = zone
 	var position := _cell(travel["cell"])
-	if not _is_walkable(position, _map(state)):
+	# Earlier builds let the party explore the east bank before the audit existed.
+	if zone == CANAL_ZONE and not save.has("canal") and position.x >= BRIDGE_CELL.x and position.x < PRE_AUDIT_CANAL_SIZE.x and position.y < PRE_AUDIT_CANAL_SIZE.y:
+		position = BRIDGE_AUDIT_CELL
+	if not _is_walkable(position, _travel_map(state)):
 		return {"ok": false, "errors": ["campaign_cell_invalid"]}
 	state["travel"] = {
 		"cell": {"x": position.x, "y": position.y},
 		"mentor_met": travel["mentor_met"],
 		"safe_return_marked": safe_return
 	}
+	var wearer: Variant = save.get("vest_wearer", "")
+	if not _valid_vest_wearer(state, wearer):
+		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
+	state["vest_wearer"] = wearer
+	var conflict: Variant = save.get("conflict", {})
+	if not conflict is Dictionary:
+		return {"ok": false, "errors": ["archive_checkpoint_invalid"]}
+	if not conflict.is_empty():
+		if state["origin"]["resolved_starting_area_id"] != ArchiveEncounter.AREA_ID or not safe_return:
+			return {"ok": false, "errors": ["archive_checkpoint_invalid"]}
+		var encounter := _restore_encounter(state, conflict, ArchiveEncounter.ID, _at_anchor(state, "first_conflict"))
+		if encounter == null:
+			return {"ok": false, "errors": ["archive_checkpoint_invalid"]}
+		state["conflict"] = conflict
+		_set_encounter(state, encounter)
+	if not _restore_warden(state, save.get("warden", state["warden"])):
+		return {"ok": false, "errors": ["warden_checkpoint_invalid"]}
+	if zone == CANAL_ZONE and not state["warden"]["trial"].get("returned", false):
+		return {"ok": false, "errors": ["warden_permit_required"]}
+	if not _restore_canal(state, save.get("canal", state["canal"])):
+		return {"ok": false, "errors": ["canal_checkpoint_invalid"]}
+	if zone == CANAL_ZONE and position.x >= BRIDGE_CELL.x:
+		var status := ambush_status(state)
+		if status != "won" and (status != "active" or position != BRIDGE_CELL):
+			return {"ok": false, "errors": ["bridge_crossing_incomplete"]}
+	var route := SummitRoute.restore(save.get("summit_route", SummitRoute.INITIAL_STATE), ambush_status(state) == "won")
+	if route.is_empty() or (zone == SummitRoute.ZONE and not route["summit_reached"]):
+		return {"ok": false, "errors": ["summit_route_checkpoint_invalid"]}
+	if zone == CANAL_ZONE and position.y >= SummitRoute.VENT_CELL.y:
+		if not route["lock_open"] or (position == SummitRoute.LIFT_CELL and not route["steam_diverted"]):
+			return {"ok": false, "errors": ["engine_gantry_checkpoint_invalid"]}
+	state["summit_route"] = route
 	return state
+
+func _restore_canal(state: Dictionary, canal: Variant) -> bool:
+	if not canal is Dictionary or not canal.get("audited") is bool or not canal.get("clearance") is bool or not canal.get("ambush") is Dictionary:
+		return false
+	var failed: Variant = canal.get("failed_crossings")
+	if not (failed is int or failed is float) or failed < 0 or failed > MAX_FAILED_CROSSINGS or int(failed) != failed:
+		return false
+	var record: Dictionary = canal["ambush"]
+	if not canal["audited"]:
+		return not canal["clearance"] and failed == 0 and record.is_empty()
+	if not state["warden"]["trial"].get("returned", false):
+		return false
+	if record.is_empty() and (not canal["clearance"] or failed != 0):
+		return false
+	state["canal"] = {
+		"audited": true,
+		"clearance": canal["clearance"],
+		"failed_crossings": int(failed),
+		"ambush": record
+	}
+	if record.is_empty():
+		_update_progression(state)
+		return true
+	var at_bridge: bool = state["zone"] == CANAL_ZONE and _cell(state["travel"]["cell"]) == BRIDGE_CELL
+	var encounter := _restore_encounter(state, record, ArchiveEncounter.AMBUSH_ID, at_bridge)
+	if encounter == null or record["returned"]:
+		return false
+	var status: String = encounter.snapshot()["status"]
+	if status in ["active", "won"]:
+		if not canal["clearance"]:
+			return false
+	elif failed == 0:
+		return false
+	_set_encounter(state, encounter)
+	return true
+
+func _restore_warden(state: Dictionary, quest: Variant) -> bool:
+	if not quest is Dictionary or not quest.get("briefed") is bool or not quest.get("trial") is Dictionary:
+		return false
+	var trial: Dictionary = quest["trial"]
+	if not quest["briefed"]:
+		return trial.is_empty()
+	if not state["conflict"].get("returned", false):
+		return false
+	state["warden"] = quest
+	if not trial.is_empty():
+		var encounter := _restore_encounter(state, trial, ArchiveEncounter.TRIAL_ID, _at_origin_cell(state, TRIAL_CELL))
+		if encounter == null:
+			return false
+		_set_encounter(state, encounter)
+	return true
+
+func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: String, at_battle_cell: bool) -> ArchiveEncounter:
+	if record.get("id") != expected_id or not record.get("returned") is bool:
+		return null
+	var locked_wearer: Variant = record.get("vest_wearer", "")
+	if not _valid_vest_wearer(state, locked_wearer):
+		return null
+	var encounter := _replay_conflict(record)
+	if encounter == null:
+		return null
+	var status: String = encounter.snapshot()["status"]
+	if status == "active" and (not at_battle_cell or locked_wearer != state["vest_wearer"]):
+		return null
+	if record["returned"] and status != "won":
+		return null
+	return encounter
+
+func _replay_conflict(conflict: Dictionary) -> ArchiveEncounter:
+	var commands: Variant = conflict.get("commands")
+	if not commands is Array or commands.size() > ArchiveEncounter.MAX_COMMANDS:
+		return null
+	var party_stats := {}
+	var version: Variant = conflict.get("rules_version")
+	if version == ArchiveEncounter.RULES_VERSION:
+		party_stats = _restore_party_stats(conflict.get("party_stats"))
+		if party_stats.is_empty():
+			return null
+	elif version == ArchiveEncounter.LEGACY_RULES_VERSION:
+		if conflict["id"] != ArchiveEncounter.ID or conflict.has("party_stats"):
+			return null
+	else:
+		return null
+	var encounter := ArchiveEncounter.new(conflict["id"], conflict.get("vest_wearer", ""), party_stats)
+	for entry in commands:
+		if not entry is Dictionary:
+			return null
+		var command: Dictionary = entry.duplicate()
+		if command.has("to"):
+			if not command["to"] is Dictionary or command["to"].size() != 2:
+				return null
+			var cell := _cell(command["to"])
+			command["to"] = {"x": cell.x, "y": cell.y}
+		if not encounter.apply(command):
+			return null
+	return encounter
+
+func _restore_party_stats(value: Variant) -> Dictionary:
+	if not value is Dictionary or value.size() != ArchiveEncounter.PARTY.size():
+		return {}
+	var result := {}
+	for id in ArchiveEncounter.PARTY:
+		var stats: Variant = value.get(id)
+		if not stats is Dictionary or not StatModel.validate_stat_block(stats, true)["valid"]:
+			return {}
+		var normalized := StatModel.normalized(stats)
+		var points := 0
+		for key in STARTER_STATS:
+			var delta: int = normalized[key] - STARTER_STATS[key]
+			if delta < 0 or delta > STARTER_POINTS:
+				return {}
+			points += delta
+		if points != STARTER_POINTS:
+			return {}
+		result[id] = normalized
+	return result
+
+func _set_encounter(state: Dictionary, encounter: ArchiveEncounter) -> void:
+	state["encounter"] = encounter.snapshot()
+	if state["encounter"]["id"] == ArchiveEncounter.ID:
+		state["archive_status"] = state["encounter"]["status"]
+	_update_progression(state)
+
+func _update_progression(state: Dictionary) -> void:
+	# Completed milestones derive the totals without applying awards twice.
+	var award := ArchiveEncounter.XP_AWARD if state["archive_status"] == "won" else 0
+	if state["warden"]["trial"].get("returned", false):
+		award += ArchiveEncounter.TRIAL_XP_AWARD
+	if state["canal"]["audited"]:
+		award += BRIDGE_AUDIT_XP
+	if ambush_status(state) == "won":
+		award += ArchiveEncounter.AMBUSH_XP_AWARD
+	state["progression"] = _progression(award)
+
+func _progression(xp: int) -> Dictionary:
+	var level := XpCurve.level_for_total_xp(xp)
+	return {"xp_per_member": xp, "level": level, "next_level_xp": XpCurve.xp_required_for_level(level + 1)}
+
+func _has_practice_vest(state: Dictionary) -> bool:
+	return state["origin"]["resolved_starting_area_id"] == ArchiveEncounter.AREA_ID and state["travel"]["mentor_met"]
+
+func _valid_vest_wearer(state: Dictionary, wearer: Variant) -> bool:
+	if not wearer is String:
+		return false
+	if wearer.is_empty():
+		return true
+	if not _has_practice_vest(state) or not wearer in ArchiveEncounter.PARTY:
+		return false
+	var character: Dictionary = state[wearer]
+	var class_spec := _catalog.get_class_spec(character["class_id"])
+	var species_spec := _catalog.get_species_spec(character["species_id"])
+	var physical := _catalog.get_species_spec(character["origin_selection"].get("physical_species_id", ""))
+	var slot := EquipmentModel.SLOT_BODY
+	return EquipmentModel.is_allowed_slot(slot, class_spec.get("equipment_slot_permissions", [])) and SpeciesModel.check_equipment_slot(species_spec, slot, physical)["allowed"]
 
 func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 	var origin := resolve_hero(hero)
@@ -151,12 +597,42 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 			"mentor_met": false,
 			"safe_return_marked": false
 		},
+		"conflict": {},
+		"archive_status": "",
+		"warden": {"briefed": false, "trial": {}},
+		"canal": {"audited": false, "clearance": false, "failed_crossings": 0, "ambush": {}},
+		"summit_route": SummitRoute.INITIAL_STATE.duplicate(),
+		"zone": "origin",
+		"encounter": {},
+		"progression": _progression(0),
+		"vest_wearer": "",
 		"authority_classification": "local_only",
 		"official_rewards_allowed": false
 	}
 
 func _map(state: Dictionary) -> Dictionary:
 	return _maps.get(state["origin"]["resolved_starting_area_id"], {})
+
+func _travel_map(state: Dictionary) -> Dictionary:
+	match state["zone"]:
+		CANAL_ZONE:
+			return CANAL_MAP
+		SummitRoute.ZONE:
+			return SummitRoute.MAP
+		_:
+			return _map(state)
+
+func _at_anchor(state: Dictionary, anchor: String) -> bool:
+	return _at_origin_cell(state, _cell(_map(state).get("spawn_anchors", {}).get(anchor, {})))
+
+func _at_origin_cell(state: Dictionary, cell: Vector2i) -> bool:
+	return _at_zone_cell(state, "origin", cell)
+
+func _at_zone_cell(state: Dictionary, zone: String, cell: Vector2i) -> bool:
+	return state["zone"] == zone and _cell(state["travel"]["cell"]) == cell
+
+func _set_cell(state: Dictionary, cell: Vector2i) -> void:
+	state["travel"]["cell"] = {"x": cell.x, "y": cell.y}
 
 func _cell(value: Dictionary) -> Vector2i:
 	var x: Variant = value.get("x")

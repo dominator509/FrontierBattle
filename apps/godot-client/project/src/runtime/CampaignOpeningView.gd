@@ -3,6 +3,10 @@ extends Control
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const OriginView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
+const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const CombatView = preload("res://src/combat/CampaignCombatView.gd")
+const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+const SUMMIT_WARNING := "The Summit is hostile and the engine gantry is unstable. The lift is your return route."
 
 var _catalog: ProgressionView
 var _campaign: Campaign
@@ -21,9 +25,22 @@ var _confirm: Button
 var _map_grid: GridContainer
 var _mentor: Button
 var _return: Button
+var _engage: Button
+var _warden: Button
+var _trial: Button
+var _stair: Button
+var _bridge_audit: Button
+var _lock_gate: Button
+var _steam_control: Button
+var _engine_lift: Button
+var _lift_warning: ConfirmationDialog
+var _combat: CombatView
+var _vest_label: Label
+var _vest: OptionButton
 var _briefing: Label
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
+var _map_zone := ""
 var _hero: Dictionary = {}
 var _checkpoint: Dictionary = {}
 
@@ -68,6 +85,7 @@ func _ready() -> void:
 	_species_input = _selector()
 	_species_input.name = "CampaignSpecies"
 	_class_input = _selector()
+	_class_input.name = "CampaignClass"
 	_body_input = _selector()
 	_origin_input = _selector()
 	_feedback = _label("", 14)
@@ -89,9 +107,59 @@ func _ready() -> void:
 	_return.name = "CampaignMarkReturn"
 	_return.hide()
 	_return.pressed.connect(_mark_route_back)
+	_engage = _button("Confront the Pressure Agent")
+	_engage.name = "CampaignEngageArchive"
+	_engage.hide()
+	_engage.pressed.connect(_engage_archive)
+	_warden = _button("Speak to the Warden")
+	_warden.name = "CampaignWarden"
+	_warden.hide()
+	_warden.pressed.connect(_speak_to_warden)
+	_trial = _button("Begin the checkpoint trial")
+	_trial.name = "CampaignWardenTrial"
+	_trial.hide()
+	_trial.pressed.connect(_begin_warden_trial)
+	_stair = _button("Cross into the Canal Rings")
+	_stair.name = "CampaignCanalStair"
+	_stair.hide()
+	_stair.pressed.connect(_use_canal_stair)
+	_bridge_audit = _button("Present the Warden permit")
+	_bridge_audit.name = "CampaignBridgeAudit"
+	_bridge_audit.hide()
+	_bridge_audit.pressed.connect(_present_bridge_permit)
+	_lock_gate = _button("Open the far-bank lock gate")
+	_lock_gate.name = "CampaignOpenLock"
+	_lock_gate.hide()
+	_lock_gate.pressed.connect(_open_far_bank_lock)
+	_steam_control = _button("Divert the steam")
+	_steam_control.name = "CampaignDivertSteam"
+	_steam_control.hide()
+	_steam_control.pressed.connect(_divert_engine_steam)
+	_engine_lift = _button("Take the engine lift")
+	_engine_lift.name = "CampaignEngineLift"
+	_engine_lift.hide()
+	_engine_lift.pressed.connect(_use_engine_lift)
+	_lift_warning = ConfirmationDialog.new()
+	_lift_warning.name = "CampaignSummitWarning"
+	_lift_warning.title = "Summit approach"
+	_lift_warning.dialog_text = SUMMIT_WARNING
+	_lift_warning.ok_button_text = "Ascend to the Summit"
+	_lift_warning.cancel_button_text = "Stay in the Canal Rings"
+	_lift_warning.confirmed.connect(_confirm_summit_ascent)
+	add_child(_lift_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
+	_vest_label = _label("Court practice vest (+%d defense)" % ArchiveEncounter.PRACTICE_VEST_DEFENSE, 15)
+	_vest_label.hide()
+	_vest = _selector()
+	_vest.name = "CampaignPracticeVest"
+	_vest.hide()
+	_vest.item_selected.connect(_assign_practice_vest)
+	_combat = CombatView.new()
+	_combat.hide()
+	_combat.command_requested.connect(_combat_command)
+	_layout.add_child(_combat)
 	_species_input.item_selected.connect(_refresh_choice.unbind(1))
 	_body_input.item_selected.connect(_refresh_choice.unbind(1))
 	_origin_input.item_selected.connect(_show_origin.unbind(1))
@@ -241,21 +309,29 @@ func _arrive(state: Dictionary) -> void:
 	var origin: Dictionary = state["origin"]
 	var quest: Dictionary = _origins.act_i_content_snapshot(origin["resolved_starting_area_id"])
 	_origin_map = _origins.starting_area_snapshot(origin["resolved_starting_area_id"])
-	_heading.text = str(origin["resolved_starting_area_name"])
-	_description.text = str(quest.get("opening_scene_beat", ""))
-	_feedback.text = str(state["hero"]["name"]) + " and " + str(state["companion"]["name"])
-	_build_map()
-	_refresh_map()
+	_origin_map["opening_scene_beat"] = quest.get("opening_scene_beat", "")
+	_refresh_opening()
 
-func _build_map() -> void:
-	var layout: Dictionary = _origin_map.get("map_layout", {})
+func _build_map(map: Dictionary) -> void:
+	for tile in _map_grid.get_children():
+		tile.free()
+	_tiles.clear()
+	var layout: Dictionary = map.get("map_layout", {})
 	_map_grid.columns = maxi(1, int(layout.get("width", 0)))
-	var anchors: Dictionary = _origin_map.get("spawn_anchors", {})
+	var anchors: Dictionary = map.get("spawn_anchors", {})
 	var marks := {
 		"arrival": ["A", "Arrival"],
 		"mentor": ["M", "Mentor"],
 		"safe_return": ["R", "Safe return"],
-		"first_conflict": ["!", "Conflict edge"]
+		"first_conflict": ["!", "Conflict edge"],
+		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
+		"bridge": ["B", "Canal bridge"],
+		"lock_gate": ["G", "Far-bank lock gate"],
+		"engine_vent": ["V", "Steam diversion wheel"],
+		"gantry_lift": ["L", "Engine lift"],
+		"summit_engine_lift": ["L", "Engine lift and return platform"],
+		"summit_temple": ["T", "Summit temple"],
+		"celestial_engine": ["E", "Celestial Engine approach"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -277,26 +353,138 @@ func _build_map() -> void:
 			tile.pressed.connect(_move_party.bind(cell))
 			_tiles[cell] = tile
 			_map_grid.add_child(tile)
-	_map_grid.show()
-	_mentor.show()
-	_return.show()
+
+func _refresh_opening() -> void:
+	var active: bool = _checkpoint["encounter"].get("status") == "active"
+	_map_grid.visible = not active
+	_mentor.visible = not active
+	_return.visible = not active
+	_combat.visible = active
+	if active:
+		match _checkpoint["encounter"]["id"]:
+			ArchiveEncounter.TRIAL_ID:
+				_heading.text = "Warden Checkpoint Trial"
+				_description.text = "The Warden’s Ledger construct guards the practice court. Work as a party to disable it."
+			ArchiveEncounter.AMBUSH_ID:
+				_heading.text = "Canal Bridge Ambush"
+				_description.text = "An ambusher steps out from behind a bridge pier and demands the archive copies. Subdue the ambusher to secure the crossing."
+			_:
+				_heading.text = "The Archive Gate"
+				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
+		_feedback.text = ""
+		_engage.hide()
+		_warden.hide()
+		_trial.hide()
+		_stair.hide()
+		_bridge_audit.hide()
+		_lock_gate.hide()
+		_steam_control.hide()
+		_engine_lift.hide()
+		_briefing.hide()
+		_vest_label.hide()
+		_vest.hide()
+		_combat.show_turn(_checkpoint)
+		return
+	var zone: String = _checkpoint["zone"]
+	var map := _origin_map
+	match zone:
+		Campaign.CANAL_ZONE:
+			map = Campaign.CANAL_MAP
+			_heading.text = "Canal Rings"
+			_description.text = "A narrow bridge crosses the first ring of the canal. The far-bank lock controls access to the engine lift."
+		SummitRoute.ZONE:
+			map = SummitRoute.MAP
+			_heading.text = "Summit & Celestial Engine"
+			_description.text = SUMMIT_WARNING
+		_:
+			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
+			_description.text = str(_origin_map["opening_scene_beat"])
+	if _map_zone != zone:
+		_map_zone = zone
+		_build_map(map)
+	_mentor.visible = zone == "origin"
+	_return.visible = zone == "origin"
+	_feedback.text = "%s and %s" % [_checkpoint["hero"]["name"], _checkpoint["companion"]["name"]]
+	_refresh_map()
 
 func _refresh_map() -> void:
 	var travel: Dictionary = _checkpoint["travel"]
 	var cell := _coordinate(travel["cell"])
+	var zone: String = _checkpoint["zone"]
+	var canal := zone == Campaign.CANAL_ZONE
+	var route: Dictionary = _checkpoint["summit_route"]
+	var returned: bool = _checkpoint["conflict"].get("returned", false)
+	var conflict_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("first_conflict", {}))
 	var first_choice: Button
 	for position in _tiles:
 		var tile: Button = _tiles[position]
 		var delta: Vector2i = (position - cell).abs()
 		tile.text = "●" if position == cell else str(tile.get_meta("caption"))
+		if returned and zone == "origin":
+			if position == conflict_cell:
+				tile.text = "●" if position == cell else "W"
+				tile.tooltip_text = "Warden checkpoint"
+			elif position == Campaign.TRIAL_CELL:
+				tile.text = "●" if position == cell else "T"
+				tile.tooltip_text = "Practice court"
+			elif position == Campaign.STAIR_CELL:
+				tile.text = "●" if position == cell else "S"
+				tile.tooltip_text = "Canal stair"
 		tile.disabled = delta.x + delta.y != 1 or tile.text == "×"
+		if canal and position == Campaign.BRIDGE_CELL:
+			tile.disabled = tile.disabled or not Campaign.canal_step_allowed(_checkpoint, position)
+			if Campaign.ambush_status(_checkpoint) == "won":
+				tile.tooltip_text = "Canal bridge"
+			elif _checkpoint["canal"]["clearance"]:
+				tile.tooltip_text = "Cross the bridge · Ambush risk"
+			else:
+				tile.tooltip_text = "Bridge closed pending audit"
+		if canal and position == SummitRoute.VENT_CELL and not route["lock_open"]:
+			tile.disabled = true
+			tile.tooltip_text = "Open the far-bank lock gate first"
+		elif canal and position == SummitRoute.LIFT_CELL:
+			tile.text = "!" if route["lock_open"] and not route["steam_diverted"] else tile.text
+			tile.tooltip_text = "Live steam · Forced retreat to the lock gate" if not route["steam_diverted"] else "Engine lift"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
 	var return_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("safe_return", {}))
+	var status: String = _checkpoint["archive_status"]
+	var won := status == "won"
 	_mentor.disabled = cell != mentor_cell or travel["mentor_met"]
-	_return.disabled = cell != return_cell or not travel["mentor_met"] or travel["safe_return_marked"]
-	if not _mentor.disabled:
+	_return.text = "Confirm safe return" if won else "Mark the route back"
+	_return.disabled = cell != return_cell or (returned if won else not travel["mentor_met"] or travel["safe_return_marked"])
+	_engage.visible = zone == "origin" and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID and travel["safe_return_marked"] and not won
+	_engage.disabled = cell != conflict_cell
+	_engage.text = "Retry the archive encounter" if status in ["defeated", "withdrawn"] else "Confront the Pressure Agent"
+	_refresh_warden(cell, conflict_cell, returned, zone)
+	var bridge: Dictionary = _checkpoint["canal"]
+	_bridge_audit.visible = canal and not bridge["clearance"]
+	_bridge_audit.disabled = cell != Campaign.BRIDGE_AUDIT_CELL
+	_bridge_audit.text = "Present the permit again" if bridge["audited"] else "Present the Warden permit"
+	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
+	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
+	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
+	_engine_lift.visible = on_landing or (canal and cell == SummitRoute.LIFT_CELL)
+	_engine_lift.text = "Descend to the Canal Rings" if on_landing else "Take the engine lift"
+	_refresh_practice_vest(travel["mentor_met"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID)
+	if _lock_gate.visible:
+		_lock_gate.grab_focus()
+	elif _steam_control.visible:
+		_steam_control.grab_focus()
+	elif _engine_lift.visible:
+		_engine_lift.grab_focus()
+	elif _bridge_audit.visible and not _bridge_audit.disabled:
+		_bridge_audit.grab_focus()
+	elif _warden.visible and not _warden.disabled:
+		_warden.grab_focus()
+	elif _trial.visible and not _trial.disabled:
+		_trial.grab_focus()
+	elif _stair.visible and not _stair.disabled:
+		_stair.grab_focus()
+	elif _engage.visible and not _engage.disabled:
+		_engage.grab_focus()
+	elif not _mentor.disabled:
 		_mentor.grab_focus()
 	elif not _return.disabled:
 		_return.grab_focus()
@@ -304,10 +492,20 @@ func _refresh_map() -> void:
 		first_choice.grab_focus()
 	_briefing.visible = travel["mentor_met"]
 	if travel["mentor_met"]:
-		if travel["safe_return_marked"]:
+		if won:
+			var progression: Dictionary = _checkpoint["progression"]
+			var journal := _route_journal(zone) if returned else "The Pressure Agent has yielded. Walk back to the return anchor to close your first oath."
+			_briefing.text = "%s\nEach party member earned %d XP · Level %d (%d/%d XP)" % [
+				journal, progression["xp_per_member"], progression["level"], progression["xp_per_member"], progression["next_level_xp"]
+			]
+		elif status in ["defeated", "withdrawn"]:
+			_briefing.text = "Your party regrouped at the return anchor. Head back to the archive gate when you’re ready to try again."
+		elif travel["safe_return_marked"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID:
+			_briefing.text = "The return anchor is marked. Follow the lower court east to confront the Pressure Agent."
+		elif travel["safe_return_marked"]:
 			_briefing.text = "The return anchor is marked. Follow the path back to the entry court if you need shelter."
 		elif _origin_map.get("area_id") == "nibiru_ekur_nibiru":
-			_briefing.text = "The archive seals were changed before dawn. Until we know who issued the order, keep to the court and learn the way back."
+			_briefing.text = "The archive seals were changed before dawn. Take this practice vest and learn the way back before you approach the archive."
 		else:
 			_briefing.text = "Stay on the marked paths. Learn the route back to safety before you approach the conflict edge."
 
@@ -315,9 +513,14 @@ func _move_party(cell: Vector2i) -> void:
 	var result := _campaign.move_to(cell)
 	if result.get("ok", false):
 		_checkpoint = result
-		_refresh_map()
+		_refresh_opening()
 	else:
-		_feedback.text = "The party could not move there."
+		if result["errors"].has("bridge_audit_required"):
+			_feedback.text = "Present the Warden permit before crossing."
+		elif result["errors"].has("far_bank_lock_closed"):
+			_feedback.text = "Open the far-bank lock gate to reach the gantry."
+		else:
+			_feedback.text = "The party could not move there."
 
 func _speak_to_mentor() -> void:
 	var result := _campaign.meet_mentor()
@@ -328,12 +531,125 @@ func _speak_to_mentor() -> void:
 		_feedback.text = "The mentor is out of reach."
 
 func _mark_route_back() -> void:
-	var result := _campaign.mark_safe_return()
+	var result := _campaign.confirm_archive_return() if _checkpoint["archive_status"] == "won" else _campaign.mark_safe_return()
 	if result.get("ok", false):
 		_checkpoint = result
 		_refresh_map()
 	else:
-		_feedback.text = "Meet the mentor, then find the marked return anchor."
+		_feedback.text = "The return could not be saved. Try again at the anchor."
+
+func _engage_archive() -> void:
+	_apply_campaign_result(_campaign.enter_archive_conflict())
+
+func _combat_command(actor: String, action: String, destination: Vector2i) -> void:
+	_apply_campaign_result(_campaign.combat_command(actor, action, destination))
+
+func _speak_to_warden() -> void:
+	_apply_campaign_result(_campaign.speak_to_warden())
+
+func _begin_warden_trial() -> void:
+	_apply_campaign_result(_campaign.begin_warden_trial())
+
+func _use_canal_stair() -> void:
+	_apply_campaign_result(_campaign.use_canal_stair())
+
+func _present_bridge_permit() -> void:
+	_apply_campaign_result(_campaign.present_bridge_permit())
+
+func _open_far_bank_lock() -> void:
+	_apply_campaign_result(_campaign.open_far_bank_lock())
+
+func _divert_engine_steam() -> void:
+	_apply_campaign_result(_campaign.divert_engine_steam())
+
+func _use_engine_lift() -> void:
+	if _checkpoint["zone"] == SummitRoute.ZONE:
+		_apply_campaign_result(_campaign.use_engine_lift())
+	else:
+		_lift_warning.popup_centered()
+		_lift_warning.get_cancel_button().grab_focus()
+
+func _confirm_summit_ascent() -> void:
+	_apply_campaign_result(_campaign.use_engine_lift(true))
+
+func _apply_campaign_result(result: Dictionary) -> void:
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_opening()
+	else:
+		_feedback.text = "That action could not be saved. Try one of the available actions."
+
+func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: bool, zone: String) -> void:
+	var quest: Dictionary = _checkpoint["warden"]
+	var cleared := _trial_status() == "won"
+	var permit: bool = quest["trial"].get("returned", false)
+	_warden.visible = oath_complete and zone == "origin"
+	_warden.text = "Report the trial and receive the permit" if cleared else "Speak to the Warden"
+	_warden.disabled = cell != checkpoint_cell or permit or (quest["briefed"] and not cleared)
+	_trial.visible = quest["briefed"] and not cleared and zone == "origin"
+	_trial.text = "Retry the checkpoint trial" if _trial_status() in ["defeated", "withdrawn"] else "Begin the checkpoint trial"
+	_trial.disabled = cell != Campaign.TRIAL_CELL
+	var canal := zone == Campaign.CANAL_ZONE
+	_stair.visible = oath_complete and (canal or zone == "origin")
+	_stair.text = "Return to the Lower Archive" if canal else "Cross into the Canal Rings"
+	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
+
+func _route_journal(zone: String) -> String:
+	if zone == SummitRoute.ZONE:
+		return "Follow the summit terrace to the Celestial Engine approach. Return to the landing to descend."
+	if zone == Campaign.CANAL_ZONE:
+		return _canal_journal()
+	var quest: Dictionary = _checkpoint["warden"]
+	if quest["trial"].get("returned", false):
+		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
+	if _trial_status() == "won":
+		return "The Ledger Warden is disabled. Report to the Warden for your tier permit."
+	if _trial_status() in ["defeated", "withdrawn"]:
+		return "The Warden recalled your party to the checkpoint. Return to the practice court to retry."
+	if quest["briefed"]:
+		return "The Warden needs proof that the party can hold a bridge. Enter the practice court to the north and disable the Ledger Warden."
+	return "The court is safe. Find the Warden at the archive gate to earn passage into the Canal Rings."
+
+func _canal_journal() -> String:
+	var bridge: Dictionary = _checkpoint["canal"]
+	if Campaign.ambush_status(_checkpoint) == "won":
+		var route: Dictionary = _checkpoint["summit_route"]
+		if not route["lock_open"]:
+			return "The bridge and far bank are open. Open the far-bank lock gate to reach the engine lift."
+		if route["steam_diverted"]:
+			return "Steam is diverted. The engine lift connects the Canal Rings to the Summit."
+		if route["steam_incidents"] > 0 and _coordinate(_checkpoint["travel"]["cell"]) == SummitRoute.LOCK_CELL:
+			return "Live steam drove the party back to the lock gate. Divert it at the pressure wheel before stepping onto the lift."
+		return "Follow the gantry to the pressure wheel. Live steam will force a retreat to the lock gate if you try to reach the lift before diverting it."
+	if bridge["clearance"]:
+		return "The Ledger Warden cleared the crossing. Watch the blind turn by the bridge pier."
+	if bridge["failed_crossings"] > 0:
+		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
+	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
+
+func _trial_status() -> String:
+	var encounter: Dictionary = _checkpoint["encounter"]
+	return encounter["status"] if encounter.get("id") == ArchiveEncounter.TRIAL_ID else ""
+
+func _refresh_practice_vest(available: bool) -> void:
+	_vest_label.visible = available
+	_vest.visible = available
+	if not available:
+		return
+	_vest.clear()
+	_add_choice(_vest, "Stowed in party pack", "")
+	for id in ArchiveEncounter.PARTY:
+		_add_choice(_vest, "Wearer · %s" % _checkpoint[id]["name"], id)
+	_select_choice(_vest, _checkpoint["vest_wearer"])
+
+func _assign_practice_vest(_index: int) -> void:
+	var result := _campaign.assign_practice_vest(_choice(_vest))
+	if result.get("ok", false):
+		_checkpoint = result
+		_feedback.text = "Equipment saved."
+	else:
+		_select_choice(_vest, _checkpoint["vest_wearer"])
+		_feedback.text = "The vest could not be equipped."
 
 func _coordinate(value: Dictionary) -> Vector2i:
 	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))

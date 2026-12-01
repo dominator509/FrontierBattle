@@ -6,12 +6,15 @@ import { runCheckedGodot } from "./godot_command";
 async function main() {
   const project = resolve("apps/godot-client/project");
   const projectArgs = ["--headless", "--path", project];
+  const campaignScript = ["--script", "res://tests/CampaignOpeningTestRunner.gd"];
+  const campaignMarker = "Godot campaign opening tests passed:";
   const mode = process.argv[2];
 
   if (mode === "phase") {
     await runCheckedGodot([...projectArgs, "--script", "res://tests/PhaseScaffoldTestRunner.gd"], {
       successMarker: "Godot phase scaffold tests passed:",
     });
+    await runCheckedGodot([...projectArgs, ...campaignScript], { successMarker: campaignMarker });
   } else if (mode === "bootstrap") {
     await runCheckedGodot([...projectArgs, "--", "--verify-packaged-runtime"], {
       successMarker: "Packaged runtime verified.",
@@ -24,6 +27,10 @@ async function main() {
       await runCheckedGodot(["--headless", "--main-pack", pack, "--", "--verify-packaged-runtime"], {
         cwd: temporary,
         successMarker: "Packaged runtime verified.",
+      });
+      await runCheckedGodot(["--headless", "--main-pack", pack, ...campaignScript], {
+        cwd: temporary,
+        successMarker: campaignMarker,
       });
     } finally {
       await rm(temporary, { recursive: true, force: true });

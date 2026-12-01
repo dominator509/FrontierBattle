@@ -27,7 +27,6 @@ func _init() -> void:
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
 	_test_phase11_race_class_and_stat_engines()
-	_test_local_campaign_opening()
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_phase12_chunk_streamer_local_fetch_runtime()
@@ -46,7 +45,6 @@ func _init() -> void:
 	call_deferred("_finish")
 
 func _finish() -> void:
-	_test_campaign_opening_controls()
 	if failures.is_empty():
 		print("Godot phase scaffold tests passed: %d checks" % checks_run)
 		quit(0)
@@ -2381,112 +2379,6 @@ func _test_phase11_race_class_and_stat_engines() -> void:
 	}, [], [{"tree_id": "systems"}])
 	_expect(normalized_class_build.get("legal") == true, "Build previews compare class ids using the catalog's normalized identifier")
 	progression_view.free()
-
-func _test_campaign_opening_controls() -> void:
-	var progression = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
-	progression._ready()
-	var path := "user://campaign-controls-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
-	var view_script := preload("res://src/runtime/CampaignOpeningView.gd")
-	var view := view_script.new()
-	view.configure(progression, path)
-	root.add_child(view)
-	var name_input := view.find_child("CampaignCharacterName", true, false) as LineEdit
-	var species := view.find_child("CampaignSpecies", true, false) as OptionButton
-	var confirm := view.find_child("CampaignContinue", true, false) as Button
-	var heading := view.find_child("CampaignHeading", true, false) as Label
-	_expect(heading.text == "Halls of The Creator" and confirm.disabled, "A fresh campaign opens in the Halls and requires a name")
-	for index in range(species.item_count):
-		if species.get_item_metadata(index) == "anunnaki":
-			species.select(index)
-			species.item_selected.emit(index)
-			break
-	name_input.text = "Iri"
-	name_input.text_changed.emit(name_input.text)
-	_expect(not confirm.disabled, "Valid main character enables confirmation")
-	confirm.pressed.emit()
-	_expect(heading.text == "Choose a companion" and not FileAccess.file_exists(path), "Confirming the main character opens party formation")
-	name_input.text = "Tess"
-	name_input.text_changed.emit(name_input.text)
-	confirm.pressed.emit()
-	_expect(heading.text == "Ekur-Nibiru" and FileAccess.file_exists(path), "Beginning the journey saves the party and opens its starting area")
-	var mentor_tile := view.find_child("CampaignTile1_2", true, false) as Button
-	var blocked_tile := view.find_child("CampaignTile2_2", true, false) as Button
-	var mentor := view.find_child("CampaignMentor", true, false) as Button
-	var briefing := view.find_child("CampaignMentorBriefing", true, false) as Label
-	_expect(mentor.disabled and not mentor_tile.disabled, "The party must walk to the mentor before speaking")
-	mentor_tile.pressed.emit()
-	_expect(not mentor.disabled and blocked_tile.disabled, "Origin movement reaches the mentor and cannot enter blocked cells")
-	mentor.pressed.emit()
-	_expect(briefing.visible and briefing.text.contains("archive seals"), "Speaking to the mentor reveals the Ekur-Nibiru briefing")
-	var mark_route := view.find_child("CampaignMarkReturn", true, false) as Button
-	_expect(mark_route.disabled, "The party must reach the return anchor to mark it")
-	for step in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
-		var tile := view.find_child(step, true, false) as Button
-		_expect(not tile.disabled, "The route back contains walkable adjacent steps")
-		tile.pressed.emit()
-	_expect(not mark_route.disabled, "The mentor briefing and return position unlock the route marker")
-	mark_route.pressed.emit()
-	_expect(briefing.text.contains("return anchor is marked"), "Marking the return path updates the briefing")
-	view.free()
-	var resumed := view_script.new()
-	resumed.configure(progression, path)
-	root.add_child(resumed)
-	var resume_button := resumed.find_child("CampaignContinue", true, false) as Button
-	_expect(resume_button.text == "Resume campaign", "A previously committed party offers resume")
-	resume_button.pressed.emit()
-	var resumed_heading := resumed.find_child("CampaignHeading", true, false) as Label
-	_expect(resumed_heading.text == "Ekur-Nibiru", "Resume returns to the first origin")
-	var resumed_return_tile := resumed.find_child("CampaignTile0_4", true, false) as Button
-	var resumed_briefing := resumed.find_child("CampaignMentorBriefing", true, false) as Label
-	_expect(resumed_return_tile.text == "●" and resumed_briefing.text.contains("return anchor is marked"), "Resume restores the party position and marked route")
-	resumed.free()
-	DirAccess.remove_absolute(path)
-	progression.free()
-
-func _test_local_campaign_opening() -> void:
-	var progression = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
-	progression._ready()
-	var path := "user://campaign-opening-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
-	var campaign_script := preload("res://src/runtime/LocalCampaignOpening.gd")
-	var campaign := campaign_script.new(progression, path)
-	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_missing"), "Fresh campaign slot is empty")
-	var hero := {
-		"name": "Iri",
-		"species_id": "anunnaki",
-		"class_id": "engineer",
-		"origin_selection": {}
-	}
-	var companion := {
-		"name": "Tess",
-		"species_id": "human_terran",
-		"class_id": "scout"
-	}
-	var missing_body := hero.duplicate(true)
-	missing_body["species_id"] = "starseed"
-	_expect(not campaign.start(missing_body, companion).get("ok", true), "Starseed must choose a physical species before creating the campaign")
-	_expect(not FileAccess.file_exists(path), "Rejected creation leaves the campaign slot empty")
-	var started := campaign.start(hero, companion)
-	_expect(started.get("ok", false), "Campaign starts after both characters are valid")
-	_expect(started.get("origin", {}).get("resolved_starting_area_id") == "nibiru_ekur_nibiru", "The main character sets the mixed party's first origin")
-	_expect(started.get("authority_classification") == "local_only" and started.get("official_rewards_allowed") == false, "Opening save records private campaign progress")
-	_expect(campaign.start(companion, hero).get("errors", []).has("campaign_already_exists"), "Starting again preserves the existing campaign")
-	var resumed := campaign_script.new(progression, path).load_checkpoint()
-	_expect(resumed == started, "A new campaign instance resumes the committed party and origin")
-	_expect(not campaign.move_to(Vector2i(5, 2)).get("ok", true), "Campaign movement cannot jump across the map")
-	_expect(not campaign.meet_mentor().get("ok", true), "Mentor contact requires the mentor tile")
-	_expect(not campaign.mark_safe_return().get("ok", true), "Return anchor requires the briefing and a visit")
-	_expect(campaign.move_to(Vector2i(1, 2)).get("ok", false), "Campaign accepts a single walkable step")
-	_expect(not campaign.move_to(Vector2i(2, 2)).get("ok", true), "Campaign rejects a blocked tile")
-	_expect(campaign.meet_mentor().get("ok", false), "Campaign persists mentor contact from the correct tile")
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify({"schema_version": 1, "hero": hero, "companion": companion, "origin_world_id": "earth"}))
-		file.close()
-		_expect(campaign.load_checkpoint().get("errors", []).has("campaign_origin_changed"), "Resume rejects a checkpoint with an altered origin")
-		DirAccess.remove_absolute(path)
-	else:
-		_expect(false, "Campaign test can exercise altered checkpoint handling")
-	progression.free()
 
 func _test_manifest_verifier_checks_package_hash() -> void:
 	var verifier = load("res://src/canon/CanonManifestVerifier.gd").new()

@@ -1,0 +1,606 @@
+extends SceneTree
+
+const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
+const OpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
+const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
+const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
+
+var _failures: Array[String] = []
+var _checks := 0
+
+func _init() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	_test_starter_build_matrix()
+	_test_local_campaign_opening()
+	await _test_campaign_opening_controls()
+	for failure in _failures:
+		push_error(failure)
+	if _failures.is_empty():
+		print("Godot campaign opening tests passed: %d checks" % _checks)
+	quit(0 if _failures.is_empty() else 1)
+
+func _expect(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(message)
+
+func _test_starter_build_matrix() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	_expect(progression.get_available_species_ids().size() == 18 and progression.get_available_class_ids().size() == 8, "The combat profile check covers the entire starter catalog")
+	for species in progression.get_available_species_ids():
+		var physical := "human_terran" if species == "starseed" else ""
+		for character_class in progression.get_available_class_ids():
+			var build := progression.preview_build_stat_allocation(character_class, species, Campaign.STARTER_STATS, Campaign.STARTER_POINTS, physical)
+			_expect(build.get("valid", false) and build.get("points_spent") == Campaign.STARTER_POINTS, "%s and %s receive the same starter budget" % [species, character_class])
+	var human_warrior := progression.preview_build_stat_allocation("warrior", "human_terran", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
+	var anunnaki_warrior := progression.preview_build_stat_allocation("warrior", "anunnaki", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
+	var human_scout := progression.preview_build_stat_allocation("scout", "human_terran", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
+	var ward := Encounter.new(Encounter.TRIAL_ID, "", {"hero": anunnaki_warrior["stats"], "companion": human_warrior["stats"]}).snapshot()
+	_expect(ward["units"]["hero"]["attack"] != ward["units"]["companion"]["attack"], "Changing only species affects a live strike stat")
+	var scout := Encounter.new(Encounter.TRIAL_ID, "", {"hero": human_warrior["stats"], "companion": human_scout["stats"]}).snapshot()
+	_expect(scout["active_unit"] == "companion" and scout["units"]["companion"]["movement"] > scout["units"]["hero"]["movement"], "Changing only class affects live initiative and movement")
+	var starseed_human := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "human_terran")
+	var starseed_anunnaki := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "anunnaki")
+	_expect(starseed_human["stats"] != starseed_anunnaki["stats"], "A Starseed's chosen physical body contributes to the combat profile")
+	progression.free()
+
+func _test_campaign_opening_controls() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-controls-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var view_script := preload("res://src/runtime/CampaignOpeningView.gd")
+	var view := view_script.new()
+	view.configure(progression, path)
+	root.add_child(view)
+	var name_input := view.find_child("CampaignCharacterName", true, false) as LineEdit
+	var species := view.find_child("CampaignSpecies", true, false) as OptionButton
+	var character_class := view.find_child("CampaignClass", true, false) as OptionButton
+	var confirm := view.find_child("CampaignContinue", true, false) as Button
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(heading.text == "Halls of The Creator" and confirm.disabled, "A fresh campaign opens in the Halls and requires a name")
+	_select_option(species, "anunnaki")
+	_select_option(character_class, "warrior")
+	name_input.text = "Iri"
+	name_input.text_changed.emit(name_input.text)
+	_expect(not confirm.disabled, "Valid main character enables confirmation")
+	confirm.pressed.emit()
+	_expect(heading.text == "Choose a companion" and not FileAccess.file_exists(path), "Confirming the main character opens party formation")
+	_select_option(species, "human_terran")
+	_select_option(character_class, "engineer")
+	name_input.text = "Tess"
+	name_input.text_changed.emit(name_input.text)
+	confirm.pressed.emit()
+	_expect(heading.text == "Ekur-Nibiru" and FileAccess.file_exists(path), "Beginning the journey saves the party and opens its starting area")
+	var mentor_tile := view.find_child("CampaignTile1_2", true, false) as Button
+	var blocked_tile := view.find_child("CampaignTile2_2", true, false) as Button
+	var mentor := view.find_child("CampaignMentor", true, false) as Button
+	var briefing := view.find_child("CampaignMentorBriefing", true, false) as Label
+	var vest := view.find_child("CampaignPracticeVest", true, false) as OptionButton
+	_expect(not vest.visible, "The practice vest is issued by the mentor")
+	_expect(mentor.disabled and not mentor_tile.disabled, "The party must walk to the mentor before speaking")
+	mentor_tile.pressed.emit()
+	_expect(not mentor.disabled and blocked_tile.disabled, "Origin movement reaches the mentor and cannot enter blocked cells")
+	mentor.pressed.emit()
+	_expect(briefing.visible and briefing.text.contains("archive seals"), "Speaking to the mentor reveals the Ekur-Nibiru briefing")
+	_expect(vest.visible and vest.item_count == 3 and vest.selected == 0, "The issued vest starts in the pack and can be assigned to either party member")
+	vest.select(1)
+	vest.item_selected.emit(1)
+	var mark_route := view.find_child("CampaignMarkReturn", true, false) as Button
+	_expect(mark_route.disabled, "The party must reach the return anchor to mark it")
+	for step in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
+		var tile := view.find_child(step, true, false) as Button
+		_expect(not tile.disabled, "The route back contains walkable adjacent steps")
+		tile.pressed.emit()
+	_expect(not mark_route.disabled, "The mentor briefing and return position unlock the route marker")
+	mark_route.pressed.emit()
+	_expect(briefing.text.contains("return anchor is marked"), "Marking the return path updates the briefing")
+	view.free()
+	var resumed := view_script.new()
+	resumed.configure(progression, path)
+	root.add_child(resumed)
+	var resume_button := resumed.find_child("CampaignContinue", true, false) as Button
+	_expect(resume_button.text == "Resume campaign", "A previously committed party offers resume")
+	resume_button.pressed.emit()
+	var resumed_heading := resumed.find_child("CampaignHeading", true, false) as Label
+	_expect(resumed_heading.text == "Ekur-Nibiru", "Resume returns to the first origin")
+	var resumed_return_tile := resumed.find_child("CampaignTile0_4", true, false) as Button
+	var resumed_briefing := resumed.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(resumed_return_tile.text == "●" and resumed_briefing.text.contains("return anchor is marked"), "Resume restores the party position and marked route")
+	_expect((resumed.find_child("CampaignPracticeVest", true, false) as OptionButton).selected == 1, "Resume restores the equipped vest")
+	var engage := resumed.find_child("CampaignEngageArchive", true, false) as Button
+	_expect(engage.visible and engage.disabled, "Marking the route opens the encounter at the conflict edge")
+	var route := ROUTE.duplicate()
+	_walk_campaign_tiles(resumed, route)
+	_expect(not engage.disabled, "Walking to the conflict edge enables the authored encounter")
+	engage.pressed.emit()
+	_expect(resumed_heading.text == "The Archive Gate", "The encounter opens a tactical board from the origin map")
+	var hero_move := resumed.find_child("ArchiveTile2_1", true, false) as Button
+	var crate := resumed.find_child("ArchiveTile2_2", true, false) as Button
+	var ally := resumed.find_child("ArchiveTile0_2", true, false) as Button
+	_expect(not hero_move.disabled and crate.disabled and ally.disabled, "Movement shows reachable cells and excludes cover and occupied cells")
+	hero_move.pressed.emit()
+	var campaign := preload("res://src/runtime/LocalCampaignOpening.gd").new(progression, path)
+	var moving := campaign.load_checkpoint()
+	var hero_stats: Dictionary = moving["conflict"]["party_stats"]["hero"]
+	var ally_stats: Dictionary = moving["conflict"]["party_stats"]["companion"]
+	var hero: Dictionary = moving["encounter"]["units"]["hero"]
+	var ally_unit: Dictionary = moving["encounter"]["units"]["companion"]
+	_expect(hero_stats != ally_stats and hero["max_hp"] > ally_unit["max_hp"] and hero["attack"] > ally_unit["attack"], "Selected warrior and engineer builds produce different live combat stats")
+	_expect(moving["encounter"]["units"]["hero"]["x"] == 2 and moving["encounter"]["moves"].is_empty(), "A move persists immediately and uses the hero's movement for the turn")
+	_expect(not campaign.move_to(Vector2i(5, 3)).get("ok", true), "The party cannot leave the map while combat is active")
+	_expect(not campaign.assign_practice_vest("companion").get("ok", true) and hero["defense"] == hero_stats["defense"] + 1, "Combat uses the equipped vest and locks the starting loadout")
+	_expect(not campaign.combat_command("companion", "guard").get("ok", true), "A companion command cannot skip the active character")
+	_expect(not campaign.combat_command("hero", "finish").get("ok", true), "The agent cannot be disarmed before they are weakened")
+	_expect(campaign.load_checkpoint()["encounter"] == moving["encounter"], "Rejected actions leave the checkpoint intact")
+	_check_legacy_archive_combat(campaign, path)
+	resumed.free()
+
+	var combat_resume := view_script.new()
+	combat_resume.configure(progression, path)
+	root.add_child(combat_resume)
+	(combat_resume.find_child("CampaignContinue", true, false) as Button).pressed.emit()
+	var occupied := combat_resume.find_child("ArchiveTile2_1", true, false) as Button
+	var turn := combat_resume.find_child("ArchiveTurn", true, false) as Label
+	var strike := combat_resume.find_child("ArchiveStrike", true, false) as Button
+	var guard := combat_resume.find_child("ArchiveGuard", true, false) as Button
+	_expect(occupied.text == "1" and occupied.disabled and turn.text.begins_with("Iri") and not strike.disabled, "Resume restores movement, turn, and the legal attack")
+	guard.pressed.emit()
+	_expect(turn.text.begins_with("Tess"), "Guard passes control to the companion")
+	guard.pressed.emit()
+	var guarded := campaign.load_checkpoint()
+	_expect(guarded["encounter"]["units"]["hero"]["hp"] == hero["max_hp"] - 1, "Guarding reduces the damage from the agent's automatic turn")
+	_expect(guarded["progression"]["xp_per_member"] == 0, "In-progress combat awards no XP")
+	strike.pressed.emit()
+	guard.pressed.emit()
+	_expect(campaign.load_checkpoint()["encounter"]["units"]["hero"]["hp"] == hero["max_hp"] - 1 - maxi(1, 4 - hero["defense"]), "The practice vest reduces the agent's unguarded damage after resume")
+	_expect(strike.text == "Disarm the agent" and not strike.disabled, "The second strike presents the authored nonlethal finish")
+	_expect(not campaign.combat_command("hero", "strike").get("ok", true), "The opening does not permit a lethal finishing command")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can make the temporary checkpoint path unwritable")
+	strike.pressed.emit()
+	var uncommitted := campaign.load_checkpoint()
+	_expect(uncommitted["encounter"]["status"] == "active" and uncommitted["progression"]["xp_per_member"] == 0, "An unsaved finishing action preserves the fight and awards no XP")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The checkpoint path is writable again")
+	strike.pressed.emit()
+	var victory := campaign.load_checkpoint()
+	_expect(victory["encounter"]["status"] == "won" and victory["progression"]["xp_per_member"] == 180, "Nonlethal victory saves the reward with the combat outcome")
+	_expect(victory["progression"]["level"] == 1 and victory["progression"]["next_level_xp"] == 400 and not victory["official_rewards_allowed"], "Victory uses the existing XP curve and the private reward policy")
+	_expect(not campaign.enter_archive_conflict().get("ok", true) and not campaign.combat_command("hero", "finish").get("ok", true), "The encounter and final command cannot award a second reward")
+	_expect(not campaign.confirm_archive_return().get("ok", true), "The party must walk back to close the oath")
+	combat_resume.free()
+
+	var victory_resume := view_script.new()
+	victory_resume.configure(progression, path)
+	root.add_child(victory_resume)
+	(victory_resume.find_child("CampaignContinue", true, false) as Button).pressed.emit()
+	var victory_briefing := victory_resume.find_child("CampaignMentorBriefing", true, false) as Label
+	var confirm_return := victory_resume.find_child("CampaignMarkReturn", true, false) as Button
+	_expect(victory_briefing.text.contains("180 XP") and confirm_return.disabled, "Resuming a victory restores the earned XP and unfinished return")
+	var victory_vest := victory_resume.find_child("CampaignPracticeVest", true, false) as OptionButton
+	victory_vest.select(2)
+	victory_vest.item_selected.emit(2)
+	var reassigned := campaign.load_checkpoint()
+	_expect(reassigned["vest_wearer"] == "companion" and reassigned["encounter"] == victory["encounter"], "Reassigning the vest after battle does not change the replayed result")
+	route.pop_back()
+	route.reverse()
+	route.append(Vector2i(0, 4))
+	_walk_campaign_tiles(victory_resume, route)
+	_expect(not confirm_return.disabled, "The return objective is available at the anchor after battle")
+	confirm_return.pressed.emit()
+	_expect(victory_briefing.text.contains("The court is safe") and confirm_return.disabled, "Closing the oath saves the debrief once")
+	victory_resume.free()
+
+	var completed := view_script.new()
+	completed.configure(progression, path)
+	root.add_child(completed)
+	(completed.find_child("CampaignContinue", true, false) as Button).pressed.emit()
+	var completed_briefing := completed.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(completed_briefing.text.contains("The court is safe") and completed_briefing.text.contains("180 XP"), "A fresh client restores the completed journal and XP")
+	_expect((completed.find_child("CampaignPracticeVest", true, false) as OptionButton).selected == 2, "A fresh client restores the reassigned equipment")
+	_expect(campaign.confirm_archive_return()["progression"] == victory["progression"], "Repeating the debrief preserves progression")
+	await _test_warden_checkpoint(completed, progression, campaign, path)
+	DirAccess.remove_absolute(path)
+	progression.free()
+
+func _test_warden_checkpoint(view: Control, progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var warden := _button(view, "CampaignWarden")
+	var trial := _button(view, "CampaignWardenTrial")
+	var stair := _button(view, "CampaignCanalStair")
+	_expect(warden.visible and warden.disabled and not trial.visible and stair.disabled, "Closing the oath introduces the Warden and leaves the stair locked")
+	_walk_campaign_tiles(view, ROUTE)
+	_expect(not warden.disabled and not campaign.begin_warden_trial().get("ok", true), "The Warden briefs the party before admitting the trial")
+	warden.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(5, 1), Vector2i(5, 0)])
+	_expect(stair.disabled and campaign.use_canal_stair().get("errors", []).has("warden_permit_required"), "The Canal Rings stair rejects entry without the permit")
+	_walk_campaign_tiles(view, [Vector2i(5, 1)])
+	_expect(trial.visible and not trial.disabled, "The briefing opens the practice court")
+	trial.pressed.emit()
+	var started := campaign.load_checkpoint()
+	_expect(started["encounter"]["id"] == Encounter.TRIAL_ID and started["encounter"]["opponent"] == Encounter.TRIAL_OPPONENT, "The trial targets a Ledger construct while the Warden remains a quest NPC")
+	_expect(started["encounter"]["units"]["companion"]["defense"] == started["warden"]["trial"]["party_stats"]["companion"]["defense"] + 1, "The trial uses the current equipment and selected build")
+	var guard := _button(view, "ArchiveGuard")
+	var lost := started
+	for _turn in range(48):
+		if lost["encounter"]["status"] != "active":
+			break
+		guard.pressed.emit()
+		lost = campaign.load_checkpoint()
+	_expect(lost["encounter"]["status"] == "defeated" and lost["travel"]["cell"] == {"x": 5, "y": 2} and lost["progression"]["xp_per_member"] == 180, "Defeat returns the party to the Warden and preserves only First Oath XP")
+	_walk_campaign_tiles(view, [Vector2i(5, 1)])
+	_expect(trial.text == "Retry the checkpoint trial" and not trial.disabled, "The Warden offers a retry after defeat")
+	trial.pressed.emit()
+	var move_east := _button(view, "ArchiveTile2_1")
+	_expect(not move_east.disabled and _button(view, "ArchiveTile3_1").disabled, "Movement extends from the selected stats and excludes the trial's different cover")
+	move_east.pressed.emit()
+	var before_resume := campaign.load_checkpoint()
+	view.free()
+
+	var resumed := _resume_campaign(progression, path)
+	var resumed_heading := resumed.find_child("CampaignHeading", true, false) as Label
+	var resumed_roster := resumed.find_child("ArchiveRoster", true, false) as Label
+	_expect(resumed_heading.text == "Warden Checkpoint Trial" and resumed_roster.text.contains("Ledger Warden"), "Resume mounts the Warden trial instead of the tutorial board")
+	_expect(campaign.load_checkpoint()["encounter"] == before_resume["encounter"], "Resume preserves the trial position, build, and turn")
+	guard = _button(resumed, "ArchiveGuard")
+	guard.pressed.emit()
+	guard.pressed.emit()
+	var flank := _button(resumed, "ArchiveTile3_0")
+	_expect(not flank.disabled, "The party can flank the cover after the construct advances")
+	flank.pressed.emit()
+	var strike := _button(resumed, "ArchiveStrike")
+	_expect(not strike.disabled and strike.text.begins_with("Strike"), "The warrior can strike the construct from the flank")
+	strike.pressed.emit()
+	guard.pressed.emit()
+	_expect(strike.text == "Disable the Ledger Warden" and not strike.disabled, "A weakened construct can be disabled")
+	strike.pressed.emit()
+	var victory := campaign.load_checkpoint()
+	_expect(victory["encounter"]["status"] == "won" and not victory["warden"]["trial"]["returned"] and victory["progression"]["xp_per_member"] == 180, "Winning saves the trial and keeps the permit and quest XP pending")
+	_expect(not campaign.speak_to_warden().get("ok", true), "Turning in the quest requires walking back to the Warden")
+	resumed.free()
+
+	var turn_in := _resume_campaign(progression, path)
+	stair = _button(turn_in, "CampaignCanalStair")
+	_expect(stair.disabled, "Reloading the won trial leaves the stair locked until turn-in")
+	_walk_campaign_tiles(turn_in, [Vector2i(5, 2)])
+	warden = _button(turn_in, "CampaignWarden")
+	_expect(not warden.disabled and warden.text.contains("receive the permit"), "The Warden can confirm the completed trial")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the permit save")
+	warden.pressed.emit()
+	var uncommitted := campaign.load_checkpoint()
+	_expect(not uncommitted["warden"]["trial"]["returned"] and uncommitted["progression"]["xp_per_member"] == 180, "An interrupted turn-in saves neither the permit nor the quest XP")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The quest checkpoint path is writable again")
+	warden.pressed.emit()
+	var permitted := campaign.load_checkpoint()
+	_expect(permitted["warden"]["trial"]["returned"] and permitted["progression"]["xp_per_member"] == 400 and permitted["progression"]["level"] == 2, "The Warden issues the permit and records one 220 XP quest award")
+	_expect(not permitted["official_rewards_allowed"] and campaign.speak_to_warden()["progression"] == permitted["progression"], "Repeating the debrief cannot duplicate the local reward")
+	_walk_campaign_tiles(turn_in, [Vector2i(5, 1)])
+	_expect(campaign.begin_warden_trial().get("errors", []).has("warden_trial_already_won"), "The cleared trial cannot be started for another award")
+	_walk_campaign_tiles(turn_in, [Vector2i(5, 0)])
+	_expect(not stair.disabled, "The permit unlocks the stair at its map anchor")
+	stair.pressed.emit()
+	_expect((turn_in.find_child("CampaignHeading", true, false) as Label).text == "Canal Rings", "The permit opens a playable Canal Rings entrance")
+	_walk_campaign_tiles(turn_in, [Vector2i(1, 2), Vector2i(2, 2)])
+	turn_in.free()
+
+	var canal := _resume_campaign(progression, path)
+	var canal_state := campaign.load_checkpoint()
+	_expect(canal_state["zone"] == Campaign.CANAL_ZONE and canal_state["travel"]["cell"] == {"x": 2, "y": 2} and canal_state["progression"] == permitted["progression"], "A fresh client restores the entered district, permit, position, and level")
+	_expect(_button(canal, "CampaignTile2_2").text == "●" and _button(canal, "CampaignTile3_2").text == "B", "The Canal Rings map restores the party at the bridge approach")
+	await _test_canal_bridge(canal, progression, campaign, path)
+
+func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	_check_legacy_canal_position(campaign, path)
+	_expect(campaign.open_far_bank_lock().get("errors", []).has("lock_requires_bridge_victory"), "The lock gate requires a completed bridge ambush")
+	var bridge := _button(view, "CampaignTile3_2")
+	var audit := _button(view, "CampaignBridgeAudit")
+	_expect(audit.visible and not audit.disabled and bridge.disabled, "The Ledger Warden audit gates the crossing")
+	_expect(campaign.move_to(Campaign.BRIDGE_CELL).get("errors", []).has("bridge_audit_required"), "Moving directly cannot bypass the audit")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the audit save")
+	audit.pressed.emit()
+	var unaudited := campaign.load_checkpoint()
+	_expect(not unaudited["canal"]["clearance"] and unaudited["progression"]["xp_per_member"] == 400 and bridge.disabled, "A failed audit save commits neither crossing clearance nor XP")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The audit checkpoint path is writable again")
+	audit.pressed.emit()
+	var audited := campaign.load_checkpoint()
+	_expect(audited["canal"]["clearance"] and audited["progression"]["xp_per_member"] == 460 and not bridge.disabled, "Presenting the tier permit earns local audit XP and opens the bridge")
+	_expect(campaign.present_bridge_permit()["progression"] == audited["progression"], "Presenting the same permit again cannot repeat the audit award")
+	view.free()
+
+	var crossing := _resume_campaign(progression, path)
+	var heading := crossing.find_child("CampaignHeading", true, false) as Label
+	bridge = _button(crossing, "CampaignTile3_2")
+	_expect(not bridge.disabled and bridge.tooltip_text.contains("Ambush risk"), "Resume restores clearance and warns about the crossing")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the transition onto the bridge")
+	bridge.pressed.emit()
+	var interrupted := campaign.load_checkpoint()
+	_expect(heading.text == "Canal Rings" and interrupted["travel"]["cell"] == {"x": 2, "y": 2} and interrupted["canal"]["ambush"].is_empty(), "A failed crossing save leaves the party at the checkpoint with no active encounter")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The bridge checkpoint path is writable again")
+	bridge.pressed.emit()
+	var started := campaign.load_checkpoint()
+	_expect(heading.text == "Canal Bridge Ambush" and started["encounter"]["id"] == Encounter.AMBUSH_ID and started["travel"]["cell"] == {"x": 3, "y": 2}, "Crossing starts the authored ambush in the same save as the move")
+	_expect(campaign.move_to(Vector2i(4, 2)).get("errors", []).has("campaign_encounter_active"), "The far bank is locked while the ambush is active")
+	var guard := _button(crossing, "ArchiveGuard")
+	var lost := started
+	for _turn in range(48):
+		if lost["encounter"]["status"] != "active":
+			break
+		guard.pressed.emit()
+		lost = campaign.load_checkpoint()
+	_expect(lost["encounter"]["status"] == "defeated" and lost["travel"]["cell"] == {"x": 0, "y": 2}, "Losing the ambush forces the party to regroup at the lower stair")
+	_expect(lost["canal"]["failed_crossings"] == 1 and not lost["canal"]["clearance"] and lost["progression"] == audited["progression"], "Defeat records one failed crossing, suspends clearance, and keeps previously earned XP")
+	crossing.free()
+
+	var regrouped := _resume_campaign(progression, path)
+	var journal := regrouped.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(journal.text.contains("suspended bridge clearance") and _button(regrouped, "CampaignTile0_2").text == "●", "Resume restores the suspended audit and retreat position")
+	_expect(campaign.present_bridge_permit().get("errors", []).has("bridge_audit_out_of_reach"), "Re-audit requires reaching the Ledger Warden")
+	_walk_campaign_tiles(regrouped, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	audit = _button(regrouped, "CampaignBridgeAudit")
+	_expect(not audit.disabled and audit.text == "Present the permit again" and _button(regrouped, "CampaignTile3_2").disabled, "The party must re-present the permit before retrying")
+	audit.pressed.emit()
+	_expect(campaign.load_checkpoint()["progression"] == audited["progression"], "Re-audit restores clearance without farming the first award")
+	_button(regrouped, "CampaignTile3_2").pressed.emit()
+	_expect(campaign.load_checkpoint()["canal"]["ambush"]["commands"].is_empty(), "Retry starts a fresh battle")
+	var flank := _button(regrouped, "ArchiveTile3_1")
+	_expect(not flank.disabled and _button(regrouped, "ArchiveTile3_2").disabled, "The bridge board exposes the flank and blocks the pier")
+	flank.pressed.emit()
+	_button(regrouped, "ArchiveStrike").pressed.emit()
+	_button(regrouped, "ArchiveGuard").pressed.emit()
+	var halfway := campaign.load_checkpoint()
+	regrouped.free()
+
+	var resumed := _resume_campaign(progression, path)
+	var roster := resumed.find_child("ArchiveRoster", true, false) as Label
+	_expect(roster.text.contains("Bridge ambusher") and campaign.load_checkpoint()["encounter"] == halfway["encounter"], "Resume restores the active ambush, turn, position, and health")
+	var strike := _button(resumed, "ArchiveStrike")
+	_expect(not strike.disabled and strike.text.begins_with("Strike"), "Resuming the flank restores the legal strike")
+	strike.pressed.emit()
+	_button(resumed, "ArchiveGuard").pressed.emit()
+	_expect(strike.text == "Subdue the ambusher" and not strike.disabled, "A final strike subdues the ambusher")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the ambush victory save")
+	strike.pressed.emit()
+	var uncommitted := campaign.load_checkpoint()
+	_expect(Campaign.ambush_status(uncommitted) == "active" and uncommitted["progression"] == audited["progression"], "An unsaved victory gives no new XP and leaves the crossing unresolved")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The ambush checkpoint path is writable again")
+	strike.pressed.emit()
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.ambush_status(won) == "won" and won["progression"]["xp_per_member"] == 700 and not won["official_rewards_allowed"], "Victory grants 240 local XP and keeps settlement rewards unavailable")
+	_expect(not campaign.combat_command("hero", "finish").get("ok", true), "The final command cannot award XP twice")
+	_walk_campaign_tiles(resumed, [Vector2i(4, 2)])
+	resumed.free()
+
+	var far_bank := _resume_campaign(progression, path)
+	var completed := campaign.load_checkpoint()
+	_expect(completed["travel"]["cell"] == {"x": 4, "y": 2} and completed["canal"]["failed_crossings"] == 1 and completed["progression"] == won["progression"], "Resume keeps the far-bank position, failed crossing, and rewards")
+	_expect((far_bank.find_child("CampaignMentorBriefing", true, false) as Label).text.contains("far bank are open"), "The journal shows the bridge is clear")
+	_walk_campaign_tiles(far_bank, [Campaign.BRIDGE_CELL, Campaign.BRIDGE_AUDIT_CELL, Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	_expect(Campaign.ambush_status(campaign.load_checkpoint()) == "won", "Returning across the bridge does not restart the ambush")
+	_button(far_bank, "CampaignCanalStair").pressed.emit()
+	_expect(campaign.load_checkpoint()["zone"] == "origin" and _button(far_bank, "CampaignTile5_0").text == "●", "The lower stair returns the party to the archive with the quest intact")
+	_button(far_bank, "CampaignCanalStair").pressed.emit()
+	_walk_campaign_tiles(far_bank, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL, Campaign.BRIDGE_CELL, Vector2i(4, 2)])
+	var revisited := campaign.load_checkpoint()
+	_expect(Campaign.ambush_status(revisited) == "won" and revisited["progression"] == won["progression"], "Re-entering the district keeps the cleared passage and one-time rewards")
+	await _test_summit_lift(far_bank, progression, campaign, path)
+
+func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	_check_legacy_summit_route(campaign, path)
+	var before := campaign.load_checkpoint()
+	var lock_gate := _button(view, "CampaignOpenLock")
+	_expect(lock_gate.visible and not lock_gate.disabled, "The party can open the lock gate from the cleared far bank")
+	_walk_campaign_tiles(view, [Vector2i(4, 3)])
+	_expect(_button(view, "CampaignTile4_4").disabled and campaign.move_to(SummitRoute.VENT_CELL).get("errors", []).has("far_bank_lock_closed"), "The closed lock gate bars the gantry in the map and runtime")
+	_expect(campaign.open_far_bank_lock().get("errors", []).has("far_bank_lock_out_of_reach"), "The gate action requires walking to its control")
+	_walk_campaign_tiles(view, [SummitRoute.LOCK_CELL])
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the lock gate save")
+	lock_gate.pressed.emit()
+	_expect(not campaign.load_checkpoint()["summit_route"]["lock_open"] and lock_gate.visible, "An interrupted gate save leaves the gate shut")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The gate checkpoint path is writable again")
+	lock_gate.pressed.emit()
+	_expect(campaign.load_checkpoint()["summit_route"]["lock_open"] and not lock_gate.visible, "Opening the lock gate saves the route unlock")
+	view.free()
+
+	var gantry := _resume_campaign(progression, path)
+	_walk_campaign_tiles(gantry, [Vector2i(4, 3), SummitRoute.VENT_CELL])
+	var wheel := _button(gantry, "CampaignDivertSteam")
+	var live_steam := _button(gantry, "CampaignTile4_5")
+	_expect(wheel.visible and live_steam.text == "!" and live_steam.tooltip_text.contains("Forced retreat"), "The gantry marks live steam and exposes a diversion control")
+	_expect(campaign.use_engine_lift(true).get("errors", []).has("engine_lift_unavailable"), "The engine lift requires steam to be diverted")
+	live_steam.pressed.emit()
+	var retreated := campaign.load_checkpoint()
+	_expect(retreated["travel"]["cell"] == {"x": 4, "y": 2} and retreated["summit_route"]["steam_incidents"] == 1 and not retreated["summit_route"]["steam_diverted"], "Crossing live steam records the incident and forces retreat to the gate")
+	_expect(retreated["progression"] == before["progression"], "A steam incident preserves earlier quest progression")
+	gantry.free()
+
+	var regrouped := _resume_campaign(progression, path)
+	var regrouped_journal := regrouped.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(regrouped_journal.text.contains("drove the party back") and _button(regrouped, "CampaignTile4_2").text == "●", "Resume restores the steam incident and retreat position")
+	_walk_campaign_tiles(regrouped, [Vector2i(4, 3), SummitRoute.VENT_CELL])
+	_button(regrouped, "CampaignDivertSteam").pressed.emit()
+	_expect(campaign.load_checkpoint()["summit_route"]["steam_diverted"] and not _button(regrouped, "CampaignDivertSteam").visible, "The pressure wheel diverts steam and saves the change")
+	regrouped.free()
+
+	var lift_side := _resume_campaign(progression, path)
+	_expect(_button(lift_side, "CampaignTile4_5").text == "L" and campaign.load_checkpoint()["summit_route"]["steam_incidents"] == 1, "Resume restores the safe lift approach and incident record")
+	_walk_campaign_tiles(lift_side, [SummitRoute.LIFT_CELL])
+	_expect(campaign.use_engine_lift().get("errors", []).has("summit_warning_requires_confirmation"), "Ascending without accepting the hostile zone warning is rejected")
+	var lift := _button(lift_side, "CampaignEngineLift")
+	var warning := lift_side.find_child("CampaignSummitWarning", true, false) as ConfirmationDialog
+	lift.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("hostile") and warning.dialog_text.contains("unstable"), "The engine lift presents the Summit hazard warning")
+	warning.get_cancel_button().pressed.emit()
+	await process_frame
+	_expect(not warning.visible, "Declining closes the Summit warning")
+	_expect(campaign.load_checkpoint()["zone"] == Campaign.CANAL_ZONE, "Declining the warning leaves the party at the Canal Rings lift")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the Summit arrival save")
+	lift.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var interrupted := campaign.load_checkpoint()
+	_expect(interrupted["zone"] == Campaign.CANAL_ZONE and interrupted["travel"]["cell"] == {"x": 4, "y": 5} and not interrupted["summit_route"]["summit_reached"], "An interrupted ascent commits neither Summit arrival nor discovery")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The lift checkpoint path is writable again")
+	lift.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var arrived := campaign.load_checkpoint()
+	_expect(arrived["zone"] == SummitRoute.ZONE and arrived["summit_route"]["summit_reached"] and arrived["travel"]["cell"] == {"x": 0, "y": 2}, "Confirming the ascent saves the Summit landing and discovery")
+	_expect((lift_side.find_child("CampaignHeading", true, false) as Label).text == "Summit & Celestial Engine" and not _button(lift_side, "CampaignCanalStair").visible, "Arrival displays the Summit map and its own return route")
+	_walk_campaign_tiles(lift_side, [Vector2i(1, 2), Vector2i(2, 2)])
+	lift_side.free()
+
+	var summit := _resume_campaign(progression, path)
+	var resumed := campaign.load_checkpoint()
+	_expect(resumed["zone"] == SummitRoute.ZONE and resumed["travel"]["cell"] == {"x": 2, "y": 2} and resumed["summit_route"] == arrived["summit_route"], "Resume restores the Summit location and all route consequences")
+	_expect(_button(summit, "CampaignTile2_2").text == "●" and _button(summit, "CampaignTile4_2").text == "E", "The Summit map shows the party and Celestial Engine approach")
+	_expect(campaign.use_engine_lift().get("errors", []).has("engine_lift_out_of_reach"), "The return lift requires reaching the landing")
+	_walk_campaign_tiles(summit, [Vector2i(3, 2), Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(1, 2), SummitRoute.LANDING_CELL])
+	_button(summit, "CampaignEngineLift").pressed.emit()
+	var descended := campaign.load_checkpoint()
+	_expect(descended["zone"] == Campaign.CANAL_ZONE and descended["travel"]["cell"] == {"x": 4, "y": 5} and descended["summit_route"] == arrived["summit_route"], "Descending returns to the exact Canal Rings lift pad and keeps discovery")
+	_expect(descended["progression"] == before["progression"] and not descended["official_rewards_allowed"], "The transport route only changes local access and travel state")
+	summit.free()
+
+	var returned := _resume_campaign(progression, path)
+	_expect(_button(returned, "CampaignTile4_5").text == "●" and _button(returned, "CampaignEngineLift").visible, "Resume after descending restores the Canal Rings lift")
+	_expect(campaign.use_engine_lift().get("errors", []).has("summit_warning_requires_confirmation"), "Each ascent requires fresh confirmation")
+	returned.free()
+
+func _check_legacy_summit_route(campaign: Campaign, path: String) -> void:
+	var current := FileAccess.get_file_as_string(path)
+	var snapshot: Dictionary = JSON.parse_string(current)
+	snapshot.erase("summit_route")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(snapshot))
+	var restored := campaign.load_checkpoint()
+	_expect(restored.get("ok", false) and restored["travel"]["cell"] == {"x": 4, "y": 2} and not restored["summit_route"]["lock_open"] and Campaign.ambush_status(restored) == "won", "An older far-bank save retains victory and position with the newly introduced gate closed")
+	FileAccess.open(path, FileAccess.WRITE).store_string(current)
+
+func _check_legacy_canal_position(campaign: Campaign, path: String) -> void:
+	var current := FileAccess.get_file_as_string(path)
+	var snapshot: Dictionary = JSON.parse_string(current)
+	snapshot.erase("canal")
+	snapshot["travel"]["cell"] = {"x": 4, "y": 2}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(snapshot))
+	var migrated := campaign.load_checkpoint()
+	_expect(migrated["ok"] and migrated["travel"]["cell"] == {"x": 2, "y": 2} and not migrated["canal"]["audited"] and migrated["progression"]["xp_per_member"] == 400, "A pre-audit save on the far bank resumes at the checkpoint with its prior XP")
+	FileAccess.open(path, FileAccess.WRITE).store_string(current)
+
+func _resume_campaign(progression: ProgressionView, path: String) -> OpeningView:
+	var view := OpeningView.new()
+	view.configure(progression, path)
+	root.add_child(view)
+	_button(view, "CampaignContinue").pressed.emit()
+	return view
+
+func _check_legacy_archive_combat(campaign: Campaign, path: String) -> void:
+	var current := FileAccess.get_file_as_string(path)
+	var snapshot: Dictionary = JSON.parse_string(current)
+	snapshot["conflict"]["rules_version"] = Encounter.LEGACY_RULES_VERSION
+	snapshot["conflict"].erase("party_stats")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(snapshot))
+	var replayed := campaign.load_checkpoint()
+	var hero: Dictionary = replayed["encounter"]["units"]["hero"]
+	_expect(hero["x"] == 2 and hero["max_hp"] == 8 and hero["attack"] == 4, "An in-progress First Oath save from the earlier rules retains its original balance")
+	FileAccess.open(path, FileAccess.WRITE).store_string(current)
+
+func _button(view: Control, name: String) -> Button:
+	return view.find_child(name, true, false) as Button
+
+func _select_option(option: OptionButton, value: String) -> void:
+	for index in range(option.item_count):
+		if option.get_item_metadata(index) == value:
+			option.select(index)
+			option.item_selected.emit(index)
+			return
+	_expect(false, "Character creation offers %s" % value)
+
+func _walk_campaign_tiles(view: Control, route: Array) -> void:
+	for cell in route:
+		var tile := view.find_child("CampaignTile%d_%d" % [cell.x, cell.y], true, false) as Button
+		_expect(not tile.disabled, "The archive route has a walkable step at %s" % str(cell))
+		tile.pressed.emit()
+
+func _test_local_campaign_opening() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-opening-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign_script := preload("res://src/runtime/LocalCampaignOpening.gd")
+	var campaign := campaign_script.new(progression, path)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_missing"), "Fresh campaign slot is empty")
+	var hero := {
+		"name": "Iri",
+		"species_id": "anunnaki",
+		"class_id": "engineer",
+		"origin_selection": {}
+	}
+	var companion := {
+		"name": "Tess",
+		"species_id": "starseed",
+		"class_id": "scout",
+		"origin_selection": {"physical_species_id": "human_terran"}
+	}
+	var missing_body := hero.duplicate(true)
+	missing_body["species_id"] = "starseed"
+	_expect(not campaign.start(missing_body, companion).get("ok", true), "Starseed must choose a physical species before creating the campaign")
+	_expect(not FileAccess.file_exists(path), "Rejected creation leaves the campaign slot empty")
+	var started := campaign.start(hero, companion)
+	_expect(started.get("ok", false), "Campaign starts after both characters are valid")
+	_expect(started.get("origin", {}).get("resolved_starting_area_id") == "nibiru_ekur_nibiru", "The main character sets the mixed party's first origin")
+	_expect(started.get("authority_classification") == "local_only" and started.get("official_rewards_allowed") == false, "Opening save records private campaign progress")
+	_expect(campaign.start(companion, hero).get("errors", []).has("campaign_already_exists"), "Starting again preserves the existing campaign")
+	var resumed := campaign_script.new(progression, path).load_checkpoint()
+	_expect(resumed == started, "A new campaign instance resumes the committed party and origin")
+	_expect(not campaign.move_to(Vector2i(5, 2)).get("ok", true), "Campaign movement cannot jump across the map")
+	_expect(not campaign.meet_mentor().get("ok", true), "Mentor contact requires the mentor tile")
+	_expect(not campaign.mark_safe_return().get("ok", true), "Return anchor requires the briefing and a visit")
+	_expect(not campaign.assign_practice_vest("hero").get("ok", true), "A party cannot equip the vest before meeting the mentor")
+	_expect(not campaign.enter_archive_conflict().get("ok", true), "Opening combat requires preparation and reaching the conflict")
+	_expect(campaign.move_to(Vector2i(1, 2)).get("ok", false), "Campaign accepts a single walkable step")
+	_expect(not campaign.move_to(Vector2i(2, 2)).get("ok", true), "Campaign rejects a blocked tile")
+	_expect(campaign.meet_mentor().get("ok", false), "Campaign persists mentor contact from the correct tile")
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("conflict")
+	legacy.erase("vest_wearer")
+	legacy.erase("warden")
+	legacy.erase("zone")
+	var legacy_file := FileAccess.open(path, FileAccess.WRITE)
+	legacy_file.store_string(JSON.stringify(legacy))
+	legacy_file.close()
+	var legacy_resume := campaign.load_checkpoint()
+	_expect(legacy_resume["travel"]["mentor_met"] and legacy_resume["encounter"].is_empty() and legacy_resume["progression"]["xp_per_member"] == 0, "The previous save shape resumes with its travel journal and no encounter history")
+	_expect(legacy_resume["vest_wearer"] == "" and not campaign.assign_practice_vest("unknown").get("ok", true), "The previous save shape starts with a stowed vest and rejects other wearers")
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		_expect(campaign.move_to(cell).get("ok", false), "The local campaign can reach the return anchor")
+	_expect(campaign.mark_safe_return().get("ok", false), "The local campaign can mark the return anchor")
+	var route := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
+	for cell in route:
+		_expect(campaign.move_to(cell).get("ok", false), "The local campaign can reach the archive")
+	var battle := campaign.enter_archive_conflict()
+	_expect(battle.get("ok", false), "The prepared party can engage")
+	var expected := progression.preview_build_stat_allocation("scout", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "human_terran")
+	_expect(battle["conflict"]["party_stats"]["companion"] == expected["stats"] and battle["encounter"]["units"]["companion"]["movement"] == expected["stats"]["movement_capacity"], "A selected Starseed companion plays with its class, overlay, and physical body stats")
+	for turn in range(48):
+		if battle["encounter"]["status"] != "active":
+			break
+		battle = campaign.combat_command(battle["encounter"]["active_unit"], "guard")
+	_expect(battle["encounter"]["status"] == "defeated", "The agent can defeat both party members")
+	_expect(battle["travel"]["cell"] == {"x": 0, "y": 4} and battle["progression"]["xp_per_member"] == 0, "Defeat returns the party to safety with no reward")
+	for cell in route:
+		_expect(campaign.move_to(cell).get("ok", false), "The defeated party can walk back to try again")
+	var retry := campaign.enter_archive_conflict()
+	_expect(retry.get("ok", false) and retry["encounter"]["units"]["hero"]["hp"] == retry["encounter"]["units"]["hero"]["max_hp"] and retry["conflict"]["commands"].is_empty(), "Retry starts with fresh health and a fresh command history")
+	var save_with_invalid_command: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	save_with_invalid_command["conflict"]["commands"].append({"actor": "hero", "action": "finish"})
+	var invalid_file := FileAccess.open(path, FileAccess.WRITE)
+	invalid_file.store_string(JSON.stringify(save_with_invalid_command))
+	invalid_file.close()
+	_expect(campaign.load_checkpoint().get("errors", []).has("archive_checkpoint_invalid"), "An illegal saved command cannot create a victory")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify({"schema_version": 1, "hero": hero, "companion": companion, "origin_world_id": "earth"}))
+		file.close()
+		_expect(campaign.load_checkpoint().get("errors", []).has("campaign_origin_changed"), "Resume rejects a checkpoint with an altered origin")
+		DirAccess.remove_absolute(path)
+	else:
+		_expect(false, "Campaign test can exercise altered checkpoint handling")
+	progression.free()
