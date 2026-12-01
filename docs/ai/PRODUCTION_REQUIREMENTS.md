@@ -104,6 +104,13 @@ landing and discovery together. The same lift returns the party to the
 Canal Rings pad. Older far-bank saves start with the gate closed and retain
 their saved position and bridge outcome.
 
+On the Summit, the Gantry Custodian guards the engine approach. Its sweep
+reaches two tiles along a clear row or column. Defeat returns the party to
+the landing and records a retreat. Disabling the Custodian opens the engine
+approach and awards 200 local XP per character once. Older saves on the
+previously open engine approach resume at the Custodian checkpoint with
+their prior progression.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

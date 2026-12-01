@@ -33,6 +33,7 @@ var _bridge_audit: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
+var _custodian: Button
 var _lift_warning: ConfirmationDialog
 var _combat: CombatView
 var _vest_label: Label
@@ -139,6 +140,10 @@ func _ready() -> void:
 	_engine_lift.name = "CampaignEngineLift"
 	_engine_lift.hide()
 	_engine_lift.pressed.connect(_use_engine_lift)
+	_custodian = _button("Challenge the Gantry Custodian")
+	_custodian.name = "CampaignChallengeCustodian"
+	_custodian.hide()
+	_custodian.pressed.connect(_challenge_custodian)
 	_lift_warning = ConfirmationDialog.new()
 	_lift_warning.name = "CampaignSummitWarning"
 	_lift_warning.title = "Summit approach"
@@ -331,6 +336,7 @@ func _build_map(map: Dictionary) -> void:
 		"gantry_lift": ["L", "Engine lift"],
 		"summit_engine_lift": ["L", "Engine lift and return platform"],
 		"summit_temple": ["T", "Summit temple"],
+		"ekur_gantry_custodian_anchor": ["C", "Gantry Custodian checkpoint"],
 		"celestial_engine": ["E", "Celestial Engine approach"]
 	}
 	for y in range(int(layout.get("height", 0))):
@@ -368,6 +374,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.AMBUSH_ID:
 				_heading.text = "Canal Bridge Ambush"
 				_description.text = "An ambusher steps out from behind a bridge pier and demands the archive copies. Subdue the ambusher to secure the crossing."
+			ArchiveEncounter.CUSTODIAN_ID:
+				_heading.text = "Gantry Custodian"
+				_description.text = "The maintenance construct sweeps two tiles along a clear row or column. Use the gantry braces to break its line of sight."
 			_:
 				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
@@ -380,6 +389,7 @@ func _refresh_opening() -> void:
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
+		_custodian.hide()
 		_briefing.hide()
 		_vest_label.hide()
 		_vest.hide()
@@ -445,11 +455,14 @@ func _refresh_map() -> void:
 		elif canal and position == SummitRoute.LIFT_CELL:
 			tile.text = "!" if route["lock_open"] and not route["steam_diverted"] else tile.text
 			tile.tooltip_text = "Live steam · Forced retreat to the lock gate" if not route["steam_diverted"] else "Engine lift"
+		elif zone == SummitRoute.ZONE and position == SummitRoute.ENGINE_CELL and not Campaign.summit_step_allowed(_checkpoint, position):
+			tile.disabled = true
+			tile.tooltip_text = "The Custodian guards the engine approach"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
 	var return_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("safe_return", {}))
-	var status: String = _checkpoint["archive_status"]
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.ID)
 	var won := status == "won"
 	_mentor.disabled = cell != mentor_cell or travel["mentor_met"]
 	_return.text = "Confirm safe return" if won else "Mark the route back"
@@ -467,6 +480,9 @@ func _refresh_map() -> void:
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
 	_engine_lift.visible = on_landing or (canal and cell == SummitRoute.LIFT_CELL)
 	_engine_lift.text = "Descend to the Canal Rings" if on_landing else "Take the engine lift"
+	var custodian_status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
+	_custodian.visible = zone == SummitRoute.ZONE and cell == SummitRoute.CUSTODIAN_CELL and custodian_status != "won"
+	_custodian.text = "Retry the Gantry Custodian" if not custodian_status.is_empty() else "Challenge the Gantry Custodian"
 	_refresh_practice_vest(travel["mentor_met"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID)
 	if _lock_gate.visible:
 		_lock_gate.grab_focus()
@@ -474,6 +490,8 @@ func _refresh_map() -> void:
 		_steam_control.grab_focus()
 	elif _engine_lift.visible:
 		_engine_lift.grab_focus()
+	elif _custodian.visible:
+		_custodian.grab_focus()
 	elif _bridge_audit.visible and not _bridge_audit.disabled:
 		_bridge_audit.grab_focus()
 	elif _warden.visible and not _warden.disabled:
@@ -519,6 +537,8 @@ func _move_party(cell: Vector2i) -> void:
 			_feedback.text = "Present the Warden permit before crossing."
 		elif result["errors"].has("far_bank_lock_closed"):
 			_feedback.text = "Open the far-bank lock gate to reach the gantry."
+		elif result["errors"].has("summit_custodian_blocks_engine"):
+			_feedback.text = "Disable the Gantry Custodian to reach the engine."
 		else:
 			_feedback.text = "The party could not move there."
 
@@ -531,7 +551,7 @@ func _speak_to_mentor() -> void:
 		_feedback.text = "The mentor is out of reach."
 
 func _mark_route_back() -> void:
-	var result := _campaign.confirm_archive_return() if _checkpoint["archive_status"] == "won" else _campaign.mark_safe_return()
+	var result := _campaign.confirm_archive_return() if Campaign.encounter_status(_checkpoint, ArchiveEncounter.ID) == "won" else _campaign.mark_safe_return()
 	if result.get("ok", false):
 		_checkpoint = result
 		_refresh_map()
@@ -572,6 +592,9 @@ func _use_engine_lift() -> void:
 func _confirm_summit_ascent() -> void:
 	_apply_campaign_result(_campaign.use_engine_lift(true))
 
+func _challenge_custodian() -> void:
+	_apply_campaign_result(_campaign.challenge_gantry_custodian())
+
 func _apply_campaign_result(result: Dictionary) -> void:
 	if result.get("ok", false):
 		_checkpoint = result
@@ -596,7 +619,12 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 
 func _route_journal(zone: String) -> String:
 	if zone == SummitRoute.ZONE:
-		return "Follow the summit terrace to the Celestial Engine approach. Return to the landing to descend."
+		var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
+		if status == "won":
+			return "The Custodian is disabled. The Celestial Engine approach is open."
+		if status in ["defeated", "withdrawn"]:
+			return "The party regrouped at the lift landing. Return to the gantry to challenge the Custodian again."
+		return "The Gantry Custodian guards the Celestial Engine. Follow the terrace to the checkpoint."
 	if zone == Campaign.CANAL_ZONE:
 		return _canal_journal()
 	var quest: Dictionary = _checkpoint["warden"]
@@ -628,8 +656,7 @@ func _canal_journal() -> String:
 	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
 
 func _trial_status() -> String:
-	var encounter: Dictionary = _checkpoint["encounter"]
-	return encounter["status"] if encounter.get("id") == ArchiveEncounter.TRIAL_ID else ""
+	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
 
 func _refresh_practice_vest(available: bool) -> void:
 	_vest_label.visible = available

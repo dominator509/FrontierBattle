@@ -6,7 +6,8 @@ const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const OPPONENT_DISPLAY := {
 	Encounter.OPPONENT: ["P", "Pressure Agent", "Disarm the agent"],
 	Encounter.TRIAL_OPPONENT: ["L", "Ledger Warden", "Disable the Ledger Warden"],
-	Encounter.AMBUSH_OPPONENT: ["A", "Bridge ambusher", "Subdue the ambusher"]
+	Encounter.AMBUSH_OPPONENT: ["A", "Bridge ambusher", "Subdue the ambusher"],
+	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"]
 }
 
 var _board := GridContainer.new()
@@ -68,6 +69,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		roster.append("%s  %s (%s)" % [captions[id], names[id], health])
 		if id in Encounter.PARTY:
 			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
+		elif unit.get("reach", 1) > 1:
+			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
 		if unit["hp"] > 0:
 			occupied[Vector2i(unit["x"], unit["y"])] = id
 	_roster.text = "\n".join(roster)

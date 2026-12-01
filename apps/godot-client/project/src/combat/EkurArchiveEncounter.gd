@@ -15,6 +15,8 @@ const TRIAL_ID := "ekur_warden_checkpoint_trial"
 const TRIAL_XP_AWARD := 220
 const AMBUSH_ID := "ekur_bridge_ambush_anchor"
 const AMBUSH_XP_AWARD := 240
+const CUSTODIAN_ID := "ekur_gantry_custodian_encounter"
+const CUSTODIAN_XP_AWARD := 200
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
 const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
@@ -23,6 +25,11 @@ const OPPONENT := "nibiru_ekur_nibiru_first_conflict_actor"
 const TRIAL_OPPONENT := "ekur_ledger_warden_anchor"
 const TRIAL_BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 1}, {"x": 4, "y": 3}]
 const AMBUSH_OPPONENT := "ekur_bridge_ambusher"
+const CUSTODIAN_OPPONENT := "ekur_gantry_custodian"
+const GANTRY_BLOCKERS := [
+	{"x": 0, "y": 0}, {"x": 1, "y": 0}, {"x": 3, "y": 2},
+	{"x": 4, "y": 2}, {"x": 0, "y": 3}, {"x": 5, "y": 3}
+]
 const AMBUSH_BLOCKERS := [
 	{"x": 0, "y": 0}, {"x": 0, "y": 3}, {"x": 2, "y": 0},
 	{"x": 3, "y": 2}, {"x": 4, "y": 3}, {"x": 5, "y": 3}
@@ -61,6 +68,16 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 2
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 11, "attack": 5, "defense": 1, "initiative": 1}
+		CUSTODIAN_ID:
+			_blockers = GANTRY_BLOCKERS
+			_opponent = CUSTODIAN_OPPONENT
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {
+				"unit_id": _opponent, "x": 4, "y": 1, "hp": 10,
+				"attack": 4, "defense": 1, "initiative": 1, "reach": 2
+			}
 	for id in PARTY:
 		var unit: Dictionary = _units[id]
 		unit["movement"] = 2
@@ -158,7 +175,8 @@ func _move(id: String, cell: Dictionary) -> void:
 func _forecast(attacker: String, defender: String) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
 		return {}
-	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), 1, _board):
+	var reach: int = _units[attacker].get("reach", 1)
+	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), reach, _board):
 		return {}
 	var target: Dictionary = _units[defender].duplicate()
 	if target["guarding"]:
@@ -189,6 +207,10 @@ func _enemy_turn() -> void:
 	for ally in PARTY:
 		if _units[ally]["hp"] == 0:
 			continue
+		if not _forecast(_opponent, ally).is_empty():
+			target = ally
+			best_path.clear()
+			break
 		var path := Pathfinder.shortest_path(_board, position, _position(ally))
 		if not path.is_empty() and (best_path.is_empty() or path.size() < best_path.size()):
 			best_path = path

@@ -454,17 +454,85 @@ func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Ca
 	_expect(resumed["zone"] == SummitRoute.ZONE and resumed["travel"]["cell"] == {"x": 2, "y": 2} and resumed["summit_route"] == arrived["summit_route"], "Resume restores the Summit location and all route consequences")
 	_expect(_button(summit, "CampaignTile2_2").text == "●" and _button(summit, "CampaignTile4_2").text == "E", "The Summit map shows the party and Celestial Engine approach")
 	_expect(campaign.use_engine_lift().get("errors", []).has("engine_lift_out_of_reach"), "The return lift requires reaching the landing")
-	_walk_campaign_tiles(summit, [Vector2i(3, 2), Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(1, 2), SummitRoute.LANDING_CELL])
+	summit = _test_gantry_custodian(summit, progression, campaign, path)
+	var cleared := campaign.load_checkpoint()
+	_walk_campaign_tiles(summit, [SummitRoute.CUSTODIAN_CELL, Vector2i(2, 2), Vector2i(1, 2), SummitRoute.LANDING_CELL])
 	_button(summit, "CampaignEngineLift").pressed.emit()
 	var descended := campaign.load_checkpoint()
 	_expect(descended["zone"] == Campaign.CANAL_ZONE and descended["travel"]["cell"] == {"x": 4, "y": 5} and descended["summit_route"] == arrived["summit_route"], "Descending returns to the exact Canal Rings lift pad and keeps discovery")
-	_expect(descended["progression"] == before["progression"] and not descended["official_rewards_allowed"], "The transport route only changes local access and travel state")
+	_expect(descended["progression"] == cleared["progression"] and not descended["official_rewards_allowed"], "The return lift preserves the Custodian reward and local authority")
 	summit.free()
 
 	var returned := _resume_campaign(progression, path)
 	_expect(_button(returned, "CampaignTile4_5").text == "●" and _button(returned, "CampaignEngineLift").visible, "Resume after descending restores the Canal Rings lift")
 	_expect(campaign.use_engine_lift().get("errors", []).has("summit_warning_requires_confirmation"), "Each ascent requires fresh confirmation")
 	returned.free()
+
+func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:
+	var current := FileAccess.get_file_as_string(path)
+	var older: Dictionary = JSON.parse_string(current)
+	older.erase("summit")
+	older["travel"]["cell"] = {"x": 4, "y": 2}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(older))
+	var migrated := campaign.load_checkpoint()
+	_expect(migrated.get("ok", false) and migrated["travel"]["cell"] == {"x": 3, "y": 2} and migrated["progression"]["xp_per_member"] == 700, "An older engine-approach save moves to the Custodian checkpoint with its prior XP")
+	FileAccess.open(path, FileAccess.WRITE).store_string(current)
+
+	_expect(campaign.challenge_gantry_custodian().get("errors", []).has("custodian_out_of_reach"), "Starting the encounter requires reaching its checkpoint")
+	_walk_campaign_tiles(view, [SummitRoute.CUSTODIAN_CELL])
+	var challenge := _button(view, "CampaignChallengeCustodian")
+	_expect(challenge.visible and _button(view, "CampaignTile4_2").disabled, "The Custodian blocks access to the engine")
+	_expect(campaign.move_to(SummitRoute.ENGINE_CELL).get("errors", []).has("summit_custodian_blocks_engine"), "Movement cannot bypass the guardian")
+	challenge.pressed.emit()
+	var lost := campaign.load_checkpoint()
+	_expect(lost["encounter"]["id"] == Encounter.CUSTODIAN_ID and lost["progression"]["xp_per_member"] == 700, "The new encounter preserves rewards from the bridge and earlier quests")
+	for turn in range(48):
+		if lost["encounter"]["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		lost = campaign.load_checkpoint()
+	_expect(lost["encounter"]["status"] == "defeated" and lost["travel"]["cell"] == {"x": 0, "y": 2}, "Defeat returns the party to the Summit lift")
+	_expect(lost["summit"]["retreats"] == 1 and lost["progression"]["xp_per_member"] == 700, "The checkpoint records defeat with earlier XP intact")
+	view.free()
+
+	var retry := _resume_campaign(progression, path)
+	_expect(_button(retry, "CampaignTile0_2").text == "●", "Resume restores the retreat position")
+	_walk_campaign_tiles(retry, [Vector2i(1, 2), Vector2i(2, 2), SummitRoute.CUSTODIAN_CELL])
+	challenge = _button(retry, "CampaignChallengeCustodian")
+	_expect(challenge.visible and challenge.text.begins_with("Retry"), "The party can retry from the gantry checkpoint")
+	challenge.pressed.emit()
+	_expect(_button(retry, "ArchiveTile3_2").disabled, "The arena's braces block movement")
+	_button(retry, "ArchiveTile2_1").pressed.emit()
+	_button(retry, "ArchiveGuard").pressed.emit()
+	_button(retry, "ArchiveGuard").pressed.emit()
+	var midfight := campaign.load_checkpoint()
+	var hero: Dictionary = midfight["encounter"]["units"]["hero"]
+	var enemy: Dictionary = midfight["encounter"]["units"][Encounter.CUSTODIAN_OPPONENT]
+	_expect(enemy["x"] == 4 and hero["x"] == 2 and hero["hp"] == hero["max_hp"] - 1, "The Custodian hits at two tiles and guarding reduces the sweep")
+	retry.free()
+
+	var resumed := _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint()["encounter"] == midfight["encounter"] and (resumed.find_child("ArchiveRoster", true, false) as Label).text.contains("Reach 2"), "Resume restores the Custodian board, sweep, health, and turn")
+	_button(resumed, "ArchiveTile3_1").pressed.emit()
+	var strike := _button(resumed, "ArchiveStrike")
+	_expect(not strike.disabled and strike.text.begins_with("Strike"), "Closing the distance enables the party's strike")
+	strike.pressed.emit()
+	_button(resumed, "ArchiveGuard").pressed.emit()
+	_expect(strike.text == "Disable the Custodian" and not strike.disabled, "The damaged Custodian can be disabled")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the victory save")
+	strike.pressed.emit()
+	_expect(campaign.load_checkpoint()["progression"]["xp_per_member"] == 700 and campaign.load_checkpoint()["encounter"]["status"] == "active", "A failed victory write leaves the fight and rewards pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The Custodian checkpoint path is writable again")
+	strike.pressed.emit()
+	var victory := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(victory, Encounter.CUSTODIAN_ID) == "won" and victory["progression"]["xp_per_member"] == 900 and victory["progression"]["level"] == 3, "Disabling the Custodian awards 200 local XP and reaches level three")
+	_expect(not victory["official_rewards_allowed"] and not campaign.challenge_gantry_custodian().get("ok", true), "The story encounter has a one-time local reward")
+	resumed.free()
+
+	var engine := _resume_campaign(progression, path)
+	_expect(not _button(engine, "CampaignTile4_2").disabled and campaign.load_checkpoint()["summit"]["retreats"] == 1, "Resume restores the opened approach and the retreat history")
+	_walk_campaign_tiles(engine, [SummitRoute.ENGINE_CELL])
+	return engine
 
 func _check_legacy_summit_route(campaign: Campaign, path: String) -> void:
 	var current := FileAccess.get_file_as_string(path)

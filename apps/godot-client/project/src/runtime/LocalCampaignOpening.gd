@@ -79,6 +79,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 	var distance := (current - cell).abs()
 	if distance.x + distance.y != 1 or not _is_walkable(cell, map):
 		return {"ok": false, "errors": ["campaign_move_not_allowed"]}
+	if state["zone"] == SummitRoute.ZONE and not summit_step_allowed(state, cell):
+		return {"ok": false, "errors": ["summit_custodian_blocks_engine"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -122,7 +124,7 @@ func enter_archive_conflict() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	var status: String = state["archive_status"]
+	var status := encounter_status(state, ArchiveEncounter.ID)
 	if state["origin"]["resolved_starting_area_id"] != ArchiveEncounter.AREA_ID or not _at_anchor(state, "first_conflict") or not state["travel"]["safe_return_marked"] or status in ["active", "won"]:
 		return {"ok": false, "errors": ["archive_conflict_not_ready"]}
 	return _start_encounter(state, ArchiveEncounter.ID)
@@ -144,7 +146,11 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 	record["commands"].append(command)
 	_set_encounter(state, encounter)
 	if state["encounter"]["status"] in ["defeated", "withdrawn"]:
-		if encounter_id == ArchiveEncounter.AMBUSH_ID:
+		if encounter_id == ArchiveEncounter.CUSTODIAN_ID:
+			var summit: Dictionary = state["summit"]
+			summit["retreats"] = mini(summit["retreats"] + 1, SummitRoute.MAX_RETREATS)
+			_set_cell(state, SummitRoute.LANDING_CELL)
+		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
 			_set_cell(state, CANAL_ENTRY)
@@ -157,7 +163,7 @@ func confirm_archive_return() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	if state["archive_status"] != "won" or not _at_anchor(state, "safe_return") or state["encounter"].get("status") == "active":
+	if encounter_status(state, ArchiveEncounter.ID) != "won" or not _at_anchor(state, "safe_return") or state["encounter"].get("status") == "active":
 		return {"ok": false, "errors": ["archive_return_not_ready"]}
 	if state["conflict"]["returned"]:
 		return state
@@ -173,7 +179,7 @@ func speak_to_warden() -> Dictionary:
 	var quest: Dictionary = state["warden"]
 	if not quest["briefed"]:
 		quest["briefed"] = true
-	elif state["encounter"].get("id") == ArchiveEncounter.TRIAL_ID and state["encounter"]["status"] == "won" and not quest["trial"]["returned"]:
+	elif encounter_status(state, ArchiveEncounter.TRIAL_ID) == "won" and not quest["trial"]["returned"]:
 		quest["trial"]["returned"] = true
 		_update_progression(state)
 	else:
@@ -187,7 +193,7 @@ func begin_warden_trial() -> Dictionary:
 	var encounter: Dictionary = state["encounter"]
 	if not state["warden"]["briefed"] or not _at_origin_cell(state, TRIAL_CELL) or encounter.get("status") == "active":
 		return {"ok": false, "errors": ["warden_trial_not_ready"]}
-	if encounter.get("id") == ArchiveEncounter.TRIAL_ID and encounter["status"] == "won":
+	if encounter_status(state, ArchiveEncounter.TRIAL_ID) == "won":
 		return {"ok": false, "errors": ["warden_trial_already_won"]}
 	return _start_encounter(state, ArchiveEncounter.TRIAL_ID)
 
@@ -265,15 +271,32 @@ func use_engine_lift(accept_hostile_zone: bool = false) -> Dictionary:
 		return {"ok": false, "errors": ["engine_lift_out_of_reach"]}
 	return _write_checkpoint(state)
 
+func challenge_gantry_custodian() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.CUSTODIAN_CELL):
+		return {"ok": false, "errors": ["custodian_out_of_reach"]}
+	if state["encounter"].get("status") == "active" or encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) == "won":
+		return {"ok": false, "errors": ["custodian_unavailable"]}
+	return _start_encounter(state, ArchiveEncounter.CUSTODIAN_ID)
+
+static func encounter_status(state: Dictionary, encounter_id: String) -> String:
+	return state["encounter_statuses"].get(encounter_id, "")
+
 static func ambush_status(state: Dictionary) -> String:
-	var encounter: Dictionary = state["encounter"]
-	return encounter["status"] if encounter.get("id") == ArchiveEncounter.AMBUSH_ID else ""
+	return encounter_status(state, ArchiveEncounter.AMBUSH_ID)
 
 static func canal_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
 	return cell.x < BRIDGE_CELL.x or ambush_status(state) == "won" or (cell == BRIDGE_CELL and state["canal"]["clearance"])
 
+static func summit_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell != SummitRoute.ENGINE_CELL or encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) == "won"
+
 func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 	match encounter_id:
+		ArchiveEncounter.CUSTODIAN_ID:
+			return state["summit"]["custodian"]
 		ArchiveEncounter.AMBUSH_ID:
 			return state["canal"]["ambush"]
 		ArchiveEncounter.TRIAL_ID:
@@ -296,6 +319,8 @@ func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
 		"returned": false, "vest_wearer": state["vest_wearer"], "party_stats": party_stats
 	}
 	match encounter_id:
+		ArchiveEncounter.CUSTODIAN_ID:
+			state["summit"]["custodian"] = record
 		ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["ambush"] = record
 		ArchiveEncounter.TRIAL_ID:
@@ -328,6 +353,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"warden": state["warden"],
 		"canal": state["canal"],
 		"summit_route": state["summit_route"],
+		"summit": state["summit"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -375,6 +401,9 @@ func load_checkpoint() -> Dictionary:
 	# Earlier builds let the party explore the east bank before the audit existed.
 	if zone == CANAL_ZONE and not save.has("canal") and position.x >= BRIDGE_CELL.x and position.x < PRE_AUDIT_CANAL_SIZE.x and position.y < PRE_AUDIT_CANAL_SIZE.y:
 		position = BRIDGE_AUDIT_CELL
+	# Saves from the lift milestone could reach the approach before it had a guardian.
+	if zone == SummitRoute.ZONE and not save.has("summit") and position == SummitRoute.ENGINE_CELL:
+		position = SummitRoute.CUSTODIAN_CELL
 	if not _is_walkable(position, _travel_map(state)):
 		return {"ok": false, "errors": ["campaign_cell_invalid"]}
 	state["travel"] = {
@@ -414,7 +443,32 @@ func load_checkpoint() -> Dictionary:
 		if not route["lock_open"] or (position == SummitRoute.LIFT_CELL and not route["steam_diverted"]):
 			return {"ok": false, "errors": ["engine_gantry_checkpoint_invalid"]}
 	state["summit_route"] = route
+	if not _restore_summit(state, save.get("summit", state["summit"])):
+		return {"ok": false, "errors": ["summit_checkpoint_invalid"]}
+	if zone == SummitRoute.ZONE and not summit_step_allowed(state, position):
+		return {"ok": false, "errors": ["summit_custodian_blocks_engine"]}
 	return state
+
+func _restore_summit(state: Dictionary, summit: Variant) -> bool:
+	if not summit is Dictionary or not summit.get("custodian") is Dictionary:
+		return false
+	var retreats: Variant = summit.get("retreats")
+	if not (retreats is int or retreats is float) or retreats < 0 or retreats > SummitRoute.MAX_RETREATS or int(retreats) != retreats:
+		return false
+	var record: Dictionary = summit["custodian"]
+	if record.is_empty():
+		return retreats == 0
+	if not state["summit_route"]["summit_reached"]:
+		return false
+	var at_gantry := _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.CUSTODIAN_CELL)
+	var encounter := _restore_encounter(state, record, ArchiveEncounter.CUSTODIAN_ID, at_gantry)
+	if encounter == null or record["returned"]:
+		return false
+	_set_encounter(state, encounter)
+	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) in ["defeated", "withdrawn"] and retreats == 0:
+		return false
+	state["summit"] = {"custodian": record, "retreats": int(retreats)}
+	return true
 
 func _restore_canal(state: Dictionary, canal: Variant) -> bool:
 	if not canal is Dictionary or not canal.get("audited") is bool or not canal.get("clearance") is bool or not canal.get("ambush") is Dictionary:
@@ -533,20 +587,22 @@ func _restore_party_stats(value: Variant) -> Dictionary:
 	return result
 
 func _set_encounter(state: Dictionary, encounter: ArchiveEncounter) -> void:
-	state["encounter"] = encounter.snapshot()
-	if state["encounter"]["id"] == ArchiveEncounter.ID:
-		state["archive_status"] = state["encounter"]["status"]
+	var snapshot := encounter.snapshot()
+	state["encounter"] = snapshot
+	state["encounter_statuses"][snapshot["id"]] = snapshot["status"]
 	_update_progression(state)
 
 func _update_progression(state: Dictionary) -> void:
 	# Completed milestones derive the totals without applying awards twice.
-	var award := ArchiveEncounter.XP_AWARD if state["archive_status"] == "won" else 0
+	var award := ArchiveEncounter.XP_AWARD if encounter_status(state, ArchiveEncounter.ID) == "won" else 0
 	if state["warden"]["trial"].get("returned", false):
 		award += ArchiveEncounter.TRIAL_XP_AWARD
 	if state["canal"]["audited"]:
 		award += BRIDGE_AUDIT_XP
 	if ambush_status(state) == "won":
 		award += ArchiveEncounter.AMBUSH_XP_AWARD
+	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) == "won":
+		award += ArchiveEncounter.CUSTODIAN_XP_AWARD
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -598,10 +654,11 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 			"safe_return_marked": false
 		},
 		"conflict": {},
-		"archive_status": "",
+		"encounter_statuses": {},
 		"warden": {"briefed": false, "trial": {}},
 		"canal": {"audited": false, "clearance": false, "failed_crossings": 0, "ambush": {}},
 		"summit_route": SummitRoute.INITIAL_STATE.duplicate(),
+		"summit": SummitRoute.INITIAL_ENCOUNTER_STATE.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
