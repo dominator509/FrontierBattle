@@ -281,6 +281,48 @@ func challenge_gantry_custodian() -> Dictionary:
 		return {"ok": false, "errors": ["custodian_unavailable"]}
 	return _start_encounter(state, ArchiveEncounter.CUSTODIAN_ID)
 
+func open_engine_coolant() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.COOLANT_CELL):
+		return {"ok": false, "errors": ["coolant_control_out_of_reach"]}
+	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) != "won":
+		return {"ok": false, "errors": ["engine_requires_custodian_victory"]}
+	var engine: Dictionary = state["summit"]["engine"]
+	if engine["coolant_open"]:
+		return state
+	engine["coolant_open"] = true
+	return _write_checkpoint(state)
+
+func activate_celestial_engine() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) != "won":
+		return {"ok": false, "errors": ["engine_requires_custodian_victory"]}
+	if not _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.ENGINE_CELL):
+		return {"ok": false, "errors": ["engine_console_out_of_reach"]}
+	var engine: Dictionary = state["summit"]["engine"]
+	if engine["active"]:
+		return state
+	if engine["coolant_open"]:
+		engine["active"] = true
+		_update_progression(state)
+	else:
+		engine["surges"] = mini(engine["surges"] + 1, SummitRoute.MAX_SURGES)
+		_set_cell(state, SummitRoute.LANDING_CELL)
+	return _write_checkpoint(state)
+
+func use_engine_service_platform() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if not state["summit"]["engine"]["active"] or not _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.ENGINE_CELL):
+		return {"ok": false, "errors": ["engine_service_platform_unavailable"]}
+	_set_cell(state, SummitRoute.LANDING_CELL)
+	return _write_checkpoint(state)
+
 static func encounter_status(state: Dictionary, encounter_id: String) -> String:
 	return state["encounter_statuses"].get(encounter_id, "")
 
@@ -456,18 +498,22 @@ func _restore_summit(state: Dictionary, summit: Variant) -> bool:
 	if not (retreats is int or retreats is float) or retreats < 0 or retreats > SummitRoute.MAX_RETREATS or int(retreats) != retreats:
 		return false
 	var record: Dictionary = summit["custodian"]
-	if record.is_empty():
-		return retreats == 0
-	if not state["summit_route"]["summit_reached"]:
+	if not record.is_empty():
+		if not state["summit_route"]["summit_reached"]:
+			return false
+		var at_gantry := _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.CUSTODIAN_CELL)
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.CUSTODIAN_ID, at_gantry)
+		if encounter == null or record["returned"]:
+			return false
+		_set_encounter(state, encounter)
+	var custodian := encounter_status(state, ArchiveEncounter.CUSTODIAN_ID)
+	if (record.is_empty() and retreats != 0) or (custodian in ["defeated", "withdrawn"] and retreats == 0):
 		return false
-	var at_gantry := _at_zone_cell(state, SummitRoute.ZONE, SummitRoute.CUSTODIAN_CELL)
-	var encounter := _restore_encounter(state, record, ArchiveEncounter.CUSTODIAN_ID, at_gantry)
-	if encounter == null or record["returned"]:
+	var engine := SummitRoute.restore_engine(summit.get("engine", SummitRoute.INITIAL_ENGINE_STATE), custodian == "won")
+	if engine.is_empty():
 		return false
-	_set_encounter(state, encounter)
-	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) in ["defeated", "withdrawn"] and retreats == 0:
-		return false
-	state["summit"] = {"custodian": record, "retreats": int(retreats)}
+	state["summit"] = {"custodian": record, "retreats": int(retreats), "engine": engine}
+	_update_progression(state)
 	return true
 
 func _restore_canal(state: Dictionary, canal: Variant) -> bool:
@@ -603,6 +649,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += ArchiveEncounter.AMBUSH_XP_AWARD
 	if encounter_status(state, ArchiveEncounter.CUSTODIAN_ID) == "won":
 		award += ArchiveEncounter.CUSTODIAN_XP_AWARD
+	if state["summit"]["engine"]["active"]:
+		award += SummitRoute.ACTIVATION_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:

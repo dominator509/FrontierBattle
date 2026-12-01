@@ -111,6 +111,14 @@ approach and awards 200 local XP per character once. Older saves on the
 previously open engine approach resume at the Custodian checkpoint with
 their prior progression.
 
+The Celestial Engine console opens after the Custodian victory. A start
+with the coolant return closed triggers a surge, records the incident, and
+forces a retreat to the Summit landing. The party can open the coolant
+return at the gantry and retry. Successful activation closes the local
+Ekur-Nibiru opening, awards 300 local XP per character once, and powers the
+service platform back to the landing. Saves with a completed Custodian fight
+from before activation preserve their engine-approach position and reward.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
@@ -122,5 +130,7 @@ authority.
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
-Summit and back. The rest of the playable slice, account and purchase
-exercises, and six-platform device playtesting remain G1 work.
+Summit. They also cover Custodian defeat and retry, interrupted victory and
+activation saves, the surge, the coolant interlock, and return travel after
+activation. Account and purchase exercises, slice playtime, and six-platform
+device playtesting remain G1 work.

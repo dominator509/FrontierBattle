@@ -34,6 +34,9 @@ var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
 var _custodian: Button
+var _coolant: Button
+var _activation: Button
+var _service_platform: Button
 var _lift_warning: ConfirmationDialog
 var _combat: CombatView
 var _vest_label: Label
@@ -144,6 +147,18 @@ func _ready() -> void:
 	_custodian.name = "CampaignChallengeCustodian"
 	_custodian.hide()
 	_custodian.pressed.connect(_challenge_custodian)
+	_coolant = _button("Open the coolant return")
+	_coolant.name = "CampaignOpenCoolant"
+	_coolant.hide()
+	_coolant.pressed.connect(_open_coolant)
+	_activation = _button("Activate the Celestial Engine")
+	_activation.name = "CampaignActivateEngine"
+	_activation.hide()
+	_activation.pressed.connect(_activate_engine)
+	_service_platform = _button("Ride the service platform to the landing")
+	_service_platform.name = "CampaignServicePlatform"
+	_service_platform.hide()
+	_service_platform.pressed.connect(_use_service_platform)
 	_lift_warning = ConfirmationDialog.new()
 	_lift_warning.name = "CampaignSummitWarning"
 	_lift_warning.title = "Summit approach"
@@ -337,7 +352,8 @@ func _build_map(map: Dictionary) -> void:
 		"summit_engine_lift": ["L", "Engine lift and return platform"],
 		"summit_temple": ["T", "Summit temple"],
 		"ekur_gantry_custodian_anchor": ["C", "Gantry Custodian checkpoint"],
-		"celestial_engine": ["E", "Celestial Engine approach"]
+		"coolant_return": ["V", "Engine coolant return"],
+		SummitRoute.ACTIVATION_EVENT_ID: ["E", "Celestial Engine controls"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -390,6 +406,9 @@ func _refresh_opening() -> void:
 		_steam_control.hide()
 		_engine_lift.hide()
 		_custodian.hide()
+		_coolant.hide()
+		_activation.hide()
+		_service_platform.hide()
 		_briefing.hide()
 		_vest_label.hide()
 		_vest.hide()
@@ -483,6 +502,13 @@ func _refresh_map() -> void:
 	var custodian_status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
 	_custodian.visible = zone == SummitRoute.ZONE and cell == SummitRoute.CUSTODIAN_CELL and custodian_status != "won"
 	_custodian.text = "Retry the Gantry Custodian" if not custodian_status.is_empty() else "Challenge the Gantry Custodian"
+	var engine: Dictionary = _checkpoint["summit"]["engine"]
+	var controls_accessible := zone == SummitRoute.ZONE and custodian_status == "won"
+	var at_console := controls_accessible and cell == SummitRoute.ENGINE_CELL
+	_coolant.visible = controls_accessible and cell == SummitRoute.COOLANT_CELL and not engine["coolant_open"]
+	_activation.visible = at_console and not engine["active"]
+	_activation.text = "Activate the Celestial Engine" if engine["coolant_open"] else "Attempt activation (surge risk)"
+	_service_platform.visible = at_console and engine["active"]
 	_refresh_practice_vest(travel["mentor_met"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID)
 	if _lock_gate.visible:
 		_lock_gate.grab_focus()
@@ -492,6 +518,12 @@ func _refresh_map() -> void:
 		_engine_lift.grab_focus()
 	elif _custodian.visible:
 		_custodian.grab_focus()
+	elif _coolant.visible:
+		_coolant.grab_focus()
+	elif _activation.visible:
+		_activation.grab_focus()
+	elif _service_platform.visible:
+		_service_platform.grab_focus()
 	elif _bridge_audit.visible and not _bridge_audit.disabled:
 		_bridge_audit.grab_focus()
 	elif _warden.visible and not _warden.disabled:
@@ -595,6 +627,15 @@ func _confirm_summit_ascent() -> void:
 func _challenge_custodian() -> void:
 	_apply_campaign_result(_campaign.challenge_gantry_custodian())
 
+func _open_coolant() -> void:
+	_apply_campaign_result(_campaign.open_engine_coolant())
+
+func _activate_engine() -> void:
+	_apply_campaign_result(_campaign.activate_celestial_engine())
+
+func _use_service_platform() -> void:
+	_apply_campaign_result(_campaign.use_engine_service_platform())
+
 func _apply_campaign_result(result: Dictionary) -> void:
 	if result.get("ok", false):
 		_checkpoint = result
@@ -621,7 +662,7 @@ func _route_journal(zone: String) -> String:
 	if zone == SummitRoute.ZONE:
 		var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
 		if status == "won":
-			return "The Custodian is disabled. The Celestial Engine approach is open."
+			return _engine_journal()
 		if status in ["defeated", "withdrawn"]:
 			return "The party regrouped at the lift landing. Return to the gantry to challenge the Custodian again."
 		return "The Gantry Custodian guards the Celestial Engine. Follow the terrace to the checkpoint."
@@ -637,6 +678,17 @@ func _route_journal(zone: String) -> String:
 	if quest["briefed"]:
 		return "The Warden needs proof that the party can hold a bridge. Enter the practice court to the north and disable the Ledger Warden."
 	return "The court is safe. Find the Warden at the archive gate to earn passage into the Canal Rings."
+
+func _engine_journal() -> String:
+	var engine: Dictionary = _checkpoint["summit"]["engine"]
+	var cell := _coordinate(_checkpoint["travel"]["cell"])
+	if engine["active"]:
+		return "The Celestial Engine is stable. Power is back at the canal locks and the service platform is running. Ekur-Nibiru opening complete."
+	if engine["coolant_open"]:
+		return "Coolant is circulating. Return to the engine console to bring it online."
+	if engine["surges"] > 0 and cell == SummitRoute.LANDING_CELL:
+		return "The engine surged and forced the party back to the landing. Open the coolant return before trying again."
+	return "The Custodian is disabled. Open the coolant return south of the checkpoint before starting the engine. Starting it dry will force a retreat."
 
 func _canal_journal() -> String:
 	var bridge: Dictionary = _checkpoint["canal"]
