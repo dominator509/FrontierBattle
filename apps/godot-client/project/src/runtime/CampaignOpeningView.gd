@@ -38,6 +38,7 @@ var _coolant: Button
 var _activation: Button
 var _service_platform: Button
 var _lift_warning: ConfirmationDialog
+var _surge_warning: ConfirmationDialog
 var _combat: CombatView
 var _vest_label: Label
 var _vest: OptionButton
@@ -167,6 +168,14 @@ func _ready() -> void:
 	_lift_warning.cancel_button_text = "Stay in the Canal Rings"
 	_lift_warning.confirmed.connect(_confirm_summit_ascent)
 	add_child(_lift_warning)
+	_surge_warning = ConfirmationDialog.new()
+	_surge_warning.name = "CampaignEngineSurgeWarning"
+	_surge_warning.title = "Start without coolant?"
+	_surge_warning.dialog_text = "Starting without coolant will trigger a surge and force the party back to the Summit landing. Open the coolant return south of the gantry checkpoint to start safely."
+	_surge_warning.ok_button_text = "Risk the surge"
+	_surge_warning.cancel_button_text = "Stay at the console"
+	_surge_warning.confirmed.connect(_confirm_dry_start)
+	add_child(_surge_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -631,7 +640,14 @@ func _open_coolant() -> void:
 	_apply_campaign_result(_campaign.open_engine_coolant())
 
 func _activate_engine() -> void:
-	_apply_campaign_result(_campaign.activate_celestial_engine())
+	if _checkpoint["summit"]["engine"]["coolant_open"]:
+		_apply_campaign_result(_campaign.activate_celestial_engine())
+	else:
+		_surge_warning.popup_centered()
+		_surge_warning.get_cancel_button().grab_focus()
+
+func _confirm_dry_start() -> void:
+	_apply_campaign_result(_campaign.activate_celestial_engine(true))
 
 func _use_service_platform() -> void:
 	_apply_campaign_result(_campaign.use_engine_service_platform())

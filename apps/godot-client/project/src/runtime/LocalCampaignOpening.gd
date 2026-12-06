@@ -295,7 +295,7 @@ func open_engine_coolant() -> Dictionary:
 	engine["coolant_open"] = true
 	return _write_checkpoint(state)
 
-func activate_celestial_engine() -> Dictionary:
+func activate_celestial_engine(accept_surge := false) -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
@@ -309,9 +309,11 @@ func activate_celestial_engine() -> Dictionary:
 	if engine["coolant_open"]:
 		engine["active"] = true
 		_update_progression(state)
-	else:
+	elif accept_surge:
 		engine["surges"] = mini(engine["surges"] + 1, SummitRoute.MAX_SURGES)
 		_set_cell(state, SummitRoute.LANDING_CELL)
+	else:
+		return {"ok": false, "errors": ["engine_surge_requires_confirmation"]}
 	return _write_checkpoint(state)
 
 func use_engine_service_platform() -> Dictionary:
