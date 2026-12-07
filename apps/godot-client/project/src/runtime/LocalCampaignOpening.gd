@@ -35,6 +35,7 @@ const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
+const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1551,6 +1552,84 @@ func use_fractured_causeway(action: String, accept_risk := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func meridian_anchorhouse_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["fractured_causeway"]["filed"] or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["meridian_anchorhouse"]
+	match state["zone"]:
+		Causeway.ZONE:
+			if cell == Causeway.IMPRINT_CELL:
+				return Anchorhouse.ENTER
+		Iltara.ZONE:
+			if cell == Iltara.REGISTRAR and stage == Anchorhouse.VERIFIED:
+				return Anchorhouse.FILE
+			if cell == Iltara.ANCHORHOUSE_LIFT and Anchorhouse.lift_available(stage):
+				return Anchorhouse.USE_LIFT
+		Anchorhouse.ZONE:
+			match cell:
+				Anchorhouse.ENTRY:
+					return Anchorhouse.LEAVE
+				Anchorhouse.LIFT:
+					if Anchorhouse.lift_available(stage):
+						return Anchorhouse.USE_LIFT
+				Anchorhouse.HOME_ANCHOR:
+					if stage == Anchorhouse.UNBOUND:
+						return Anchorhouse.BIND
+					if stage == Anchorhouse.RETURNED:
+						return Anchorhouse.VERIFY
+				Anchorhouse.TEST_PAD:
+					if stage == Anchorhouse.BOUND:
+						return Anchorhouse.SEND_TEST
+				Anchorhouse.CRADLE:
+					if stage == Anchorhouse.OUTBOUND:
+						return Anchorhouse.RECALL
+					if stage == Anchorhouse.STAMPED:
+						return Anchorhouse.RETURN_TEST
+				Anchorhouse.STAMPING_PLATE:
+					if stage == Anchorhouse.OUTBOUND:
+						return Anchorhouse.STAMP
+	return ""
+
+func use_meridian_anchorhouse(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != meridian_anchorhouse_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["meridian_anchorhouse_action_unavailable"]}
+	match action:
+		Anchorhouse.ENTER:
+			state["zone"] = Anchorhouse.ZONE
+			_set_cell(state, Anchorhouse.ENTRY)
+		Anchorhouse.LEAVE:
+			state["zone"] = Causeway.ZONE
+			_set_cell(state, Causeway.IMPRINT_CELL)
+		Anchorhouse.BIND:
+			state["meridian_anchorhouse"] = Anchorhouse.BOUND
+		Anchorhouse.SEND_TEST:
+			state["meridian_anchorhouse"] = Anchorhouse.OUTBOUND
+			_set_cell(state, Anchorhouse.CRADLE)
+		Anchorhouse.STAMP:
+			state["meridian_anchorhouse"] = Anchorhouse.STAMPED
+		Anchorhouse.RECALL:
+			state["meridian_anchorhouse"] = Anchorhouse.BOUND
+			_set_cell(state, Anchorhouse.HOME_ANCHOR)
+		Anchorhouse.RETURN_TEST:
+			state["meridian_anchorhouse"] = Anchorhouse.RETURNED
+			_set_cell(state, Anchorhouse.TEST_PAD)
+		Anchorhouse.VERIFY:
+			state["meridian_anchorhouse"] = Anchorhouse.VERIFIED
+		Anchorhouse.USE_LIFT:
+			if state["zone"] == Iltara.ZONE:
+				state["zone"] = Anchorhouse.ZONE
+				_set_cell(state, Anchorhouse.LIFT)
+			else:
+				state["zone"] = Iltara.ZONE
+				_set_cell(state, Iltara.ANCHORHOUSE_LIFT)
+		Anchorhouse.FILE:
+			state["meridian_anchorhouse"] = Anchorhouse.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1690,6 +1769,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"north_meridian_relay": state["north_meridian_relay"],
 		"riftwatch_outpost": state["riftwatch_outpost"],
 		"fractured_causeway": state["fractured_causeway"],
+		"meridian_anchorhouse": state["meridian_anchorhouse"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1730,7 +1810,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE, Anchorhouse.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1892,6 +1972,15 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["fractured_causeway_checkpoint_invalid"]}
 	if zone == Causeway.ZONE and not fractured_causeway_step_allowed(state, position):
 		return {"ok": false, "errors": ["fractured_causeway_span_unstable"]}
+	var anchorhouse: Variant = save.get("meridian_anchorhouse", Anchorhouse.UNBOUND)
+	if anchorhouse not in Anchorhouse.STAGES:
+		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
+	if (zone == Anchorhouse.ZONE or anchorhouse != Anchorhouse.UNBOUND) and not state["fractured_causeway"]["filed"]:
+		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
+	var at_far_anchor: bool = zone == Anchorhouse.ZONE and position.x >= Anchorhouse.CRADLE.x
+	if Anchorhouse.testing_far_anchor(anchorhouse) != at_far_anchor:
+		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
+	state["meridian_anchorhouse"] = anchorhouse
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
@@ -2253,6 +2342,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Riftwatch.REPORT_XP
 	if state["fractured_causeway"]["filed"]:
 		award += Causeway.REPORT_XP
+	if state["meridian_anchorhouse"] == Anchorhouse.FILED:
+		award += Anchorhouse.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2333,6 +2424,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"north_meridian_relay": NorthRelay.INITIAL_PROGRESS.duplicate(true),
 		"riftwatch_outpost": Riftwatch.INITIAL_PROGRESS.duplicate(),
 		"fractured_causeway": Causeway.INITIAL_PROGRESS.duplicate(true),
+		"meridian_anchorhouse": Anchorhouse.UNBOUND,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2388,6 +2480,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Riftwatch.MAP
 		Causeway.ZONE:
 			return Causeway.MAP
+		Anchorhouse.ZONE:
+			return Anchorhouse.MAP
 		_:
 			return _map(state)
 

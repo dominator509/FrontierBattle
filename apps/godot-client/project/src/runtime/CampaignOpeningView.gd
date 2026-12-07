@@ -42,6 +42,18 @@ const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const CausewayPanel = preload("res://src/runtime/IltaraFracturedCausewayPanel.gd")
+const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
+const ANCHORHOUSE_CAPTIONS := {
+	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
+	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
+	Anchorhouse.BIND: "Bind the home anchor",
+	Anchorhouse.SEND_TEST: "Begin the outbound anchor test",
+	Anchorhouse.STAMP: "Stamp the far-anchor test token",
+	Anchorhouse.RECALL: "Use emergency recall",
+	Anchorhouse.RETURN_TEST: "Test the return link",
+	Anchorhouse.VERIFY: "Verify the round-trip trace",
+	Anchorhouse.FILE: "File the anchor calibration"
+}
 const RIFTWATCH_CAPTIONS := {
 	Riftwatch.ENTER: "Follow the survey trail to Riftwatch",
 	Riftwatch.LEAVE: "Return to the North Meridian relay",
@@ -170,6 +182,7 @@ var _meridian_vault_panel: MeridianVaultPanel
 var _north_relay: Button
 var _riftwatch: Button
 var _causeway_panel: CausewayPanel
+var _anchorhouse: Button
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -365,6 +378,10 @@ func _ready() -> void:
 	_causeway_panel.hide()
 	_causeway_panel.action_requested.connect(_use_fractured_causeway)
 	_layout.add_child(_causeway_panel)
+	_anchorhouse = _button("")
+	_anchorhouse.name = "CampaignAnchorhouse"
+	_anchorhouse.hide()
+	_anchorhouse.pressed.connect(_use_meridian_anchorhouse)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -721,6 +738,13 @@ func _build_map(map: Dictionary) -> void:
 		"fractured_causeway_cairn": ["C", "Survey cairn"],
 		"fractured_causeway_break": ["B", "Fractured span"],
 		"fractured_causeway_imprint": ["I", "Eastern imprint marker"],
+		"iltara_anchorhouse_lift": ["L", "Anchorhouse service lift"],
+		"anchorhouse_causeway_trail": ["T", "Trail to the Fractured Causeway"],
+		"anchorhouse_lift": ["L", "Service lift to Iltara"],
+		"anchorhouse_home": ["H", "Home anchor"],
+		"anchorhouse_test_pad": ["P", "Outbound test pad"],
+		"anchorhouse_cradle": ["C", "Far cradle"],
+		"anchorhouse_stamp": ["S", "Stamping plate"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -832,6 +856,7 @@ func _refresh_opening() -> void:
 		_riftwatch.hide()
 		_riftwatch_pulse.hide()
 		_causeway_panel.hide()
+		_anchorhouse.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -919,6 +944,10 @@ func _refresh_opening() -> void:
 			map = Causeway.MAP
 			_heading.text = "Fractured Causeway"
 			_description.text = "A broken span separates the survey cairn from the eastern imprint marker."
+		Anchorhouse.ZONE:
+			map = Anchorhouse.MAP
+			_heading.text = "Meridian Anchorhouse"
+			_description.text = "A sealed partition separates the home test pad from the far cradle."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -953,6 +982,7 @@ func _refresh_map() -> void:
 	var relay_progress: Dictionary = _checkpoint["north_meridian_relay"]
 	var crew_cell := _coordinate(relay_progress["crew_cell"])
 	var riftwatch_progress: Dictionary = _checkpoint["riftwatch_outpost"]
+	var lift_open := Anchorhouse.lift_available(_checkpoint["meridian_anchorhouse"])
 	var first_choice: Button
 	for position in _tiles:
 		var tile: Button = _tiles[position]
@@ -1118,7 +1148,12 @@ func _refresh_map() -> void:
 			var span_open := Campaign.fractured_causeway_step_allowed(_checkpoint, position)
 			tile.disabled = tile.disabled or not span_open
 			if position == Causeway.IMPRINT_CELL:
-				tile.tooltip_text = "Eastern imprint marker" if span_open else "The Echo holds the eastern span"
+				if _checkpoint["fractured_causeway"]["filed"]:
+					tile.tooltip_text = "Eastern imprint marker · Trail to Meridian Anchorhouse"
+				else:
+					tile.tooltip_text = "Eastern imprint marker" if span_open else "The Echo holds the eastern span"
+		if (zone == Iltara.ZONE and position == Iltara.ANCHORHOUSE_LIFT) or (zone == Anchorhouse.ZONE and position == Anchorhouse.LIFT):
+			tile.tooltip_text = "Anchorhouse service lift" if lift_open else "Service lift · Requires a verified return trace"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1202,6 +1237,11 @@ func _refresh_map() -> void:
 		_riftwatch_pulse.text = _riftwatch_pulse_text(riftwatch_progress)
 	_causeway_panel.refresh(_checkpoint, cell)
 	var causeway_button := _causeway_panel.first_action()
+	var anchorhouse_action := Campaign.meridian_anchorhouse_action(_checkpoint, cell)
+	_anchorhouse.visible = not anchorhouse_action.is_empty()
+	_anchorhouse.text = ANCHORHOUSE_CAPTIONS.get(anchorhouse_action, "")
+	if anchorhouse_action == Anchorhouse.USE_LIFT:
+		_anchorhouse.text = "Take the service lift to Iltara" if zone == Anchorhouse.ZONE else "Take the service lift to the Anchorhouse"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1236,6 +1276,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif _anchorhouse.visible:
+		_anchorhouse.grab_focus()
 	elif causeway_button != null:
 		causeway_button.grab_focus()
 	elif _riftwatch.visible:
@@ -1413,6 +1455,10 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_meridian_anchorhouse() -> void:
+	var action := Campaign.meridian_anchorhouse_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_meridian_anchorhouse(action))
+
 func _use_fractured_causeway(action: String, accept_risk: bool) -> void:
 	_apply_campaign_result(_campaign.use_fractured_causeway(action, accept_risk))
 
@@ -1549,7 +1595,11 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Anchorhouse.ZONE:
+		return _anchorhouse_journal(zone)
 	if zone == Causeway.ZONE:
+		if _checkpoint["fractured_causeway"]["filed"]:
+			return _anchorhouse_journal(zone)
 		return _causeway_journal()
 	if zone == Riftwatch.ZONE:
 		if _checkpoint["fractured_causeway"]["imprint_copied"]:
@@ -1574,6 +1624,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["fractured_causeway"]["filed"]:
+			return _anchorhouse_journal(zone)
 		if _checkpoint["fractured_causeway"]["imprint_copied"]:
 			return _causeway_journal()
 		if _checkpoint["riftwatch_outpost"]["stage"] in [Riftwatch.SAMPLED, Riftwatch.FILED]:
@@ -1846,6 +1898,27 @@ func _causeway_journal() -> String:
 	if status in ["defeated", "withdrawn"]:
 		return "The party regrouped at the survey cairn. The Echo still holds the span."
 	return "The Echo holds the span. Land on both marked anchors during the fight to make the finishing strike hold."
+
+func _anchorhouse_journal(zone: String) -> String:
+	match _checkpoint["meridian_anchorhouse"]:
+		Anchorhouse.UNBOUND:
+			if zone == Anchorhouse.ZONE:
+				return "Bind the home anchor, then test the link from the outbound pad."
+			if zone == Causeway.ZONE:
+				return "The filed imprint marks the trail from the eastern marker to Meridian Anchorhouse."
+			return _causeway_journal() + " Take the trail east of the fractured span."
+		Anchorhouse.BOUND:
+			return "The home anchor is bound. Use the test pad to transfer to the far cradle."
+		Anchorhouse.OUTBOUND:
+			return "Reach the stamping plate to record your arrival. Emergency recall at the cradle returns you safely without completing the test."
+		Anchorhouse.STAMPED:
+			return "The token has the far anchor's stamp. Take it back to the cradle and test the return link."
+		Anchorhouse.RETURNED:
+			return "The stamped token made the return trip. Verify its trace at the home anchor."
+		Anchorhouse.VERIFIED:
+			return "The round-trip trace matches. The service lift to Iltara is open. File the calibration with the harbor clerk."
+		_:
+			return "The clerk filed the calibration for the final comparison with the Convergence Equation. Each party member earned %d XP." % Anchorhouse.REPORT_XP
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

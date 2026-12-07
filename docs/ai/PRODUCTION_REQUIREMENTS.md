@@ -271,6 +271,14 @@ retry. Victory opens the eastern span. Copy the imprint and file it with the
 harbor clerk for 3,500 local XP per character once and a lead to Meridian
 Anchorhouse.
 
+The filed imprint opens the trail from the eastern marker to Meridian
+Anchorhouse. Bind the home anchor, transfer to the far cradle, stamp the
+test token, and verify the return trace. Emergency recall returns the party
+to the home anchor before stamping and allows a retry. A verified trace
+opens the two-way service lift to Iltara. Filing the calibration awards
+3,700 local XP per character once and prepares the final Convergence
+Equation comparison.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
