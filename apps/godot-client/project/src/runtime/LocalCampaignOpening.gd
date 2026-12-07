@@ -31,6 +31,7 @@ const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
 const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
+const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -125,6 +126,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["survey_station_passage_closed"]}
 	if state["zone"] == Observatory.ZONE and not Observatory.step_allowed(state["iltara_observatory"], cell):
 		return {"ok": false, "errors": ["observatory_dome_closed"]}
+	if state["zone"] == MeridianVault.ZONE and not meridian_vault_step_allowed(state, cell):
+		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -207,6 +210,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, Sink.ENTRY)
 		elif encounter_id == ArchiveEncounter.BREAKWATER_ID:
 			_set_cell(state, Breakwater.ENTRY)
+		elif encounter_id == ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+			_set_cell(state, MeridianVault.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -1305,6 +1310,57 @@ func use_iltara_observatory(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func meridian_vault_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x <= MeridianVault.SEAL_DOOR.x or encounter_status(state, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID) == "won"
+
+static func meridian_vault_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["iltara_observatory"]["filed"] or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["meridian_vault"]
+	var cleared := encounter_status(state, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID) == "won"
+	match state["zone"]:
+		Observatory.ZONE:
+			if cell == Observatory.DOME_LENS:
+				return MeridianVault.ENTER
+		Iltara.ZONE:
+			if cell == Iltara.REGISTRAR and progress["dispatch_read"] and not progress["filed"]:
+				return MeridianVault.FILE
+		MeridianVault.ZONE:
+			match cell:
+				MeridianVault.ENTRY:
+					return MeridianVault.RETURN
+				MeridianVault.SEAL_DOOR:
+					if not cleared:
+						return MeridianVault.CONFRONT
+				MeridianVault.DISPATCH_CELL:
+					if cleared and not progress["dispatch_read"]:
+						return MeridianVault.READ_DISPATCH
+	return ""
+
+func use_meridian_vault(action: String, accept_risk := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != meridian_vault_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["meridian_vault_action_unavailable"]}
+	match action:
+		MeridianVault.ENTER:
+			if not accept_risk:
+				return {"ok": false, "errors": ["meridian_vault_requires_confirmation"]}
+			state["zone"] = MeridianVault.ZONE
+			_set_cell(state, MeridianVault.ENTRY)
+		MeridianVault.RETURN:
+			state["zone"] = Observatory.ZONE
+			_set_cell(state, Observatory.DOME_LENS)
+		MeridianVault.CONFRONT:
+			return _start_encounter(state, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID)
+		MeridianVault.READ_DISPATCH:
+			state["meridian_vault"]["dispatch_read"] = true
+		MeridianVault.FILE:
+			state["meridian_vault"]["filed"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1340,6 +1396,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["sink"]["ash_bound_house"]
 		ArchiveEncounter.BREAKWATER_ID:
 			return state["breakwater"]["sentry"]
+		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+			return state["meridian_vault"]["sealkeeper"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -1376,6 +1434,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["sink"]["ash_bound_house"] = record
 		ArchiveEncounter.BREAKWATER_ID:
 			state["breakwater"]["sentry"] = record
+		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+			state["meridian_vault"]["sealkeeper"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -1432,6 +1492,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"iltara_aqueduct": state["iltara_aqueduct"],
 		"iltara_survey_station": state["iltara_survey_station"],
 		"iltara_observatory": state["iltara_observatory"],
+		"meridian_vault": state["meridian_vault"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1472,7 +1533,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1622,9 +1683,27 @@ func load_checkpoint() -> Dictionary:
 	if zone == Observatory.ZONE and not Observatory.step_allowed(observatory, position):
 		return {"ok": false, "errors": ["observatory_dome_closed"]}
 	state["iltara_observatory"] = observatory
+	if not _restore_meridian_vault(state, position, save.get("meridian_vault", MeridianVault.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["meridian_vault_checkpoint_invalid"]}
+	if zone == MeridianVault.ZONE and not meridian_vault_step_allowed(state, position):
+		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
+
+func _restore_meridian_vault(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := MeridianVault.read_progress(value)
+	var visiting: bool = state["zone"] == MeridianVault.ZONE
+	if progress.is_empty() or ((visiting or progress != MeridianVault.INITIAL_PROGRESS) and not state["iltara_observatory"]["filed"]):
+		return false
+	state["meridian_vault"] = progress
+	var record: Dictionary = progress["sealkeeper"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID, visiting and position == MeridianVault.SEAL_DOOR)
+		if encounter == null or record["returned"]:
+			return false
+		_set_encounter(state, encounter, visiting)
+	return not progress["dispatch_read"] or encounter_status(state, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID) == "won"
 
 func _restore_breakwater(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Breakwater.read_progress(value)
@@ -1914,6 +1993,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += SurveyStation.REPORT_XP
 	if state["iltara_observatory"]["filed"]:
 		award += Observatory.REPORT_XP
+	if state["meridian_vault"]["filed"]:
+		award += MeridianVault.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1990,6 +2071,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"iltara_aqueduct": Aqueduct.UNTRACED,
 		"iltara_survey_station": SurveyStation.INITIAL_PROGRESS.duplicate(),
 		"iltara_observatory": Observatory.INITIAL_PROGRESS.duplicate(),
+		"meridian_vault": MeridianVault.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2037,6 +2119,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return SurveyStation.MAP
 		Observatory.ZONE:
 			return Observatory.MAP
+		MeridianVault.ZONE:
+			return MeridianVault.MAP
 		_:
 			return _map(state)
 

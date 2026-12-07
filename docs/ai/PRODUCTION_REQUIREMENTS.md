@@ -244,6 +244,13 @@ both readings. The correct bearing opens the dome. Record the echo through
 its lens, then return to the harbor clerk to file the chart for 2,700 local
 XP per character once and a lead to the sealed Meridian Vault.
 
+The filed observatory chart opens the vault hatch below the dome lens.
+Reach the backup relay in tactical combat to drop the Sealkeeper's shield.
+Defeat returns the party to the hatch for a retry. A victory opens the seal
+so the party can read the dispatch. Filing it with the harbor clerk awards
+2,900 local XP per character once and identifies the distress call at the
+North Meridian relay.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

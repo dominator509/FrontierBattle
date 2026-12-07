@@ -14,6 +14,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
 	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
 	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
+	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable the Meridian Sealkeeper"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
@@ -23,6 +24,7 @@ var _turn := Label.new()
 var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
+var _reroute := Button.new()
 var _guard := Button.new()
 var _actor := ""
 var _action := ""
@@ -45,6 +47,12 @@ func _ready() -> void:
 	_strike.custom_minimum_size.y = 44
 	_strike.pressed.connect(func(): command_requested.emit(_actor, _action, Vector2i(-1, -1)))
 	add_child(_strike)
+	_reroute.name = "ArchiveReroutePower"
+	_reroute.custom_minimum_size.y = 44
+	_reroute.text = "Reroute backup power and end turn"
+	_reroute.hide()
+	_reroute.pressed.connect(func(): command_requested.emit(_actor, Encounter.RESTORE_GRID, Vector2i(-1, -1)))
+	add_child(_reroute)
 	_guard.name = "ArchiveGuard"
 	_guard.custom_minimum_size.y = 44
 	_guard.text = "Guard and end turn"
@@ -71,6 +79,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 			_turn.text += " Channels surge for %d damage when the sentry acts." % tide["damage"]
 		else:
 			_turn.text += " Channels recede when the sentry acts."
+	var grid: Dictionary = state.get("grid", {})
+	var shielded: bool = not grid.is_empty() and not grid["restored"]
+	_reroute.visible = shielded
+	_reroute.disabled = not grid.get("can_restore", false)
+	if shielded:
+		_turn.text += " The Sealkeeper is shielded. Reroute backup power from the relay tile."
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -90,7 +104,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_roster.text = "\n".join(roster)
 	var events := PackedStringArray()
 	for hit in state["events"]:
-		if hit.has("tide_target"):
+		if hit.has("grid_restored"):
+			events.append("Backup power drops the Sealkeeper's shield.")
+		elif hit.has("tide_target"):
 			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
 		else:
 			events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
@@ -115,12 +131,18 @@ func show_turn(checkpoint: Dictionary) -> void:
 			if id.is_empty():
 				tile.text = "!" if surge else "~"
 			tile.tooltip_text += " · Tide channel. Surge on the next sentry turn." if surge else " · Tide channel. Water recedes on the next sentry turn."
+		if coordinate == grid.get("relay"):
+			if id.is_empty():
+				tile.text = "R"
+			tile.tooltip_text = "Backup relay · Shield active" if shielded else "Backup relay · Power rerouted"
 		if first_move == null and not tile.disabled:
 			first_move = tile
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
 		_strike.text = display[2]
+	elif shielded:
+		_strike.text = "Strike (Sealkeeper shielded)"
 	elif _strike.disabled:
 		_strike.text = "Strike (move adjacent first)"
 	else:
@@ -128,6 +150,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	show()
 	if not _strike.disabled:
 		_strike.grab_focus()
+	elif _reroute.visible and not _reroute.disabled:
+		_reroute.grab_focus()
 	elif first_move != null:
 		first_move.grab_focus()
 	else:

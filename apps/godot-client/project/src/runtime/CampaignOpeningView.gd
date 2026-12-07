@@ -36,6 +36,8 @@ const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
 const SurveyStationPanel = preload("res://src/runtime/IltaraSurveyStationPanel.gd")
 const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const ObservatoryPanel = preload("res://src/runtime/IltaraUplandObservatoryPanel.gd")
+const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
+const MeridianVaultPanel = preload("res://src/runtime/IltaraMeridianVaultPanel.gd")
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -142,6 +144,7 @@ var _breakwater_panel: BreakwaterPanel
 var _aqueduct_panel: AqueductPanel
 var _survey_station_panel: SurveyStationPanel
 var _observatory_panel: ObservatoryPanel
+var _meridian_vault_panel: MeridianVaultPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -317,6 +320,10 @@ func _ready() -> void:
 	_observatory_panel.hide()
 	_observatory_panel.action_requested.connect(_use_iltara_observatory)
 	_layout.add_child(_observatory_panel)
+	_meridian_vault_panel = MeridianVaultPanel.new()
+	_meridian_vault_panel.hide()
+	_meridian_vault_panel.action_requested.connect(_use_meridian_vault)
+	_layout.add_child(_meridian_vault_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -655,6 +662,9 @@ func _build_map(map: Dictionary) -> void:
 		"upland_observatory_chart": ["C", "Chart desk"],
 		"upland_observatory_door": ["D", "Dome shutter"],
 		"upland_observatory_lens": ["L", "Dome lens"],
+		"meridian_vault_hatch": ["H", "Hatch to the observatory"],
+		"meridian_vault_seal": ["S", "Dispatch room seal"],
+		"meridian_vault_dispatch": ["D", "Dispatch terminal"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -721,6 +731,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.BREAKWATER_ID:
 				_heading.text = "Breakwater Sentry"
 				_description.text = "Move along the dry seawall to avoid the surging channels."
+			ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+				_heading.text = "Meridian Sealkeeper"
+				_description.text = "Reach the marked relay to reroute backup power and drop the shield."
 			Wilderness.GROVE_ID:
 				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
@@ -754,6 +767,7 @@ func _refresh_opening() -> void:
 		_aqueduct_panel.hide()
 		_survey_station_panel.hide()
 		_observatory_panel.hide()
+		_meridian_vault_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -825,6 +839,10 @@ func _refresh_opening() -> void:
 			map = Observatory.MAP
 			_heading.text = "Iltara Upland Observatory"
 			_description.text = "The scopes flank an old chart desk. The dome stands on the far side of its shutter."
+		MeridianVault.ZONE:
+			map = MeridianVault.MAP
+			_heading.text = "Meridian Vault"
+			_description.text = "The sealed dispatch room lies beyond a guarded bulkhead."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -993,6 +1011,13 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not dome_open
 			if position == Observatory.DOME_DOOR:
 				tile.tooltip_text = "Dome shutter · Open" if dome_open else "Dome shutter · Match both scope readings at the chart desk"
+			elif position == Observatory.DOME_LENS and _checkpoint["iltara_observatory"]["filed"]:
+				tile.tooltip_text = "Dome lens · Meridian Vault hatch"
+		if zone == MeridianVault.ZONE:
+			var seal_open := Campaign.meridian_vault_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not seal_open
+			if position == MeridianVault.DISPATCH_CELL:
+				tile.tooltip_text = "Dispatch terminal" if seal_open else "The Sealkeeper guards the dispatch terminal"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1063,6 +1088,8 @@ func _refresh_map() -> void:
 	var station_button := _survey_station_panel.first_action()
 	_observatory_panel.refresh(_checkpoint, cell)
 	var observatory_button := _observatory_panel.first_action()
+	_meridian_vault_panel.refresh(_checkpoint, cell)
+	var vault_button := _meridian_vault_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1097,6 +1124,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif vault_button != null:
+		vault_button.grab_focus()
 	elif observatory_button != null:
 		observatory_button.grab_focus()
 	elif station_button != null:
@@ -1266,6 +1295,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_meridian_vault(action: String, accept_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_meridian_vault(action, accept_risk))
+
 func _use_iltara_observatory(action: String) -> void:
 	var result := _campaign.use_iltara_observatory(action)
 	if result.get("errors", []).has("observatory_plot_mismatch"):
@@ -1388,7 +1420,11 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == MeridianVault.ZONE:
+		return _meridian_vault_journal()
 	if zone == Observatory.ZONE:
+		if _checkpoint["meridian_vault"]["dispatch_read"]:
+			return _meridian_vault_journal()
 		return _observatory_journal()
 	if zone == SurveyStation.ZONE:
 		if _checkpoint["iltara_observatory"]["echo_recorded"]:
@@ -1399,6 +1435,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["meridian_vault"]["dispatch_read"]:
+			return _meridian_vault_journal()
 		if _checkpoint["iltara_observatory"]["echo_recorded"]:
 			return _observatory_journal()
 		if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED:
@@ -1582,7 +1620,9 @@ func _survey_station_journal(inside: bool) -> String:
 func _observatory_journal() -> String:
 	var progress: Dictionary = _checkpoint["iltara_observatory"]
 	if progress["filed"]:
-		return "The clerk marked the sealed Meridian Vault beneath the ridge. Each party member earned %d XP." % Observatory.REPORT_XP
+		if _checkpoint["zone"] == Observatory.ZONE:
+			return "The filed chart marks the Meridian Vault hatch beneath the dome lens."
+		return "The clerk marked the sealed Meridian Vault beneath the ridge. Each party member earned %d XP. Return to the observatory and open the hatch beneath the dome lens." % Observatory.REPORT_XP
 	if progress["echo_recorded"]:
 		return "The echo was sent into the sealed Meridian Vault. Bring the chart to the harbor clerk."
 	if progress["chart_plotted"]:
@@ -1594,6 +1634,19 @@ func _observatory_journal() -> String:
 	if progress["ring_read"]:
 		return "The pulse crosses the %s ring. Read the band scope to narrow the bearing." % Observatory.RING_READING
 	return "The dome is sealed. Read both scopes to locate the returning pulse on the chart."
+
+func _meridian_vault_journal() -> String:
+	var progress: Dictionary = _checkpoint["meridian_vault"]
+	if progress["filed"]:
+		return "The clerk charted the route to the North Meridian relay. Each party member earned %d XP." % MeridianVault.REPORT_XP
+	if progress["dispatch_read"]:
+		return "The return call is a distress signal from the survey party at the North Meridian relay. Bring the dispatch to the harbor clerk."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID)
+	if status == "won":
+		return "The Sealkeeper is disabled. Read the dispatch at the terminal beyond the seal."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the vault hatch. The Sealkeeper still guards the dispatch room."
+	return "The Sealkeeper guards the dispatch room. In combat, reroute backup power at the relay to drop its shield."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
