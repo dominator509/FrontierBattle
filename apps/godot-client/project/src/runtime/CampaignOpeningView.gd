@@ -27,6 +27,33 @@ const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPanel.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd")
+const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
+const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
+const BreakwaterPanel = preload("res://src/runtime/IltaraBreakwaterPanel.gd")
+const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
+const AqueductPanel = preload("res://src/runtime/IltaraReturnAqueductPanel.gd")
+const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
+const SurveyStationPanel = preload("res://src/runtime/IltaraSurveyStationPanel.gd")
+const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
+const ObservatoryPanel = preload("res://src/runtime/IltaraUplandObservatoryPanel.gd")
+const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
+const MeridianVaultPanel = preload("res://src/runtime/IltaraMeridianVaultPanel.gd")
+const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
+const NORTH_RELAY_CAPTIONS := {
+	NorthRelay.ENTER: "Follow the North Road to the relay",
+	NorthRelay.RETURN: "Return to Iltara Harbor Court",
+	NorthRelay.ISOLATE: "Isolate the damaged relay feed",
+	NorthRelay.ESCORT: "Escort the survey crew",
+	NorthRelay.EXTRACT: "Evacuate the crew from the landing",
+	NorthRelay.RESTORE: "Start the emergency circuit",
+	NorthRelay.FILE: "File the rescue report"
+}
+const SIGNAL_CAPTIONS := {
+	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
+	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
+	ActTwoSignal.MEASURE_OVERLOOK: "Record the stray signal",
+	ActTwoSignal.REPORT: "Give both readings to the harbor clerk"
+}
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -122,6 +149,13 @@ var _vision_panel: RiftVisionPanel
 var _star_engine_panel: StarEnginePanel
 var _convergence_trial_panel: ConvergenceTrialPanel
 var _archive_accord_panel: ArchiveAccordPanel
+var _act_two_signal: Button
+var _breakwater_panel: BreakwaterPanel
+var _aqueduct_panel: AqueductPanel
+var _survey_station_panel: SurveyStationPanel
+var _observatory_panel: ObservatoryPanel
+var _meridian_vault_panel: MeridianVaultPanel
+var _north_relay: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -186,6 +220,7 @@ func _ready() -> void:
 	_body_input = _selector()
 	_origin_input = _selector()
 	_feedback = _label("", 14)
+	_feedback.name = "CampaignFeedback"
 	_confirm = _button("Continue")
 	_confirm.name = "CampaignContinue"
 	_confirm.pressed.connect(_advance)
@@ -276,6 +311,34 @@ func _ready() -> void:
 	_archive_accord_panel.hide()
 	_archive_accord_panel.action_requested.connect(_use_archive_accord)
 	_layout.add_child(_archive_accord_panel)
+	_act_two_signal = _button("")
+	_act_two_signal.name = "CampaignActTwoSignal"
+	_act_two_signal.hide()
+	_act_two_signal.pressed.connect(_use_stray_signal)
+	_breakwater_panel = BreakwaterPanel.new()
+	_breakwater_panel.hide()
+	_breakwater_panel.action_requested.connect(_use_breakwater)
+	_layout.add_child(_breakwater_panel)
+	_aqueduct_panel = AqueductPanel.new()
+	_aqueduct_panel.hide()
+	_aqueduct_panel.action_requested.connect(_use_iltara_aqueduct)
+	_layout.add_child(_aqueduct_panel)
+	_survey_station_panel = SurveyStationPanel.new()
+	_survey_station_panel.hide()
+	_survey_station_panel.action_requested.connect(_use_iltara_survey_station)
+	_layout.add_child(_survey_station_panel)
+	_observatory_panel = ObservatoryPanel.new()
+	_observatory_panel.hide()
+	_observatory_panel.action_requested.connect(_use_iltara_observatory)
+	_layout.add_child(_observatory_panel)
+	_meridian_vault_panel = MeridianVaultPanel.new()
+	_meridian_vault_panel.hide()
+	_meridian_vault_panel.action_requested.connect(_use_meridian_vault)
+	_layout.add_child(_meridian_vault_panel)
+	_north_relay = _button("")
+	_north_relay.name = "CampaignNorthRelay"
+	_north_relay.hide()
+	_north_relay.pressed.connect(_use_north_meridian_relay)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -589,6 +652,40 @@ func _build_map(map: Dictionary) -> void:
 		"iltara_nexus": ["N", "Iltara nexus"],
 		"iltara_harbor_registrar": ["R", "Harbor clerk"],
 		"iltara_harbor_overlook": ["H", "Harbor overlook"],
+		"iltara_breakwater_steps": ["B", "Breakwater steps"],
+		"iltara_breakwater_return": ["R", "Harbor steps"],
+		"iltara_breakwater_sentry": ["S", "Maintenance sentry"],
+		"iltara_breakwater_relay": ["P", "Breakwater relay"],
+		"iltara_aqueduct_gate": ["A", "Aqueduct gate"],
+		"iltara_aqueduct_intake": ["I", "Aqueduct intake"],
+		"iltara_aqueduct_gauge": ["G", "Tide gauge"],
+		"iltara_aqueduct_coil": ["C", "Return coil"],
+		"iltara_aqueduct_aperture": ["R", "Aqueduct rift"],
+		"iltara_aqueduct_return": ["A", "Rift return anchor"],
+		"iltara_aqueduct_plate": ["P", "Survey plate"],
+		"iltara_survey_jetty": ["J", "Survey jetty"],
+		"survey_station_landing": ["L", "Boat landing"],
+		"survey_station_harbor_receiver": ["H", "Harbor receiver"],
+		"survey_station_upland_receiver": ["U", "Upland receiver"],
+		"survey_station_switch": ["P", "Power switch"],
+		"survey_station_bridge": ["B", "Service bridge"],
+		"survey_station_stair": ["S", "Maintenance stair"],
+		"survey_station_records": ["R", "Records room"],
+		"upland_observatory_entry": ["R", "Ridge path to the survey station"],
+		"upland_observatory_band_scope": ["B", "Band scope"],
+		"upland_observatory_ring_scope": ["S", "Ring scope"],
+		"upland_observatory_chart": ["C", "Chart desk"],
+		"upland_observatory_door": ["D", "Dome shutter"],
+		"upland_observatory_lens": ["L", "Dome lens"],
+		"meridian_vault_hatch": ["H", "Hatch to the observatory"],
+		"meridian_vault_seal": ["S", "Dispatch room seal"],
+		"meridian_vault_dispatch": ["D", "Dispatch terminal"],
+		"iltara_north_road": ["N", "North Road"],
+		"north_meridian_landing": ["L", "Relay landing"],
+		"north_meridian_ramp": ["R", "Loading ramp"],
+		"north_meridian_switchboard": ["S", "Switchboard"],
+		"north_meridian_gallery": ["G", "Relay gallery"],
+		"north_meridian_shelter": ["H", "Survey shelter"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -619,6 +716,7 @@ func _build_map(map: Dictionary) -> void:
 					tile.text = "×"
 					tile.tooltip_text = "Blocked"
 			tile.set_meta("caption", tile.text)
+			tile.set_meta("base_tooltip", tile.tooltip_text)
 			tile.pressed.connect(_move_party.bind(cell))
 			_tiles[cell] = tile
 			_map_grid.add_child(tile)
@@ -652,6 +750,12 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.ASH_BOUND_ID:
 				_heading.text = "Ash-Bound House"
 				_description.text = "Collapsed shelves cut off the side aisles near the east vault."
+			ArchiveEncounter.BREAKWATER_ID:
+				_heading.text = "Breakwater Sentry"
+				_description.text = "Move along the dry seawall to avoid the surging channels."
+			ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+				_heading.text = "Meridian Sealkeeper"
+				_description.text = "Reach the marked relay to reroute backup power and drop the shield."
 			Wilderness.GROVE_ID:
 				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
@@ -680,6 +784,13 @@ func _refresh_opening() -> void:
 		_star_engine_panel.hide()
 		_convergence_trial_panel.hide()
 		_archive_accord_panel.hide()
+		_act_two_signal.hide()
+		_breakwater_panel.hide()
+		_aqueduct_panel.hide()
+		_survey_station_panel.hide()
+		_observatory_panel.hide()
+		_meridian_vault_panel.hide()
+		_north_relay.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -735,6 +846,30 @@ func _refresh_opening() -> void:
 			map = Iltara.MAP
 			_heading.text = "Iltara Harbor Court"
 			_description.text = "The harbor court overlooks a provincial capital downriver on Nibiru."
+		Breakwater.ZONE:
+			map = Breakwater.MAP
+			_heading.text = "Iltara Breakwater"
+			_description.text = "The seawall runs east from the harbor steps to a relay at the waterline."
+		Aqueduct.ZONE:
+			map = Aqueduct.MAP
+			_heading.text = "Iltara Return Aqueduct"
+			_description.text = "A collapsed channel cuts the intake off from the old survey chamber."
+		SurveyStation.ZONE:
+			map = SurveyStation.MAP
+			_heading.text = "Upstream Survey Station"
+			_description.text = "Two receivers overlook the weir. The station records lie across the channel."
+		Observatory.ZONE:
+			map = Observatory.MAP
+			_heading.text = "Iltara Upland Observatory"
+			_description.text = "The scopes flank an old chart desk. The dome stands on the far side of its shutter."
+		MeridianVault.ZONE:
+			map = MeridianVault.MAP
+			_heading.text = "Meridian Vault"
+			_description.text = "The sealed dispatch room lies beyond a guarded bulkhead."
+		NorthRelay.ZONE:
+			map = NorthRelay.MAP
+			_heading.text = "North Meridian Relay"
+			_description.text = "A gallery links the relay landing to the survey shelter across the channel."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -766,6 +901,8 @@ func _refresh_map() -> void:
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
 	var conflict_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("first_conflict", {}))
+	var relay_progress: Dictionary = _checkpoint["north_meridian_relay"]
+	var crew_cell := _coordinate(relay_progress["crew_cell"])
 	var first_choice: Button
 	for position in _tiles:
 		var tile: Button = _tiles[position]
@@ -855,6 +992,12 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
 			if position == Sink.GALLERY:
 				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.NORTH_ROAD:
+			tile.tooltip_text = "North Road to the relay" if _checkpoint["meridian_vault"]["filed"] else "North Road. File the Meridian dispatch first."
+		if zone == Iltara.ZONE and position == Iltara.SURVEY_JETTY:
+			tile.tooltip_text = "Survey jetty" if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED else "Survey jetty. File the aqueduct survey first."
+		if zone == Iltara.ZONE and position == Iltara.AQUEDUCT_GATE:
+			tile.tooltip_text = "Aqueduct gate" if _checkpoint["breakwater"]["reported"] else "Aqueduct gate. File the breakwater findings first."
 		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
 			if Campaign.iltara_vision_action(_checkpoint, position) == RiftVision.ENTER:
 				tile.tooltip_text = "Rift at the harbor overlook"
@@ -874,6 +1017,47 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not gantry_open
 			if position == StarEngine.CROSSING:
 				tile.tooltip_text = "Diagnostics gantry" if gantry_open else "The gantry needs a stable auxiliary feed"
+		if zone == Breakwater.ZONE:
+			var passage_open := Campaign.breakwater_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not passage_open
+			if position == Breakwater.RELAY_CELL and not passage_open:
+				tile.tooltip_text = "The sentry guards the relay"
+			elif position == Breakwater.RELAY_CELL:
+				tile.tooltip_text = "Breakwater relay"
+		if zone == SurveyStation.ZONE:
+			var survey: Dictionary = _checkpoint["iltara_survey_station"]
+			var passage_open := SurveyStation.step_allowed(survey, position)
+			tile.disabled = tile.disabled or not passage_open
+			if position == SurveyStation.SERVICE_BRIDGE:
+				tile.tooltip_text = "Service bridge · River markers lit" if passage_open else "Service bridge · Raised"
+			elif position == SurveyStation.MAINTENANCE_STAIR:
+				tile.tooltip_text = "Maintenance stair · Raised" if passage_open else "Maintenance stair · Submerged"
+			elif position == SurveyStation.RECORDS:
+				if survey["filed"]:
+					tile.tooltip_text = "Records room · Ridge path to the upland observatory"
+				else:
+					tile.tooltip_text = "Records room" if passage_open else "Records room · Route the station battery to cross"
+		if zone == Observatory.ZONE:
+			var dome_open := Observatory.step_allowed(_checkpoint["iltara_observatory"], position)
+			tile.disabled = tile.disabled or not dome_open
+			if position == Observatory.DOME_DOOR:
+				tile.tooltip_text = "Dome shutter · Open" if dome_open else "Dome shutter · Match both scope readings at the chart desk"
+			elif position == Observatory.DOME_LENS and _checkpoint["iltara_observatory"]["filed"]:
+				tile.tooltip_text = "Dome lens · Meridian Vault hatch"
+		if zone == MeridianVault.ZONE:
+			var seal_open := Campaign.meridian_vault_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not seal_open
+			if position == MeridianVault.DISPATCH_CELL:
+				tile.tooltip_text = "Dispatch terminal" if seal_open else "The Sealkeeper guards the dispatch terminal"
+		if zone == NorthRelay.ZONE:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if tile.text != "×" and not NorthRelay.step_allowed(relay_progress["stage"], position):
+				tile.disabled = true
+				tile.tooltip_text = "Isolate the damaged feed at the switchboard"
+			if relay_progress["stage"] == NorthRelay.ESCORTING and position == crew_cell:
+				if position != cell:
+					tile.text = "C"
+				tile.tooltip_text = "Escorted survey crew"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -933,6 +1117,22 @@ func _refresh_map() -> void:
 	var trial_button := _convergence_trial_panel.first_action()
 	_archive_accord_panel.refresh(_checkpoint, cell)
 	var accord_button := _archive_accord_panel.first_action()
+	var signal_action := Campaign.act_two_signal_action(_checkpoint, cell)
+	_act_two_signal.visible = not signal_action.is_empty()
+	_act_two_signal.text = SIGNAL_CAPTIONS.get(signal_action, "")
+	_breakwater_panel.refresh(_checkpoint, cell)
+	var breakwater_button := _breakwater_panel.first_action()
+	_aqueduct_panel.refresh(_checkpoint, cell)
+	var aqueduct_button := _aqueduct_panel.first_action()
+	_survey_station_panel.refresh(_checkpoint, cell)
+	var station_button := _survey_station_panel.first_action()
+	_observatory_panel.refresh(_checkpoint, cell)
+	var observatory_button := _observatory_panel.first_action()
+	_meridian_vault_panel.refresh(_checkpoint, cell)
+	var vault_button := _meridian_vault_panel.first_action()
+	var relay_action := Campaign.north_meridian_action(_checkpoint, cell)
+	_north_relay.visible = not relay_action.is_empty()
+	_north_relay.text = NORTH_RELAY_CAPTIONS.get(relay_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -967,6 +1167,20 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif _north_relay.visible:
+		_north_relay.grab_focus()
+	elif vault_button != null:
+		vault_button.grab_focus()
+	elif observatory_button != null:
+		observatory_button.grab_focus()
+	elif station_button != null:
+		station_button.grab_focus()
+	elif aqueduct_button != null:
+		aqueduct_button.grab_focus()
+	elif breakwater_button != null:
+		breakwater_button.grab_focus()
+	elif _act_two_signal.visible:
+		_act_two_signal.grab_focus()
 	elif accord_button != null:
 		accord_button.grab_focus()
 	elif trial_button != null:
@@ -1126,6 +1340,33 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_north_meridian_relay() -> void:
+	var action := Campaign.north_meridian_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_north_meridian_relay(action))
+
+func _use_meridian_vault(action: String, accept_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_meridian_vault(action, accept_risk))
+
+func _use_iltara_observatory(action: String) -> void:
+	var result := _campaign.use_iltara_observatory(action)
+	if result.get("errors", []).has("observatory_plot_mismatch"):
+		_feedback.text = "That sector disagrees with a scope reading. Choose the sector that matches both."
+		return
+	_apply_campaign_result(result)
+
+func _use_iltara_survey_station(action: String, confirm_route: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_survey_station(action, confirm_route))
+
+func _use_iltara_aqueduct(action: String, confirm_crossing: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_aqueduct(action, confirm_crossing))
+
+func _use_breakwater(action: String, accept_breakwater_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_breakwater(action, accept_breakwater_risk))
+
+func _use_stray_signal() -> void:
+	var action := Campaign.act_two_signal_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.act_on_stray_signal(action))
+
 func _use_archive_accord(action: String, confirm_decision: bool) -> void:
 	_apply_campaign_result(_campaign.use_archive_accord(action, confirm_decision))
 
@@ -1223,10 +1464,42 @@ func _route_journal(zone: String) -> String:
 	if zone == CanalDispatch.ZONE:
 		return _canal_dispatch_journal(zone)
 	if zone == DryQuays.ZONE:
+		if _checkpoint["act_two_signal"] == ActTwoSignal.BRIEFED:
+			return _stray_signal_journal()
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == NorthRelay.ZONE:
+		return _north_meridian_journal(true)
+	if zone == MeridianVault.ZONE:
+		return _meridian_vault_journal()
+	if zone == Observatory.ZONE:
+		if _checkpoint["meridian_vault"]["dispatch_read"]:
+			return _meridian_vault_journal()
+		return _observatory_journal()
+	if zone == SurveyStation.ZONE:
+		if _checkpoint["iltara_observatory"]["echo_recorded"]:
+			return _observatory_journal()
+		return _survey_station_journal(true)
+	if zone == Aqueduct.ZONE:
+		return _aqueduct_journal(true)
+	if zone == Breakwater.ZONE:
+		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["meridian_vault"]["filed"]:
+			return _north_meridian_journal(false)
+		if _checkpoint["meridian_vault"]["dispatch_read"]:
+			return _meridian_vault_journal()
+		if _checkpoint["iltara_observatory"]["echo_recorded"]:
+			return _observatory_journal()
+		if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED:
+			return _survey_station_journal(false)
+		if _checkpoint["breakwater"]["reported"]:
+			return _aqueduct_journal(false)
+		if _checkpoint["act_two_signal"] == ActTwoSignal.REPORTED:
+			return _breakwater_journal()
+		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
+			return _stray_signal_journal()
 		if _checkpoint["iltara_register_filed"]:
 			return _iltara_vision_journal(false)
 		return "Take the restored household names to the harbor clerk. The arrival nexus returns to Dry Quays."
@@ -1298,11 +1571,13 @@ func _convergence_trial_journal(zone: String) -> String:
 
 func _archive_accord_journal() -> String:
 	var progress: Dictionary = _checkpoint["archive_accord"]
-	match progress["decision"]:
-		ArchiveAccord.PUBLIC_INDEX:
-			return "Ekur-Nibiru Act I complete. Home Order auditors maintain the public index of restored names."
-		ArchiveAccord.HOUSE_COPIES:
-			return "Ekur-Nibiru Act I complete. The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+	if Campaign.ekur_act_i_complete(_checkpoint):
+		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
+			return _stray_signal_journal()
+		var outcome := "Home Order auditors maintain the public index of restored names."
+		if progress["decision"] == ArchiveAccord.HOUSE_COPIES:
+			outcome = "The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+		return "Ekur-Nibiru Act I complete. %s %s" % [outcome, _stray_signal_journal()]
 	var cell := _coordinate(_checkpoint["travel"]["cell"])
 	if cell == WaterWrit.FREIGHT_TALLY and progress["heard_home_order"]:
 		return "The Home Order proposes a public index with city auditors responsible for every correction."
@@ -1315,6 +1590,133 @@ func _archive_accord_journal() -> String:
 	if progress["heard_houses"]:
 		return "Hear the Home Order at the freight tally."
 	return "The registrar recorded the tested return anchor. Hear both petitions to settle the Archive Accord."
+
+func _stray_signal_journal() -> String:
+	match _checkpoint["act_two_signal"]:
+		ActTwoSignal.UNSTARTED:
+			return "The registrar has an Act II survey request. Iltara reports a stray pulse on the return line."
+		ActTwoSignal.BRIEFED:
+			if _checkpoint["zone"] == Iltara.ZONE:
+				return "Record the return signal at the Iltara nexus landing."
+			return "Take the Dry Quays nexus to Iltara and record the return signal at the landing."
+		ActTwoSignal.NEXUS_MEASURED:
+			return "The nexus return is steady. Compare it with the pulse at the harbor overlook."
+		ActTwoSignal.OVERLOOK_MEASURED:
+			return "The overlook receives a second pulse from beyond the breakwater. Bring both readings to the harbor clerk."
+		_:
+			return "The harbor clerk charted the source beyond the breakwater and filed the readings. Each party member earned %d XP." % ActTwoSignal.REPORT_XP
+
+func _breakwater_journal() -> String:
+	var progress: Dictionary = _checkpoint["breakwater"]
+	if progress["reported"]:
+		return "The clerk filed the sample and found an inland return address. Each party member earned %d XP." % Breakwater.REPORT_XP
+	if progress["relay_sampled"]:
+		return "Two pulses share the relay's return line. Bring the sample to the harbor clerk."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.BREAKWATER_ID)
+	if status == "won":
+		return "The sentry is disabled. Sample the relay at the east end of the breakwater."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the foot of the harbor steps. The sentry still guards the relay."
+	if _checkpoint["zone"] == Breakwater.ZONE:
+		return "Follow the seawall to the relay. A maintenance sentry bars the crossing."
+	return _stray_signal_journal() + " Take the steps east of the overlook to reach the breakwater."
+
+func _aqueduct_journal(inside: bool) -> String:
+	var stage: String = _checkpoint["iltara_aqueduct"]
+	if stage == Aqueduct.FILED:
+		return "The harbor clerk entered the upstream survey station in the city register. Each party member earned %d XP." % Aqueduct.REPORT_XP
+	if stage == Aqueduct.RECORDED:
+		var note := "The plate names an upstream survey station paired with the harbor relay."
+		if inside and _coordinate(_checkpoint["travel"]["cell"]).x >= Aqueduct.RETURN_ANCHOR.x:
+			return note + " Use the return anchor to get back to the intake."
+		return note + " Take the copy to the harbor clerk."
+	if not inside:
+		if stage == Aqueduct.UNTRACED:
+			return _breakwater_journal() + " The inland return address points to the aqueduct gate southwest of the clerk."
+		return "Return to the aqueduct to continue tracing the harbor relay."
+	match stage:
+		Aqueduct.UNTRACED:
+			return "Read the tide gauge to find the coil setting that matches the harbor pulse."
+		Aqueduct.TRACED:
+			return "The gauge marks Rise at high water and Ebb at low water. The breakwater relay pulse repeats at low water."
+		Aqueduct.TRIPPED:
+			return "The coil discharged and the intake safety line pulled the party back. The relay pulse repeats at low water, marked Ebb on the gauge."
+		Aqueduct.ALIGNED:
+			return "The coil matches the harbor pulse. Cross the rift into the survey chamber."
+		_:
+			if _coordinate(_checkpoint["travel"]["cell"]).x < Aqueduct.RETURN_ANCHOR.x:
+				return "Cross the aligned rift to reach the survey plate in the east chamber."
+			return "Copy the survey plate in the east chamber, then come back through the return anchor."
+
+func _survey_station_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["iltara_survey_station"]
+	if progress["filed"]:
+		if inside:
+			return "The filed survey log charts a ridge path from the records room to the upland observatory."
+		return "The clerk traced the call to the old upland observatory. Each party member earned %d XP. Take the survey boat back to the station and follow the ridge path from the records room." % SurveyStation.REPORT_XP
+	if progress["log_copied"]:
+		return "The log links the call to the old upland observatory. Bring the copy to the harbor clerk."
+	if not inside:
+		return "The aqueduct survey charts the upstream survey station. Take the survey boat from the jetty south of the nexus."
+	if progress["powered_route"] == SurveyStation.POWER_BRIDGE:
+		return "The service bridge is down and the river markers are lit. Cross the weir and copy the station log."
+	if progress["powered_route"] == SurveyStation.POWER_STAIR:
+		return "The sheltered maintenance stair is raised. Cross the weir and copy the station log."
+	if SurveyStation.readings_complete(progress):
+		return "The receivers agree. Choose which passage to power at the battery switch."
+	if progress["harbor_reading"]:
+		return "The harbor receiver repeats the breakwater pulse. Check the upland receiver for a matching signal."
+	if progress["upland_reading"]:
+		return "A second call arrives between pulses. Check the harbor receiver to confirm the interval."
+	return "Record both receivers to identify the returning call and release the power switch."
+
+func _observatory_journal() -> String:
+	var progress: Dictionary = _checkpoint["iltara_observatory"]
+	if progress["filed"]:
+		if _checkpoint["zone"] == Observatory.ZONE:
+			return "The filed chart marks the Meridian Vault hatch beneath the dome lens."
+		return "The clerk marked the sealed Meridian Vault beneath the ridge. Each party member earned %d XP. Return to the observatory and open the hatch beneath the dome lens." % Observatory.REPORT_XP
+	if progress["echo_recorded"]:
+		return "The echo was sent into the sealed Meridian Vault. Bring the chart to the harbor clerk."
+	if progress["chart_plotted"]:
+		return "The plotted bearing opened the dome. Use its lens to capture the echo."
+	if progress["band_read"] and progress["ring_read"]:
+		return "The pulse crosses the %s band and the %s ring. Choose the sector matching both readings at the chart desk." % [Observatory.BAND_READING, Observatory.RING_READING]
+	if progress["band_read"]:
+		return "The pulse crosses the %s band. Read the ring scope to narrow the bearing." % Observatory.BAND_READING
+	if progress["ring_read"]:
+		return "The pulse crosses the %s ring. Read the band scope to narrow the bearing." % Observatory.RING_READING
+	return "The dome is sealed. Read both scopes to locate the returning pulse on the chart."
+
+func _meridian_vault_journal() -> String:
+	var progress: Dictionary = _checkpoint["meridian_vault"]
+	if progress["filed"]:
+		return "The clerk charted the route to the North Meridian relay. Each party member earned %d XP." % MeridianVault.REPORT_XP
+	if progress["dispatch_read"]:
+		return "The return call is a distress signal from the survey party at the North Meridian relay. Bring the dispatch to the harbor clerk."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.MERIDIAN_SEALKEEPER_ID)
+	if status == "won":
+		return "The Sealkeeper is disabled. Read the dispatch at the terminal beyond the seal."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the vault hatch. The Sealkeeper still guards the dispatch room."
+	return "The Sealkeeper guards the dispatch room. In combat, reroute backup power at the relay to drop its shield."
+
+func _north_meridian_journal(inside: bool) -> String:
+	match _checkpoint["north_meridian_relay"]["stage"]:
+		NorthRelay.LIVE:
+			if inside:
+				return "The distress call comes from the shelter beyond the live gallery. Isolate the damaged feed at the switchboard."
+			return _meridian_vault_journal() + " Follow the North Road from Harbor Court to reach the stranded crew."
+		NorthRelay.ISOLATED:
+			return "The gallery is safe to cross. Find the crew at the far shelter." if inside else "The feed is isolated. Follow the North Road back to the relay and reach the survey crew."
+		NorthRelay.ESCORTING:
+			return "The crew follows one tile behind. Step onto the landing, then onto the loading ramp so the crew can reach the landing."
+		NorthRelay.EVACUATED:
+			return "The crew is safe. Start the emergency circuit at the switchboard." if inside else "The crew is safe. Return to the relay switchboard to restore communications before filing."
+		NorthRelay.RESTORED:
+			return "The relay can transmit again. File the rescue report with the harbor clerk."
+		_:
+			return "The crew is back in Iltara. Their report traces the disturbance to Riftwatch Outpost. Each party member earned %d XP." % NorthRelay.REPORT_XP
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

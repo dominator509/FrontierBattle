@@ -211,6 +211,53 @@ Home Order standing. Certified household copies add Pressure Front standing
 and grant peaceful passage past its Cedar Spine patrol. Either accord closes
 the local Ekur-Nibiru Act I route and persists through resume.
 
+Completing either accord brings the local party to the Act II level 10
+threshold through story progress. Accept The Stray Signal at the passage
+register, compare Iltara's nexus and overlook readings, then file both with
+the harbor clerk. Filing awards 1,100 local XP per character once and
+identifies a lead beyond the breakwater.
+
+After filing the readings, descend from the harbor steps to Iltara Breakwater.
+The sentry guards the east crossing and the tide alternates between surging
+and receding on its turns. Defeat sends the party back to the foot of the
+steps for a retry. Disable the sentry, sample the east relay, and file the
+findings at Harbor Court for 1,300 local XP per character once. The clerk
+identifies an inland return address from the sample.
+
+The filed breakwater findings open Iltara Return Aqueduct. Read the gauge
+and align the return coil with the harbor pulse. Setting it to Rise trips
+the coil and returns the party to the intake. Ebb opens a scripted rift
+to the survey chamber. Copy the plate, use the return anchor, and file the
+survey for 2,000 local XP per character once and a lead to the upstream
+survey station.
+
+The filed aqueduct survey opens the boat from Iltara's survey jetty.
+Record both station receivers, then commit the battery to the service
+bridge with lit river markers or the sheltered maintenance stair.
+The selected passage remains open for return trips and after resume.
+Copy the station log and file it for 2,500 local XP per character once.
+The log identifies the old upland observatory as the source.
+
+After filing the station log, follow the ridge path from the records room.
+Read the observatory's band and ring scopes and plot the sector that matches
+both readings. The correct bearing opens the dome. Record the echo through
+its lens, then return to the harbor clerk to file the chart for 2,700 local
+XP per character once and a lead to the sealed Meridian Vault.
+
+The filed observatory chart opens the vault hatch below the dome lens.
+Reach the backup relay in tactical combat to drop the Sealkeeper's shield.
+Defeat returns the party to the hatch for a retry. A victory opens the seal
+so the party can read the dispatch. Filing it with the harbor clerk awards
+2,900 local XP per character once and identifies the distress call at the
+North Meridian relay.
+
+The filed dispatch opens the North Road from Iltara Harbor Court. Isolate
+the live feed at the relay switchboard, reach the survey shelter, and escort
+the crew to the landing. The crew follows one tile behind, and each saved
+step records both positions. Evacuate the crew from the loading ramp, start
+the emergency circuit, and file the rescue for 3,100 local XP per character
+once. The crew traces the disturbance to Riftwatch Outpost.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

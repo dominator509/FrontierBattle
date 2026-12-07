@@ -22,6 +22,9 @@ const SEAL_BAILIFF_ID := "ekur_sealhouse_bailiff_encounter"
 const QUAY_ID := "ekur_quay_pressure_cell_anchor"
 const MARAUDER_ID := "ekur_cedar_marauder_anchor"
 const ASH_BOUND_ID := "ekur_ash_bound_house_encounter"
+const BREAKWATER_ID := "iltara_breakwater_relay_sentry"
+const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
+const RESTORE_GRID := "restore_grid"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
 const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
@@ -37,6 +40,13 @@ const QUAY_OPPONENT := "ekur_quay_pressure_agent"
 const QUAY_BLOCKERS := [{"x": 2, "y": 0}, {"x": 4, "y": 2}]
 const MARAUDER_OPPONENT := "ekur_camp_marauder"
 const ASH_BOUND_OPPONENT := "ekur_ash_bound_house"
+const BREAKWATER_OPPONENT := "iltara_breakwater_sentry"
+const MERIDIAN_SEALKEEPER := "iltara_meridian_sealkeeper"
+const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
+const MERIDIAN_RELAY := {"x": 2, "y": 1}
+const BREAKWATER_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 3}, {"x": 5, "y": 1}]
+const BREAKWATER_TIDE_CELLS := [{"x": 2, "y": 2}, {"x": 4, "y": 2}]
+const BREAKWATER_TIDE_DAMAGE := 2
 const ASH_BOUND_BLOCKERS := [
 	{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 2, "y": 2},
 	{"x": 3, "y": 2}, {"x": 4, "y": 3}, {"x": 5, "y": 0}
@@ -64,6 +74,8 @@ var _units := {
 var _status := "active"
 var _moved := false
 var _command_count := 0
+var _tide_surges_next := true
+var _grid_restored := false
 var _events: Array[Dictionary] = []
 
 func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1) -> void:
@@ -125,6 +137,20 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 12, "attack": 5, "defense": 1, "initiative": 1}
+		BREAKWATER_ID:
+			_blockers = BREAKWATER_BLOCKERS
+			_opponent = BREAKWATER_OPPONENT
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 14, "attack": 6, "defense": 1, "initiative": 1}
+		MERIDIAN_SEALKEEPER_ID:
+			_blockers = MERIDIAN_BLOCKERS
+			_opponent = MERIDIAN_SEALKEEPER
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 14, "attack": 5, "defense": 1, "initiative": 1}
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			var profile := Wilderness.board_profile(encounter_id, spawn_bucket)
 			_blockers = profile["blockers"]
@@ -161,7 +187,7 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 func snapshot() -> Dictionary:
 	var actor := _initiative.current_unit()
 	var attack := _forecast(actor, _opponent)
-	return {
+	var state := {
 		"id": _encounter_id,
 		"opponent": _opponent,
 		"status": _status,
@@ -175,6 +201,19 @@ func snapshot() -> Dictionary:
 		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
 		"events": _events.duplicate(true)
 	}
+	if _encounter_id == BREAKWATER_ID:
+		state["tide"] = {
+			"cells": BREAKWATER_TIDE_CELLS.duplicate(true),
+			"surges_next": _tide_surges_next,
+			"damage": BREAKWATER_TIDE_DAMAGE
+		}
+	if _encounter_id == MERIDIAN_SEALKEEPER_ID:
+		state["grid"] = {
+			"relay": MERIDIAN_RELAY.duplicate(),
+			"restored": _grid_restored,
+			"can_restore": _can_restore_grid(actor)
+		}
+	return state
 
 func apply(command: Dictionary) -> bool:
 	if _status != "active":
@@ -201,6 +240,13 @@ func apply(command: Dictionary) -> bool:
 				_status = "won"
 			else:
 				_advance()
+		RESTORE_GRID:
+			if command.size() != 2 or not _can_restore_grid(actor):
+				return false
+			_grid_restored = true
+			_events.clear()
+			_events.append({"grid_restored": true})
+			_advance()
 		"guard":
 			if command.size() != 2:
 				return false
@@ -230,8 +276,13 @@ func _move(id: String, cell: Dictionary) -> void:
 	_units[id]["x"] = int(cell["x"])
 	_units[id]["y"] = int(cell["y"])
 
+func _can_restore_grid(actor: String) -> bool:
+	return _encounter_id == MERIDIAN_SEALKEEPER_ID and _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == MERIDIAN_RELAY
+
 func _forecast(attacker: String, defender: String) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
+		return {}
+	if defender == _opponent and _encounter_id == MERIDIAN_SEALKEEPER_ID and not _grid_restored:
 		return {}
 	var reach: int = _units[attacker].get("reach", 1)
 	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), reach, _board):
@@ -241,17 +292,41 @@ func _forecast(attacker: String, defender: String) -> Dictionary:
 		target["defense"] += target.get("guard_bonus", 2)
 	return Resolver.resolve_basic_attack(_units[attacker], target)
 
+func _set_health(unit: String, hp: int) -> void:
+	_units[unit]["hp"] = hp
+	if hp == 0:
+		_board.remove_unit(unit)
+
 func _attack(attacker: String, defender: String, forecast: Dictionary) -> void:
-	_units[defender]["hp"] = forecast["defender_hp_after"]
-	if _units[defender]["hp"] == 0:
-		_board.remove_unit(defender)
+	_set_health(defender, forecast["defender_hp_after"])
 	_events.append({"attacker": attacker, "defender": defender, "damage": forecast["defender_hp_before"] - forecast["defender_hp_after"]})
+
+func _advance_breakwater_tide() -> void:
+	var surging := _tide_surges_next
+	_tide_surges_next = not surging
+	if not surging:
+		return
+	for unit in PARTY + [_opponent]:
+		var hp: int = _units[unit]["hp"]
+		if hp == 0 or not BREAKWATER_TIDE_CELLS.has(_position(unit)):
+			continue
+		var damage := mini(hp, BREAKWATER_TIDE_DAMAGE)
+		_set_health(unit, hp - damage)
+		_events.append({"tide_target": unit, "damage": damage})
+	if _units["hero"]["hp"] == 0 and _units["companion"]["hp"] == 0:
+		_status = "defeated"
+	elif _units[_opponent]["hp"] == 0:
+		_status = "won"
 
 func _advance() -> void:
 	_moved = false
 	var actor := _initiative.advance()
 	while _status == "active":
 		if actor == _opponent:
+			if _encounter_id == BREAKWATER_ID:
+				_advance_breakwater_tide()
+				if _status != "active":
+					return
 			_enemy_turn()
 		elif _units[actor]["hp"] > 0:
 			_units[actor]["guarding"] = false
