@@ -18,6 +18,7 @@ const AMBUSH_XP_AWARD := 240
 const CUSTODIAN_ID := "ekur_gantry_custodian_encounter"
 const CUSTODIAN_XP_AWARD := 200
 const SEAL_BAILIFF_ID := "ekur_sealhouse_bailiff_encounter"
+const QUAY_ID := "ekur_quay_pressure_cell_anchor"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
 const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
@@ -29,6 +30,8 @@ const AMBUSH_OPPONENT := "ekur_bridge_ambusher"
 const CUSTODIAN_OPPONENT := "ekur_gantry_custodian"
 const SEAL_BAILIFF := "ekur_sealhouse_bailiff"
 const SEALHOUSE_BLOCKERS := [{"x": 0, "y": 0}, {"x": 3, "y": 1}, {"x": 2, "y": 2}, {"x": 5, "y": 3}]
+const QUAY_OPPONENT := "ekur_quay_pressure_agent"
+const QUAY_BLOCKERS := [{"x": 2, "y": 0}, {"x": 4, "y": 2}]
 const GANTRY_BLOCKERS := [
 	{"x": 0, "y": 0}, {"x": 1, "y": 0}, {"x": 3, "y": 2},
 	{"x": 4, "y": 2}, {"x": 0, "y": 3}, {"x": 5, "y": 3}
@@ -91,6 +94,13 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 				"unit_id": _opponent, "x": 4, "y": 1, "hp": 13,
 				"attack": 4, "defense": 1, "initiative": 1, "reach": 3
 			}
+		QUAY_ID:
+			_blockers = QUAY_BLOCKERS
+			_opponent = QUAY_OPPONENT
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 10, "attack": 4, "defense": 1, "initiative": 1}
 	for id in PARTY:
 		var unit: Dictionary = _units[id]
 		unit["movement"] = 2

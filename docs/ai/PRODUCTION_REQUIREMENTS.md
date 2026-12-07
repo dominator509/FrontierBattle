@@ -149,6 +149,12 @@ Water Writ. Raise the berth signal at Outer Sluice Depot and hand the packet
 to the matching relief or freight desk for 280 local XP per character. The
 skiff remains available in both directions after delivery.
 
+The delivered dispatch opens the depot walkway to Dry Quays. The quay
+factor commissions a visit to the loading table, which the Pressure Agent
+guards. Defeat returns the party to the quay entrance. Victory opens the
+loading table so the party can copy and report the manifest for 320 local
+XP per character once. The manifest points to Cedar Spine.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

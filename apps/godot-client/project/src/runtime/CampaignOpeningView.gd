@@ -12,6 +12,15 @@ const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
+const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
+const DRY_QUAYS_CAPTIONS := {
+	DryQuays.ENTER: "Continue to Dry Quays",
+	DryQuays.LEAVE: "Return to Outer Sluice Depot",
+	DryQuays.BRIEF: "Speak with the quay factor",
+	DryQuays.CONFRONT: "Confront the Quay Pressure Agent",
+	DryQuays.COPY_MANIFEST: "Copy the cargo manifest",
+	DryQuays.REPORT_MANIFEST: "Report the cargo manifest"
+}
 const CANAL_DISPATCH_CAPTIONS := {
 	CanalDispatch.COLLECT: "Collect the sealed dispatch",
 	CanalDispatch.DEPART: "Take the skiff to Outer Sluice Depot",
@@ -72,6 +81,8 @@ var _counterseal: Button
 var _bailiff_warning: ConfirmationDialog
 var _canal_dispatch: Button
 var _dispatch_warning: ConfirmationDialog
+var _dry_quays: Button
+var _quay_warning: ConfirmationDialog
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -194,6 +205,10 @@ func _ready() -> void:
 	_canal_dispatch.name = "CampaignCanalDispatch"
 	_canal_dispatch.hide()
 	_canal_dispatch.pressed.connect(_use_canal_dispatch)
+	_dry_quays = _button("")
+	_dry_quays.name = "CampaignDryQuays"
+	_dry_quays.hide()
+	_dry_quays.pressed.connect(_use_dry_quays)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -253,6 +268,14 @@ func _ready() -> void:
 	_dispatch_warning.cancel_button_text = "Stay at this stop"
 	_dispatch_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_canal_dispatch(CanalDispatch.DEPART, true)))
 	add_child(_dispatch_warning)
+	_quay_warning = ConfirmationDialog.new()
+	_quay_warning.name = "CampaignDryQuaysWarning"
+	_quay_warning.title = "Enter the mustering yard fight?"
+	_quay_warning.dialog_text = DryQuays.WARNING
+	_quay_warning.ok_button_text = "Confront the agent"
+	_quay_warning.cancel_button_text = "Stay at the gate"
+	_quay_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_dry_quays(DryQuays.CONFRONT, true)))
+	add_child(_quay_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -460,7 +483,12 @@ func _build_map(map: Dictionary) -> void:
 		"dispatch_signal_post": ["B", "Berth signal post"],
 		"dispatch_swing_gate": ["G", "Depot swing gate"],
 		"dispatch_relief_desk": ["R", "Relief desk"],
-		"dispatch_freight_desk": ["F", "Freight desk"]
+		"dispatch_freight_desk": ["F", "Freight desk"],
+		"dispatch_dry_quays_walkway": ["Q", "Walkway to Dry Quays"],
+		"dry_quays_return": ["R", "Walkway to Outer Sluice Depot"],
+		"dry_quays_factor": ["F", "Quay factor"],
+		"dry_quays_muster_gate": ["G", "Mustering yard gate"],
+		"dry_quays_manifest": ["M", "Cargo manifest"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -503,6 +531,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.SEAL_BAILIFF_ID:
 				_heading.text = "Seal Bailiff"
 				_description.text = "The Bailiff threatens three tiles along a clear row or column. Close in behind the file racks."
+			ArchiveEncounter.QUAY_ID:
+				_heading.text = "Dry Quays Mustering Yard"
+				_description.text = "Use the cargo stacks to cover the approach to the Pressure Agent."
 			_:
 				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
@@ -517,6 +548,7 @@ func _refresh_opening() -> void:
 		_water_writ.hide()
 		_counterseal.hide()
 		_canal_dispatch.hide()
+		_dry_quays.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -556,6 +588,10 @@ func _refresh_opening() -> void:
 			map = CanalDispatch.MAP
 			_heading.text = CanalDispatch.TITLE
 			_description.text = "The berth signal controls the swing gate between the landing and the receiving desks."
+		DryQuays.ZONE:
+			map = DryQuays.MAP
+			_heading.text = "Dry Quays"
+			_description.text = "The quay factor keeps watch by the entrance. The loading table stands beyond the mustering yard."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -628,6 +664,10 @@ func _refresh_map() -> void:
 			var gate_open := CanalDispatch.step_allowed(_checkpoint["canal_dispatch"], position)
 			tile.disabled = tile.disabled or not gate_open
 			tile.tooltip_text = "Depot swing gate" if gate_open else "Raise the berth signal to open the gate"
+		if zone == DryQuays.ZONE and not Campaign.dry_quays_step_allowed(_checkpoint, position):
+			tile.disabled = true
+			if tile.text != "×":
+				tile.tooltip_text = "The Pressure Agent holds the loading table"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -660,6 +700,11 @@ func _refresh_map() -> void:
 	var dispatch_action := Campaign.canal_dispatch_action(_checkpoint, cell)
 	_canal_dispatch.visible = not dispatch_action.is_empty()
 	_canal_dispatch.text = CANAL_DISPATCH_CAPTIONS.get(dispatch_action, "")
+	var quay_action := Campaign.dry_quays_action(_checkpoint, cell)
+	_dry_quays.visible = not quay_action.is_empty()
+	_dry_quays.text = DRY_QUAYS_CAPTIONS.get(quay_action, "")
+	if quay_action == DryQuays.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.QUAY_ID) in ["defeated", "withdrawn"]:
+		_dry_quays.text = "Retry the Quay Pressure Agent"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -692,6 +737,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _dry_quays.visible:
+		_dry_quays.grab_focus()
 	elif _canal_dispatch.visible:
 		_canal_dispatch.grab_focus()
 	elif _counterseal.visible:
@@ -813,6 +860,14 @@ func _use_canal_dispatch() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_canal_dispatch(action))
 
+func _use_dry_quays() -> void:
+	var action := Campaign.dry_quays_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == DryQuays.CONFRONT:
+		_quay_warning.popup_centered()
+		_quay_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_dry_quays(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -888,6 +943,8 @@ func _route_journal(zone: String) -> String:
 		return _counterseal_journal()
 	if zone == CanalDispatch.ZONE:
 		return _canal_dispatch_journal(zone)
+	if zone == DryQuays.ZONE:
+		return _dry_quays_journal()
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -1000,12 +1057,30 @@ func _canal_dispatch_journal(zone: String) -> String:
 	var route: String = _checkpoint["water_writ"]["route"]
 	var stage: String = _checkpoint["canal_dispatch"]
 	if stage == CanalDispatch.DELIVERED:
-		return "The depot logged the dispatch. Delivery earned %d XP per character. The skiff still serves %s." % [CanalDispatch.REPORT_XP, WaterWrit.DESTINATIONS[route]]
+		var note := "The depot logged the dispatch. Delivery earned %d XP per character. The skiff still serves %s." % [CanalDispatch.REPORT_XP, WaterWrit.DESTINATIONS[route]]
+		if zone == CanalDispatch.ZONE:
+			note += " The depot walkway continues to Dry Quays."
+		return note
 	if zone != CanalDispatch.ZONE:
 		return "The Canal Dispatch. Board the skiff at %s to deliver the packet to %s at Outer Sluice Depot." % [WaterWrit.DESTINATIONS[route], CanalDispatch.DESK_NAMES[route]]
 	if stage == CanalDispatch.ISSUED:
 		return "Raise the berth signal to open the depot swing gate."
 	return "The gate is open. Deliver the sealed dispatch to %s." % CanalDispatch.DESK_NAMES[route]
+
+func _dry_quays_journal() -> String:
+	var progress: Dictionary = _checkpoint["dry_quays"]
+	if progress["manifest_reported"]:
+		return "The manifest earned %d XP per character. The factor traced the missing households to the timber camps at Cedar Spine." % DryQuays.REPORT_XP
+	if progress["manifest_copied"]:
+		return "Bring the copied cargo manifest to the quay factor."
+	if not progress["briefed"]:
+		return "The Dry Quays Manifest. Speak with the quay factor about the missing cargo records."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.QUAY_ID)
+	if status == "won":
+		return "The loading table is clear. Copy the cargo manifest."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the quay entrance. Return to the gate to retry."
+	return "The Pressure Agent holds the loading table. Confront the agent at the mustering yard gate."
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)

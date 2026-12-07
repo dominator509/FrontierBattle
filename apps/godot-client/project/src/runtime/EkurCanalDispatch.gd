@@ -1,6 +1,7 @@
 extends RefCounted
 
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
+const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 
 const ZONE := "ekur_outer_sluice_depot"
 const TITLE := "Outer Sluice Depot"
@@ -36,7 +37,8 @@ const MAP := {
 		"dispatch_signal_post": {"x": SIGNAL_POST.x, "y": SIGNAL_POST.y},
 		"dispatch_swing_gate": {"x": SWING_GATE.x, "y": SWING_GATE.y},
 		"dispatch_relief_desk": {"x": RELIEF_DESK.x, "y": RELIEF_DESK.y},
-		"dispatch_freight_desk": {"x": FREIGHT_DESK.x, "y": FREIGHT_DESK.y}
+		"dispatch_freight_desk": {"x": FREIGHT_DESK.x, "y": FREIGHT_DESK.y},
+		"dispatch_dry_quays_walkway": {"x": DryQuays.DEPOT_WALKWAY.x, "y": DryQuays.DEPOT_WALKWAY.y}
 	}
 }
 

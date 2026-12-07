@@ -10,6 +10,7 @@ const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
+const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -763,26 +764,7 @@ func _test_counterseal(progression: ProgressionView, campaign: Campaign, path: S
 	action.pressed.emit()
 	warning.get_ok_button().pressed.emit()
 
-	var strike := _button(view, "ArchiveStrike")
-	for turn in range(24):
-		battle = campaign.load_checkpoint()["encounter"]
-		if battle["status"] != "active":
-			break
-		var ally: Dictionary = battle["units"][battle["active_unit"]]
-		var enemy: Dictionary = battle["units"][battle["opponent"]]
-		var distance := absi(ally["x"] - enemy["x"]) + absi(ally["y"] - enemy["y"])
-		var move := {}
-		for tile in battle["moves"]:
-			var candidate := absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
-			if candidate < distance:
-				move = tile
-				distance = candidate
-		if not move.is_empty():
-			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
-		if strike.disabled:
-			_button(view, "ArchiveGuard").pressed.emit()
-		else:
-			strike.pressed.emit()
+	_fight_toward_opponent(view, campaign)
 	var won := campaign.load_checkpoint()
 	_expect(Campaign.encounter_status(won, Encounter.SEAL_BAILIFF_ID) == "won" and not _button(view, "CampaignTile3_2").disabled and won["progression"] == initial["progression"], "Victory opens the press gate while the report reward stays pending")
 	_walk_campaign_tiles(view, [Counterseal.PRESS_GATE, Vector2i(4, 2), Counterseal.PRESS])
@@ -822,6 +804,7 @@ func _test_canal_dispatch(progression: ProgressionView, campaign: Campaign, path
 	legacy["water_writ"]["route"] = WaterWrit.RELIEF if initial["water_writ"]["route"] == WaterWrit.FREIGHT else WaterWrit.FREIGHT
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 	_test_canal_dispatch_route(progression, campaign, path)
+	_test_dry_quays_manifest(progression, campaign, path)
 
 func _test_canal_dispatch_route(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var initial := campaign.load_checkpoint()
@@ -871,7 +854,9 @@ func _test_canal_dispatch_route(progression: ProgressionView, campaign: Campaign
 	view = _resume_campaign(progression, path)
 	action = _button(view, "CampaignCanalDispatch")
 	_expect(campaign.load_checkpoint() == signalled and signalled["canal_dispatch"] == CanalDispatch.SIGNALLED, "The packet and open gate survive resume at the signal post")
-	_walk_campaign_tiles(view, [Vector2i(2, 2), CanalDispatch.SWING_GATE, Vector2i(4, 2), Vector2i(5, 2), other_desk])
+	_walk_campaign_tiles(view, [Vector2i(2, 2), CanalDispatch.SWING_GATE, DryQuays.DEPOT_WALKWAY])
+	_expect(not _button(view, "CampaignDryQuays").visible and not campaign.use_dry_quays(DryQuays.ENTER).get("ok", true), "The walkway requires dispatch delivery")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), other_desk])
 	_expect(not action.visible and not campaign.use_canal_dispatch(CanalDispatch.DELIVER).get("ok", true), "The other receiving desk cannot claim the packet")
 	_walk_campaign_tiles(view, [Vector2i(5, 2), desk])
 	_expect(action.visible and action.text == "Deliver the dispatch", "The receiving clerk named by the writ accepts the packet")
@@ -895,6 +880,113 @@ func _test_canal_dispatch_route(progression: ProgressionView, campaign: Campaign
 	action = _button(view, "CampaignCanalDispatch")
 	_expect(campaign.load_checkpoint() == returned and returned["travel"]["cell"] == stop_position and returned["progression"] == delivered["progression"] and action.visible, "The return stop and continuing skiff service survive delivery and resume")
 	view.free()
+
+func _test_dry_quays_manifest(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("dry_quays")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["dry_quays"] == DryQuays.INITIAL_PROGRESS and initial["canal_dispatch"] == CanalDispatch.DELIVERED, "An older delivered dispatch opens the Dry Quays route")
+
+	var view := _resume_campaign(progression, path)
+	_button(view, "CampaignCanalDispatch").pressed.emit()
+	var departure := view.find_child("CampaignCanalDispatchWarning", true, false) as ConfirmationDialog
+	departure.get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), CanalDispatch.SWING_GATE, DryQuays.DEPOT_WALKWAY])
+	var action := _button(view, "CampaignDryQuays")
+	_expect(action.visible and action.text == "Continue to Dry Quays", "The depot walkway opens after either dispatch is delivered")
+	action.pressed.emit()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(campaign.load_checkpoint()["zone"] == DryQuays.ZONE and heading.text == "Dry Quays" and action.text == "Return to Outer Sluice Depot", "The quay loads at the marked return walkway")
+	_walk_campaign_tiles(view, [DryQuays.FACTOR])
+	_expect(action.visible and action.text == "Speak with the quay factor", "The factor commissions the manifest recovery")
+	action.pressed.emit()
+	var approach := [DryQuays.FACTOR, Vector2i(2, 2), DryQuays.MUSTER_GATE]
+	_walk_campaign_tiles(view, approach.slice(1))
+	_expect(_button(view, "CampaignTile4_2").disabled and campaign.move_to(Vector2i(4, 2)).get("errors", []).has("dry_quays_muster_gate_closed"), "The Pressure Agent blocks access to the loading table")
+	var before_fight := FileAccess.get_file_as_string(path)
+	_expect(campaign.use_dry_quays(DryQuays.CONFRONT).get("errors", []).has("dry_quays_confront_requires_confirmation"), "The fight requires confirmation at the gate")
+	action.pressed.emit()
+	var warning := view.find_child("CampaignDryQuaysWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("cargo stacks"), "The warning explains the terrain and retreat")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_fight, "Canceling preserves the checkpoint at the gate")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+
+	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(battle["id"] == Encounter.QUAY_ID and battle["blocked_cells"] == Encounter.QUAY_BLOCKERS, "The Quay Pressure Agent loads its cargo-stack board")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var paused := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == paused, "The active quay encounter and tactics survive resume")
+	battle = paused["encounter"]
+	for turn in range(48):
+		if battle["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		battle = campaign.load_checkpoint()["encounter"]
+	var retreated := campaign.load_checkpoint()
+	_expect(battle["status"] in ["defeated", "withdrawn"] and retreated["travel"]["cell"] == {"x": DryQuays.ENTRY.x, "y": DryQuays.ENTRY.y} and retreated["progression"] == initial["progression"], "Defeat leaves the dock accessible and preserves prior XP")
+
+	_walk_campaign_tiles(view, approach)
+	action = _button(view, "CampaignDryQuays")
+	_expect(action.text == "Retry the Quay Pressure Agent", "The guard remains challengeable after retreat")
+	action.pressed.emit()
+	warning = view.find_child("CampaignDryQuaysWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.QUAY_ID) == "won" and not _button(view, "CampaignTile4_2").disabled and won["progression"] == initial["progression"], "Victory opens the loading table before any manifest reward")
+	_walk_campaign_tiles(view, [Vector2i(4, 2), DryQuays.MANIFEST])
+	_expect(action.visible and action.text == "Copy the cargo manifest", "The manifest is available at the cleared loading table")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(4, 2), DryQuays.MUSTER_GATE, Vector2i(2, 2), DryQuays.FACTOR])
+	var copied := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignDryQuays")
+	_expect(campaign.load_checkpoint() == copied and action.visible and action.text == "Report the cargo manifest", "The manifest and report location survive resume")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the manifest handoff")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and action.visible, "An interrupted handoff preserves the manifest and pending reward")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The handoff can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(filed["dry_quays"]["manifest_reported"] and filed["progression"]["xp_per_member"] == xp + DryQuays.REPORT_XP and journal.text.contains("Cedar Spine"), "Reporting grants XP once and identifies the next lead")
+	_expect(not campaign.use_dry_quays(DryQuays.REPORT_MANIFEST).get("ok", true) and not filed["official_rewards_allowed"], "The same dispatch cannot earn another report reward")
+	_walk_campaign_tiles(view, [DryQuays.ENTRY])
+	action.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == CanalDispatch.ZONE and returned["travel"]["cell"] == {"x": DryQuays.DEPOT_WALKWAY.x, "y": DryQuays.DEPOT_WALKWAY.y} and returned["dry_quays"] == filed["dry_quays"], "The return walkway preserves the filed cargo record")
+	view.free()
+
+func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
+	var strike := _button(view, "ArchiveStrike")
+	for turn in range(24):
+		var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+		if battle["status"] != "active":
+			break
+		var ally: Dictionary = battle["units"][battle["active_unit"]]
+		var enemy: Dictionary = battle["units"][battle["opponent"]]
+		var distance := absi(ally["x"] - enemy["x"]) + absi(ally["y"] - enemy["y"])
+		var move := {}
+		for tile in battle["moves"]:
+			var candidate := absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
+			if candidate < distance:
+				move = tile
+				distance = candidate
+		if not move.is_empty():
+			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
+		if strike.disabled:
+			_button(view, "ArchiveGuard").pressed.emit()
+		else:
+			strike.pressed.emit()
 
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:
 	var current := FileAccess.get_file_as_string(path)

@@ -16,6 +16,7 @@ const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
+const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -94,6 +95,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["sealhouse_press_gate_closed"]}
 	if state["zone"] == CanalDispatch.ZONE and not CanalDispatch.step_allowed(state["canal_dispatch"], cell):
 		return {"ok": false, "errors": ["outer_sluice_gate_closed"]}
+	if state["zone"] == DryQuays.ZONE and not dry_quays_step_allowed(state, cell):
+		return {"ok": false, "errors": ["dry_quays_muster_gate_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -165,6 +168,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, SummitRoute.LANDING_CELL)
 		elif encounter_id == ArchiveEncounter.SEAL_BAILIFF_ID:
 			_set_cell(state, Counterseal.ENTRY)
+		elif encounter_id == ArchiveEncounter.QUAY_ID:
+			_set_cell(state, DryQuays.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -574,6 +579,60 @@ func use_canal_dispatch(action: String, confirmed := false) -> Dictionary:
 			_set_cell(state, _water_writ_canal_stop(state["water_writ"]["route"]))
 	return _write_checkpoint(state)
 
+static func dry_quays_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x <= DryQuays.MUSTER_GATE.x or encounter_status(state, ArchiveEncounter.QUAY_ID) == "won"
+
+static func dry_quays_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["canal_dispatch"] != CanalDispatch.DELIVERED or state["encounter"].get("status") == "active":
+		return ""
+	if state["zone"] == CanalDispatch.ZONE and cell == DryQuays.DEPOT_WALKWAY:
+		return DryQuays.ENTER
+	if state["zone"] == DryQuays.ZONE:
+		var progress: Dictionary = state["dry_quays"]
+		var won := encounter_status(state, ArchiveEncounter.QUAY_ID) == "won"
+		match cell:
+			DryQuays.ENTRY:
+				return DryQuays.LEAVE
+			DryQuays.FACTOR:
+				if not progress["briefed"]:
+					return DryQuays.BRIEF
+				if progress["manifest_copied"] and not progress["manifest_reported"]:
+					return DryQuays.REPORT_MANIFEST
+			DryQuays.MUSTER_GATE:
+				if progress["briefed"] and not won:
+					return DryQuays.CONFRONT
+			DryQuays.MANIFEST:
+				if won and not progress["manifest_copied"]:
+					return DryQuays.COPY_MANIFEST
+	return ""
+
+func use_dry_quays(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != dry_quays_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["dry_quays_action_unavailable"]}
+	var progress: Dictionary = state["dry_quays"]
+	match action:
+		DryQuays.ENTER:
+			state["zone"] = DryQuays.ZONE
+			_set_cell(state, DryQuays.ENTRY)
+		DryQuays.LEAVE:
+			state["zone"] = CanalDispatch.ZONE
+			_set_cell(state, DryQuays.DEPOT_WALKWAY)
+		DryQuays.BRIEF:
+			progress["briefed"] = true
+		DryQuays.CONFRONT:
+			if not confirmed:
+				return {"ok": false, "errors": ["dry_quays_confront_requires_confirmation"]}
+			return _start_encounter(state, ArchiveEncounter.QUAY_ID)
+		DryQuays.COPY_MANIFEST:
+			progress["manifest_copied"] = true
+		DryQuays.REPORT_MANIFEST:
+			progress["manifest_reported"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -601,6 +660,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["summit"]["custodian"]
 		ArchiveEncounter.SEAL_BAILIFF_ID:
 			return state["counterseal"]["bailiff"]
+		ArchiveEncounter.QUAY_ID:
+			return state["dry_quays"]["pressure_cell"]
 		ArchiveEncounter.AMBUSH_ID:
 			return state["canal"]["ambush"]
 		ArchiveEncounter.TRIAL_ID:
@@ -627,6 +688,8 @@ func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
 			state["summit"]["custodian"] = record
 		ArchiveEncounter.SEAL_BAILIFF_ID:
 			state["counterseal"]["bailiff"] = record
+		ArchiveEncounter.QUAY_ID:
+			state["dry_quays"]["pressure_cell"] = record
 		ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["ambush"] = record
 		ArchiveEncounter.TRIAL_ID:
@@ -665,6 +728,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"water_writ": state["water_writ"],
 		"counterseal": state["counterseal"],
 		"canal_dispatch": state["canal_dispatch"],
+		"dry_quays": state["dry_quays"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -705,7 +769,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -785,9 +849,27 @@ func load_checkpoint() -> Dictionary:
 	if zone == CanalDispatch.ZONE and (dispatch == CanalDispatch.UNISSUED or not CanalDispatch.step_allowed(dispatch, position)):
 		return {"ok": false, "errors": ["canal_dispatch_checkpoint_invalid"]}
 	state["canal_dispatch"] = dispatch
+	if not _restore_dry_quays(state, position, save.get("dry_quays", DryQuays.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["dry_quays_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
+
+func _restore_dry_quays(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := DryQuays.read_progress(value)
+	var visiting: bool = state["zone"] == DryQuays.ZONE
+	if progress.is_empty() or ((visiting or progress != DryQuays.INITIAL_PROGRESS) and state["canal_dispatch"] != CanalDispatch.DELIVERED):
+		return false
+	state["dry_quays"] = progress
+	var record: Dictionary = progress["pressure_cell"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.QUAY_ID, visiting and position == DryQuays.MUSTER_GATE)
+		if encounter == null or record["returned"]:
+			return false
+		if progress["manifest_copied"] and encounter.snapshot()["status"] != "won":
+			return false
+		_set_encounter(state, encounter)
+	return not visiting or dry_quays_step_allowed(state, position)
 
 func _restore_counterseal(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Counterseal.read_progress(value)
@@ -975,6 +1057,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Counterseal.REPORT_XP
 	if state["canal_dispatch"] == CanalDispatch.DELIVERED:
 		award += CanalDispatch.REPORT_XP
+	if state["dry_quays"]["manifest_reported"]:
+		award += DryQuays.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1036,6 +1120,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"water_writ": WaterWrit.INITIAL_PROGRESS.duplicate(),
 		"counterseal": Counterseal.INITIAL_PROGRESS.duplicate(true),
 		"canal_dispatch": CanalDispatch.UNISSUED,
+		"dry_quays": DryQuays.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1061,6 +1146,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Counterseal.MAP
 		CanalDispatch.ZONE:
 			return CanalDispatch.MAP
+		DryQuays.ZONE:
+			return DryQuays.MAP
 		_:
 			return _map(state)
 
