@@ -331,7 +331,12 @@ and calibration earn level 30 through story play. At Aurelion Gate, take The
 Returning Light from the Keeper, charge the prism to cross the light bridge,
 and relight the wayfinding beacon. Survey its bearing and return to the
 Anchorhouse to file the trace for a one-time 6,500 local XP per party member.
-The next local milestone is the calibrated route to Varrak Crucible.
+The same calibration and level gate opens Varrak Crucible. Accept The Furnace
+Watch from the foreman, use the quench vent, and cross both grates in two
+moves. Detours spend the cooling window. Secure the bypass damper on the far
+side to keep the crossing open for the crews. Survey the bearing and return
+to the Anchorhouse to file the Varrak trace for 6,500 local XP per party member
+once. The next local milestone is Calitha Light Station.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

@@ -41,6 +41,7 @@ const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
+const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
@@ -89,8 +90,9 @@ func _init(catalog: ProgressionView, save_path: String = DEFAULT_PATH) -> void:
 		_maps[map["area_id"]] = map
 	_convergence_review_routes = Review.routes_from_package(canon)
 	var expeditions := _convergence_review_routes.values()
-	if Aurelion.approved_in(canon) and _maps.get(Aurelion.ARRIVAL_ID, {}).get("world_id") == Aurelion.WORLD_ID:
-		expeditions.append({"arrival_id": Aurelion.ARRIVAL_ID})
+	for id in Expedition.calibrated_arrivals_from_package(canon):
+		if _maps.get(id, {}).get("world_id") == Expedition.CALIBRATED_WORLDS[id]:
+			expeditions.append({"arrival_id": id})
 	for route in expeditions:
 		var arrival_id: String = route["arrival_id"]
 		var site := Expedition.site_from_arrival(_maps.get(arrival_id, {}))
@@ -164,6 +166,11 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["fractured_causeway_span_unstable"]}
 	if at_aurelion_gate(state) and not Aurelion.step_allowed(state["aurelion_beacon"], cell):
 		return {"ok": false, "errors": ["aurelion_light_bridge_dark"]}
+	if at_varrak_crucible(state):
+		var furnace: Dictionary = state["varrak_furnace_watch"]
+		if not Varrak.step_allowed(furnace, cell):
+			return {"ok": false, "errors": ["varrak_grates_hot"]}
+		furnace["moves_left"] = maxi(0, furnace["moves_left"] - 1)
 	if state["zone"] == Procession.ZONE and not Procession.precinct_step_allowed(state["asterion_procession"], cell):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
 	if state["zone"] == Petition.ZONE and Petition.escorting(state["veilcourt_petition"]["stage"]):
@@ -1777,8 +1784,10 @@ func collider_available_arrivals(state: Dictionary) -> Dictionary:
 		var id: String = route["arrival_id"]
 		if _collider_sites.has(id):
 			options[id] = route["arrival_name"]
-	if ekur_act_iv_ready(state) and _collider_sites.has(Aurelion.ARRIVAL_ID):
-		options[Aurelion.ARRIVAL_ID] = _collider_sites[Aurelion.ARRIVAL_ID]["display_name"]
+	if ekur_act_iv_ready(state):
+		for id in Expedition.CALIBRATED_WORLDS:
+			if _collider_sites.has(id):
+				options[id] = _collider_sites[id]["display_name"]
 	return options
 
 func select_collider_route(arrival_id: String) -> Dictionary:
@@ -1802,7 +1811,7 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 	if not state["convergence_review"]["filed"] or not ekur_act_iii_ready(state) or state["encounter"].get("status") == "active":
 		return ""
 	var site := collider_destination_map(state)
-	if site.is_empty() or (site["area_id"] == Aurelion.ARRIVAL_ID and not ekur_act_iv_ready(state)):
+	if site.is_empty() or (Expedition.CALIBRATED_WORLDS.has(site["area_id"]) and not ekur_act_iv_ready(state)):
 		return ""
 	var progress: Dictionary = state["collider_expedition"]
 	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.TEST_PAD and not progress["active"]:
@@ -1812,8 +1821,14 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 		if cell == _cell(anchors[Expedition.RETURN_ANCHOR]):
 			return Expedition.RETURN
 		if cell == _cell(anchors[Expedition.SURVEY_ANCHOR]) and not progress["surveyed"]:
-			if site["area_id"] != Aurelion.ARRIVAL_ID or Aurelion.beacon_lit(state["aurelion_beacon"]):
-				return Expedition.SURVEY
+			match site["area_id"]:
+				Aurelion.ARRIVAL_ID:
+					if not Aurelion.beacon_lit(state["aurelion_beacon"]):
+						return ""
+				Varrak.ARRIVAL_ID:
+					if not Varrak.stabilized(state["varrak_furnace_watch"]["stage"]):
+						return ""
+			return Expedition.SURVEY
 	return ""
 
 func use_collider_expedition(action: String, accept_departure := false, confirmed_arrival_id := "") -> Dictionary:
@@ -1905,7 +1920,7 @@ func use_collider_calibration(action: String, offset := 0) -> Dictionary:
 	return _write_checkpoint(state)
 
 static func ekur_act_iv_ready(state: Dictionary) -> bool:
-	return collider_calibration_ready(state) and state["collider_calibration"]["stage"] == Calibration.CALIBRATED and state["progression"]["level"] >= Aurelion.ACT_IV_LEVEL
+	return collider_calibration_ready(state) and state["collider_calibration"]["stage"] == Calibration.CALIBRATED and state["progression"]["level"] >= Expedition.ACT_IV_LEVEL
 
 static func at_aurelion_gate(state: Dictionary) -> bool:
 	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Aurelion.ARRIVAL_ID
@@ -1941,6 +1956,44 @@ func use_aurelion_action(action: String) -> Dictionary:
 			state["aurelion_beacon"] = Aurelion.LIT
 		Aurelion.FILE:
 			state["aurelion_beacon"] = Aurelion.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
+static func at_varrak_crucible(state: Dictionary) -> bool:
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Varrak.ARRIVAL_ID
+
+func varrak_action(state: Dictionary, cell: Vector2i) -> String:
+	if not ekur_act_iv_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["varrak_furnace_watch"]["stage"]
+	if at_varrak_crucible(state):
+		if stage == Varrak.UNSTARTED and cell == Varrak.FOREMAN:
+			return Varrak.ACCEPT
+		if stage == Varrak.BRIEFED and cell == Varrak.QUENCH_VENT:
+			return Varrak.VENT
+		if stage == Varrak.BRIEFED and cell == Varrak.BYPASS_DAMPER:
+			return Varrak.STABILIZE
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and stage == Varrak.STABILIZED:
+		if state["collider_expedition"]["visits"].get(Varrak.ARRIVAL_ID) == Expedition.VERIFIED:
+			return Varrak.FILE
+	return ""
+
+func use_varrak_action(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != varrak_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["varrak_action_unavailable"]}
+	var progress: Dictionary = state["varrak_furnace_watch"]
+	match action:
+		Varrak.ACCEPT:
+			progress["stage"] = Varrak.BRIEFED
+		Varrak.VENT:
+			progress["moves_left"] = Varrak.QUENCH_MOVES
+		Varrak.STABILIZE:
+			progress["stage"] = Varrak.STABILIZED
+		Varrak.FILE:
+			progress["stage"] = Varrak.FILED
 			_update_progression(state)
 	return _write_checkpoint(state)
 
@@ -2271,6 +2324,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"collider_expedition": state["collider_expedition"],
 		"collider_calibration": state["collider_calibration"],
 		"aurelion_beacon": state["aurelion_beacon"],
+		"varrak_furnace_watch": state["varrak_furnace_watch"],
 		"stonebriar_waybill": state["stonebriar_waybill"],
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
@@ -2522,6 +2576,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["stonebriar_waybill_checkpoint_invalid"]}
 	if not _restore_aurelion(state, position, save.get("aurelion_beacon", Aurelion.UNSTARTED)):
 		return {"ok": false, "errors": ["aurelion_checkpoint_invalid"]}
+	if not _restore_varrak(state, position, save.get("varrak_furnace_watch", Varrak.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["varrak_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -2543,6 +2599,29 @@ func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) ->
 		return false
 	state["aurelion_beacon"] = stage
 	if stage == Aurelion.FILED:
+		_update_progression(state)
+	return true
+
+func _restore_varrak(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Varrak.read_progress(value)
+	if progress.is_empty():
+		return false
+	var stage: String = progress["stage"]
+	var expedition: Dictionary = state["collider_expedition"]
+	var visit: String = expedition["visits"].get(Varrak.ARRIVAL_ID, "")
+	if (collider_arrival_id(state) == Varrak.ARRIVAL_ID or not visit.is_empty()) and not ekur_act_iv_ready(state):
+		return false
+	if stage != Varrak.UNSTARTED and visit.is_empty():
+		return false
+	var visiting := at_varrak_crucible(state)
+	if not Varrak.position_allowed(progress, position, visiting):
+		return false
+	if (visit == Expedition.VERIFIED or (visiting and expedition["surveyed"])) and not Varrak.stabilized(stage):
+		return false
+	if stage == Varrak.FILED and visit != Expedition.VERIFIED:
+		return false
+	state["varrak_furnace_watch"] = progress
+	if stage == Varrak.FILED:
 		_update_progression(state)
 	return true
 
@@ -2955,6 +3034,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Calibration.REPORT_XP
 	if state["aurelion_beacon"] == Aurelion.FILED:
 		award += Aurelion.REPORT_XP
+	if state["varrak_furnace_watch"]["stage"] == Varrak.FILED:
+		award += Varrak.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3041,6 +3122,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(true),
 		"collider_calibration": Calibration.INITIAL_PROGRESS.duplicate(true),
 		"aurelion_beacon": Aurelion.UNSTARTED,
+		"varrak_furnace_watch": Varrak.INITIAL_PROGRESS.duplicate(),
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),

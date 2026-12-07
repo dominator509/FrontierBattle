@@ -35,6 +35,7 @@ const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
+const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 const CampaignXp = preload("res://src/runtime/EkurCampaignXp.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
@@ -3545,7 +3546,7 @@ func _test_aurelion_route(progression: ProgressionView, campaign: Campaign, path
 	legacy.erase("aurelion_beacon")
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 	var qualified := campaign.load_checkpoint()
-	_expect(qualified["aurelion_beacon"] == Aurelion.UNSTARTED and Campaign.ekur_act_iv_ready(qualified) and qualified["progression"]["level"] == Aurelion.ACT_IV_LEVEL, "An older completed calibration derives Act IV eligibility from earned progression")
+	_expect(qualified["aurelion_beacon"] == Aurelion.UNSTARTED and Campaign.ekur_act_iv_ready(qualified) and qualified["progression"]["level"] == Expedition.ACT_IV_LEVEL, "An older completed calibration derives Act IV eligibility from earned progression")
 	var xp: int = qualified["progression"]["xp_per_member"]
 	var unfiled := qualified.duplicate(true)
 	unfiled["collider_calibration"]["stage"] = Calibration.VERIFIED
@@ -3553,24 +3554,27 @@ func _test_aurelion_route(progression: ProgressionView, campaign: Campaign, path
 
 	var underleveled := legacy.duplicate(true)
 	underleveled["asterion_procession"]["reported"] = false
-	underleveled["progression"] = {"level": Aurelion.ACT_IV_LEVEL, "xp_per_member": xp}
+	underleveled["progression"] = {"level": Expedition.ACT_IV_LEVEL, "xp_per_member": xp}
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(underleveled))
 	var early := campaign.load_checkpoint()
 	var view := _resume_campaign(progression, path)
 	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
-	_expect(early["collider_calibration"]["stage"] == Calibration.CALIBRATED and early["progression"]["level"] < Aurelion.ACT_IV_LEVEL and not campaign.select_collider_route(Aurelion.ARRIVAL_ID).get("ok", true), "Calibration and a claimed level cannot substitute for earned level thirty")
+	_expect(early["collider_calibration"]["stage"] == Calibration.CALIBRATED and early["progression"]["level"] < Expedition.ACT_IV_LEVEL and not campaign.select_collider_route(Aurelion.ARRIVAL_ID).get("ok", true) and not campaign.select_collider_route(Varrak.ARRIVAL_ID).get("ok", true), "Both calibrated routes require earned level thirty")
 	view.free()
 	var forged_selection := legacy.duplicate(true)
 	forged_selection.erase("collider_calibration")
 	forged_selection["collider_expedition"]["selected_arrival_id"] = Aurelion.ARRIVAL_ID
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(forged_selection))
 	_expect(campaign.load_checkpoint().get("errors", []).has("aurelion_checkpoint_invalid"), "An Aurelion selection is invalid without a filed calibration")
+	forged_selection["collider_expedition"]["selected_arrival_id"] = Varrak.ARRIVAL_ID
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(forged_selection))
+	_expect(campaign.load_checkpoint().get("errors", []).has("varrak_checkpoint_invalid"), "A Varrak selection also needs filed calibration")
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 
 	view = _resume_campaign(progression, path)
 	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
 	var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
-	_expect(options.is_visible_in_tree() and options.item_count == 4, "The calibrated level-thirty party sees Aurelion alongside the three existing routes")
+	_expect(options.is_visible_in_tree() and options.item_count == 5, "The calibrated level-thirty party sees both calibrated destinations alongside the three circuit routes")
 	var index := _collider_route_index(options, Aurelion.ARRIVAL_ID)
 	options.item_selected.emit(index)
 	var selected := campaign.load_checkpoint()
@@ -3632,12 +3636,108 @@ func _test_aurelion_route(progression: ProgressionView, campaign: Campaign, path
 	var filed := campaign.load_checkpoint()
 	_expect(filed["convergence_review"] == qualified["convergence_review"] and filed["collider_calibration"] == qualified["collider_calibration"], "Aurelion keeps the filed itinerary and Return Chord trace intact")
 	_expect(filed["aurelion_beacon"] == Aurelion.FILED and filed["progression"]["xp_per_member"] == xp + Aurelion.REPORT_XP, "Filing grants the local XP once")
-	_expect(filed["progression"]["level"] > Aurelion.ACT_IV_LEVEL and not filed["official_rewards_allowed"] and not campaign.use_aurelion_action(Aurelion.FILE).get("ok", true), "The route advances local progression without a repeat turn-in")
+	_expect(filed["progression"]["level"] > Expedition.ACT_IV_LEVEL and not filed["official_rewards_allowed"] and not campaign.use_aurelion_action(Aurelion.FILE).get("ok", true), "The route advances local progression without a repeat turn-in")
 	view.free()
 
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("bridge stays lit"), "The completed route, bridge outcome and reward survive resume")
+	view.free()
+	_test_varrak_route(progression, campaign, path)
+
+func _test_varrak_route(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("varrak_furnace_watch")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["varrak_furnace_watch"] == Varrak.INITIAL_PROGRESS and previous["aurelion_beacon"] == Aurelion.FILED, "An older Act IV save initializes Varrak and preserves Aurelion")
+	var xp: int = previous["progression"]["xp_per_member"]
+
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	options.item_selected.emit(_collider_route_index(options, Varrak.ARRIVAL_ID))
+	var selected := campaign.load_checkpoint()
+	_expect(Campaign.collider_arrival_id(selected) == Varrak.ARRIVAL_ID and selected["convergence_review"] == previous["convergence_review"], "Varrak can be selected without rewriting the filed docket")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var departure := _button(view, "CampaignColliderExpedition")
+	departure.pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	_expect(warning.dialog_text.contains("Varrak Crucible") and warning.dialog_text.contains("quench"), "The confirmed arrival warns about the hot grates")
+	warning.get_ok_button().pressed.emit()
+	var arrived := campaign.load_checkpoint()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(Campaign.at_varrak_crucible(arrived) and heading.text == "Varrak Crucible" and arrived["travel"]["cell"] == {"x": 0, "y": 2}, "The selected route resumes at the packaged Varrak arrival")
+	_expect(arrived["origin"] == previous["origin"] and arrived["hero"] == previous["hero"] and arrived["companion"] == previous["companion"], "The expedition preserves the existing party")
+	_expect(campaign.collider_expedition_action(arrived, Vector2i(0, 4)) == Expedition.RETURN, "The return beacon can recall the party before the furnace is stabilized")
+
+	_walk_campaign_tiles(view, [Varrak.FOREMAN])
+	var quest := _button(view, "CampaignVarrakFurnaceWatch")
+	_expect(quest.is_visible_in_tree() and quest.text == "Accept The Furnace Watch", "The foreman offers the furnace crossing quest")
+	quest.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 3), Varrak.QUENCH_VENT])
+	var near_grate := _button(view, "CampaignTile3_3")
+	_expect(near_grate.disabled and campaign.move_to(Varrak.NEAR_GRATE).get("errors", []).has("varrak_grates_hot"), "The grates stay closed until the vent is open")
+	_expect(quest.is_visible_in_tree() and quest.text == "Open the quench vent", "The near vent is reachable")
+	quest.pressed.emit()
+	var vented := campaign.load_checkpoint()
+	_expect(vented["varrak_furnace_watch"]["moves_left"] == Varrak.QUENCH_MOVES and not near_grate.disabled, "Venting opens a two-step crossing")
+	_walk_campaign_tiles(view, [Vector2i(1, 3), Varrak.QUENCH_VENT])
+	_expect(campaign.load_checkpoint()["varrak_furnace_watch"]["moves_left"] == 0 and near_grate.disabled, "A detour spends the cooling window and leaves the vent reachable")
+	quest.pressed.emit()
+	var before_step := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt a step onto the grate")
+	near_grate.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_step and not near_grate.disabled, "A failed step saves neither movement nor spent cooling")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The cooled step can be retried")
+	_walk_campaign_tiles(view, [Varrak.NEAR_GRATE])
+	var halfway := campaign.load_checkpoint()
+	_expect(halfway["varrak_furnace_watch"]["moves_left"] == 1, "The first grate consumes exactly one cooled step")
+	view.free()
+
+	var halfway_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(halfway_save)
+	invalid["varrak_furnace_watch"]["moves_left"] = Varrak.QUENCH_MOVES
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("varrak_checkpoint_invalid"), "A resume point on the first grate cannot retain the full vent window")
+	FileAccess.open(path, FileAccess.WRITE).store_string(halfway_save)
+	view = _resume_campaign(progression, path)
+	quest = _button(view, "CampaignVarrakFurnaceWatch")
+	departure = _button(view, "CampaignColliderExpedition")
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == halfway and journal.text.contains("Cooling steps left: 1"), "A mid-crossing resume preserves the cooling window")
+	_walk_campaign_tiles(view, [Varrak.FAR_GRATE, Varrak.BYPASS_DAMPER, Vector2i(5, 2)])
+	_expect(not departure.is_visible_in_tree() and not campaign.use_collider_expedition(Expedition.SURVEY).get("ok", true), "A spent vent cycle leaves a path to shelter but the survey still needs the bypass")
+	_walk_campaign_tiles(view, [Varrak.BYPASS_DAMPER])
+	_expect(quest.is_visible_in_tree() and quest.text == "Secure the bypass damper", "The far damper can keep the crossing cool")
+	quest.pressed.emit()
+	var secured := campaign.load_checkpoint()
+	_expect(secured["varrak_furnace_watch"] == {"stage": Varrak.STABILIZED, "moves_left": 0} and secured["progression"]["xp_per_member"] == xp, "Securing the bypass holds the crossing open before any reward")
+	_walk_campaign_tiles(view, [Vector2i(5, 2)])
+	_expect(departure.is_visible_in_tree() and departure.text == "Record the arrival survey", "The bypass makes the calibrated survey available")
+	departure.pressed.emit()
+	_walk_campaign_tiles(view, [Varrak.BYPASS_DAMPER, Varrak.FAR_GRATE, Varrak.NEAR_GRATE, Varrak.QUENCH_VENT, Vector2i(1, 3), Vector2i(0, 3), Vector2i(0, 4)])
+	departure.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Anchorhouse.ZONE and returned["collider_expedition"]["visits"][Varrak.ARRIVAL_ID] == Expedition.VERIFIED and returned["collider_expedition"]["visits"][Aurelion.ARRIVAL_ID] == Expedition.VERIFIED, "The Varrak return records its own survey alongside Aurelion")
+	_expect(quest.is_visible_in_tree() and returned["progression"]["xp_per_member"] == xp, "Only a verified return opens filing at the home anchor")
+	_expect(returned["collider_calibration"] == previous["collider_calibration"] and returned["convergence_review"] == previous["convergence_review"], "Varrak keeps calibration and the filed first itinerary intact")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing the Varrak trace")
+	quest.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and quest.is_visible_in_tree(), "An interrupted filing leaves the verified trace and earned rewards pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Varrak filing can be retried")
+	quest.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["varrak_furnace_watch"]["stage"] == Varrak.FILED and filed["progression"]["xp_per_member"] == xp + Varrak.REPORT_XP, "Filing awards the Varrak XP once")
+	_expect(not filed["official_rewards_allowed"] and not campaign.use_varrak_action(Varrak.FILE).get("ok", true), "The trace cannot be filed twice and its rewards stay local")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Crews can cross") and filed["aurelion_beacon"] == Aurelion.FILED, "The durable bypass, Varrak reward, and previous Aurelion outcome survive resume")
 	view.free()
 
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:

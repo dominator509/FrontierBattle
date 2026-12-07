@@ -4,6 +4,7 @@ const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
+const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
@@ -13,6 +14,8 @@ const RETURN := "return_through_collider"
 const ARRIVAL_ANCHOR := "collider_arrival"
 const SURVEY_ANCHOR := "collider_arrival_survey"
 const RETURN_ANCHOR := "collider_return_beacon"
+const ACT_IV_LEVEL := 30
+const CALIBRATED_WORLDS := {Aurelion.ARRIVAL_ID: Aurelion.WORLD_ID, Varrak.ARRIVAL_ID: Varrak.WORLD_ID}
 const ARRIVED := "arrived"
 const VERIFIED := "verified"
 const INITIAL_PROGRESS := {"active": false, "surveyed": false, "selected_arrival_id": "", "visits": {}}
@@ -21,8 +24,19 @@ const FIELD_NOTES := {
 	"orbus_media_stonebriar_freehold": "Trade seals mark the stone road. The arrival lane is clear up to the survey post.",
 	"earth_ancient_greece_asterion_polis": "The oracle watch marked the lane below the polis walls. The road beyond the marker is under patrol.",
 	"astral_plane_veilcourt": "A court prism repeats the home anchor's signal. The return beacon holds the same bearing.",
-	Aurelion.ARRIVAL_ID: "The relit lantern repeats the calibrated return pulse across the bridge."
+	Aurelion.ARRIVAL_ID: "The relit lantern repeats the calibrated return pulse across the bridge.",
+	Varrak.ARRIVAL_ID: "The secured bypass keeps the furnace crossing cool. The survey signal reaches the return beacon."
 }
+
+static func calibrated_arrivals_from_package(canon: Dictionary) -> Array[String]:
+	var approved: Array = canon.get("parallax_collider", {}).get("approved_destination_ids", [])
+	var arrivals: Array[String] = []
+	for area in canon.get("starting_areas", []):
+		var id: String = area["id"]
+		var world_id: String = CALIBRATED_WORLDS.get(id, "")
+		if not world_id.is_empty() and world_id in approved and area.get("world_id") == world_id:
+			arrivals.append(id)
+	return arrivals
 
 static func site_from_arrival(source: Dictionary) -> Dictionary:
 	var anchors: Dictionary = source.get("spawn_anchors", {})
@@ -43,8 +57,11 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 		"area_id": source["area_id"], "display_name": source["display_name"],
 		"map_layout": source["map_layout"], "spawn_anchors": site_anchors
 	}
-	if site["area_id"] == Aurelion.ARRIVAL_ID:
-		Aurelion.configure_site(site)
+	match site["area_id"]:
+		Aurelion.ARRIVAL_ID:
+			Aurelion.configure_site(site)
+		Varrak.ARRIVAL_ID:
+			Varrak.configure_site(site)
 	return site
 
 static func arrival_id(review: Dictionary, progress: Dictionary) -> String:
