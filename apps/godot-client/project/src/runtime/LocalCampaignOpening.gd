@@ -23,6 +23,7 @@ const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
+const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -109,6 +110,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["sink_pass_closed"]}
 	if state["zone"] == RiftVision.ZONE and not iltara_vision_step_allowed(state, cell):
 		return {"ok": false, "errors": ["iltara_vision_crossing_closed"]}
+	if state["zone"] == StarEngine.ZONE and not star_engine_step_allowed(state, cell):
+		return {"ok": false, "errors": ["star_engine_feed_unavailable"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -879,6 +882,62 @@ func use_iltara_vision(action: String, accept_vision := false) -> Dictionary:
 			state["iltara_vision"] = RiftVision.REPORTED
 	return _write_checkpoint(state)
 
+static func star_engine_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x < StarEngine.CROSSING.x or state["star_engine"]["stage"] in [StarEngine.AUXILIARY_LIVE, StarEngine.SURVEYED, StarEngine.FILED]
+
+static func star_engine_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["iltara_vision"] != RiftVision.REPORTED or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["star_engine"]["stage"]
+	match state["zone"]:
+		Sink.ZONE:
+			if cell == Sink.STAR_ENGINE_HATCH:
+				return StarEngine.ENTER
+		StarEngine.ZONE:
+			if cell == StarEngine.ENTRY:
+				return StarEngine.RETURN
+			if cell == StarEngine.GROUND_CELL and stage == StarEngine.UNSURVEYED:
+				return StarEngine.GROUND
+			if cell == StarEngine.FEED_CELL and stage in [StarEngine.UNSURVEYED, StarEngine.GROUNDED]:
+				return StarEngine.TEST_FEED
+			if cell == StarEngine.SURVEY_CELL and stage == StarEngine.AUXILIARY_LIVE:
+				return StarEngine.SURVEY
+		WaterWrit.ZONE:
+			if cell == WaterWrit.REGISTER and stage == StarEngine.SURVEYED:
+				return StarEngine.FILE
+	return ""
+
+func use_star_engine(action: String, accept_vault_risk := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != star_engine_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["star_engine_action_unavailable"]}
+	var progress: Dictionary = state["star_engine"]
+	match action:
+		StarEngine.ENTER:
+			if not accept_vault_risk:
+				return {"ok": false, "errors": ["star_engine_requires_confirmation"]}
+			state["zone"] = StarEngine.ZONE
+			_set_cell(state, StarEngine.ENTRY)
+		StarEngine.RETURN:
+			state["zone"] = Sink.ZONE
+			_set_cell(state, Sink.STAR_ENGINE_HATCH)
+		StarEngine.GROUND:
+			progress["stage"] = StarEngine.GROUNDED
+		StarEngine.TEST_FEED:
+			if progress["stage"] == StarEngine.GROUNDED:
+				progress["stage"] = StarEngine.AUXILIARY_LIVE
+			else:
+				progress["feed_tripped"] = true
+				_set_cell(state, StarEngine.ENTRY)
+		StarEngine.SURVEY:
+			progress["stage"] = StarEngine.SURVEYED
+		StarEngine.FILE:
+			progress["stage"] = StarEngine.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -994,6 +1053,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"dry_quays_nexus": state["dry_quays_nexus"],
 		"iltara_register_filed": state["iltara_register_filed"],
 		"iltara_vision": state["iltara_vision"],
+		"star_engine": state["star_engine"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1034,7 +1094,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1136,6 +1196,12 @@ func load_checkpoint() -> Dictionary:
 	state["iltara_vision"] = vision_stage
 	if zone == RiftVision.ZONE and (vision_stage == RiftVision.REPORTED or not iltara_vision_step_allowed(state, position)):
 		return {"ok": false, "errors": ["iltara_vision_checkpoint_invalid"]}
+	var star_engine := StarEngine.read_progress(save.get("star_engine", StarEngine.INITIAL_PROGRESS))
+	if star_engine.is_empty() or ((zone == StarEngine.ZONE or star_engine != StarEngine.INITIAL_PROGRESS) and vision_stage != RiftVision.REPORTED):
+		return {"ok": false, "errors": ["star_engine_checkpoint_invalid"]}
+	state["star_engine"] = star_engine
+	if zone == StarEngine.ZONE and not star_engine_step_allowed(state, position):
+		return {"ok": false, "errors": ["star_engine_feed_unavailable"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1399,6 +1465,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += CedarSpine.REPORT_XP
 	if state["sink"]["register_filed"]:
 		award += Sink.REPORT_XP
+	if state["star_engine"]["stage"] == StarEngine.FILED:
+		award += StarEngine.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1467,6 +1535,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"dry_quays_nexus": Nexus.DORMANT,
 		"iltara_register_filed": false,
 		"iltara_vision": RiftVision.UNSEEN,
+		"star_engine": StarEngine.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1502,6 +1571,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Iltara.MAP
 		RiftVision.ZONE:
 			return RiftVision.MAP
+		StarEngine.ZONE:
+			return StarEngine.MAP
 		_:
 			return _map(state)
 

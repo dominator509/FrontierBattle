@@ -7,6 +7,7 @@ const DRAIN_WHEEL := Vector2i(1, 1)
 const GALLERY := Vector2i(2, 2)
 const WARD := Vector2i(3, 2)
 const REGISTER := Vector2i(5, 2)
+const STAR_ENGINE_HATCH := Vector2i(5, 3)
 
 const ENTER := "enter_the_sink"
 const LEAVE := "leave_the_sink"
@@ -33,7 +34,8 @@ const MAP := {
 		"sink_drain_wheel": {"x": DRAIN_WHEEL.x, "y": DRAIN_WHEEL.y},
 		"sink_gallery": {"x": GALLERY.x, "y": GALLERY.y},
 		"ekur_ash_bound_house_anchor": {"x": WARD.x, "y": WARD.y},
-		"sink_flooded_register": {"x": REGISTER.x, "y": REGISTER.y}
+		"sink_flooded_register": {"x": REGISTER.x, "y": REGISTER.y},
+		"sink_star_engine_hatch": {"x": STAR_ENGINE_HATCH.x, "y": STAR_ENGINE_HATCH.y}
 	}
 }
 

@@ -190,6 +190,13 @@ the return signal to cross and read the buried star-engine imprint. Waking at
 the return anchor restores the overlook. The harbor clerk records the account
 after the party wakes. Older saves and partially completed visions can resume.
 
+The filed vision identifies a hatch in the Sink's east vault. Ground the
+return conduit and test the auxiliary feed to power the survey gantry.
+Testing before grounding trips the breaker and returns the party to the
+hatch. Record the sealed aperture and file the readings at the Canal Records
+Office for 420 local XP per character once. The survey opens a story lead
+toward the Convergence Equation.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

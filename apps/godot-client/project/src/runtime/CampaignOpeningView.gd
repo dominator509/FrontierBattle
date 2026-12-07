@@ -21,6 +21,8 @@ const NexusPanel = preload("res://src/runtime/EkurDryQuaysNexusPanel.gd")
 const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const RiftVisionPanel = preload("res://src/runtime/IltaraRiftVisionPanel.gd")
+const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
+const StarEnginePanel = preload("res://src/runtime/EkurStarEngineVaultPanel.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -113,6 +115,7 @@ var _sink: Button
 var _sink_warning: ConfirmationDialog
 var _nexus_panel: NexusPanel
 var _vision_panel: RiftVisionPanel
+var _star_engine_panel: StarEnginePanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -255,6 +258,10 @@ func _ready() -> void:
 	_vision_panel.hide()
 	_vision_panel.action_requested.connect(_use_iltara_vision)
 	_layout.add_child(_vision_panel)
+	_star_engine_panel = StarEnginePanel.new()
+	_star_engine_panel.hide()
+	_star_engine_panel.action_requested.connect(_use_star_engine)
+	_layout.add_child(_star_engine_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -571,7 +578,13 @@ func _build_map(map: Dictionary) -> void:
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
-		"iltara_vision_engine": ["E", "Star-engine imprint"]
+		"iltara_vision_engine": ["E", "Star-engine imprint"],
+		"sink_star_engine_hatch": ["H", "Star-engine hatch"],
+		"star_engine_vault_return": ["H", "Return hatch"],
+		"star_engine_ground": ["G", "Return conduit"],
+		"star_engine_feed": ["F", "Auxiliary feed"],
+		"star_engine_crossing": ["=", "Diagnostics gantry"],
+		"star_engine_survey": ["S", "Survey station"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -648,6 +661,7 @@ func _refresh_opening() -> void:
 		_sink.hide()
 		_nexus_panel.hide()
 		_vision_panel.hide()
+		_star_engine_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -707,6 +721,10 @@ func _refresh_opening() -> void:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
 			_description.text = "Across a broken causeway, a star-engine is set into the rock."
+		StarEngine.ZONE:
+			map = StarEngine.MAP
+			_heading.text = "Buried Star-Engine"
+			_description.text = "An auxiliary feed powers the gantry leading to the sealed engine chamber."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -820,6 +838,13 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not crossing_open
 			if position == RiftVision.CROSSING:
 				tile.tooltip_text = "Vision crossing" if crossing_open else "Trace the return signal to steady the crossing"
+		if zone == Sink.ZONE and position == Sink.STAR_ENGINE_HATCH:
+			tile.tooltip_text = "Star-engine hatch" if _checkpoint["iltara_vision"] == RiftVision.REPORTED else "Sealed maintenance hatch"
+		if zone == StarEngine.ZONE:
+			var gantry_open := Campaign.star_engine_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not gantry_open
+			if position == StarEngine.CROSSING:
+				tile.tooltip_text = "Diagnostics gantry" if gantry_open else "The gantry needs a stable auxiliary feed"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -873,6 +898,8 @@ func _refresh_map() -> void:
 	var nexus_button := _nexus_panel.first_action()
 	_vision_panel.refresh(_checkpoint, cell)
 	var vision_button := _vision_panel.first_action()
+	_star_engine_panel.refresh(_checkpoint, cell)
+	var star_engine_button := _star_engine_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -907,6 +934,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif star_engine_button != null:
+		star_engine_button.grab_focus()
 	elif vision_button != null:
 		vision_button.grab_focus()
 	elif nexus_button != null:
@@ -1060,6 +1089,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_star_engine(action: String, accept_vault_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_star_engine(action, accept_vault_risk))
+
 func _use_iltara_vision(action: String, accept_vision: bool) -> void:
 	_apply_campaign_result(_campaign.use_iltara_vision(action, accept_vision))
 
@@ -1135,7 +1167,11 @@ func _route_journal(zone: String) -> String:
 		return _canal_journal()
 	if zone == Lockkeeper.ZONE:
 		return _lockkeeper_journal(zone)
+	if zone == StarEngine.ZONE:
+		return _star_engine_journal(true)
 	if zone == WaterWrit.ZONE:
+		if _checkpoint["star_engine"]["stage"] in [StarEngine.SURVEYED, StarEngine.FILED]:
+			return _star_engine_journal(false)
 		return _water_writ_journal()
 	if zone == Counterseal.ZONE:
 		return _counterseal_journal()
@@ -1173,7 +1209,28 @@ func _iltara_vision_journal(inside: bool) -> String:
 		RiftVision.WITNESSED:
 			return "The imprint showed a star-engine beneath Ekur-Nibiru. Wake at the return anchor." if inside else "Tell the harbor clerk about the star-engine beneath Ekur-Nibiru."
 		_:
-			return "The harbor clerk filed your account of the star-engine beneath Ekur-Nibiru."
+			var note := "The harbor clerk filed your account of the star-engine beneath Ekur-Nibiru."
+			if _checkpoint["star_engine"]["stage"] == StarEngine.UNSURVEYED:
+				note += " The clerk recognized the hatch marks. Take the nexus back to Dry Quays and look in the Sink's east vault."
+			return note
+
+func _star_engine_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["star_engine"]
+	match progress["stage"]:
+		StarEngine.UNSURVEYED:
+			if not inside:
+				return "The harbor clerk recognized the hatch marks. Look for the maintenance hatch in the Sink's east vault."
+			if progress["feed_tripped"]:
+				return "The breaker tripped and the party regrouped at the hatch. Ground the return conduit before testing the feed again."
+			return "Ground the return conduit on the north ledge before testing the auxiliary feed."
+		StarEngine.GROUNDED:
+			return "The conduit is grounded. Test the auxiliary feed at the south switch." if inside else "The conduit is grounded. Return through the hatch to test the feed."
+		StarEngine.AUXILIARY_LIVE:
+			return "The diagnostics gantry has power. Cross to the survey station in the east chamber." if inside else "The gantry has power. Return through the hatch to survey the engine."
+		StarEngine.SURVEYED:
+			return "The readings confirm a buried star-engine with a sealed aperture. File them at the Canal Records Office passage register."
+		_:
+			return "The registrar filed the readings under The Convergence Equation and awarded %d XP per character." % StarEngine.REPORT_XP
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
@@ -1341,6 +1398,8 @@ func _cedar_spine_journal() -> String:
 	return "The Cedar Spine Expedition. Chart the caravan trail from the ridge lookout."
 
 func _sink_journal(zone: String) -> String:
+	if _checkpoint["iltara_vision"] == RiftVision.REPORTED:
+		return _star_engine_journal(false)
 	var progress: Dictionary = _checkpoint["sink"]
 	if progress["register_filed"]:
 		var note := "The registrar matched the flooded register to the Cedar Spine account. Filing earned %d XP per character." % Sink.REPORT_XP
