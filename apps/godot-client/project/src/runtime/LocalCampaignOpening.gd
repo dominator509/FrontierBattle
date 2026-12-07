@@ -47,6 +47,7 @@ const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
+const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -2299,6 +2300,53 @@ func use_astral_court_action(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func homeward_accord_ready(state: Dictionary) -> bool:
+	return ekur_act_iv_ready(state) and Accord.missing_bearings(state).is_empty()
+
+static func homeward_accord_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if state["encounter"].get("status") == "active" or not homeward_accord_ready(state):
+		return []
+	var progress: Dictionary = state["homeward_accord"]
+	var stage: String = progress["stage"]
+	if state["zone"] == Anchorhouse.ZONE:
+		if stage == Accord.UNSTARTED and cell == Anchorhouse.HOME_ANCHOR:
+			return [Accord.BEGIN]
+		if stage == Accord.BRIEFED and cell == Anchorhouse.TEST_PAD:
+			var sequence: Array = progress["sequence"]
+			if sequence.is_empty():
+				return [Accord.QUEUE]
+			if sequence.size() == Accord.BEARINGS.size():
+				return [Accord.TEST, Accord.CLEAR]
+			return [Accord.QUEUE, Accord.CLEAR]
+	if state["zone"] == Iltara.ZONE and cell == Iltara.REGISTRAR and stage == Accord.VERIFIED:
+		return [Accord.FILE]
+	return []
+
+func use_homeward_accord(action: String, bearing := "") -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in homeward_accord_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["homeward_accord_action_unavailable"]}
+	var progress: Dictionary = state["homeward_accord"]
+	match action:
+		Accord.BEGIN:
+			progress["stage"] = Accord.BRIEFED
+		Accord.QUEUE:
+			if not Accord.BEARINGS.has(bearing) or bearing in progress["sequence"]:
+				return {"ok": false, "errors": ["homeward_bearing_unavailable"]}
+			progress["sequence"].append(bearing)
+		Accord.CLEAR:
+			progress["sequence"].clear()
+		Accord.TEST:
+			if not Accord.valid_sequence(progress["sequence"]):
+				return {"ok": false, "errors": [Accord.INTERFERENCE]}
+			progress["stage"] = Accord.VERIFIED
+		Accord.FILE:
+			progress["stage"] = Accord.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -2454,6 +2502,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
 		"astral_reflection_court": state["astral_reflection_court"],
+		"homeward_accord": state["homeward_accord"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2708,6 +2757,12 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["calitha_checkpoint_invalid"]}
 	if not _restore_astral_court(state, position, save.get("astral_reflection_court", Court.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["astral_court_checkpoint_invalid"]}
+	var homeward := Accord.read_progress(save.get("homeward_accord", Accord.INITIAL_PROGRESS))
+	if homeward.is_empty() or (homeward["stage"] != Accord.UNSTARTED and not homeward_accord_ready(state)):
+		return {"ok": false, "errors": ["homeward_accord_checkpoint_invalid"]}
+	state["homeward_accord"] = homeward
+	if homeward["stage"] == Accord.FILED:
+		_update_progression(state)
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -3214,6 +3269,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Calitha.REPORT_XP
 	if state["astral_reflection_court"]["stage"] == Court.FILED:
 		award += Court.REPORT_XP
+	if state["homeward_accord"]["stage"] == Accord.FILED:
+		award += Accord.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3306,6 +3363,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),
 		"astral_reflection_court": Court.INITIAL_PROGRESS.duplicate(true),
+		"homeward_accord": Accord.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

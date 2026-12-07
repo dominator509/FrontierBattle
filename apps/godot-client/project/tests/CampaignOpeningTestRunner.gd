@@ -42,6 +42,7 @@ const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
+const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3868,6 +3869,7 @@ func _test_reflection_court(progression: ProgressionView, campaign: Campaign, pa
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 	var previous := campaign.load_checkpoint()
 	_expect(previous["astral_reflection_court"] == Court.INITIAL_PROGRESS and Campaign.astral_route_ready(previous), "An older calibrated campaign initializes the court after the petition")
+	_expect(Campaign.homeward_accord_actions(previous, Anchorhouse.HOME_ANCHOR).is_empty(), "The Accord cannot start before the reflected docket is filed")
 	var no_petition := previous.duplicate(true)
 	no_petition["veilcourt_petition"] = Petition.INITIAL_PROGRESS
 	_expect(not Campaign.astral_route_ready(no_petition), "Calibration and level alone cannot open the court without a filed petition")
@@ -3976,6 +3978,89 @@ func _test_reflection_court(progression: ProgressionView, campaign: Campaign, pa
 	view = _resume_campaign(progression, path)
 	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("The hearing can proceed"), "The reconciled docket, return and one-time reward survive resume")
+	view.free()
+	_test_homeward_accord(progression, campaign, path)
+
+func _test_homeward_accord(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("homeward_accord")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["homeward_accord"] == Accord.INITIAL_PROGRESS and Campaign.homeward_accord_ready(previous), "An older completed route circuit opens the Accord without awarding it")
+	var xp: int = previous["progression"]["xp_per_member"]
+	var missing_receipt := legacy.duplicate(true)
+	missing_receipt.erase("astral_reflection_court")
+	missing_receipt["homeward_accord"] = {"stage": Accord.BRIEFED, "sequence": []}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(missing_receipt))
+	_expect(campaign.load_checkpoint().get("errors", []).has("homeward_accord_checkpoint_invalid"), "A started Accord checkpoint must retain all four filed bearings")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+
+	var view := _resume_campaign(progression, path)
+	var action := _button(view, "CampaignHomewardAccord")
+	_expect(action.is_visible_in_tree() and action.text == "Begin the Homeward Accord", "The home anchor offers the capstone after all four routes")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var bearings := view.find_child("CampaignHomewardBearing", true, false) as OptionButton
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(bearings.is_visible_in_tree() and bearings.item_count == 4 and journal.text.contains(Accord.SLOT_RULES), "The pad exposes all four bearings and the sequencing clues")
+	_expect(not campaign.use_homeward_accord(Accord.TEST).get("ok", true) and not campaign.use_homeward_accord(Accord.QUEUE, "unreviewed").get("ok", true), "An incomplete or unreviewed bearing cannot be tested")
+	for id in [Aurelion.ARRIVAL_ID, Varrak.ARRIVAL_ID, Calitha.ARRIVAL_ID, Court.ZONE]:
+		_select_option(bearings, id)
+		action.pressed.emit()
+	var mismatched := FileAccess.get_file_as_string(path)
+	_expect(action.text == "Test the return sequence", "A full queue makes the return test available")
+	action.pressed.emit()
+	var feedback := view.find_child("CampaignFeedback", true, false) as Label
+	_expect(feedback.is_visible_in_tree() and feedback.text.contains("overlapped") and FileAccess.get_file_as_string(path) == mismatched, "An interfering sequence produces feedback without committing a verified trace")
+	var invalid: Dictionary = JSON.parse_string(mismatched)
+	invalid["homeward_accord"]["stage"] = Accord.VERIFIED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("homeward_accord_checkpoint_invalid"), "A saved verified trace must satisfy the slot rules")
+	FileAccess.open(path, FileAccess.WRITE).store_string(mismatched)
+	_button(view, "CampaignHomewardReset").pressed.emit()
+	_expect(bearings.item_count == 4 and not feedback.text.contains("overlapped"), "Clearing the queue makes all bearings available again")
+	_select_option(bearings, Varrak.ARRIVAL_ID)
+	var before_queue := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt a bearing being queued")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_queue and bearings.item_count == 4, "An interrupted queue write preserves the order and choices")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Queuing can be retried")
+	action.pressed.emit()
+	var partial := campaign.load_checkpoint()
+	_expect(partial["homeward_accord"]["sequence"] == [Varrak.ARRIVAL_ID] and not campaign.use_homeward_accord(Accord.QUEUE, Varrak.ARRIVAL_ID).get("ok", true), "A queued bearing cannot occupy a second slot")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignHomewardAccord")
+	bearings = view.find_child("CampaignHomewardBearing", true, false) as OptionButton
+	_expect(campaign.load_checkpoint() == partial and bearings.item_count == 3, "The partial queue and remaining options survive resume")
+	for id in [Aurelion.ARRIVAL_ID, Court.ZONE, Calitha.ARRIVAL_ID]:
+		_select_option(bearings, id)
+		action.pressed.emit()
+	action.pressed.emit()
+	var verified := campaign.load_checkpoint()
+	_expect(verified["homeward_accord"] == {"stage": Accord.VERIFIED, "sequence": [Varrak.ARRIVAL_ID, Aurelion.ARRIVAL_ID, Court.ZONE, Calitha.ARRIVAL_ID]} and verified["progression"] == previous["progression"], "Testing locks the precise compatible sequence with the reward still pending")
+	_expect(not campaign.use_homeward_accord(Accord.FILE).get("ok", true) and not campaign.use_homeward_accord(Accord.CLEAR).get("ok", true), "The outbound pad cannot file or change a verified Accord")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.ENTRY, Anchorhouse.LIFT])
+	_button(view, "CampaignAnchorhouse").pressed.emit()
+	_walk_campaign_tiles(view, [Iltara.REGISTRAR])
+	_expect(action.is_visible_in_tree() and action.text == "File the Homeward Accord", "The harbor registrar receives the verified return trace")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing the Accord")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and action.is_visible_in_tree() and campaign.load_checkpoint()["progression"]["xp_per_member"] == xp, "A failed filing leaves the trace and rewards pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Accord filing can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["homeward_accord"]["stage"] == Accord.FILED and filed["progression"]["xp_per_member"] == xp + Accord.REPORT_XP, "Filing records the Act IV conclusion and pays its one-time reward")
+	_expect(filed["collider_expedition"] == previous["collider_expedition"] and filed["astral_reflection_court"] == previous["astral_reflection_court"] and filed["convergence_review"] == previous["convergence_review"], "The Accord preserves the existing itineraries and expedition outcomes")
+	_expect(not filed["official_rewards_allowed"] and not campaign.use_homeward_accord(Accord.FILE).get("ok", true), "The Accord cannot grant a second or official reward")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Act IV complete"), "The conclusion and its reward survive resume at the harbor")
 	view.free()
 
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:

@@ -348,7 +348,14 @@ Reflection Court. Copy the original seal in the waking court, shift through
 a mirror to reach the echo seal, and show both impressions to the waking
 assessor. Reconciliation keeps the span open. Carry the bearing through the
 Veilcourt return beacon and file it at the home anchor for a one-time 6,700
-local XP per party member. The next local milestone is the Homeward Accord.
+local XP per party member.
+The Homeward Accord begins at the home anchor after all four calibrated
+bearings are filed. At the outbound pad, queue the bearings so the signals
+reach the anchor without interference. An unsuccessful test leaves the
+queue available to clear and retry. Carry the verified trace to Iltara by
+the service lift. Filing at the harbor desk closes the local Act IV arc and
+awards 9,000 local XP per party member once. The next local milestone is
+First Dispatch, the first live journey under the Accord.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
