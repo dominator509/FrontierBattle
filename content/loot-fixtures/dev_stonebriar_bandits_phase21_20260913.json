@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "stonebriar_bandits",
+  "display_name": "Wilds Bandits",
+  "region_id": "orbus_media_stonebriar_freehold",
+  "zone_id": "orbus_media_stonebriar_freehold__wilds",
+  "encounter_id": "stonebriar_bandits_encounter",
+  "combat_board_ref": "board_orbus_media_stonebriar_freehold__wilds",
+  "encounter_anchor_id": "stonebriar_bandit_anchor",
+  "faction_id": null,
+  "respawn_class": "common",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "chunk_coordinate",
+    "elimination": "always",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "stonebriar_bandits_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": true,
+  "terrain_affinity": [
+    "woodland",
+    "field",
+    "rubble"
+  ],
+  "lore_note": "They camp in the ruins of steads the freehold abandoned."
+}

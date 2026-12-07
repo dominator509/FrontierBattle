@@ -1,0 +1,1237 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_antares_khepra_brood_citadel_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "antares_khepra",
+  "worldRecordId": "0xba0268c025d1ea65d382400d05d695d893ae9e07d16b076b6af89ca3070302e7",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "antares_khepra_brood_citadel",
+      "recordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "parentWorldRecordId": "0xba0268c025d1ea65d382400d05d695d893ae9e07d16b076b6af89ca3070302e7",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:23a0d15d721260d1e70f7b6902e8fd0f4f7d061af669f627ecf8484d7225595d",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel",
+      "status": "APPROVED",
+      "approvalProposalId": "0x70bee240be8c292479007e2f023331aa93a7bff83a50e68aa064dc8055c2dbb6"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "antares_khepra_brood_citadel__entry_chamber",
+      "recordId": "0x58e96da7ad9d5d363d08fa3cd0c1b3e1c28d75cd0f17fec5640567f3c89f28ca",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:6b134405ff823d16e5e750b6f9ab2d7476a2d79c94314e91e96cb443572e3f92",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "antares_khepra_brood_citadel__nursery_cluster",
+      "recordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:9f150b1635c80b3503ad5705c104b59ca235061bde76f1bd1f4d21cae44bd7a2",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "antares_khepra_brood_citadel__digestive_deeps",
+      "recordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:3bc43b8d3c45289d15ae527f371c4acfafd09191b8e096f837dc96a5a43bd811",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "antares_khepra_brood_citadel__brood_market",
+      "recordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:64d6dc4772388a046cbeb1d1d74cbb4abb1ff7227bbd8ab469efa9ca9fd6cf4f",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "antares_khepra_brood_citadel__royal_comb",
+      "recordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:e861523b754258c8a321349cd4df6f990bf17a744efd9473bb933e7b83744e34",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "antares_khepra_brood_citadel__outer_swarm",
+      "recordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "parentRegionRecordId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:a633c638699499b71f94cd34daeb64feb4eac4a4537a5c3e29ca7ae81061d07d",
+      "assetManifestRef": "cid://frontier/antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber/0/0/0",
+      "zoneRecordId": "0x58e96da7ad9d5d363d08fa3cd0c1b3e1c28d75cd0f17fec5640567f3c89f28ca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5ad4825757ed845b66c17268960a9dd6948c55f7fae6bcd9053b0c85c5419c6b",
+      "collisionHash": "sha256:1f7b01d0dc3bf56f108b9d8a06701fc7fc5a060438b2a595f23a72718b80af80",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber/1/0/0",
+      "zoneRecordId": "0x58e96da7ad9d5d363d08fa3cd0c1b3e1c28d75cd0f17fec5640567f3c89f28ca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6b45babbaffc12d2cac063d484b792761c9d8685a04b8a539b12513ded9569d9",
+      "collisionHash": "sha256:6769cc07cfe512fe34def326021103303e4ca932e4f940d7dc9f3d6b7972b507",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber/0/1/0",
+      "zoneRecordId": "0x58e96da7ad9d5d363d08fa3cd0c1b3e1c28d75cd0f17fec5640567f3c89f28ca",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d27229350c01f3f105c8afe134889f574ccddba86f604374283f958358df95de",
+      "collisionHash": "sha256:fc1c3b2deca1eac9465aa23a67f4bb0ec15e8dcb797ded964efd4adbcbfad173",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__entry_chamber/1/1/0",
+      "zoneRecordId": "0x58e96da7ad9d5d363d08fa3cd0c1b3e1c28d75cd0f17fec5640567f3c89f28ca",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:82bda12abcbc8f55eb035809f297a2d5cd4459ac8b9ddaa844af1d726af4ba97",
+      "collisionHash": "sha256:c196f133b091d8bec7a10b8e2e598b5a3bcb795fd9a7bc7404b2b3ea80fcb883",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/0/0/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6085c21f28f00304faa72cee5cb9414262bc94b0e00a610125ffcc3c8fab336e",
+      "collisionHash": "sha256:251268071a0acf569d07e3a5d8fe0db0f75cc07dcd4e6745f19f950b03de426b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/1/0/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:68da9225142b38c58b0e2f8407d7031c192ccf9a84543d194aa40ede852736bb",
+      "collisionHash": "sha256:23cb6dd2078a364562337e7716a2d2888380210509b09be2584ba2e91549f1b9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/2/0/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2000b17f5ef651a3d2477c9fb4b75e527841882618ea04ecbd26bef0fa315bdc",
+      "collisionHash": "sha256:561a5ddbae786776e8e55d40e99a7e3f94274b83064756cda0a7aab5db5804cc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/0/1/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3c131d63f763bd24bd747bdcbd7bd58a693e8f1fe70b007fd27fe315efa97019",
+      "collisionHash": "sha256:7ccae5af14e6c479c4ac834aaabc32bfdca95694f3f1ba876f2e270b2cbf1acb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/1/1/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8e0a2713fc5cbfee788ad42047e41bf97866a36c15eb98c35c40c2c564f4a459",
+      "collisionHash": "sha256:d3f182c6e6c6f98ce2dcdf01a2ab2df475971c5ae55b1b0169beb722c3a18d35",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__nursery_cluster/2/1/0",
+      "zoneRecordId": "0x7ac8ba37b5c677c092afcff5d3d8ef69a3e7f6c096f0a4794b0b65e4f90a1af8",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:67d70d229f0b9bdcb9030e247e431dce9c7ce8828813a0c4bd0c9d669e3ac97f",
+      "collisionHash": "sha256:3a50a3149dffeca810fb676fd90d78db6703411e801633bb1a585e8a1cdd116c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/0/0/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fda60dfc512f9d2a5656b066a9522221c5ae7bc1210f091c1deb63a43750ed1c",
+      "collisionHash": "sha256:34c0cf0c841bcaa2bc7471677b43acba698595996ee755566fbd8f44a2fab927",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/1/0/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:69e4c2ed899d91d0f5431cb0e9a81b85d840fdc4165d2ff28a2b4b120e35cd56",
+      "collisionHash": "sha256:41f1a37f229663b1cbae620989dbc40cdd74514c25da9bbc8cde342fb612d2f3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/2/0/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21fb476d2623aa2712f202ebb9f3f0c8f8decbe5a488b7d35cbc003eff95faf8",
+      "collisionHash": "sha256:eff7ec5e0bfb18ec2e04bec7309f2c7786950ae74e9ec4edf7ec1dae2971519e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/3/0/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1d46809b0c71bb95d307cd3552f1d5e6d1789764ab756bf81a896f8377eda209",
+      "collisionHash": "sha256:e9f3858f14e0c7be8c78ab6305cfbc6187c7d34a8e30d3ec94df65cd5ea991ed",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/0/1/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8c3ba5091e815e8c0a3745fe6d9b9091b8703655bc737459239e534df82203fd",
+      "collisionHash": "sha256:c16d3fe63863107d865d8a1d4aac7138deea6e709713cdba68be21dada6f0ad6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/1/1/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d977c1bd5ad0cbf0fe56e22a81f22bc4ecbe87eceeaf1a3dd4d83f07b82f88f",
+      "collisionHash": "sha256:83deb65742407626d782e9ee66a605c03e8338590d43e1459c0178cdbc91f4a0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/2/1/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:29cf10bfb5ff28c4078889d96ef8a06ff9deceb1c29ac559fc3c895771706234",
+      "collisionHash": "sha256:f805cec4db2ff7a5d550cd8a26e261718ec5c07f9de578b470f44de2c42fbbea",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/3/1/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:25693181be5876d2fca59f3038724a7e87b5d6d2a338120469f4c0e0d4d7f7fe",
+      "collisionHash": "sha256:c533ec7a155185cf81f3b4671675308d893a49e7c4a08ddd76096e54567d1f19",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/0/2/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:66c4f6cef551cd16a9a5d4490e7e4b084cc6003c5226331f181f536e210633b5",
+      "collisionHash": "sha256:378505dca1679f27c51efe40a4b51f6c4100ea3a09aeeb3dff1b91afb637d9b1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/1/2/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bd92d9d4f00b50a1e0be71ee9884623fd33d4265b88816b9ebeed3f93fb7976d",
+      "collisionHash": "sha256:7d621b2830acd75e1300db252dad17e5d361133ea5078a67db97bbda8644350b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/2/2/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:29f6c6e9efcd1ca20a7e32c87707f372fe09181df7f9369fbf9a9352a709d8e4",
+      "collisionHash": "sha256:6681526f84f6e25cfac5878e6750720b2ab5da50970a717a249a52ed685d6b9e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__digestive_deeps/3/2/0",
+      "zoneRecordId": "0xd035e813f2a051485ad23b9e44c004d6894a435332f6b96582c38043784bd48d",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:36e0983bf40052e7c95060941b7c5d7c8db64b4b2d7c49ca998a8dcae47afd4e",
+      "collisionHash": "sha256:640d35ab5fc7bca9f6a12359f9741a8e5eb14cc33d63a4eef0b972a609d6e928",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/0/0/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1a05ba004d7005f09d6016f560c68e4f6e17c93a547732092edf59c3c874bcd7",
+      "collisionHash": "sha256:acae19abb4e9e6f95a4c86715b3389067c2d972aa94e61a60984e9acfe40f413",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/1/0/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b1b74b664dce8d7b7fd73dea35f84407e21f31d23f64f189e27e1a37c975a4c5",
+      "collisionHash": "sha256:cca606b283d08fbffe1829e623fe4f6f35c3cd29520890865e574deafa38466d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/2/0/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:60f5521653db8b4af43cfd5f780abf87dacca00f7816cd2707825fe522a5bd16",
+      "collisionHash": "sha256:4e77f286d745a1142835cee2a26d758411839722669863be3f71e0bcfb91fa1e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/0/1/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7d0d7c51634916435c32c451277f8ee8a9483c8e48551296c1f973a84d2a1fb6",
+      "collisionHash": "sha256:84e321394f02cec47800b6158d844cdbadad4ddca79953778a79473ee4d4589a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/1/1/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e465016c0462bd474d862d96ac3717ab3285192cfdf3439a2d481f40560df8b5",
+      "collisionHash": "sha256:05e2573b16630fc2e2d25e0fbfc776a1121e5c735b53ddd104c0617ae10651e0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/2/1/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f9adcd5b578bb646549748713b9042a0af190ffb1a37c5f2b338d25845fe43f8",
+      "collisionHash": "sha256:600af0344e8fd0c4e30bd5d912b9af5fc5b1a45c07a28a009d320b0eada4c9eb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/0/2/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:91586e741b15ba3257460e409658ee6af40ff9a896f26f5ddea8be9d6bdfe988",
+      "collisionHash": "sha256:53b9882050162b88bd8eace8689d51db54a2e183989f6f3cf0184ca7bfb0f11d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/1/2/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:64e3a02bddebb5ca596c8f1b6fc33d41080a15035a167714825d6c97c3a8ce9d",
+      "collisionHash": "sha256:1171e441e6eab1d19387ba69cf3d65d914d9f4cd2396d11a83fe6633eaa19834",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__brood_market/2/2/0",
+      "zoneRecordId": "0x558c0e962dfdbdf0c6b2e03ee6c7e69b056122f225b45e7237cb0ff90b7909ba",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:54baefa1f4d2a938bee3d3a3fb4f390a71f5b44942df42819db26079e74d11c7",
+      "collisionHash": "sha256:07e27824cc39d6040e6198ed5c92f471e8f8a3129c43e9205ea754d3d321836d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/0/0/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1c2204e2f8bba5cacc30293b8b837a872effe32fd9154f382bd618c582adb6ff",
+      "collisionHash": "sha256:a03b732a26f3becc0185568ea99be5cca202c98bb66935d9cd167b8dc30a229c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/1/0/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fcaf3e2502dbc0767c77352ce3443809c261356142dfa530d472ff9464be8fe2",
+      "collisionHash": "sha256:2f8fece4a605dcbda4e6ca09cd66ac263d016b654bb197418fe3c0b731c7b448",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/0/1/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8d0bd02a997231c4de2b3aba1ace8e6baf00811089e112837c781130e286b75f",
+      "collisionHash": "sha256:2920897d45d6bd067a373b76d8a40459aab6b9a40e07feed9aac9c32b61032d3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/1/1/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7ae9501efd02650b22c3ffd9f9b056165416818c73a29977ee6cb841097a967c",
+      "collisionHash": "sha256:c4bf0e3236dc2a0e9dd56c01a6cf306fd407ccda92d7fe802f8a4526ab459b79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/0/2/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fdde0d0934d25bb9a1e1ceb0793b4fa42515a73e99ec9a43e4cd19acd9c54435",
+      "collisionHash": "sha256:f09a10f93a4a5b21edf8a6fe48342b030f8afd1249821c03dbd0145533d22de3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__royal_comb/1/2/0",
+      "zoneRecordId": "0x3df60e6c7e19a73dd15bfb24db420ee7ce906cd100d66349b5e076cc4e9bca14",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:81fd109e19b31997a8179f879941e6af09f411ada04a9db0539a989483e57ced",
+      "collisionHash": "sha256:897d8434bb6a06ff5bc9038116dbb592717576d6f2966dcf36b01f56ef3f40e8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a7b8e18729b07e9a7b8ad1d875eec8016d7e3c05d507860da18d23cbdfe5d3ce",
+      "collisionHash": "sha256:8cf19ecb64cc450a5beb22675c2ab2482c20e6083a675959649e83fb163bace8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/1/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9c5f8fef0cb19a82b1b279502a8b9be4aac2469d3f5969ffdebd6db306d6fc7b",
+      "collisionHash": "sha256:2e8cea9f399a24a0e4794dbad8972966f00cac54af9b87c00340e517b1953aee",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/2/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:77f5bbb9febb780309bba6aa71578d3650f17a94b35fcf361181daddf51c1c09",
+      "collisionHash": "sha256:84f77299eefb063d852739f03a3b1b9e670e61847cfbb5d6315c19fff29564e9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/3/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d6956f815aab43d103eca20cc1053da4ac15c7470545c033ce88c598d821b40",
+      "collisionHash": "sha256:397283b5cfb00681da9cbd1e016fd582f7c0b4e761cbf96092c3aee903f30aca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/4/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:173a572408e42b67c55a468c12aedbb540368af8f5d37a762fbf7044305aff5f",
+      "collisionHash": "sha256:61f04843438ba7d3f5ee3732a48ead8d27bd0bf49fa045f185de8672b5472d96",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/5/0/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ae5d6903f7b399c0ab6bf46dc4bca11a567272005a94ff9f5af5e8cb7b678b46",
+      "collisionHash": "sha256:36763b1c04b1c23a94b34b3b1ba4500b0ed17246c186bea49def1897c685491b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9fe5b4a8628a470c22655330cf9f119da82ff1754972a667a2096504c81adf99",
+      "collisionHash": "sha256:f5f5545fe5216a8f7fc200edc026506e30d8a31f80bbda6e0cd6795d9434f5f5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/1/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b4465a749195d152a172cca1533cd06e8bd6f37aa1f94e27a2e9e7823c305139",
+      "collisionHash": "sha256:e642f8b3853e4ff463161279e14140e86392cfb084e446be6f3504c86d0f4217",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/2/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bad593cbf9035869159a9d0fbcd9d1d11b9604e79bc7e096153afeb576a77e92",
+      "collisionHash": "sha256:df89dd7390d75db8c608a88b65624c5b95f7943b3b53b35a27b86cef7c0fe69a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/3/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6c865015e3836b36acd3cc683f4636c7d053d9ca636b2d51a8f270a358ef6fda",
+      "collisionHash": "sha256:562095f266c6cc6f7e55f38f5774f06e849746d180ef0784710546627a11d121",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/4/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:85fbdf3614ba4982b80e44279b719f54fd60e5aacc072418794782a7e3b54b6e",
+      "collisionHash": "sha256:fe14d2028f73bad7774b90286d7b705acb3fb117a27d26aaed819bee3ebde4cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/5/1/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:32e0fdae194f5cf699caf101caeb1312699e1c596450a7bee3e64e54d1fcbb4e",
+      "collisionHash": "sha256:b408ea02af503e27fa1466f4527c1d450dfc67f67d39b458ff8a92a6dfa4bb96",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6a3c207cd26b67404b854c34b90156cbf06afe8f2dec290689f92baf8361f66e",
+      "collisionHash": "sha256:3aa8f23f8cb28b95c306467832cf3d104d67c8fc677560ae061bcf6c99fefccc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/1/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7b9063a99b017b5ed0d9509b68f032401325ebffccb8a2407360ebe06ec976b8",
+      "collisionHash": "sha256:e8cf5db14364e98221da777cf0fff1eed81776488d8368127d1eb5eced9be69a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/2/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3da7305460e2a22705cf51f28b6dd93d38861de4a3fd6c8648e278a42df73d6",
+      "collisionHash": "sha256:8e19add369d0c7e3dba94d6a32977815f81c0bbf869e3df90b248612356d7524",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/3/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:56aba61462b1d202833399692ab90b52f1bff41c895666fdd75666adc21c9a3c",
+      "collisionHash": "sha256:a084422abd100be8ebb3842e155b727784e5f70ad0bf3fba69799c0ebfae7879",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/4/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c259badfdeadbf86071af24e82f72ff888ed0446d7ae73522370c4d0f98eca71",
+      "collisionHash": "sha256:0dfab8f5eee5826de8a275d6f72b6d457a3fff19188465be054c61811bc4d1f3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/5/2/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3787d15bc691e59d91557d667d6bdf238e5acc1c47534b0b1c525f476d7ac87e",
+      "collisionHash": "sha256:2b31e1d2d533e70b5e6199679c31957e888109f92d0091bb818b2f63ccfe63e5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d496c80829baf958a41d9a2d287e675a84c8db041aa2edb3a2cb8b0f4777c95",
+      "collisionHash": "sha256:04c7ea33036b16c5db9d1735afb2b7b25d9ec4b45b788509859428e3a61cfc79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/1/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cc3c8659197901823dbe20f23a0fe364e8eb238b32d2b8303ff28f7e4e008d50",
+      "collisionHash": "sha256:0af4201b38f13fda1d28f290351ede632a9e08e029cabc04aec773e02ad61911",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/2/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e3387cfb1037e902db48f0ba5dbd172388ef202ef0926fdf83108c9c0297d366",
+      "collisionHash": "sha256:51e8e1b5bf62a6f6434e97df186a381d1f9b272fc23efb4da647f4356716126d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/3/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b5125431153bb22fe540757538145245e5164bdfe475b19c81fa72c439d9aac0",
+      "collisionHash": "sha256:adf761c07770a0a968b9944e67b3b32d110023baa5633b4137161637c852ed93",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/4/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a81c25cb08de8b5aaf8a125e78374605efd85abb48c9925debe94c8601c9eccf",
+      "collisionHash": "sha256:05242d129d0e47cd84f2936a75279b7cee44e09dbf7c86af6401472143ed929e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/5/3/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:47795ba9ea6314f95f95c1d76151b767e6fb08e0b378d78079fcba80e223b53e",
+      "collisionHash": "sha256:a23a8e3bdc31020e03e24dd90283f317273d113165d6ebcf0147330d3b1d7e01",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/0/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8840a84be0cb49a5cdc8da147ec8850e4b3b430b8743676307833de56b3f0656",
+      "collisionHash": "sha256:28149b1d77e12ae2d62c0c00b914324cf546c933ca28e60df24d1f716d0abff9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/1/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:90ee1339f017b44d844bee429a64d4ee95915b2d44e77f62b812e34143e5fbe1",
+      "collisionHash": "sha256:f1665b2f297da4eba320ec4b31a0322f7ee510eea3b373bcd9f9822ec0eb2649",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/2/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:37563d2220ecd665974929bdba3694c644b8cb0e113734c1006682487ad8994e",
+      "collisionHash": "sha256:bb8fa971f64005a95fcb71735cbc208ce262cb4b44bbb3562974d071838b1e72",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/3/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2668c3f6b0ebc02853bccd6ca7d7e518e1539fbccd3f41c9f0070f8757c1b686",
+      "collisionHash": "sha256:58769f592219e15d2f158f4403b14aad8e9a77104de7fe10d8a6676aa7fe606c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/4/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a828a6cc811ef7539dff87bf979d3d5febf55aadeb741a2fd655f0b761f4d7bc",
+      "collisionHash": "sha256:3c83b47cf4dbbd497a72ea99a3494f8700a07d3f7e4c0f5cb97b6eea0eb4d525",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "antares_khepra_brood_citadel/antares_khepra_brood_citadel__outer_swarm/5/4/0",
+      "zoneRecordId": "0xe179ddf171f7fb06171c57e679a3c456095a4745964093015ab90fe4ecb41a53",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0062d1c5857bd677abbb9db798d930e687cc4e400bb7f09095f51890e7b59c1a",
+      "collisionHash": "sha256:445c7b0077b2f2f52de3d8bbcd805a00af033afd9ee49612a8bd6cd168bda938",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:antares_khepra_brood_citadel:region",
+      "titleKind": "region_title",
+      "titleId": "0xabcc4e45a1d2f1f18831c33a60b0880fcccb77fa8c70cbd1a78c0cd3b390c558",
+      "targetLocationId": "0x07e811c05295cd837a560068ab4d7de64860861b5f79137ca24d92cf67a27bcd",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 67,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "stonebriar_bandits_loot",
+  "display_name": "Wilds Bandits Remains",
+  "mob_family_id": "stonebriar_bandits",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "chunk_coordinate",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "stonebriar_bandit_coin",
+      "item_id": "item_stonebriar_bandit_coin",
+      "weight": 45,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "stonebriar_palisade_axe",
+      "item_id": "item_stonebriar_palisade_axe",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "stonebriar_ruin_map",
+      "item_id": "item_stonebriar_ruin_map",
+      "weight": 8,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They camp in the ruins of steads the freehold abandoned."
+}

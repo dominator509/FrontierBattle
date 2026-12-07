@@ -1,0 +1,1381 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_omega_ultimus_varrak_crucible_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "omega_ultimus",
+  "worldRecordId": "0x2caaf82b7d85e132f1e61d81790edf6bf65d68b40e8ab54a5d3f6f6ce3fb4cf1",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "omega_ultimus_varrak_crucible",
+      "recordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "parentWorldRecordId": "0x2caaf82b7d85e132f1e61d81790edf6bf65d68b40e8ab54a5d3f6f6ce3fb4cf1",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:2ecc658f6330bf19a7a0c3e005113619459b71fdb9130f4be576fbe5b27db54d",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible",
+      "status": "APPROVED",
+      "approvalProposalId": "0x527ee0eb4a5279cf2b3b67d53797448f313cceb138c67b8e4d40cefb3cc94dfd"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__rim_redoubt",
+      "recordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:b5f88d33b73ffebfb39cf0f189b8f4900005f2090063f512cda3140a69bfb2db",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__muster_yard",
+      "recordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:cc45498273d9a3a7046490cb44bcf556a5ce44127b721942b817384c31634b11",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__first_descent",
+      "recordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:28df244dc4baa8489f4bf03aada98650dc8846e023134c42f6b4bcc37346b7a0",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__chain_terraces",
+      "recordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:244392c4f0a1e1712b124466970bf0c74fdbf32300d4d8c9b9d1d3ecfc402cc2",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__heat_wards",
+      "recordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:55ab1ff9fabd58878e2c7d9b076f38f3ab99e317c4f7de74d8b99536f7017a6c",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__crucible_floor",
+      "recordId": "0x6d74e2a893c63abed3280c370c80e87673680fc09c27ef20b24fac1a262f9199",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:f581e3e35757a08772171f0f475863184c11504bdba98634474987b0c5af8937",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "omega_ultimus_varrak_crucible__outer_scoria",
+      "recordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "parentRegionRecordId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:4b44baa0db8a543e403964deffe29e02f63fcf4862fc5cb54b27bf41cd5c40ff",
+      "assetManifestRef": "cid://frontier/omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/0/0/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:17f39f5956436d1d869cfd2589f7dcd6a43f965c237de817434050f91e32ea3c",
+      "collisionHash": "sha256:73453dad40d583bac92366977098aad29cfd954c2117c57be6ac2410a678ab45",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/1/0/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:52c78229e0154b495ddb77b2c9115c6a4df4fe3a197d110d30fec8c4a7ba58b2",
+      "collisionHash": "sha256:a5486f47e183d07ddaed141fcb7a0101bd3583450f222265d06030f08cb855ee",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/2/0/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e5c9a01648eab00d5027f9b3704f0d6afc301478b87abeddc3797afa774ec2e",
+      "collisionHash": "sha256:bacccb3e8a0834852c03353b5accac8cd7739d3b55c32abe23923b2f099b119d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/0/1/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a51ed7f15fa20732e9d177f02950aa284aa5e0217db6c134aad6d2a8bcab7dab",
+      "collisionHash": "sha256:c7c5b679812e5cce113ed76ddf781e629550711e02cea37a429502df5cac9dd2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/1/1/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e2793d11d350b618ffb3d50709f5490d53399220b1bdccaefd3c12c4f907f5eb",
+      "collisionHash": "sha256:dbb549e5cebb4a607956c2d2e0ad2266c224c8265c686bc8d077555d24e99244",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/2/1/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:eccc8128a023b6547b1078f535d01677d48842bf3fc8f9efad635873ab0e8cd1",
+      "collisionHash": "sha256:7e514affb5aac5996058b09a93f4bd3b6a5a0695854a68efa4175efa8d252a2a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/0/2/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:541b8e601e2b448bccec2797e8a4b68be251362e2444a609ef0d0be1ef93ba8e",
+      "collisionHash": "sha256:40f1b3f95da5d89757a04661f966002f4431acabfeb4d66ce8f1c636b33f8ebd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/1/2/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dcc0e35be4b929ab7f6b6b2be6698e8afd54c8371bd0fd1f55e6173554548e1d",
+      "collisionHash": "sha256:6f55a0cf65eded7dc6d457310c5d51f97ea89c6e01923656ba1b743245eeb9f2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/2/2/0",
+      "zoneRecordId": "0xde7e259acbfbfbd260d0d7465080e22d42ced85b4cee824e8ff997fe8f804fd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:269d5c14b226a2a3ae51784821b764d2ed894bd5cf9bc37cd580eb04d63f1a02",
+      "collisionHash": "sha256:c8ea83c61d8ac438cacacad49c75da0a76f456cb3b2005a7ac87e2679e43023d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/0/0/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7cd3844f94e160af1f28a775550aa26aa90101a78e62f3d66e56b70bfc1d9f4e",
+      "collisionHash": "sha256:98b03e9725ba2a389bd2d403ec4d1eb10786c16a0ed521278cc3555700161846",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/1/0/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:00f4cb9fe130ff4bf137bac145a4bcf759102ecbcf05671329b8bcdd93f0de20",
+      "collisionHash": "sha256:00e14d934d2e88b003a9adfec01b2f64d538a319792ff43477a1cdc3486d8ec2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/2/0/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:646a6e9309fd24280161e3e5f5adb4a0d41f1149c0c70be190c6624304e14600",
+      "collisionHash": "sha256:948e58fafe26ed8dd7c8020073c5ab2bf7676884fb4008aed3e7f48caba69be2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/0/1/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2aba56abcacfbeac3eab7092ad0875efd8eb77b2888c4e78e75950336ff8b8f8",
+      "collisionHash": "sha256:771c86afe83c4e67fa6ce2ca2b9c96603c8ef56cf56408f11e1e406ac472de42",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/1/1/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ebd51f8baf9d5931555ee143cf3bb20afe84d8f75109f13512ed03ae2cf1ffed",
+      "collisionHash": "sha256:160847187cc05c27e23be095b29d25dcf768cb094f32cfb78ccb9f39770dbd3c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/2/1/0",
+      "zoneRecordId": "0xa5c42471f8c986cb7eda2bc81f66691f8e10f274b47825256d6a6bae09efc14d",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:24d5d41e6533bad8e1166f31911fda58d6e13bffb18cb796f55f28e6a8407653",
+      "collisionHash": "sha256:3743214a46c2248b477fd054c62023dded77eb16b1b07587fef88d7de18e9cde",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/0/0/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a0a064ab9e1682ed19b5bc278996f5521b0d5a7c9da98a749099bf6842b3468f",
+      "collisionHash": "sha256:f0f474c10b50a7241d052fe2bc63fc267dbf844b5db19579fa6bf4ca82d2ea64",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/1/0/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1b7e84fbfd9ab5b2227893bc39b229643fc0736ff095c0a5e3b6798776f4bb23",
+      "collisionHash": "sha256:674d56ce89d98f06d6dde88aa45ad9e7f64814602f6b82784a6d7b2ff59a9717",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/2/0/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:232919988492303be2dd2cba07c2296feb52cfbfd4e0e153f49f1aaa15194286",
+      "collisionHash": "sha256:a0ba439acc6f0133e29663ba9c27e5c72524206b74e4b5f91909c59ae1ecbe7c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/3/0/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c04dcc79001a97325eef0bcd79186ab697303a7eaf8481a205e65445b822fe95",
+      "collisionHash": "sha256:56d90715d0f55f894be101c99c469f79bc481883d181953aa18907ceb8b2baf5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/0/1/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b2b0916722bd38ecd2840c4b71037ec87dd7743fce4b4f3b3f003270f32584bd",
+      "collisionHash": "sha256:785337a389778c103739e5a4a12a330287d50fabee971dce013e421f633ccfb4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/1/1/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:edaad84a9d41dc3099bb390f689a40929e47860b8ea01141dc7f2ecba02d2149",
+      "collisionHash": "sha256:e3356ecbbbb6554f4c2edfa0c04efed0ff6c054081b21ebf00ab5ebe567ca531",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/2/1/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:865be70cf987b8bb4e7fc6d1ca5bf1fc48b4ad681606a2c76506f0cbc48909ff",
+      "collisionHash": "sha256:ce0cddfa033760108d34a57a2860600fcf0dd007d41eb5de539b3c8ffe3141b4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/3/1/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:67ddad9764e6b1e08e99c7b4ab89d82ce6cb86757aadb31fc8cc20a6a9b89861",
+      "collisionHash": "sha256:bb9dcacb7bca5bf8c412d8d7fc080eeb2e343ebf850d049f58346f9691e73554",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/0/2/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7825fb6cdfc92dd362199544954138a558d38a9263ba9fbb43539fb9c6b119af",
+      "collisionHash": "sha256:84831eb27d68407511ec8bc1341d1867c57f779143a05e982705b5a6f36f10cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/1/2/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e5abf8dd64dcf23968d5b8e9fa62eede138d16b265d611aca2b1864f84637c04",
+      "collisionHash": "sha256:66739de8599a81ab1e4c8d44362e2383e02107676cb37adad5096eebe6fb1e15",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/2/2/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:868414df03e83d5e69725fd4c99d1c2a4c1958cf7f67542dd87a8c13e9640d2a",
+      "collisionHash": "sha256:97598145efcc8940e87d33df726ff9da337e664aae059fa673e10e4352a49ea4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/3/2/0",
+      "zoneRecordId": "0x5dc61c95f1b50c3e0ae7e350e3174307fe45580ba09bfcff86de809a7ebf1207",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:12c62116ced66b66f6f37574ac6736fade2ee404d04d857721c2c7f9268e2ac5",
+      "collisionHash": "sha256:a1f7a17015f087ac90aeefbffa001ba0a901692edd205faa539bf42ed9c7b04a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/0/0/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:490788cea211b1b49e3ce27a0ed02b522286848bb56b3e853e617df34084ef56",
+      "collisionHash": "sha256:874db1694df8d465f9b3541bddb3195c6fe5e1389f522c1a7f3a4760beafc1bd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/1/0/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:46293b3b1aab2c093be2a3e8cb800f40c6be9455963d028beee072f8d9dcde69",
+      "collisionHash": "sha256:e72f38ad58341ff67d563a9c1ace5a7b1cd39c0f8ae0e273995f24a94df76e83",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/2/0/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dc03b7ce5f15e76a88637561b6bcfabcbcbb425f18887b77ad055ad181862f46",
+      "collisionHash": "sha256:6b84f3fab74a85031bc5d54053be06c80eabc3e698ee2fa5a05e99a8bfe7cd27",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/3/0/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:394012a29155d4b1a98cb057730b4aef4da6a36844bfc9227d3fbdc1a152d521",
+      "collisionHash": "sha256:9bfa5fdfd6683ffdeaa0e621e40b4a95808a17cbf2933eb09cc6e7e676028279",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/4/0/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ed617652be2c03e09d60aefff974c3d315be112a6efcaffc2e3a6488a3241e0e",
+      "collisionHash": "sha256:5fea13b7cf541bbc862260d32bf3122686fa60ad2c0da11d0df57e880b638e00",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/0/1/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:524b67c15f4387dc40ed713777598abc08360c233dc4323df81e842bdce2277b",
+      "collisionHash": "sha256:2fdedd2fab3a67823bb4dce919e92a0cbdb5cb2978a6dfe7568766caa2cc40d9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/1/1/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9ac414506e50ec2068530025a134973ed9836be6913c186e265c51d555eb36e7",
+      "collisionHash": "sha256:4bf270b2ebc6a9c4e8f66a7224a37fcf26274bd533fb0f51844728df6b473568",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/2/1/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:44937ef59a128a7796c89e8b24bb944febce9701015fc4f078d0fc581e9d887e",
+      "collisionHash": "sha256:99f318a88175d27ac5adee5cf29cef6c2cad12627747484fca4d5e1ea65eb0b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/3/1/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d06a5a50b278737e08c7fedd911afa3c2db5da8e615080912b2dd2f0e53ff75b",
+      "collisionHash": "sha256:b1f025629107f87c418c4b4e9efd6fdefbaf88ba77e3a94e09a7b4f3ceba5716",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/4/1/0",
+      "zoneRecordId": "0x8cd2d61960e63c436f73c89a85588c161f20f995e997ef82ca75f897376eec07",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3646ce2736a0f4cd6f0374b3ae82b03be01610e24c72355acaab2d1bf0bdb01a",
+      "collisionHash": "sha256:f0b15aa9c0207ab6f0cdc3d40245a8331cd63f34557effde738b0707003c6f0a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/0/0/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d184d8a599a8bedfdd727660e9621b9887e550ecfa920705995f3030f3a7b0cf",
+      "collisionHash": "sha256:32b0cd9b84bfa832ef9b8aef5bf04df69febb78cada0fa6d9bb943fe0f38c7ea",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/1/0/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:50fcfc0708645661e5fc55e9c6d20110c4e6935b591d1b45e9136fd699c71486",
+      "collisionHash": "sha256:d65223878cbb0c4b573540fe0187fd68d8e33277b3190e3053b8554a0b3910e1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/2/0/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d789f730833d8828b50d3b3e9ecb46fe3ca0462b49ed718a35955473fc25f5a3",
+      "collisionHash": "sha256:d8822670b79f3870357a0ae1be70ddc7b29f8fc10ef45d3acb11a22fa027ca5b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/0/1/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:10b5f2de47d65cc1ed4e36ac47c10b11d34d11dca97d14e4d5f345d34b48a829",
+      "collisionHash": "sha256:3d86812518fae30752187b296d50c2276d0bf62d86d703f12c6adfd2fdb3353f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/1/1/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3ee93278ceb0218fc5d9930d4cc7affbb99895c9e30296f8f8af44d4bad8aed5",
+      "collisionHash": "sha256:e5ac3ed06f9286bd74958a622ae8a9443b295c7ff70fc04d012ac41908cd96b7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/2/1/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:11138b5bfe60a6b6d682d6653bcc88130feb298b089a02f769199df9ff87d382",
+      "collisionHash": "sha256:b26a583b9398b91f1d35121a1ee08c72bbcdb2ce3e183b7d13fe42549b1ded3b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/0/2/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aaf46cd083013ff5d4d8193f2c56c8f7d8649e403f6acb0d8e76ff95da911743",
+      "collisionHash": "sha256:6a260cfed54be38020ac2b32e363eddb8df34fffea6ef3ce76f36b8a00725f65",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/1/2/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d4f6db599f490202eb061532b61c781462c795cf9227c59d25028aa33c090512",
+      "collisionHash": "sha256:c85281a32d3d5fe8b937af6cc9afd760f93b79a116df569fb8ebb3c0391fd96e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/2/2/0",
+      "zoneRecordId": "0x82f3d771311278b7848ec0759baf8aad75de369cbd3f2739310de7643a653556",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:622bf0730038f47e035c718fd7eca22c3aefdb19341ab37fafcea9d252b3db61",
+      "collisionHash": "sha256:61d93951dc4ae820b12db2a69fbe616372161bf34b8b2b99d1728ef9583d05b4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor/0/0/0",
+      "zoneRecordId": "0x6d74e2a893c63abed3280c370c80e87673680fc09c27ef20b24fac1a262f9199",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:159d1ddc82547e162c00bcae604c3c727705cdb9f570e76dc31f7fdcd998e14f",
+      "collisionHash": "sha256:111b87f67ece049d94d159c300774e7bbf4a11fc1226968e6b579cdd91392e39",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor/1/0/0",
+      "zoneRecordId": "0x6d74e2a893c63abed3280c370c80e87673680fc09c27ef20b24fac1a262f9199",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1ddacbaadbd84f7dd534730aba047b05afaf686a03470327733fdf1d72d3f92b",
+      "collisionHash": "sha256:27e622493c333ed77a1d6ed74b55e9d202bef21a5b30be3ca3bf5b9b35dc0f85",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor/0/1/0",
+      "zoneRecordId": "0x6d74e2a893c63abed3280c370c80e87673680fc09c27ef20b24fac1a262f9199",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ab4e480eec6926dcc711c4cd6f2d534c17c68c059375a84c46b83f68d834d56e",
+      "collisionHash": "sha256:54637f77628d5e798c5a0d16ee144815b9ceda6ee53d8f8d13857597b0ef5879",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor/1/1/0",
+      "zoneRecordId": "0x6d74e2a893c63abed3280c370c80e87673680fc09c27ef20b24fac1a262f9199",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7e74aef2239919240ac6bcb5cfe1751bfa3055453be33781c9fd3f8262b96486",
+      "collisionHash": "sha256:ea6010298bc8d76a7c022e602aeafcc12a89e6adb685d4d7e539efbec601633c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/0/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e8de9f951a860b46a70e8248a8bfbb61fd964bfad9cc7437c7dcc9ff85065af0",
+      "collisionHash": "sha256:58792b5ce3343bda7e68d5fc9b63e39259873e56779657b70e712360f53aaa6f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/1/0/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7dd3ac222620017c7c5f3cafdc92c883afb79f701ffab02cb9326c6aaa84b728",
+      "collisionHash": "sha256:76713ee3966b40ccda7be93bad0ca85c09c8e5ebcad72e06a9b6031d9bec016a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/2/0/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a37198536ab159c6e9f0325d19ec6b2baacf1e32dc055e168831501714909a72",
+      "collisionHash": "sha256:d504b337836c72b113838c6d4b40c0bad2e533f64b63a6c4e1cf6b43b950f9c2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/3/0/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2ed288d34e8f19f3edf103213299cd031be13b3c743600db675db12e0d06c0a4",
+      "collisionHash": "sha256:47b09fe9aba5d1e0d7db80b46f009f04964b9d860af8ffb5eb137d63575e023e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/4/0/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:35349ca9802db1e9922202bfb583788d3182bcbed3b9df9d8a9208e49c7a495e",
+      "collisionHash": "sha256:93520e34dd4aecb4e06f55d8f8b7c59bb8757d1b7fe0086d4ff9d440a7925dfd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/1/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:60481313efc059a823f86180bea83804318e73387e657d8c9aadbedb1645c4ef",
+      "collisionHash": "sha256:633587e0812f55d90a0d0a533aa0a1a85468b96e75d84bf06b765722de7cffc4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/1/1/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3bbbcf333e6cd32dcdcce1c66adc475794c9310bad40517e9ee0bc2ba35cb3ba",
+      "collisionHash": "sha256:53bbfa7f114b3ebba0f52dd5e0e04f3a03837e5edbee6087b5aeec8d4946622d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/2/1/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70547de5caba385be609ff8e42f92b6c2ff3fd2d95d7e8b2c0cc70fd7a405680",
+      "collisionHash": "sha256:9ec4e609018b87d130de347b494b8a77a497b512071c29b1ca3e7e628a0f2a07",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/3/1/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5e71206f63688de20e7e7d0206be9a2d280c3de2bce63d2cd2bff14283c23cf1",
+      "collisionHash": "sha256:3d67cbc85f4cab39a86f1cf2a89d9597be2e4db981a0ca0ef36cf9c0575a53b0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/4/1/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1026a73219c0c1b3ad4e19cfd7b81ffd002711a4a7950327b7a87f4175895eca",
+      "collisionHash": "sha256:0283b2841c2c27286dbc62a16e3380462b740333f08e1276cc3ca212c209caf6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/2/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:63222aec2ccdef3361e32920d17803d0d6225ec3a17d9174461b0d4dd537b695",
+      "collisionHash": "sha256:271f788707e8a74447c3d3c113b94fb33c99b2e1cd52a33933a3558441a21432",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/1/2/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:59e2cc69aa20c1034d4546775bfdf212dcc921cd34c1bcb4ff5a1fedad4aa891",
+      "collisionHash": "sha256:390e41721c2f51ebfc7e1561d93a6c332146dc0b4e358823a75fa1ba1a51c19f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/2/2/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:57164f305432430199b2ec56631ef4f404f4ad869c4dd3e56d2e1efa8a7a5d24",
+      "collisionHash": "sha256:e19a5c35527639398cff8303419855ee9d0ae690afa256709008dfd2dc80549f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/3/2/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:342c2977ddeeaa7da67244c3289aa51fff0f1de49768ff767eb9aa328fc6fde8",
+      "collisionHash": "sha256:b9eb6c52b6363a7df7310d822643924cb3022f7ba211ced5b33074186410baca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/4/2/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:625792646723b56348c87a1efed14d789a521b43807df00ffe9ba49b8258a154",
+      "collisionHash": "sha256:169e2e246db17ccd064288ecbd08dd41a51ce9304cbd28f9f400aa5f99900b93",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/3/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:973f638f6e50236351e06e75f4bbc0f3599d3b046256bacc4924393cfcf132b2",
+      "collisionHash": "sha256:700a5942cc962cf2868c9f225a66b928f19f528f6c100cf2b0239d4b436609ca",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/1/3/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:165282e27eb8ff747abd9c6956481c8dda8d1f568757654a3907bdf6a5f7735a",
+      "collisionHash": "sha256:4da55ce80f6a7b01f9f783e0372e6734fb1065a7f98844953a0c958f2709bd5c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/2/3/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:66578dc21242c7266cd1752d574409b131915201653078539ca3d1fc972b062e",
+      "collisionHash": "sha256:d5c3f8f2e2acede8c7776a7d25a6c24b55386981613966b505f5e08332f80cbf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/3/3/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c47549795c2438249f4f14d509a43fbde25957ee95992a6ea2ae32a5883390d8",
+      "collisionHash": "sha256:10a7a630a2e9fdcb3f989469bbe8b45ded2ae9d204289fae3063e2561a2a2e0c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/4/3/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6de129c82d5ccf42d117dcde262f06ccb99db949242b56eac16290a88b11b077",
+      "collisionHash": "sha256:ef75929d917664b9c58001bfdecd49b5652b003126bb51c0fa2d29b1fee4cd14",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/4/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c33af6a302ea780176b74031b3120c23cd36cd144e17e6157f3604ed7fd435fe",
+      "collisionHash": "sha256:e5a024cf9de8405dac5b172e14286f678bd87e7075c5c3c1e80dbf3402ea5b23",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/1/4/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7339d60698a642ef24d06899f987af8865ebac0c60ed3f61628530dfca7014f9",
+      "collisionHash": "sha256:1aa1937b9a6ecb69bfe6363fc001a78b01f021573aa1e89bd3e85d2e170f9b60",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/2/4/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e8e88686aeadd0753f8b556949de3e4c6d906843630409c7597ba94ae84380d",
+      "collisionHash": "sha256:f8863d8443b3077fb0a441846895795513e351b18991c8367bf7ed5a8ef10d5e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/3/4/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1ddca04ccc5b60a9a937a96b2abc3a6021bd8b989f32fa1d6791ff609dd5718d",
+      "collisionHash": "sha256:2f59e9107b539339bf6a8d68185582b35de2ec4aaff3b8c732784b93aeb40a78",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/4/4/0",
+      "zoneRecordId": "0x89c542ca0fc8254edd215fa55d2efc16107fc3fd5650047142219ad3d239f7b4",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:af428fdb7a5a2f62cc9f0c3b96cd000f71321f6efc33c423facbb8af600e3a83",
+      "collisionHash": "sha256:d328c0351775bb37772a93da83409695a9cff0ae55b779f928dcd58034d47803",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:omega_ultimus_varrak_crucible:region",
+      "titleKind": "region_title",
+      "titleId": "0x76c44f47d515dd41cb5c6d8b795af430f36bc6386e09538982152651e9bfc733",
+      "targetLocationId": "0xf4df0bd49bc48fb0b307f9e23806bf0131b4f31f599450a738ec7db17b9beeb4",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 7,
+    "chunkCount": 75,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

@@ -1,6 +1,7 @@
 extends SceneTree
 
 var failures: Array[String] = []
+var checks_run := 0
 
 func _init() -> void:
 	_test_deterministic_clock()
@@ -25,6 +26,7 @@ func _init() -> void:
 	_test_phase13_governance_status_runtime()
 	_test_rpg_progression_candidate_requires_validation()
 	_test_rpg_extended_authority_models()
+	_test_phase11_race_class_and_stat_engines()
 	_test_manifest_verifier_checks_package_hash()
 	_test_world_region_and_chunk_runtime_boundaries()
 	_test_phase12_chunk_streamer_local_fetch_runtime()
@@ -40,9 +42,11 @@ func _init() -> void:
 	_test_local_cache_is_not_canonical_authority()
 	_test_input_router_sequences_client_intents()
 	_test_runtime_context_authority_boundary()
+	call_deferred("_finish")
 
+func _finish() -> void:
 	if failures.is_empty():
-		print("Godot phase scaffold tests passed: 44 checks")
+		print("Godot phase scaffold tests passed: %d checks" % checks_run)
 		quit(0)
 	else:
 		for failure in failures:
@@ -2025,6 +2029,12 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 		[{"slot": "primary"}],
 		[{"tree_id": "systems"}]
 	)
+	var species_trait_model = _load_repo_script("engine/rpg-runtime/phase11_species_trait_model_20260521.gd").new()
+	var unknown_species_slot_result: Dictionary = species_trait_model.check_equipment_slot(
+		{"equipment_compatibility": {"allowed_slots": ["primary"]}},
+		"helmet"
+	)
+	var unknown_species_slot_errors: Array = unknown_species_slot_result.get("errors", [])
 	var result_hash: String = hasher.stable_hash({"progression": progression, "equipment": equipment_result, "build": build_result})
 	var formatted: Dictionary = formatter.format_progression_result({
 		"character_id": "unit:a",
@@ -2040,6 +2050,7 @@ func _test_rpg_progression_candidate_requires_validation() -> void:
 	_expect(progression.get("requires_validation") == true, "RPG progression requires validation for session authority")
 	_expect(equipment_result.get("valid") == true, "RPG equipment slot validates allowed slot")
 	_expect(build_result.get("legal") == true, "RPG build validator accepts matching class/species rules")
+	_expect(unknown_species_slot_errors.size() == 1 and unknown_species_slot_errors.has("equipment_slot_unknown:helmet"), "RPG species equipment validator reports unknown slot once")
 	_expect(formatted.get("authority_classification") == "session_verified", "RPG result preserves validation authority")
 	_expect(str(formatted.get("result_hash", "")).begins_with("sha256:"), "RPG result includes candidate hash")
 	var review_handoff = _load_repo_script("engine/rpg-runtime/phase11_progression_review_handoff_20260521.gd").build_review_handoff(
@@ -2149,6 +2160,225 @@ func _test_rpg_extended_authority_models() -> void:
 		true
 	)
 	_expect(chain_summary.get("save_classification") == "canonical_checkpoint", "RPG save model separates chain checkpoint authority")
+
+func _test_phase11_race_class_and_stat_engines() -> void:
+	var canon_package := _read_repo_json("content/canon-packages/dev/dev_seed_universe_package.json")
+	var species_manifest := _read_repo_json("content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json")
+	var class_manifest := _read_repo_json("content/rpg-fixtures/phase11_class_archetype_readiness_manifest_20261113.json")
+	var species_model = _load_repo_script("engine/rpg-runtime/phase11_species_trait_model_20260521.gd").new()
+	var class_model = _load_repo_script("engine/rpg-runtime/phase11_class_archetype_model_20260521.gd").new()
+	var stat_model = _load_repo_script("engine/rpg-runtime/phase11_stat_block_20260521.gd").new()
+	var species_catalog: Dictionary = species_model.load_catalog_from_package(canon_package, species_manifest)
+	var class_catalog: Dictionary = class_model.load_catalog_from_package(canon_package, class_manifest)
+	_expect(species_catalog.get("valid") == true, "Phase 11 race manifest loads against the dev canon package: " + str(species_catalog.get("errors", [])))
+	_expect(species_catalog.get("species_ids", []).size() == 18, "Phase 11 race catalog covers all 18 canon species")
+	_expect(species_catalog.get("client_preview_only") == true and species_catalog.get("official_rewards_allowed") == false, "Phase 11 race catalog remains a preview without reward authority")
+	_expect(class_catalog.get("valid") == true, "Phase 11 class readiness manifest loads against the dev canon package")
+	_expect(class_catalog.get("class_ids", []).size() == 8, "Phase 11 class catalog covers all eight starter archetypes")
+	_expect(class_catalog.get("specifications_complete") == true, "Phase 11 starter class specs contain every required field")
+	_expect(class_catalog.get("canonical_authority") == false, "Phase 11 class catalog remains non-canonical")
+
+	for species_id_value in species_catalog.get("species_ids", []):
+		var species_id := String(species_id_value)
+		var species_definition: Dictionary = species_model.get_species_definition(species_catalog, species_id)
+		var balance_report: Dictionary = species_definition.get("balance_report", {})
+		var origin_selection: Dictionary = {}
+		if species_id == "pleiadian":
+			origin_selection["sub_origin_world_id"] = "pleiades_temmer"
+		elif species_id == "nephilim":
+			origin_selection["lineage_branch"] = "fallen"
+		elif species_id == "starseed":
+			origin_selection["physical_species_id"] = "human_terran"
+		var origin_result: Dictionary = species_model.resolve_starting_origin(species_catalog, species_id, origin_selection)
+		_expect(
+			bool(species_definition.get("playable", false))
+			and not species_definition.get("trait_ids", []).is_empty()
+			and not species_definition.get("drawback_ids", []).is_empty()
+			and bool(species_definition.get("stat_tendencies_profiled", false))
+			and bool(balance_report.get("totals_match", false))
+			and balance_report.get("canonical_authority") == false
+			and balance_report.get("requires_balance_review") == true
+			and bool(origin_result.get("ok", false))
+			and not String(origin_result.get("resolved_starting_area_id", "")).is_empty()
+			and origin_result.get("official_rewards_allowed") == false,
+			"Phase 11 race profile, tendency, and origin are ready: " + species_id
+		)
+
+	var pleiadian_missing_sub_origin: Dictionary = species_model.resolve_starting_origin(species_catalog, "pleiadian")
+	_expect(
+		not pleiadian_missing_sub_origin.get("ok", true)
+		and pleiadian_missing_sub_origin.get("selection_required") == true
+		and pleiadian_missing_sub_origin.get("errors", []).has("pleiadian_sub_origin_required"),
+		"Pleiadian origin resolution requires an allowed sub-origin choice"
+	)
+	var nephilim_source_aligned: Dictionary = species_model.resolve_starting_origin(species_catalog, "nephilim", {"lineage_branch": "source_aligned"})
+	var nephilim_original: Dictionary = species_model.resolve_starting_origin(species_catalog, "nephilim", {"lineage_branch": "original"})
+	_expect(
+		nephilim_source_aligned.get("ok") == true
+		and nephilim_source_aligned.get("resolved_world_id") == "alpha_primus"
+		and nephilim_original.get("ok") == true
+		and nephilim_original.get("resolved_world_id") == "alpha_primus",
+		"Source-aligned and original Nephilim lineages resolve to Alpha Primus"
+	)
+	var human_definition: Dictionary = species_model.get_species_definition(species_catalog, "human_terran")
+	var human_origin_context: Dictionary = species_model.resolve_starting_origin(species_catalog, "human_terran")
+	_expect(
+		human_origin_context.get("main_character_first") == true
+		and not String(human_origin_context.get("prologue_hub_id", "")).is_empty()
+		and not String(human_origin_context.get("prologue_starting_area_id", "")).is_empty()
+		and human_origin_context.get("party_initial_world_id") == human_origin_context.get("resolved_world_id"),
+		"Main-character-first origin resolution supplies the prologue Halls context and party start"
+	)
+	var starseed_definition: Dictionary = species_model.get_species_definition(species_catalog, "starseed")
+	var inherited_slot: Dictionary = species_model.check_equipment_slot(starseed_definition, "body", human_definition)
+	_expect(inherited_slot.get("allowed") == true, "Starseed equipment compatibility inherits its physical species")
+	var missing_physical_slot: Dictionary = species_model.check_equipment_slot(starseed_definition, "body")
+	_expect(missing_physical_slot.get("errors", []).has("physical_species_required_for_starseed_overlay"), "Starseed equipment checks require a physical species")
+	var grey_definition: Dictionary = species_model.get_species_definition(species_catalog, "grey_alien")
+	var restricted_grey_gear: Dictionary = species_model.check_equipment_tag(grey_definition, "heavy_plate")
+	_expect(restricted_grey_gear.get("errors", []).has("equipment_tag_restricted:heavy_plate"), "Race equipment tags enforce restricted gear")
+	var native_environment: Dictionary = species_model.check_environment_tag(human_definition, "urban")
+	var vulnerable_environment: Dictionary = species_model.check_environment_tag(human_definition, "vacuum")
+	_expect(native_environment.get("native_environment") == true, "Race environment profiles recognize native environments")
+	_expect(vulnerable_environment.get("compatible") == false, "Race environment profiles flag known hazards")
+	var faction_context_tags: Array[String] = ["frontier_union"]
+	var law_context_tags: Array[String] = ["protected_zone"]
+	var faction_law_preview: Dictionary = species_model.preview_faction_law_implications(human_definition, faction_context_tags, law_context_tags)
+	_expect(
+		faction_law_preview.get("classified") == false
+		and faction_law_preview.get("review_required") == true
+		and faction_law_preview.get("effects_applied") == false
+		and faction_law_preview.get("official_rewards_allowed") == false,
+		"Unprofiled race faction/law data remains review-only"
+	)
+
+	var engineer: Dictionary = class_model.get_class_definition(class_catalog, "engineer")
+	_expect(class_model.class_allows_skill_tree(engineer, "systems"), "Engineer class permits its declared Systems tree")
+	_expect(not class_model.class_allows_skill_tree(engineer, "ritual"), "Engineer class rejects an undeclared Ritual tree")
+	_expect(class_model.class_allows_equipment(engineer, "primary"), "Engineer class permits its declared primary equipment slot")
+	_expect(not class_model.class_allows_equipment(engineer, "helmet"), "Engineer class rejects an unknown equipment slot")
+	var empty_tree_class: Dictionary = engineer.duplicate(true)
+	empty_tree_class["allowed_skill_trees"] = []
+	empty_tree_class["skill_tree_restrictions_declared"] = true
+	var skill_model = _load_repo_script("engine/rpg-runtime/phase11_skill_tree_model_20260521.gd").new()
+	var denied_empty_tree_skill: Dictionary = skill_model.can_unlock_skill(
+		{"skill_id": "empty-tree-skill", "tree_id": "systems", "level_required": 1, "skill_point_cost": 1},
+		{"level": 2, "skill_points": 1, "class_id": "engineer", "class_definition": empty_tree_class}
+	)
+	_expect(not denied_empty_tree_skill.get("can_unlock", true) and denied_empty_tree_skill.get("errors", []).has("skill_tree_not_allowed:systems"), "Declared empty class skill-tree permissions deny all trees")
+
+	var base_stats := {
+		"health": 20,
+		"action_capacity": 2,
+		"movement_capacity": 5,
+		"physical_power": 7,
+		"special_power": 8,
+		"defense": 20,
+		"resistance": 18,
+		"accuracy": 30,
+		"evasion": 15,
+		"initiative": 9,
+		"focus": 12
+	}
+	var limited_gear_class: Dictionary = engineer.duplicate(true)
+	limited_gear_class["allowed_equipment_tags"] = ["engineer_tool"]
+	limited_gear_class["equipment_tag_permissions_declared"] = true
+	var build_validator_model = _load_repo_script("engine/rpg-runtime/phase11_build_validator_20260521.gd").new()
+	var denied_class_gear: Dictionary = build_validator_model.validate_build(
+		{"species_id": "human_terran", "class_id": "engineer", "level": 2, "stat_block": base_stats},
+		limited_gear_class,
+		human_definition,
+		[{"slot": "primary", "equipment_tags": ["restricted_class_gear"]}],
+		[],
+		true
+	)
+	_expect(denied_class_gear.get("errors", []).has("class_equipment_tag_not_allowed:restricted_class_gear"), "Build validation enforces declared class equipment-tag restrictions")
+	var derived_preview: Dictionary = stat_model.derive_preview_stats(base_stats, {"evasion": 15})
+	var derived_stats: Dictionary = derived_preview.get("derived_stats", {})
+	_expect(derived_preview.get("valid") == true, "Phase 11 derived stat preview accepts a complete stat block")
+	_expect(
+		int(derived_stats.get("max_hp", 0)) == 20
+		and int(derived_stats.get("movement_points", 0)) == 5
+		and int(derived_stats.get("hit_chance_percent", 0)) == 65
+		and int(derived_stats.get("critical_chance_percent", 0)) == 12
+		and int(derived_stats.get("damage_reduction_percent", 0)) == 20
+		and int(derived_stats.get("status_resistance_percent", 0)) == 18
+		and int(derived_stats.get("turn_priority", 0)) == 9,
+		"Phase 11 derived stat formulas return the documented preview fields"
+	)
+	_expect(derived_preview.get("formula_status") == "PROVISIONAL_PREVIEW", "Phase 11 stat formulas remain provisional")
+	_expect(derived_preview.get("official_rewards_allowed") == false, "Phase 11 derived stat preview cannot grant official rewards")
+	var tendency_allocation: Dictionary = stat_model.suggest_point_allocation({"health": 10}, {"health": 2, "focus": 1}, 5)
+	_expect(
+		tendency_allocation.get("valid") == true
+		and tendency_allocation.get("allocation", {}).get("health") == 3
+		and tendency_allocation.get("allocation", {}).get("focus") == 2
+		and tendency_allocation.get("points_remaining") == 0,
+		"Stat tendency point suggestions allocate the full budget deterministically"
+	)
+	_expect(not stat_model.allocate_points({"health": 10}, {"health": 6}, 5).get("valid", true), "Stat point allocation rejects an exceeded budget")
+
+	var progression_view = load("res://src/rpg/phase11_progression_view_20260527.gd").new()
+	progression_view.load_character({
+		"character_id": "phase11-spec-preview",
+		"species_id": "human_terran",
+		"class_id": "engineer",
+		"level": 2,
+		"skill_points": 1,
+		"learned_skills": ["systems_basics"],
+		"stat_block": base_stats,
+		"available_stat_points": 5,
+		"authority_classification": "local_only",
+		"ruleset_version": "phase11_20260521"
+	})
+	var combined_allocation: Dictionary = progression_view.preview_build_stat_allocation("engineer", "human_terran", {"health": 10}, 5)
+	_expect(combined_allocation.get("valid") == true, "Progression view combines class and race stat tendencies")
+	_expect(progression_view.get_available_species_ids().size() == 18, "Progression view exposes all playable species")
+	_expect(progression_view.get_available_class_ids().size() == 8, "Progression view exposes all starter classes")
+	_expect(
+		progression_view.last_character_spec_preview.get("species_catalog_valid") == true
+		and progression_view.last_character_spec_preview.get("class_catalog_valid") == true,
+		"Progression view initializes both character spec catalogs: " + str(progression_view._catalog_load_errors)
+	)
+	var starseed_build: Dictionary = progression_view.preview_character_build({
+		"character_id": "phase11-starseed-spec-preview",
+		"species_id": "starseed",
+		"physical_species_id": "human_terran",
+		"class_id": "engineer",
+		"level": 2,
+		"stat_block": base_stats,
+		"authority_classification": "local_only"
+	}, [{"slot": "body", "equipment_tags": ["humanoid_armor"]}], [])
+	_expect(starseed_build.get("legal") == true, "Starseed build preview accepts inherited physical-species equipment")
+	var canonicalized_starseed_build: Dictionary = progression_view.preview_character_build({
+		"character_id": "phase11-starseed-spec-preview-case",
+		"species_id": "StarSeed",
+		"physical_species_id": "human_terran",
+		"class_id": "engineer",
+		"level": 2,
+		"stat_block": base_stats,
+		"authority_classification": "local_only"
+	}, [{"slot": "body", "equipment_tags": ["humanoid_armor"]}], [])
+	_expect(canonicalized_starseed_build.get("legal") == true, "Build previews canonicalize species ids before resolving physical overlays")
+	var build_preview: Dictionary = progression_view.preview_character_build({
+		"character_id": "phase11-spec-preview",
+		"species_id": "human_terran",
+		"class_id": "engineer",
+		"level": 2,
+		"stat_block": base_stats,
+		"authority_classification": "local_only"
+	}, [], [{"tree_id": "systems"}])
+	_expect(build_preview.get("legal") == true, "Phase 11 build validator accepts a complete compatible race/class build")
+	var normalized_class_build: Dictionary = progression_view.preview_character_build({
+		"character_id": "phase11-spec-preview-class-case",
+		"species_id": "human_terran",
+		"class_id": "Engineer",
+		"level": 2,
+		"stat_block": base_stats,
+		"authority_classification": "local_only"
+	}, [], [{"tree_id": "systems"}])
+	_expect(normalized_class_build.get("legal") == true, "Build previews compare class ids using the catalog's normalized identifier")
+	progression_view.free()
 
 func _test_manifest_verifier_checks_package_hash() -> void:
 	var verifier = load("res://src/canon/CanonManifestVerifier.gd").new()
@@ -2837,5 +3067,6 @@ func _coord_key(coord: Dictionary) -> String:
 	return str(int(coord.get("x", 0))) + ":" + str(int(coord.get("y", 0)))
 
 func _expect(condition: bool, message: String) -> void:
+	checks_run += 1
 	if not condition:
 		failures.append(message)

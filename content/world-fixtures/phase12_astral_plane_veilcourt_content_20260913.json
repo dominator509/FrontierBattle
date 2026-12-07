@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_astral_plane_veilcourt_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_astral_plane_veilcourt_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_astral_plane_veilcourt_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__outer_threshold",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__outer_threshold",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__outer_threshold/0/0/0",
+      "terrainTags": [
+        "veil_floor",
+        "threshold_arch",
+        "mists"
+      ],
+      "biomeTags": [
+        "astral_court",
+        "thin_veil"
+      ],
+      "poiTypes": [
+        "arrival_arch",
+        "mentor_veil",
+        "court_edict_stone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "outer_threshold_arch"
+        ],
+        "safeReturnAnchors": [
+          "outer_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "veilcourt_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:458ef223f7375fe32797962b94ef28e8da3fc117e85bdf80a281f275ca517010"
+    },
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__court_of_petitions",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__court_of_petitions",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__court_of_petitions/0/0/0",
+      "terrainTags": [
+        "veil_floor",
+        "colonnade",
+        "threshold_arch"
+      ],
+      "biomeTags": [
+        "astral_court",
+        "civic_veil"
+      ],
+      "poiTypes": [
+        "petition_dais",
+        "outfitter",
+        "veil_gate"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "petition_hall_gate"
+        ],
+        "safeReturnAnchors": [
+          "petition_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "veil_gate_crosses_realms"
+      ],
+      "encounterAnchors": [
+        "veilcourt_petition_dispute_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_gate_crossing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:10b46c7d8b6642d03198a2b1222df24f29cceefaa2b78541be95c3edcd7bd098"
+    },
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__hall_of_names",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__hall_of_names",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__hall_of_names/0/0/0",
+      "terrainTags": [
+        "veil_floor",
+        "name_wall",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "astral_court",
+        "record_of_self"
+      ],
+      "poiTypes": [
+        "true_name_record",
+        "binding_altar",
+        "oath_registry"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "hall_of_names_gate"
+        ],
+        "safeReturnAnchors": [
+          "names_return"
+        ],
+        "restrictedZones": [
+          "true_name_vault"
+        ]
+      },
+      "travelWarnings": [
+        "names_here_are_binding"
+      ],
+      "encounterAnchors": [
+        "veilcourt_name_warden_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_name_audit"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:dab306bd06abbb59619ff70db21bedfc2e5f1808bb39f325cfd3092ca836a66e"
+    },
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__djinn_quarter",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__djinn_quarter",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__djinn_quarter/0/0/0",
+      "terrainTags": [
+        "veil_floor",
+        "bazaar_stall",
+        "threshold_arch"
+      ],
+      "biomeTags": [
+        "astral_court",
+        "elemental_exchange"
+      ],
+      "poiTypes": [
+        "bargain_stall",
+        "guild_tent",
+        "contract_stone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "djinn_quarter_gate"
+        ],
+        "safeReturnAnchors": [
+          "djinn_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "bargains_are_enforceable_here"
+      ],
+      "encounterAnchors": [
+        "veilcourt_bargain_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_bargain_event"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:8ae440b2b7cc373ee749e43c5637bb581014c6847c777b05d60228694aa343ac"
+    },
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__inner_veil",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__inner_veil",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__inner_veil/0/0/0",
+      "terrainTags": [
+        "veil_floor",
+        "radiant_wall",
+        "threshold_arch"
+      ],
+      "biomeTags": [
+        "astral_court",
+        "deep_veil"
+      ],
+      "poiTypes": [
+        "judgement_seat",
+        "veil_anchor",
+        "radiant_vault"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "inner_veil_gate"
+        ],
+        "safeReturnAnchors": [
+          "inner_veil_return"
+        ],
+        "restrictedZones": [
+          "judgement_seat_precinct",
+          "radiant_vault_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "judgement_is_binding",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "veilcourt_judgement_sentinel_anchor",
+        "veilcourt_climax_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_judgement_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:30b512ca4023c2799715cd72dbe4ef4523d8d28b47fd6a68c486b644b2efb483"
+    },
+    {
+      "caseId": "astral_plane_veilcourt:astral_plane_veilcourt__unclaimed_mists",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "astral_plane_veilcourt",
+      "zoneId": "astral_plane_veilcourt__unclaimed_mists",
+      "chunkKey": "astral_plane_veilcourt/astral_plane_veilcourt__unclaimed_mists/0/0/0",
+      "terrainTags": [
+        "mists",
+        "veil_floor",
+        "rubble"
+      ],
+      "biomeTags": [
+        "astral_wilds",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "mist_camp",
+        "lost_shrine",
+        "boundary_ward"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "mists_gate"
+        ],
+        "safeReturnAnchors": [
+          "mists_return"
+        ],
+        "restrictedZones": [
+          "mist_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_court_territory"
+      ],
+      "encounterAnchors": [
+        "veilcourt_mist_raider_anchor",
+        "veilcourt_warden_patrol_anchor",
+        "veilcourt_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "veilcourt_mist_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:90e73ce31b34c348cc9153759992c7710d88d3784e40eea6718f1d08f2b2b318"
+    }
+  ]
+}

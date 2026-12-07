@@ -6,6 +6,20 @@ export const PHASE11_SPECIES_READINESS_MANIFEST_PATH =
   "content/rpg-fixtures/phase11_species_readiness_manifest_20260608.json";
 export const PHASE06_DEV_CANON_PACKAGE_PATH = "content/canon-packages/dev/dev_seed_universe_package.json";
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
+const PHASE11_STAT_TENDENCY_KEYS = new Set([
+  "health",
+  "action_capacity",
+  "movement_capacity",
+  "physical_power",
+  "special_power",
+  "defense",
+  "resistance",
+  "accuracy",
+  "evasion",
+  "initiative",
+  "focus",
+]);
+const PHASE11_EQUIPMENT_SLOT_IDS = new Set(["primary", "secondary", "body", "utility", "accessory"]);
 
 export interface Phase11SpeciesReadinessManifest {
   schemaVersion: "phase11.species_readiness_manifest.v1";
@@ -36,6 +50,14 @@ export interface Phase11SpeciesReadinessProfile {
   profileKind: "physical_species" | "soul_overlay_species";
   traitIds: string[];
   drawbackIds: string[];
+  traitBudget: {
+    strengthTraitCount: number;
+    drawbackCount: number;
+    status: string;
+    pointCostsProfiled: boolean;
+  };
+  statTendencies: Record<string, number>;
+  statTendencyStatus: string;
   avatarRig: {
     rigId: string;
     bodyPlan: string;
@@ -44,9 +66,12 @@ export interface Phase11SpeciesReadinessProfile {
   };
   equipmentCompatibility: {
     allowedTags: string[];
+    allowedSlots: string[];
+    restrictedSlots: string[];
     restrictedTags: string[];
     reviewRequiredTags: string[];
     clientCanBypassRestrictions: false;
+    inheritPhysicalSpeciesCompatibility?: boolean;
   };
   environmentRules: {
     nativeEnvironmentTags: string[];
@@ -319,6 +344,39 @@ function evaluateProfile(profile: Phase11SpeciesReadinessProfile): Phase11Specie
   }
   if (!Array.isArray(profile.traitIds) || profile.traitIds.length < 2) errors.push("traits_incomplete");
   if (!Array.isArray(profile.drawbackIds) || profile.drawbackIds.length < 1) errors.push("drawbacks_missing");
+  const traitBudget = profile.traitBudget;
+  if (!Number.isInteger(traitBudget?.strengthTraitCount) || traitBudget.strengthTraitCount < 0) {
+    errors.push("trait_budget_strength_count_invalid");
+  } else if (Array.isArray(profile.traitIds) && traitBudget.strengthTraitCount !== profile.traitIds.length) {
+    errors.push("trait_budget_strength_count_mismatch");
+  }
+  if (!Number.isInteger(traitBudget?.drawbackCount) || traitBudget.drawbackCount < 0) {
+    errors.push("trait_budget_drawback_count_invalid");
+  } else if (Array.isArray(profile.drawbackIds) && traitBudget.drawbackCount !== profile.drawbackIds.length) {
+    errors.push("trait_budget_drawback_count_mismatch");
+  }
+  if (typeof traitBudget?.status !== "string" || !traitBudget.status.trim()) errors.push("trait_budget_status_missing");
+  if (typeof traitBudget?.pointCostsProfiled !== "boolean") errors.push("trait_budget_point_cost_profile_status_missing");
+  const tendencies = profile.statTendencies as Record<string, unknown> | undefined;
+  if (!tendencies || typeof tendencies !== "object" || Array.isArray(tendencies)) {
+    errors.push("stat_tendencies_missing");
+  } else {
+    const tendencyEntries = Object.entries(tendencies);
+    let positiveWeight = false;
+    if (tendencyEntries.length === 0) errors.push("stat_tendencies_empty");
+    for (const [statId, weight] of tendencyEntries) {
+      if (!PHASE11_STAT_TENDENCY_KEYS.has(statId)) errors.push(`stat_tendency_unknown:${statId}`);
+      if (typeof weight !== "number" || !Number.isFinite(weight) || weight < 0) {
+        errors.push(`stat_tendency_weight_invalid:${statId}`);
+      } else if (weight > 0) {
+        positiveWeight = true;
+      }
+    }
+    if (!positiveWeight) errors.push("stat_tendencies_have_no_positive_weight");
+  }
+  if (typeof profile.statTendencyStatus !== "string" || !profile.statTendencyStatus.trim()) {
+    errors.push("stat_tendency_status_missing");
+  }
   if (!profile.avatarRig?.rigId?.trim()) errors.push("avatar_rig_missing");
   if (!profile.avatarRig?.bodyPlan?.trim()) errors.push("avatar_body_plan_missing");
   if (!Array.isArray(profile.avatarRig?.customizationSlots) || profile.avatarRig.customizationSlots.length < 3) {
@@ -327,6 +385,26 @@ function evaluateProfile(profile: Phase11SpeciesReadinessProfile): Phase11Specie
   if (profile.avatarRig?.requiresFinalArtApproval !== false) errors.push("avatar_claims_final_art_approval");
   if (!Array.isArray(profile.equipmentCompatibility?.allowedTags) || profile.equipmentCompatibility.allowedTags.length < 2) {
     errors.push("equipment_allowed_tags_incomplete");
+  }
+  const allowedSlots = profile.equipmentCompatibility?.allowedSlots;
+  const restrictedSlots = profile.equipmentCompatibility?.restrictedSlots;
+  if (!Array.isArray(allowedSlots) || allowedSlots.length === 0) errors.push("equipment_allowed_slots_missing");
+  if (!Array.isArray(restrictedSlots)) errors.push("equipment_restricted_slots_missing");
+  for (const slot of [...(Array.isArray(allowedSlots) ? allowedSlots : []), ...(Array.isArray(restrictedSlots) ? restrictedSlots : [])]) {
+    if (typeof slot !== "string" || !PHASE11_EQUIPMENT_SLOT_IDS.has(slot)) errors.push(`equipment_slot_unknown:${String(slot)}`);
+  }
+  if (Array.isArray(allowedSlots) && Array.isArray(restrictedSlots) && allowedSlots.some((slot) => restrictedSlots.includes(slot))) {
+    errors.push("equipment_slot_compatibility_conflict");
+  }
+  const inheritsPhysicalCompatibility = profile.equipmentCompatibility?.inheritPhysicalSpeciesCompatibility;
+  if (inheritsPhysicalCompatibility !== undefined && typeof inheritsPhysicalCompatibility !== "boolean") {
+    errors.push("equipment_physical_compatibility_inheritance_invalid");
+  }
+  if (profile.profileKind === "soul_overlay_species" && inheritsPhysicalCompatibility !== true) {
+    errors.push("overlay_physical_equipment_compatibility_missing");
+  }
+  if (profile.profileKind === "physical_species" && inheritsPhysicalCompatibility === true) {
+    errors.push("physical_species_cannot_inherit_overlay_compatibility");
   }
   if (!Array.isArray(profile.equipmentCompatibility?.restrictedTags)) errors.push("equipment_restricted_tags_missing");
   if (!Array.isArray(profile.equipmentCompatibility?.reviewRequiredTags)) errors.push("equipment_review_tags_missing");

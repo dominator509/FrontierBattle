@@ -1,0 +1,311 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_pleiades_erra_seren_erra_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_pleiades_erra_seren_erra_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_pleiades_erra_seren_erra_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__first_shell",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__first_shell",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__first_shell/0/0/0",
+      "terrainTags": [
+        "resonant_floor",
+        "colonnade",
+        "terrace"
+      ],
+      "biomeTags": [
+        "harmonic_architecture",
+        "open_shell"
+      ],
+      "poiTypes": [
+        "arrival_shell",
+        "mentor_ring",
+        "tone_tablet"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "first_shell_gate"
+        ],
+        "safeReturnAnchors": [
+          "first_shell_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "seren_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "seren_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:66fce781d581c29647a91433babd870ddc2966dfc93527573e9a81781d638dfe"
+    },
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__tuning_halls",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__tuning_halls",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__tuning_halls/0/0/0",
+      "terrainTags": [
+        "resonant_floor",
+        "gallery"
+      ],
+      "biomeTags": [
+        "harmonic_architecture",
+        "instrument_hall"
+      ],
+      "poiTypes": [
+        "tuning_forge",
+        "outfitter",
+        "resonance_gate"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "tuning_hall_gate"
+        ],
+        "safeReturnAnchors": [
+          "tuning_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "resonance_gate_leads_offworld"
+      ],
+      "encounterAnchors": [
+        "seren_tuning_dispute_anchor"
+      ],
+      "mapEvents": [
+        "seren_gate_attunement"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:3cae9ab0dbd919a1b1e7c33b5792a981ea5c0637058e0cea5f82741e2bbdae1b"
+    },
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__echo_vaults",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__echo_vaults",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__echo_vaults/0/0/0",
+      "terrainTags": [
+        "resonant_floor",
+        "vault_shell",
+        "stair"
+      ],
+      "biomeTags": [
+        "harmonic_architecture",
+        "sound_archive"
+      ],
+      "poiTypes": [
+        "echo_record",
+        "silent_cell",
+        "tone_vault"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "echo_vault_gate"
+        ],
+        "safeReturnAnchors": [
+          "vault_return"
+        ],
+        "restrictedZones": [
+          "silent_cell_block"
+        ]
+      },
+      "travelWarnings": [
+        "sound_carries_between_districts"
+      ],
+      "encounterAnchors": [
+        "seren_echo_warden_anchor"
+      ],
+      "mapEvents": [
+        "seren_vault_audit"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:b3e0db24b9340c48d7ccd989b014cdaf1c395043a2412c61bd13735a0838c8b2"
+    },
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__dissonant_quarter",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__dissonant_quarter",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__dissonant_quarter/0/0/0",
+      "terrainTags": [
+        "resonant_floor",
+        "colonnade",
+        "rubble"
+      ],
+      "biomeTags": [
+        "harmonic_architecture",
+        "fractured_shell"
+      ],
+      "poiTypes": [
+        "fracture_marker",
+        "guild_hall",
+        "tone_well"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "dissonant_quarter_gate"
+        ],
+        "safeReturnAnchors": [
+          "dissonant_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "fractured_shells_unstable"
+      ],
+      "encounterAnchors": [
+        "seren_dissonant_anchor"
+      ],
+      "mapEvents": [
+        "seren_fracture_event"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:91934cb04b188450aa03ec7c609cc7eb9c7c2cc5f7b6135f8cc1684d6222b35f"
+    },
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__high_resonance",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__high_resonance",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__high_resonance/0/0/0",
+      "terrainTags": [
+        "resonant_floor",
+        "spire_stair",
+        "terrace"
+      ],
+      "biomeTags": [
+        "harmonic_architecture",
+        "high_shell"
+      ],
+      "poiTypes": [
+        "resonance_core",
+        "harmonics_seat",
+        "tone_lens"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "high_resonance_gate"
+        ],
+        "safeReturnAnchors": [
+          "resonance_return"
+        ],
+        "restrictedZones": [
+          "resonance_core_ring"
+        ]
+      },
+      "travelWarnings": [
+        "resonance_overload",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "seren_resonance_sentinel_anchor",
+        "seren_climax_anchor"
+      ],
+      "mapEvents": [
+        "seren_core_attunement_attempt"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:b5c1d8a4943c6445f3029407f993ff47bd3a68cdf1ac5f78898ec723e4fde36a"
+    },
+    {
+      "caseId": "pleiades_erra_seren_erra:pleiades_erra_seren_erra__outer_discord",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor",
+        "map_event"
+      ],
+      "regionId": "pleiades_erra_seren_erra",
+      "zoneId": "pleiades_erra_seren_erra__outer_discord",
+      "chunkKey": "pleiades_erra_seren_erra/pleiades_erra_seren_erra__outer_discord/0/0/0",
+      "terrainTags": [
+        "fractured_ground",
+        "rubble",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "dissonant_waste",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "raider_hollow",
+        "salvage_ring",
+        "boundary_tone"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "discord_gate"
+        ],
+        "safeReturnAnchors": [
+          "discord_return"
+        ],
+        "restrictedZones": [
+          "raider_hollow_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_erra_territory"
+      ],
+      "encounterAnchors": [
+        "seren_discord_raider_anchor",
+        "seren_outer_patrol_anchor",
+        "seren_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "seren_discord_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:03760b21557e04db86d451ab7cf953035ec16a23b5c5daccdd6db417d603feab"
+    }
+  ]
+}

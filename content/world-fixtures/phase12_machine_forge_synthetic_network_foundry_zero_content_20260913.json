@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_machine_forge_synthetic_network_foundry_zero_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_machine_forge_synthetic_network_foundry_zero_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_machine_forge_synthetic_network_foundry_zero_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__receiving_bay",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__receiving_bay",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__receiving_bay/0/0/0",
+      "terrainTags": [
+        "bay_floor",
+        "rail_line",
+        "gantry"
+      ],
+      "biomeTags": [
+        "industrial_vault",
+        "low_activation"
+      ],
+      "poiTypes": [
+        "arrival_bay",
+        "mentor_unit",
+        "foundry_directive"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "receiving_bay_gate"
+        ],
+        "safeReturnAnchors": [
+          "receiving_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "foundry_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "foundry_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:857e8fe2f1a89af8c0af143561f63ed00be5a752772bbd73028fbf388cd96122"
+    },
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__parts_stores",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__parts_stores",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__parts_stores/0/0/0",
+      "terrainTags": [
+        "bay_floor",
+        "storage_rack",
+        "rail_line"
+      ],
+      "biomeTags": [
+        "industrial_vault",
+        "logistics"
+      ],
+      "poiTypes": [
+        "parts_rack",
+        "fabricator",
+        "transfer_lift"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "stores_gate"
+        ],
+        "safeReturnAnchors": [
+          "stores_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "transfer_lift_leaves_foundry"
+      ],
+      "encounterAnchors": [
+        "foundry_stores_dispute_anchor"
+      ],
+      "mapEvents": [
+        "foundry_transfer_departure"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:b3f3deda3c247c3c1d82293ac3825b693ec2a6fa661d41332b6e3930ecdf4522"
+    },
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__assembly_line",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__assembly_line",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__assembly_line/0/0/0",
+      "terrainTags": [
+        "bay_floor",
+        "rail_line",
+        "assembly_frame"
+      ],
+      "biomeTags": [
+        "industrial_vault",
+        "production"
+      ],
+      "poiTypes": [
+        "assembly_frame",
+        "welding_gantry",
+        "qc_station"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "line_entry"
+        ],
+        "safeReturnAnchors": [
+          "line_return"
+        ],
+        "restrictedZones": [
+          "qc_hold"
+        ]
+      },
+      "travelWarnings": [
+        "machinery_active",
+        "line_never_stops"
+      ],
+      "encounterAnchors": [
+        "foundry_line_defect_anchor"
+      ],
+      "mapEvents": [
+        "foundry_line_fault"
+      ],
+      "memoryEstimateBytes": 614400,
+      "contentHash": "sha256:149bda3e98b0a0a8dc2c67f8c9b84c2c7cced99983e6a278a6e544db5e21c570"
+    },
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__network_hall",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__network_hall",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__network_hall/0/0/0",
+      "terrainTags": [
+        "bay_floor",
+        "server_aisle",
+        "gantry"
+      ],
+      "biomeTags": [
+        "industrial_vault",
+        "synthetic_network"
+      ],
+      "poiTypes": [
+        "core_rack",
+        "consensus_node",
+        "identity_registry"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "network_hall_gate"
+        ],
+        "safeReturnAnchors": [
+          "network_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "consensus_is_contested"
+      ],
+      "encounterAnchors": [
+        "foundry_consensus_anchor"
+      ],
+      "mapEvents": [
+        "foundry_consensus_vote"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:a858b08ef123133fd9af733364d6ef0d88e53155023ce03b2f71911f66c2309e"
+    },
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__awakening_chamber",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__awakening_chamber",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__awakening_chamber/0/0/0",
+      "terrainTags": [
+        "chamber_floor",
+        "cradle_frame",
+        "rail_line"
+      ],
+      "biomeTags": [
+        "industrial_vault",
+        "high_activation"
+      ],
+      "poiTypes": [
+        "cradle_array",
+        "awakening_core",
+        "origin_registry"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "awakening_gate"
+        ],
+        "safeReturnAnchors": [
+          "awakening_return"
+        ],
+        "restrictedZones": [
+          "awakening_core_ring",
+          "origin_registry_vault"
+        ]
+      },
+      "travelWarnings": [
+        "activation_hazard",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "foundry_awakening_custodian_anchor",
+        "foundry_climax_anchor"
+      ],
+      "mapEvents": [
+        "foundry_awakening_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:96f4f0191fa5964d81cd8a8c0512149788f42688c896c2fa1b3c5acb23321a31"
+    },
+    {
+      "caseId": "machine_forge_synthetic_network_foundry_zero:machine_forge_synthetic_network_foundry_zero__scrap_field",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "machine_forge_synthetic_network_foundry_zero",
+      "zoneId": "machine_forge_synthetic_network_foundry_zero__scrap_field",
+      "chunkKey": "machine_forge_synthetic_network_foundry_zero/machine_forge_synthetic_network_foundry_zero__scrap_field/0/0/0",
+      "terrainTags": [
+        "scrap_heap",
+        "rubble",
+        "rail_line"
+      ],
+      "biomeTags": [
+        "industrial_waste",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "salvage_camp",
+        "derelict_hull",
+        "boundary_pylon"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "scrap_field_gate"
+        ],
+        "safeReturnAnchors": [
+          "scrap_return"
+        ],
+        "restrictedZones": [
+          "salvage_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_foundry_territory"
+      ],
+      "encounterAnchors": [
+        "foundry_scrap_raider_anchor",
+        "foundry_perimeter_patrol_anchor",
+        "foundry_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "foundry_scrap_warning"
+      ],
+      "memoryEstimateBytes": 1228800,
+      "contentHash": "sha256:22c75074d543812eab31b2e38e7e212ea5cfde9b1a0a7e47106c72e1582220c8"
+    }
+  ]
+}

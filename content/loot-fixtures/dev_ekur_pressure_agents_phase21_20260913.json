@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_pressure_agents",
+  "display_name": "Pressure Agents",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__cedar_spine",
+  "encounter_id": "ekur_pressure_agent_patrol_encounter",
+  "combat_board_ref": "board_ekur_cedar_ridge",
+  "encounter_anchor_id": "ekur_pressure_agent_patrol_anchor",
+  "faction_id": "ekur_pressure_front",
+  "respawn_class": "faction",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "encounter_anchor",
+    "elimination": "faction_standing_gated",
+    "notes": "Front patrols stop appearing if your standing with the Front is high enough, and intensify if it is low."
+  },
+  "loot_table_id": "ekur_pressure_agent_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": true,
+  "terrain_affinity": ["cedar_grove", "dry_quay", "rubble"],
+  "lore_note": "Humanoid operatives of the Pressure Front, working the caravan road."
+}

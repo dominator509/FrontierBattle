@@ -1,0 +1,1549 @@
+extends Control
+
+const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
+const OriginView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
+const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
+const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const CombatView = preload("res://src/combat/CampaignCombatView.gd")
+const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
+const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
+const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
+const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
+const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
+const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
+const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
+const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+const Sink = preload("res://src/runtime/EkurSink.gd")
+const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
+const NexusPanel = preload("res://src/runtime/EkurDryQuaysNexusPanel.gd")
+const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
+const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
+const RiftVisionPanel = preload("res://src/runtime/IltaraRiftVisionPanel.gd")
+const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
+const StarEnginePanel = preload("res://src/runtime/EkurStarEngineVaultPanel.gd")
+const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
+const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPanel.gd")
+const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
+const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd")
+const SINK_CAPTIONS := {
+	Sink.ENTER: "Descend into the Sink",
+	Sink.LEAVE: "Climb back to the Lower Archive",
+	Sink.DRAIN: "Open the gallery drain",
+	Sink.CONFRONT: "Confront the Ash-Bound House",
+	Sink.COPY: "Copy the flooded register",
+	Sink.REPORT: "File the flooded register"
+}
+const CEDAR_SPINE_CAPTIONS := {
+	CedarSpine.ENTER: "Enter Cedar Spine",
+	CedarSpine.LEAVE: "Return to Dry Quays",
+	CedarSpine.CHART: "Chart the caravan trail",
+	CedarSpine.CONFRONT: "Confront the Cedar Marauder",
+	CedarSpine.FIND_HOUSES: "Speak with the relocated households",
+	CedarSpine.REPORT: "Report the Cedar Spine expedition"
+}
+const DRY_QUAYS_CAPTIONS := {
+	DryQuays.ENTER: "Continue to Dry Quays",
+	DryQuays.LEAVE: "Return to Outer Sluice Depot",
+	DryQuays.BRIEF: "Speak with the quay factor",
+	DryQuays.CONFRONT: "Confront the Quay Pressure Agent",
+	DryQuays.COPY_MANIFEST: "Copy the cargo manifest",
+	DryQuays.REPORT_MANIFEST: "Report the cargo manifest"
+}
+const CANAL_DISPATCH_CAPTIONS := {
+	CanalDispatch.COLLECT: "Collect the sealed dispatch",
+	CanalDispatch.DEPART: "Take the skiff to Outer Sluice Depot",
+	CanalDispatch.SIGNAL: "Raise the berth signal",
+	CanalDispatch.DELIVER: "Deliver the dispatch",
+	CanalDispatch.RETURN: "Take the skiff back to the Canal Rings"
+}
+const COUNTERSEAL_CAPTIONS := {
+	Counterseal.ENTER: "Enter the Sealhouse",
+	Counterseal.LEAVE: "Return to the passage register",
+	Counterseal.CHALLENGE: "Confront the Seal Bailiff",
+	Counterseal.TAKE_IMPRESSION: "Take the counterseal impression",
+	Counterseal.FILE: "File the counterseal"
+}
+const LOCKKEEPER_CAPTIONS := {
+	Lockkeeper.ACCEPT: "Look for the missing lockkeeper",
+	Lockkeeper.ENTER: "Enter the lower pump gallery",
+	Lockkeeper.DRAIN: "Open the drain bypass",
+	Lockkeeper.RESCUE: "Escort the lockkeeper",
+	Lockkeeper.EXIT: "Return to the pressure wheel",
+	Lockkeeper.FILE: "Report the rescue"
+}
+const RETURN_CURRENT_CAPTIONS := {
+	ReturnCurrent.READ_PRESSURE: "Read the return pressure",
+	ReturnCurrent.TEST_LOCK: "Test the powered lock",
+	ReturnCurrent.FILE: "File the return-current report",
+	ReturnCurrent.RIDE_TO_WHEEL: "Ride the carriage to the pressure wheel",
+	ReturnCurrent.RIDE_TO_DESK: "Ride the carriage to the audit desk"
+}
+const SUMMIT_WARNING := "The Summit is hostile and the engine gantry is unstable. The lift is your return route."
+
+var _catalog: ProgressionView
+var _campaign: Campaign
+var _origins: OriginView
+var _layout: VBoxContainer
+var _heading: Label
+var _description: Label
+var _feedback: Label
+var _name_input: LineEdit
+var _species_input: OptionButton
+var _class_input: OptionButton
+var _body_input: OptionButton
+var _origin_input: OptionButton
+var _back: Button
+var _confirm: Button
+var _map_grid: GridContainer
+var _mentor: Button
+var _return: Button
+var _engage: Button
+var _warden: Button
+var _trial: Button
+var _stair: Button
+var _bridge_audit: Button
+var _return_current: Button
+var _lockkeeper: Button
+var _water_writ: WaterWritPanel
+var _counterseal: Button
+var _bailiff_warning: ConfirmationDialog
+var _canal_dispatch: Button
+var _dispatch_warning: ConfirmationDialog
+var _dry_quays: Button
+var _quay_warning: ConfirmationDialog
+var _cedar_spine: Button
+var _cedar_warning: ConfirmationDialog
+var _sink: Button
+var _sink_warning: ConfirmationDialog
+var _nexus_panel: NexusPanel
+var _vision_panel: RiftVisionPanel
+var _star_engine_panel: StarEnginePanel
+var _convergence_trial_panel: ConvergenceTrialPanel
+var _archive_accord_panel: ArchiveAccordPanel
+var _lock_gate: Button
+var _steam_control: Button
+var _engine_lift: Button
+var _custodian: Button
+var _coolant: Button
+var _activation: Button
+var _service_platform: Button
+var _lift_warning: ConfirmationDialog
+var _surge_warning: ConfirmationDialog
+var _combat: CombatView
+var _vest_label: Label
+var _vest: OptionButton
+var _briefing: Label
+var _tiles: Dictionary = {}
+var _origin_map: Dictionary = {}
+var _map_zone := ""
+var _hero: Dictionary = {}
+var _checkpoint: Dictionary = {}
+
+func configure(catalog: ProgressionView, save_path: String = Campaign.DEFAULT_PATH) -> void:
+	_catalog = catalog
+	_campaign = Campaign.new(catalog, save_path)
+	_origins = OriginView.new()
+	_checkpoint = _campaign.load_checkpoint()
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var background := ColorRect.new()
+	background.color = Color("#10161e")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 20)
+	panel.add_child(margin)
+	_layout = VBoxContainer.new()
+	_layout.custom_minimum_size.x = 300
+	_layout.add_theme_constant_override("separation", 12)
+	margin.add_child(_layout)
+	_heading = _label("", 25)
+	_heading.name = "CampaignHeading"
+	_description = _label("", 16)
+	_name_input = LineEdit.new()
+	_name_input.name = "CampaignCharacterName"
+	_name_input.max_length = 32
+	_name_input.placeholder_text = "Character name"
+	_name_input.custom_minimum_size.y = 44
+	_layout.add_child(_name_input)
+	_species_input = _selector()
+	_species_input.name = "CampaignSpecies"
+	_class_input = _selector()
+	_class_input.name = "CampaignClass"
+	_body_input = _selector()
+	_origin_input = _selector()
+	_feedback = _label("", 14)
+	_confirm = _button("Continue")
+	_confirm.name = "CampaignContinue"
+	_confirm.pressed.connect(_advance)
+	_back = _button("Back")
+	_back.pressed.connect(_back_to_hero)
+	_map_grid = GridContainer.new()
+	_map_grid.add_theme_constant_override("h_separation", 4)
+	_map_grid.add_theme_constant_override("v_separation", 4)
+	_map_grid.hide()
+	_layout.add_child(_map_grid)
+	_mentor = _button("Speak to the mentor")
+	_mentor.name = "CampaignMentor"
+	_mentor.hide()
+	_mentor.pressed.connect(_speak_to_mentor)
+	_return = _button("Mark the route back")
+	_return.name = "CampaignMarkReturn"
+	_return.hide()
+	_return.pressed.connect(_mark_route_back)
+	_engage = _button("Confront the Pressure Agent")
+	_engage.name = "CampaignEngageArchive"
+	_engage.hide()
+	_engage.pressed.connect(_engage_archive)
+	_warden = _button("Speak to the Warden")
+	_warden.name = "CampaignWarden"
+	_warden.hide()
+	_warden.pressed.connect(_speak_to_warden)
+	_trial = _button("Begin the checkpoint trial")
+	_trial.name = "CampaignWardenTrial"
+	_trial.hide()
+	_trial.pressed.connect(_begin_warden_trial)
+	_stair = _button("Cross into the Canal Rings")
+	_stair.name = "CampaignCanalStair"
+	_stair.hide()
+	_stair.pressed.connect(_use_canal_stair)
+	_bridge_audit = _button("Present the Warden permit")
+	_bridge_audit.name = "CampaignBridgeAudit"
+	_bridge_audit.hide()
+	_bridge_audit.pressed.connect(_present_bridge_permit)
+	_return_current = _button("")
+	_return_current.name = "CampaignReturnCurrent"
+	_return_current.hide()
+	_return_current.pressed.connect(_use_return_current)
+	_lockkeeper = _button("")
+	_lockkeeper.name = "CampaignMissingLockkeeper"
+	_lockkeeper.hide()
+	_lockkeeper.pressed.connect(_use_missing_lockkeeper)
+	_water_writ = WaterWritPanel.new()
+	_water_writ.hide()
+	_water_writ.action_requested.connect(_use_water_writ)
+	_layout.add_child(_water_writ)
+	_counterseal = _button("")
+	_counterseal.name = "CampaignCounterseal"
+	_counterseal.hide()
+	_counterseal.pressed.connect(_use_counterseal)
+	_canal_dispatch = _button("")
+	_canal_dispatch.name = "CampaignCanalDispatch"
+	_canal_dispatch.hide()
+	_canal_dispatch.pressed.connect(_use_canal_dispatch)
+	_dry_quays = _button("")
+	_dry_quays.name = "CampaignDryQuays"
+	_dry_quays.hide()
+	_dry_quays.pressed.connect(_use_dry_quays)
+	_cedar_spine = _button("")
+	_cedar_spine.name = "CampaignCedarSpine"
+	_cedar_spine.hide()
+	_cedar_spine.pressed.connect(_use_cedar_spine)
+	_sink = _button("")
+	_sink.name = "CampaignSink"
+	_sink.hide()
+	_sink.pressed.connect(_use_sink)
+	_nexus_panel = NexusPanel.new()
+	_nexus_panel.hide()
+	_nexus_panel.action_requested.connect(_use_dry_quays_nexus)
+	_layout.add_child(_nexus_panel)
+	_vision_panel = RiftVisionPanel.new()
+	_vision_panel.hide()
+	_vision_panel.action_requested.connect(_use_iltara_vision)
+	_layout.add_child(_vision_panel)
+	_star_engine_panel = StarEnginePanel.new()
+	_star_engine_panel.hide()
+	_star_engine_panel.action_requested.connect(_use_star_engine)
+	_layout.add_child(_star_engine_panel)
+	_convergence_trial_panel = ConvergenceTrialPanel.new()
+	_convergence_trial_panel.hide()
+	_convergence_trial_panel.action_requested.connect(_use_convergence_trial)
+	_layout.add_child(_convergence_trial_panel)
+	_archive_accord_panel = ArchiveAccordPanel.new()
+	_archive_accord_panel.hide()
+	_archive_accord_panel.action_requested.connect(_use_archive_accord)
+	_layout.add_child(_archive_accord_panel)
+	_lock_gate = _button("Open the far-bank lock gate")
+	_lock_gate.name = "CampaignOpenLock"
+	_lock_gate.hide()
+	_lock_gate.pressed.connect(_open_far_bank_lock)
+	_steam_control = _button("Divert the steam")
+	_steam_control.name = "CampaignDivertSteam"
+	_steam_control.hide()
+	_steam_control.pressed.connect(_divert_engine_steam)
+	_engine_lift = _button("Take the engine lift")
+	_engine_lift.name = "CampaignEngineLift"
+	_engine_lift.hide()
+	_engine_lift.pressed.connect(_use_engine_lift)
+	_custodian = _button("Challenge the Gantry Custodian")
+	_custodian.name = "CampaignChallengeCustodian"
+	_custodian.hide()
+	_custodian.pressed.connect(_challenge_custodian)
+	_coolant = _button("Open the coolant return")
+	_coolant.name = "CampaignOpenCoolant"
+	_coolant.hide()
+	_coolant.pressed.connect(_open_coolant)
+	_activation = _button("Activate the Celestial Engine")
+	_activation.name = "CampaignActivateEngine"
+	_activation.hide()
+	_activation.pressed.connect(_activate_engine)
+	_service_platform = _button("Ride the service platform to the landing")
+	_service_platform.name = "CampaignServicePlatform"
+	_service_platform.hide()
+	_service_platform.pressed.connect(_use_service_platform)
+	_lift_warning = ConfirmationDialog.new()
+	_lift_warning.name = "CampaignSummitWarning"
+	_lift_warning.title = "Summit approach"
+	_lift_warning.dialog_text = SUMMIT_WARNING
+	_lift_warning.ok_button_text = "Ascend to the Summit"
+	_lift_warning.cancel_button_text = "Stay in the Canal Rings"
+	_lift_warning.confirmed.connect(_confirm_summit_ascent)
+	add_child(_lift_warning)
+	_surge_warning = ConfirmationDialog.new()
+	_surge_warning.name = "CampaignEngineSurgeWarning"
+	_surge_warning.title = "Start without coolant?"
+	_surge_warning.dialog_text = "Starting without coolant will trigger a surge and force the party back to the Summit landing. Open the coolant return south of the gantry checkpoint to start safely."
+	_surge_warning.ok_button_text = "Risk the surge"
+	_surge_warning.cancel_button_text = "Stay at the console"
+	_surge_warning.confirmed.connect(_confirm_dry_start)
+	add_child(_surge_warning)
+	_bailiff_warning = ConfirmationDialog.new()
+	_bailiff_warning.name = "CampaignSealBailiffWarning"
+	_bailiff_warning.title = "Confront the Seal Bailiff?"
+	_bailiff_warning.dialog_text = Counterseal.WARNING
+	_bailiff_warning.ok_button_text = "Confront the Bailiff"
+	_bailiff_warning.cancel_button_text = "Stay at the post"
+	_bailiff_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_counterseal(Counterseal.CHALLENGE, true)))
+	add_child(_bailiff_warning)
+	_dispatch_warning = ConfirmationDialog.new()
+	_dispatch_warning.name = "CampaignCanalDispatchWarning"
+	_dispatch_warning.title = "Sail to Outer Sluice Depot?"
+	_dispatch_warning.ok_button_text = "Board the skiff"
+	_dispatch_warning.cancel_button_text = "Stay at this stop"
+	_dispatch_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_canal_dispatch(CanalDispatch.DEPART, true)))
+	add_child(_dispatch_warning)
+	_quay_warning = ConfirmationDialog.new()
+	_quay_warning.name = "CampaignDryQuaysWarning"
+	_quay_warning.title = "Enter the mustering yard fight?"
+	_quay_warning.dialog_text = DryQuays.WARNING
+	_quay_warning.ok_button_text = "Confront the agent"
+	_quay_warning.cancel_button_text = "Stay at the gate"
+	_quay_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_dry_quays(DryQuays.CONFRONT, true)))
+	add_child(_quay_warning)
+	_cedar_warning = ConfirmationDialog.new()
+	_cedar_warning.name = "CampaignCedarWarning"
+	_cedar_warning.title = "Cross the Cedar frontier gate?"
+	_cedar_warning.dialog_text = CedarSpine.WARNING
+	_cedar_warning.ok_button_text = "Enter Cedar Spine"
+	_cedar_warning.cancel_button_text = "Stay in Dry Quays"
+	_cedar_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_cedar_spine(CedarSpine.ENTER, true)))
+	add_child(_cedar_warning)
+	_sink_warning = ConfirmationDialog.new()
+	_sink_warning.name = "CampaignSinkWarning"
+	_sink_warning.title = "Descend into the Sink?"
+	_sink_warning.dialog_text = Sink.WARNING
+	_sink_warning.ok_button_text = "Descend the stair"
+	_sink_warning.cancel_button_text = "Stay in the Lower Archive"
+	_sink_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_sink(Sink.ENTER, true)))
+	add_child(_sink_warning)
+	_briefing = _label("", 15)
+	_briefing.name = "CampaignMentorBriefing"
+	_briefing.hide()
+	_vest_label = _label("Court practice vest (+%d defense)" % ArchiveEncounter.PRACTICE_VEST_DEFENSE, 15)
+	_vest_label.hide()
+	_vest = _selector()
+	_vest.name = "CampaignPracticeVest"
+	_vest.hide()
+	_vest.item_selected.connect(_assign_practice_vest)
+	_combat = CombatView.new()
+	_combat.hide()
+	_combat.command_requested.connect(_combat_command)
+	_layout.add_child(_combat)
+	_species_input.item_selected.connect(_refresh_choice.unbind(1))
+	_body_input.item_selected.connect(_refresh_choice.unbind(1))
+	_origin_input.item_selected.connect(_show_origin.unbind(1))
+	_class_input.item_selected.connect(_show_origin.unbind(1))
+	_name_input.text_changed.connect(_show_origin.unbind(1))
+	if _checkpoint.get("ok", false):
+		_show_resume()
+	else:
+		_show_creation(false)
+		if not _checkpoint.get("errors", []).has("campaign_missing"):
+			_feedback.text = "The existing campaign could not be read."
+			_hide_creation()
+			_confirm.hide()
+
+func _exit_tree() -> void:
+	if is_instance_valid(_origins):
+		_origins.free()
+
+func _label(text: String, size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_layout.add_child(label)
+	return label
+
+func _selector() -> OptionButton:
+	var control := OptionButton.new()
+	control.custom_minimum_size.y = 44
+	control.fit_to_longest_item = false
+	_layout.add_child(control)
+	return control
+
+func _button(text: String) -> Button:
+	var control := Button.new()
+	control.text = text
+	control.custom_minimum_size.y = 44
+	_layout.add_child(control)
+	return control
+
+func _show_creation(companion: bool) -> void:
+	_heading.text = "Choose a companion" if companion else "Halls of The Creator"
+	_description.text = "Your party will enter " + _campaign.resolve_hero(_hero).get("resolved_starting_area_name", "") + "." if companion else "A voice speaks through the light. Choose the first form you will carry into this world."
+	_name_input.text = ""
+	_species_input.clear()
+	_class_input.clear()
+	_body_input.clear()
+	_add_choice(_body_input, "Choose a physical species", "")
+	for species_id in _catalog.get_available_species_ids():
+		var definition: Dictionary = _catalog.get_species_spec(species_id)
+		_add_choice(_species_input, definition.get("display_name", species_id), species_id)
+		if species_id != "starseed":
+			_add_choice(_body_input, definition.get("display_name", species_id), species_id)
+	for class_id in _catalog.get_available_class_ids():
+		var definition: Dictionary = _catalog.get_class_spec(class_id)
+		_add_choice(_class_input, definition.get("display_name", class_id), class_id)
+	_back.visible = companion
+	_confirm.text = "Enter the origin world" if companion else "Confirm main character"
+	_refresh_choice()
+	_name_input.grab_focus()
+
+func _refresh_choice() -> void:
+	var selected := _choice(_species_input)
+	_body_input.visible = selected == "starseed"
+	var physical := _choice(_body_input) if _body_input.visible else selected
+	_origin_input.clear()
+	if _hero.is_empty() and physical == "pleiadian":
+		_add_choice(_origin_input, "Choose a Pleiadian origin", "")
+		var species: Dictionary = _catalog.get_species_spec(physical)
+		for id in species.get("origin_resolver", {}).get("starting_origin_world_ids", []):
+			_add_choice(_origin_input, str(id).replace("_", " ").capitalize(), str(id))
+	elif _hero.is_empty() and physical == "nephilim":
+		_add_choice(_origin_input, "Choose a Nephilim lineage", "")
+		_add_choice(_origin_input, "Source aligned", "source_aligned")
+		_add_choice(_origin_input, "Fallen", "fallen")
+	_origin_input.visible = _origin_input.item_count > 0
+	_show_origin()
+
+func _show_origin() -> void:
+	var character := _character()
+	var name_ok := not str(character["name"]).is_empty()
+	if not _hero.is_empty():
+		_feedback.text = ""
+		_confirm.disabled = not name_ok or (_body_input.visible and _choice(_body_input).is_empty())
+		return
+	var preview: Dictionary = _campaign.resolve_hero(character)
+	_feedback.text = "First destination: " + str(preview.get("resolved_starting_area_name", "")) if preview.get("ok", false) else ""
+	_confirm.disabled = not name_ok or not preview.get("ok", false)
+
+func _character() -> Dictionary:
+	var species_id := _choice(_species_input)
+	var physical := _choice(_body_input) if species_id == "starseed" else species_id
+	var selection := {}
+	if species_id == "starseed":
+		selection["physical_species_id"] = physical
+	if physical == "pleiadian":
+		selection["sub_origin_world_id"] = _choice(_origin_input)
+	elif physical == "nephilim":
+		selection["lineage_branch"] = _choice(_origin_input)
+	return {
+		"name": _name_input.text.strip_edges(),
+		"species_id": species_id,
+		"class_id": _choice(_class_input),
+		"origin_selection": selection
+	}
+
+func _advance() -> void:
+	if _checkpoint.get("ok", false):
+		_arrive(_checkpoint)
+		return
+	var character := _character()
+	if _hero.is_empty():
+		if _campaign.resolve_hero(character).get("ok", false):
+			_hero = character
+			_show_creation(true)
+		return
+	var state: Dictionary = _campaign.start(_hero, character)
+	if state.get("ok", false):
+		_checkpoint = state
+		_arrive(state)
+	else:
+		_feedback.text = "The campaign could not be saved. Try again."
+
+func _back_to_hero() -> void:
+	var previous := _hero
+	_hero = {}
+	_show_creation(false)
+	_name_input.text = previous.get("name", "")
+	_select_choice(_species_input, previous.get("species_id", ""))
+	_select_choice(_class_input, previous.get("class_id", ""))
+	var selection: Dictionary = previous.get("origin_selection", {})
+	_select_choice(_body_input, selection.get("physical_species_id", ""))
+	_refresh_choice()
+	_select_choice(_origin_input, selection.get("lineage_branch", selection.get("sub_origin_world_id", "")))
+	_show_origin()
+
+func _show_resume() -> void:
+	_heading.text = "FrontierBattle"
+	_description.text = str(_checkpoint["hero"]["name"]) + " · " + str(_checkpoint["origin"]["resolved_starting_area_name"])
+	_hide_creation()
+	_confirm.text = "Resume campaign"
+	_confirm.grab_focus()
+
+func _arrive(state: Dictionary) -> void:
+	_hide_creation()
+	_confirm.hide()
+	var origin: Dictionary = state["origin"]
+	var quest: Dictionary = _origins.act_i_content_snapshot(origin["resolved_starting_area_id"])
+	_origin_map = _origins.starting_area_snapshot(origin["resolved_starting_area_id"])
+	_origin_map["opening_scene_beat"] = quest.get("opening_scene_beat", "")
+	_refresh_opening()
+
+func _build_map(map: Dictionary) -> void:
+	for tile in _map_grid.get_children():
+		tile.free()
+	_tiles.clear()
+	var layout: Dictionary = map.get("map_layout", {})
+	_map_grid.columns = maxi(1, int(layout.get("width", 0)))
+	var anchors: Dictionary = map.get("spawn_anchors", {})
+	var marks := {
+		"arrival": ["A", "Arrival"],
+		"mentor": ["M", "Mentor"],
+		"safe_return": ["R", "Safe return"],
+		"first_conflict": ["!", "Conflict edge"],
+		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
+		"bridge": ["B", "Canal bridge"],
+		"lock_gate": ["G", "Far-bank lock gate"],
+		"engine_vent": ["V", "Steam diversion wheel"],
+		"gantry_lift": ["L", "Engine lift"],
+		"summit_engine_lift": ["L", "Engine lift and return platform"],
+		"summit_temple": ["T", "Summit temple"],
+		"ekur_gantry_custodian_anchor": ["C", "Gantry Custodian checkpoint"],
+		"coolant_return": ["V", "Engine coolant return"],
+		SummitRoute.ACTIVATION_EVENT_ID: ["E", "Celestial Engine controls"],
+		"pump_gallery_hatch": ["H", "Hatch to the pressure wheel"],
+		"pump_gallery_drain": ["D", "Drain bypass"],
+		"pump_gallery_aisle": ["A", "Pump gallery aisle"],
+		"pump_gallery_watch": ["W", "Lockkeeper's watch platform"],
+		"water_writ_entry": ["H", "Door to the audit desk"],
+		"water_writ_relief_roster": ["R", "Relief roster"],
+		"water_writ_freight_tally": ["F", "Freight tally"],
+		"water_writ_review_desk": ["W", "Writ review desk"],
+		"water_writ_relief_gate": ["G", "Relief gate"],
+		"water_writ_freight_gate": ["G", "Freight gate"],
+		"water_writ_register": ["S", "Passage register"],
+		"water_writ_passage": ["P", "Authorized passage"],
+		"sealhouse_exit": ["R", "Door to the passage register"],
+		"sealhouse_bailiff": ["B", "Seal Bailiff post"],
+		"sealhouse_press_gate": ["G", "Press gate"],
+		"sealhouse_press": ["P", "Counterseal press"],
+		"dispatch_landing": ["S", "Skiff landing"],
+		"dispatch_signal_post": ["B", "Berth signal post"],
+		"dispatch_swing_gate": ["G", "Depot swing gate"],
+		"dispatch_relief_desk": ["R", "Relief desk"],
+		"dispatch_freight_desk": ["F", "Freight desk"],
+		"dispatch_dry_quays_walkway": ["Q", "Walkway to Dry Quays"],
+		"dry_quays_return": ["R", "Walkway to Outer Sluice Depot"],
+		"dry_quays_factor": ["F", "Quay factor"],
+		"dry_quays_muster_gate": ["G", "Mustering yard gate"],
+		"dry_quays_manifest": ["M", "Cargo manifest"],
+		"dry_quays_cedar_gate": ["G", "Cedar frontier gate"],
+		"cedar_spine_return": ["R", "Frontier gate to Dry Quays"],
+		"cedar_boundary_marker": ["!", "War zone boundary"],
+		"cedar_ridge_lookout": ["L", "Ridge lookout"],
+		"cedar_marauder_camp": ["C", "Marauder camp"],
+		"cedar_caravan_landing": ["H", "Caravan landing"],
+		"cedar_wilderness_grove": ["M", "Cedar grove"],
+		"cedar_wilderness_patrol": ["P", "Ridge patrol trail"],
+		"sink_ledge": ["R", "Stair to the Lower Archive"],
+		"sink_drain_wheel": ["D", "Gallery drain wheel"],
+		"sink_gallery": ["G", "Flooded gallery"],
+		"ekur_ash_bound_house_anchor": ["A", "Ash-Bound House"],
+		"sink_flooded_register": ["F", "Flooded register"],
+		Nexus.EVENT_ID: ["N", "Dry Quays nexus"],
+		"iltara_nexus": ["N", "Iltara nexus"],
+		"iltara_harbor_registrar": ["R", "Harbor clerk"],
+		"iltara_harbor_overlook": ["H", "Harbor overlook"],
+		"iltara_vision_return": ["R", "Return anchor"],
+		"iltara_vision_signal": ["S", "Return signal"],
+		"iltara_vision_crossing": ["=", "Vision crossing"],
+		"iltara_vision_engine": ["E", "Star-engine imprint"],
+		"sink_star_engine_hatch": ["H", "Star-engine hatch"],
+		"star_engine_vault_return": ["H", "Return hatch"],
+		"star_engine_ground": ["G", "Return conduit"],
+		"star_engine_feed": ["F", "Auxiliary feed"],
+		"star_engine_crossing": ["=", "Diagnostics gantry"],
+		"star_engine_survey": ["S", "Survey station"],
+		"convergence_recall": ["R", "Recall plate"],
+		"convergence_beacon": ["B", "Trial beacon"]
+	}
+	for y in range(int(layout.get("height", 0))):
+		for x in range(int(layout.get("width", 0))):
+			var cell := Vector2i(x, y)
+			var tile := Button.new()
+			tile.name = "CampaignTile%d_%d" % [x, y]
+			tile.custom_minimum_size = Vector2(44, 44)
+			tile.text = "·"
+			tile.tooltip_text = "Move to %d, %d" % [x + 1, y + 1]
+			for id in marks:
+				if _coordinate(anchors.get(id, {})) == cell:
+					tile.text = marks[id][0]
+					tile.tooltip_text = marks[id][1]
+			for blocked in layout.get("blocked_cells", []):
+				if _coordinate(blocked) == cell:
+					tile.text = "×"
+					tile.tooltip_text = "Blocked"
+			tile.set_meta("caption", tile.text)
+			tile.pressed.connect(_move_party.bind(cell))
+			_tiles[cell] = tile
+			_map_grid.add_child(tile)
+
+func _refresh_opening() -> void:
+	var active: bool = _checkpoint["encounter"].get("status") == "active"
+	_map_grid.visible = not active
+	_mentor.visible = not active
+	_return.visible = not active
+	_combat.visible = active
+	if active:
+		match _checkpoint["encounter"]["id"]:
+			ArchiveEncounter.TRIAL_ID:
+				_heading.text = "Warden Checkpoint Trial"
+				_description.text = "The Warden’s Ledger construct guards the practice court. Work as a party to disable it."
+			ArchiveEncounter.AMBUSH_ID:
+				_heading.text = "Canal Bridge Ambush"
+				_description.text = "An ambusher steps out from behind a bridge pier and demands the archive copies. Subdue the ambusher to secure the crossing."
+			ArchiveEncounter.CUSTODIAN_ID:
+				_heading.text = "Gantry Custodian"
+				_description.text = "The maintenance construct sweeps two tiles along a clear row or column. Use the gantry braces to break its line of sight."
+			ArchiveEncounter.SEAL_BAILIFF_ID:
+				_heading.text = "Seal Bailiff"
+				_description.text = "The Bailiff threatens three tiles along a clear row or column. Close in behind the file racks."
+			ArchiveEncounter.QUAY_ID:
+				_heading.text = "Dry Quays Mustering Yard"
+				_description.text = "Use the cargo stacks to cover the approach to the Pressure Agent."
+			ArchiveEncounter.MARAUDER_ID:
+				_heading.text = "Cedar Marauder Camp"
+				_description.text = "Fallen timber narrows the approaches. Use the open trail to reach the camp's sentry."
+			ArchiveEncounter.ASH_BOUND_ID:
+				_heading.text = "Ash-Bound House"
+				_description.text = "Collapsed shelves cut off the side aisles near the east vault."
+			Wilderness.GROVE_ID:
+				_heading.text = "Cedar Grove Marauder"
+				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
+			Wilderness.PATROL_ID:
+				_heading.text = "Pressure Front Patrol"
+				_description.text = "Use the timber and rubble to cover the approach along the ridge."
+			_:
+				_heading.text = "The Archive Gate"
+				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
+		_feedback.text = ""
+		_engage.hide()
+		_warden.hide()
+		_trial.hide()
+		_stair.hide()
+		_bridge_audit.hide()
+		_return_current.hide()
+		_lockkeeper.hide()
+		_water_writ.hide()
+		_counterseal.hide()
+		_canal_dispatch.hide()
+		_dry_quays.hide()
+		_cedar_spine.hide()
+		_sink.hide()
+		_nexus_panel.hide()
+		_vision_panel.hide()
+		_star_engine_panel.hide()
+		_convergence_trial_panel.hide()
+		_archive_accord_panel.hide()
+		_lock_gate.hide()
+		_steam_control.hide()
+		_engine_lift.hide()
+		_custodian.hide()
+		_coolant.hide()
+		_activation.hide()
+		_service_platform.hide()
+		_briefing.hide()
+		_vest_label.hide()
+		_vest.hide()
+		_combat.show_turn(_checkpoint)
+		return
+	var zone: String = _checkpoint["zone"]
+	var map := _origin_map
+	match zone:
+		Campaign.CANAL_ZONE:
+			map = Campaign.CANAL_MAP
+			_heading.text = "Canal Rings"
+			_description.text = "A narrow bridge crosses the first ring of the canal. The far-bank lock controls access to the engine lift."
+		SummitRoute.ZONE:
+			map = SummitRoute.MAP
+			_heading.text = "Summit & Celestial Engine"
+			_description.text = SUMMIT_WARNING
+		Lockkeeper.ZONE:
+			map = Lockkeeper.MAP
+			_heading.text = "Lower Pump Gallery"
+			_description.text = "An intake walkway leads to the drain bypass. The watch platform is beyond the pump aisle."
+		WaterWrit.ZONE:
+			map = WaterWrit.MAP
+			_heading.text = "Canal Records Office"
+			_description.text = "The relief and freight gates lead to the same register. The filed writ decides where the far passage opens."
+		Counterseal.ZONE:
+			map = Counterseal.MAP
+			_heading.text = "Sealhouse"
+			_description.text = "The Bailiff's post guards the passage to the counterseal press."
+		CanalDispatch.ZONE:
+			map = CanalDispatch.MAP
+			_heading.text = CanalDispatch.TITLE
+			_description.text = "The berth signal controls the swing gate between the landing and the receiving desks."
+		DryQuays.ZONE:
+			map = DryQuays.MAP
+			_heading.text = "Dry Quays"
+			_description.text = "The quay factor keeps watch by the entrance. The loading table stands beyond the mustering yard."
+		CedarSpine.ZONE:
+			map = CedarSpine.MAP
+			_heading.text = "Cedar Spine"
+			_description.text = "The trail climbs from the frontier gate to a lookout above the caravan landing."
+		Sink.ZONE:
+			map = Sink.MAP
+			_heading.text = "The Sink"
+			_description.text = "The intake ledge overlooks a flooded gallery that leads to the east vault."
+		Iltara.ZONE:
+			map = Iltara.MAP
+			_heading.text = "Iltara Harbor Court"
+			_description.text = "The harbor court overlooks a provincial capital downriver on Nibiru."
+		RiftVision.ZONE:
+			map = RiftVision.MAP
+			_heading.text = "Vision of the Buried Engine"
+			_description.text = "Across a broken causeway, a star-engine is set into the rock."
+		StarEngine.ZONE:
+			map = StarEngine.MAP
+			_heading.text = "Buried Star-Engine"
+			_description.text = "An auxiliary feed powers the gantry leading to the sealed engine chamber."
+		ConvergenceTrial.ZONE:
+			map = ConvergenceTrial.MAP
+			_heading.text = "Return Calibration Chamber"
+			_description.text = "A trail of signal lamps connects the recall plate to a beacon across the chamber."
+		_:
+			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
+			_description.text = str(_origin_map["opening_scene_beat"])
+	if _map_zone != zone:
+		_map_zone = zone
+		_build_map(map)
+	_mentor.visible = zone == "origin"
+	_return.visible = zone == "origin"
+	_feedback.text = "%s and %s" % [_checkpoint["hero"]["name"], _checkpoint["companion"]["name"]]
+	_refresh_map()
+
+func _refresh_map() -> void:
+	var travel: Dictionary = _checkpoint["travel"]
+	var cell := _coordinate(travel["cell"])
+	var zone: String = _checkpoint["zone"]
+	var canal := zone == Campaign.CANAL_ZONE
+	var route: Dictionary = _checkpoint["summit_route"]
+	var returned: bool = _checkpoint["conflict"].get("returned", false)
+	var conflict_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("first_conflict", {}))
+	var first_choice: Button
+	for position in _tiles:
+		var tile: Button = _tiles[position]
+		var delta: Vector2i = (position - cell).abs()
+		tile.text = "●" if position == cell else str(tile.get_meta("caption"))
+		if returned and zone == "origin":
+			if position == conflict_cell:
+				tile.text = "●" if position == cell else "W"
+				tile.tooltip_text = "Warden checkpoint"
+			elif position == Campaign.TRIAL_CELL:
+				tile.text = "●" if position == cell else "T"
+				tile.tooltip_text = "Practice court"
+			elif position == Campaign.STAIR_CELL:
+				tile.text = "●" if position == cell else "S"
+				tile.tooltip_text = "Canal stair"
+			elif position == Sink.EXTERIOR:
+				tile.text = "●" if position == cell else "S"
+				tile.tooltip_text = "Stair to the Sink" if _checkpoint["cedar_spine"]["reported"] else "Stair to the Sink. Report the Cedar Spine expedition for clearance."
+		tile.disabled = delta.x + delta.y != 1 or tile.text == "×"
+		if canal and position == Campaign.BRIDGE_CELL:
+			tile.disabled = tile.disabled or not Campaign.canal_step_allowed(_checkpoint, position)
+			if Campaign.ambush_status(_checkpoint) == "won":
+				tile.tooltip_text = "Canal bridge"
+			elif _checkpoint["canal"]["clearance"]:
+				tile.tooltip_text = "Cross the bridge · Ambush risk"
+			else:
+				tile.tooltip_text = "Bridge closed pending audit"
+		if canal and position == SummitRoute.VENT_CELL and not route["lock_open"]:
+			tile.disabled = true
+			tile.tooltip_text = "Open the far-bank lock gate first"
+		elif canal and position == SummitRoute.LIFT_CELL:
+			tile.text = "!" if route["lock_open"] and not route["steam_diverted"] else tile.text
+			tile.tooltip_text = "Live steam · Forced retreat to the lock gate" if not route["steam_diverted"] else "Engine lift"
+		elif zone == SummitRoute.ZONE and position == SummitRoute.ENGINE_CELL and not Campaign.summit_step_allowed(_checkpoint, position):
+			tile.disabled = true
+			tile.tooltip_text = "The Custodian guards the engine approach"
+		if zone == Lockkeeper.ZONE and position == Lockkeeper.FLOODED_AISLE:
+			if not Lockkeeper.step_allowed(_checkpoint["missing_lockkeeper"], position):
+				tile.disabled = true
+				tile.text = "~"
+				tile.tooltip_text = "Flooded aisle. Open the drain bypass."
+			else:
+				tile.tooltip_text = "Drained aisle"
+		if zone == WaterWrit.ZONE:
+			var can_enter := WaterWrit.step_allowed(_checkpoint["water_writ"], position)
+			tile.disabled = tile.disabled or not can_enter
+			if position in WaterWrit.GATES.values():
+				tile.tooltip_text = "Authorized passage gate" if can_enter else "Passage gate. Requires the matching authorization."
+			var hearing_open: bool = _checkpoint["convergence_return"] == ConvergenceTrial.FILED and not Campaign.ekur_act_i_complete(_checkpoint)
+			if position == WaterWrit.FREIGHT_TALLY:
+				tile.tooltip_text = "Home Order petition" if hearing_open else "Freight tally"
+			elif position == WaterWrit.RELIEF_ROSTER:
+				tile.tooltip_text = "Household delegates" if hearing_open else "Relief roster"
+		if zone == Counterseal.ZONE and position == Counterseal.PRESS_GATE:
+			var press_open := Campaign.counterseal_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not press_open
+			tile.tooltip_text = "Press gate" if press_open else "The Seal Bailiff guards the press gate"
+		if zone == CanalDispatch.ZONE and position == CanalDispatch.SWING_GATE:
+			var gate_open := CanalDispatch.step_allowed(_checkpoint["canal_dispatch"], position)
+			tile.disabled = tile.disabled or not gate_open
+			tile.tooltip_text = "Depot swing gate" if gate_open else "Raise the berth signal to open the gate"
+		if zone == DryQuays.ZONE and not Campaign.dry_quays_step_allowed(_checkpoint, position):
+			tile.disabled = true
+			if tile.text != "×":
+				tile.tooltip_text = "The Pressure Agent holds the loading table"
+		if zone == DryQuays.ZONE and position == DryQuays.CEDAR_GATE and Campaign.dry_quays_step_allowed(_checkpoint, position):
+			tile.tooltip_text = "Cedar frontier gate" if _checkpoint["dry_quays"]["manifest_reported"] else "Cedar frontier gate. Report the cargo manifest for clearance."
+		if zone == CedarSpine.ZONE:
+			var trail_open := Campaign.cedar_spine_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not trail_open
+			if position == CedarSpine.CAMP:
+				tile.tooltip_text = "Marauder camp" if trail_open else "Chart the caravan trail from the ridge lookout"
+			var wilderness_id := Wilderness.anchor_at(position)
+			if not wilderness_id.is_empty():
+				var landmark := "Cedar grove" if wilderness_id == Wilderness.GROVE_ID else "Ridge patrol trail"
+				var wilderness_status := Campaign.cedar_wilderness_status(_checkpoint, wilderness_id)
+				match wilderness_status:
+					Wilderness.READY:
+						tile.tooltip_text = landmark + " · Encounter available"
+					Wilderness.QUIET:
+						tile.tooltip_text = landmark + " · Quiet"
+					Wilderness.FRIENDLY:
+						tile.tooltip_text = landmark + " · Friendly patrol"
+					_:
+						tile.tooltip_text = landmark
+		if zone == Sink.ZONE:
+			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
+			if position == Sink.GALLERY:
+				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
+			if Campaign.iltara_vision_action(_checkpoint, position) == RiftVision.ENTER:
+				tile.tooltip_text = "Rift at the harbor overlook"
+				if tile.text != "●":
+					tile.text = "!"
+			else:
+				tile.tooltip_text = "Harbor overlook"
+		if zone == RiftVision.ZONE:
+			var crossing_open := Campaign.iltara_vision_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not crossing_open
+			if position == RiftVision.CROSSING:
+				tile.tooltip_text = "Vision crossing" if crossing_open else "Trace the return signal to steady the crossing"
+		if zone == Sink.ZONE and position == Sink.STAR_ENGINE_HATCH:
+			tile.tooltip_text = "Star-engine hatch" if _checkpoint["iltara_vision"] == RiftVision.REPORTED else "Sealed maintenance hatch"
+		if zone == StarEngine.ZONE:
+			var gantry_open := Campaign.star_engine_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not gantry_open
+			if position == StarEngine.CROSSING:
+				tile.tooltip_text = "Diagnostics gantry" if gantry_open else "The gantry needs a stable auxiliary feed"
+		if first_choice == null and not tile.disabled:
+			first_choice = tile
+	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
+	var return_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("safe_return", {}))
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.ID)
+	var won := status == "won"
+	_mentor.disabled = cell != mentor_cell or travel["mentor_met"]
+	_return.text = "Confirm safe return" if won else "Mark the route back"
+	_return.disabled = cell != return_cell or (returned if won else not travel["mentor_met"] or travel["safe_return_marked"])
+	_engage.visible = zone == "origin" and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID and travel["safe_return_marked"] and not won
+	_engage.disabled = cell != conflict_cell
+	_engage.text = "Retry the archive encounter" if status in ["defeated", "withdrawn"] else "Confront the Pressure Agent"
+	_refresh_warden(cell, conflict_cell, returned, zone)
+	var bridge: Dictionary = _checkpoint["canal"]
+	_bridge_audit.visible = canal and not bridge["clearance"]
+	_bridge_audit.disabled = cell != Campaign.BRIDGE_AUDIT_CELL
+	_bridge_audit.text = "Present the permit again" if bridge["audited"] else "Present the Warden permit"
+	var current_action := Campaign.return_current_action(_checkpoint, cell)
+	_return_current.visible = not current_action.is_empty()
+	_return_current.text = RETURN_CURRENT_CAPTIONS.get(current_action, "")
+	var lockkeeper_action := Campaign.missing_lockkeeper_action(_checkpoint, cell)
+	_lockkeeper.visible = not lockkeeper_action.is_empty()
+	_lockkeeper.text = LOCKKEEPER_CAPTIONS.get(lockkeeper_action, "")
+	_water_writ.show_actions(Campaign.water_writ_actions(_checkpoint, cell), _checkpoint["water_writ"])
+	var seal_action := Campaign.counterseal_action(_checkpoint, cell)
+	_counterseal.visible = not seal_action.is_empty()
+	_counterseal.text = COUNTERSEAL_CAPTIONS.get(seal_action, "")
+	if seal_action == Counterseal.CHALLENGE and Campaign.encounter_status(_checkpoint, ArchiveEncounter.SEAL_BAILIFF_ID) in ["defeated", "withdrawn"]:
+		_counterseal.text = "Retry the Seal Bailiff"
+	var dispatch_action := Campaign.canal_dispatch_action(_checkpoint, cell)
+	_canal_dispatch.visible = not dispatch_action.is_empty()
+	_canal_dispatch.text = CANAL_DISPATCH_CAPTIONS.get(dispatch_action, "")
+	var quay_action := Campaign.dry_quays_action(_checkpoint, cell)
+	_dry_quays.visible = not quay_action.is_empty()
+	_dry_quays.text = DRY_QUAYS_CAPTIONS.get(quay_action, "")
+	if quay_action == DryQuays.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.QUAY_ID) in ["defeated", "withdrawn"]:
+		_dry_quays.text = "Retry the Quay Pressure Agent"
+	var cedar_action := Campaign.cedar_spine_action(_checkpoint, cell)
+	_cedar_spine.visible = not cedar_action.is_empty()
+	_cedar_spine.text = CEDAR_SPINE_CAPTIONS.get(cedar_action, "")
+	if cedar_action == Wilderness.CONFRONT:
+		_cedar_spine.text = "Confront the grove marauder" if cell == Wilderness.GROVE_CELL else "Confront the Pressure Front patrol"
+	elif cedar_action == CedarSpine.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID) in ["defeated", "withdrawn"]:
+		_cedar_spine.text = "Retry the marauder camp encounter"
+	var sink_action := Campaign.sink_action(_checkpoint, cell)
+	_sink.visible = not sink_action.is_empty()
+	_sink.text = SINK_CAPTIONS.get(sink_action, "")
+	if sink_action == Sink.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.ASH_BOUND_ID) in ["defeated", "withdrawn"]:
+		_sink.text = "Retry the Ash-Bound House encounter"
+	_nexus_panel.refresh(_checkpoint, cell)
+	var nexus_button := _nexus_panel.first_action()
+	_vision_panel.refresh(_checkpoint, cell)
+	var vision_button := _vision_panel.first_action()
+	_star_engine_panel.refresh(_checkpoint, cell)
+	var star_engine_button := _star_engine_panel.first_action()
+	_convergence_trial_panel.refresh(_checkpoint, cell)
+	var trial_button := _convergence_trial_panel.first_action()
+	_archive_accord_panel.refresh(_checkpoint, cell)
+	var accord_button := _archive_accord_panel.first_action()
+	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
+	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
+	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
+	_engine_lift.visible = on_landing or (canal and cell == SummitRoute.LIFT_CELL)
+	_engine_lift.text = "Descend to the Canal Rings" if on_landing else "Take the engine lift"
+	var custodian_status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
+	_custodian.visible = zone == SummitRoute.ZONE and cell == SummitRoute.CUSTODIAN_CELL and custodian_status != "won"
+	_custodian.text = "Retry the Gantry Custodian" if not custodian_status.is_empty() else "Challenge the Gantry Custodian"
+	var engine: Dictionary = _checkpoint["summit"]["engine"]
+	var controls_accessible := zone == SummitRoute.ZONE and custodian_status == "won"
+	var at_console := controls_accessible and cell == SummitRoute.ENGINE_CELL
+	_coolant.visible = controls_accessible and cell == SummitRoute.COOLANT_CELL and not engine["coolant_open"]
+	_activation.visible = at_console and not engine["active"]
+	_activation.text = "Activate the Celestial Engine" if engine["coolant_open"] else "Attempt activation (surge risk)"
+	_service_platform.visible = at_console and engine["active"]
+	_refresh_practice_vest(travel["mentor_met"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID)
+	if _lock_gate.visible:
+		_lock_gate.grab_focus()
+	elif _steam_control.visible:
+		_steam_control.grab_focus()
+	elif _engine_lift.visible:
+		_engine_lift.grab_focus()
+	elif _custodian.visible:
+		_custodian.grab_focus()
+	elif _coolant.visible:
+		_coolant.grab_focus()
+	elif _activation.visible:
+		_activation.grab_focus()
+	elif _service_platform.visible:
+		_service_platform.grab_focus()
+	elif _lockkeeper.visible:
+		_lockkeeper.grab_focus()
+	elif _sink.visible:
+		_sink.grab_focus()
+	elif accord_button != null:
+		accord_button.grab_focus()
+	elif trial_button != null:
+		trial_button.grab_focus()
+	elif star_engine_button != null:
+		star_engine_button.grab_focus()
+	elif vision_button != null:
+		vision_button.grab_focus()
+	elif nexus_button != null:
+		nexus_button.grab_focus()
+	elif _cedar_spine.visible:
+		_cedar_spine.grab_focus()
+	elif _dry_quays.visible:
+		_dry_quays.grab_focus()
+	elif _canal_dispatch.visible:
+		_canal_dispatch.grab_focus()
+	elif _counterseal.visible:
+		_counterseal.grab_focus()
+	elif _water_writ.first_action() != null:
+		_water_writ.first_action().grab_focus()
+	elif _return_current.visible:
+		_return_current.grab_focus()
+	elif _bridge_audit.visible and not _bridge_audit.disabled:
+		_bridge_audit.grab_focus()
+	elif _warden.visible and not _warden.disabled:
+		_warden.grab_focus()
+	elif _trial.visible and not _trial.disabled:
+		_trial.grab_focus()
+	elif _stair.visible and not _stair.disabled:
+		_stair.grab_focus()
+	elif _engage.visible and not _engage.disabled:
+		_engage.grab_focus()
+	elif not _mentor.disabled:
+		_mentor.grab_focus()
+	elif not _return.disabled:
+		_return.grab_focus()
+	elif first_choice != null:
+		first_choice.grab_focus()
+	_briefing.visible = travel["mentor_met"]
+	if travel["mentor_met"]:
+		if won:
+			var progression: Dictionary = _checkpoint["progression"]
+			var journal := _route_journal(zone) if returned else "The Pressure Agent has yielded. Walk back to the return anchor to close your first oath."
+			_briefing.text = "%s\nEach party member earned %d XP · Level %d (%d/%d XP)" % [
+				journal, progression["xp_per_member"], progression["level"], progression["xp_per_member"], progression["next_level_xp"]
+			]
+		elif status in ["defeated", "withdrawn"]:
+			_briefing.text = "Your party regrouped at the return anchor. Head back to the archive gate when you’re ready to try again."
+		elif travel["safe_return_marked"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID:
+			_briefing.text = "The return anchor is marked. Follow the lower court east to confront the Pressure Agent."
+		elif travel["safe_return_marked"]:
+			_briefing.text = "The return anchor is marked. Follow the path back to the entry court if you need shelter."
+		elif _origin_map.get("area_id") == "nibiru_ekur_nibiru":
+			_briefing.text = "The archive seals were changed before dawn. Take this practice vest and learn the way back before you approach the archive."
+		else:
+			_briefing.text = "Stay on the marked paths. Learn the route back to safety before you approach the conflict edge."
+
+func _move_party(cell: Vector2i) -> void:
+	var result := _campaign.move_to(cell)
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_opening()
+	else:
+		if result["errors"].has("bridge_audit_required"):
+			_feedback.text = "Present the Warden permit before crossing."
+		elif result["errors"].has("far_bank_lock_closed"):
+			_feedback.text = "Open the far-bank lock gate to reach the gantry."
+		elif result["errors"].has("summit_custodian_blocks_engine"):
+			_feedback.text = "Disable the Gantry Custodian to reach the engine."
+		else:
+			_feedback.text = "The party could not move there."
+
+func _speak_to_mentor() -> void:
+	var result := _campaign.meet_mentor()
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_map()
+	else:
+		_feedback.text = "The mentor is out of reach."
+
+func _mark_route_back() -> void:
+	var result := _campaign.confirm_archive_return() if Campaign.encounter_status(_checkpoint, ArchiveEncounter.ID) == "won" else _campaign.mark_safe_return()
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_map()
+	else:
+		_feedback.text = "The return could not be saved. Try again at the anchor."
+
+func _engage_archive() -> void:
+	_apply_campaign_result(_campaign.enter_archive_conflict())
+
+func _combat_command(actor: String, action: String, destination: Vector2i) -> void:
+	_apply_campaign_result(_campaign.combat_command(actor, action, destination))
+
+func _speak_to_warden() -> void:
+	_apply_campaign_result(_campaign.speak_to_warden())
+
+func _begin_warden_trial() -> void:
+	_apply_campaign_result(_campaign.begin_warden_trial())
+
+func _use_canal_stair() -> void:
+	_apply_campaign_result(_campaign.use_canal_stair())
+
+func _present_bridge_permit() -> void:
+	_apply_campaign_result(_campaign.present_bridge_permit())
+
+func _use_return_current() -> void:
+	var action := Campaign.return_current_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_return_current(action))
+
+func _use_missing_lockkeeper() -> void:
+	var action := Campaign.missing_lockkeeper_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_missing_lockkeeper(action))
+
+func _use_water_writ(action: String, confirmed: bool) -> void:
+	_apply_campaign_result(_campaign.use_water_writ(action, confirmed))
+
+func _use_counterseal() -> void:
+	var action := Campaign.counterseal_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == Counterseal.CHALLENGE:
+		_bailiff_warning.popup_centered()
+		_bailiff_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_counterseal(action))
+
+func _use_canal_dispatch() -> void:
+	var action := Campaign.canal_dispatch_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == CanalDispatch.DEPART:
+		var route: String = _checkpoint["water_writ"]["route"]
+		_dispatch_warning.dialog_text = "The skiff lands at Outer Sluice Depot. The skiff at the landing brings you back to %s." % WaterWrit.DESTINATIONS[route]
+		_dispatch_warning.popup_centered()
+		_dispatch_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_canal_dispatch(action))
+
+func _use_dry_quays() -> void:
+	var action := Campaign.dry_quays_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == DryQuays.CONFRONT:
+		_quay_warning.popup_centered()
+		_quay_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_dry_quays(action))
+
+func _use_cedar_spine() -> void:
+	var action := Campaign.cedar_spine_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == CedarSpine.ENTER:
+		_cedar_warning.popup_centered()
+		_cedar_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_cedar_spine(action))
+
+func _use_sink() -> void:
+	var action := Campaign.sink_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == Sink.ENTER:
+		_sink_warning.popup_centered()
+		_sink_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_sink(action))
+
+func _use_archive_accord(action: String, confirm_decision: bool) -> void:
+	_apply_campaign_result(_campaign.use_archive_accord(action, confirm_decision))
+
+func _use_convergence_trial(action: String, accept_trial: bool) -> void:
+	_apply_campaign_result(_campaign.use_convergence_trial(action, accept_trial))
+
+func _use_star_engine(action: String, accept_vault_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_star_engine(action, accept_vault_risk))
+
+func _use_iltara_vision(action: String, accept_vision: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_vision(action, accept_vision))
+
+func _use_dry_quays_nexus(action: String, accept_hostile_zone: bool) -> void:
+	_apply_campaign_result(_campaign.use_dry_quays_nexus(action, accept_hostile_zone))
+
+func _open_far_bank_lock() -> void:
+	_apply_campaign_result(_campaign.open_far_bank_lock())
+
+func _divert_engine_steam() -> void:
+	_apply_campaign_result(_campaign.divert_engine_steam())
+
+func _use_engine_lift() -> void:
+	if _checkpoint["zone"] == SummitRoute.ZONE:
+		_apply_campaign_result(_campaign.use_engine_lift())
+	else:
+		_lift_warning.popup_centered()
+		_lift_warning.get_cancel_button().grab_focus()
+
+func _confirm_summit_ascent() -> void:
+	_apply_campaign_result(_campaign.use_engine_lift(true))
+
+func _challenge_custodian() -> void:
+	_apply_campaign_result(_campaign.challenge_gantry_custodian())
+
+func _open_coolant() -> void:
+	_apply_campaign_result(_campaign.open_engine_coolant())
+
+func _activate_engine() -> void:
+	if _checkpoint["summit"]["engine"]["coolant_open"]:
+		_apply_campaign_result(_campaign.activate_celestial_engine())
+	else:
+		_surge_warning.popup_centered()
+		_surge_warning.get_cancel_button().grab_focus()
+
+func _confirm_dry_start() -> void:
+	_apply_campaign_result(_campaign.activate_celestial_engine(true))
+
+func _use_service_platform() -> void:
+	_apply_campaign_result(_campaign.use_engine_service_platform())
+
+func _apply_campaign_result(result: Dictionary) -> void:
+	if result.get("ok", false):
+		_checkpoint = result
+		_refresh_opening()
+	else:
+		_feedback.text = "That action could not be saved. Try one of the available actions."
+
+func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: bool, zone: String) -> void:
+	var quest: Dictionary = _checkpoint["warden"]
+	var cleared := _trial_status() == "won"
+	var permit: bool = quest["trial"].get("returned", false)
+	_warden.visible = oath_complete and zone == "origin"
+	_warden.text = "Report the trial and receive the permit" if cleared else "Speak to the Warden"
+	_warden.disabled = cell != checkpoint_cell or permit or (quest["briefed"] and not cleared)
+	_trial.visible = quest["briefed"] and not cleared and zone == "origin"
+	_trial.text = "Retry the checkpoint trial" if _trial_status() in ["defeated", "withdrawn"] else "Begin the checkpoint trial"
+	_trial.disabled = cell != Campaign.TRIAL_CELL
+	var canal := zone == Campaign.CANAL_ZONE
+	_stair.visible = oath_complete and (canal or zone == "origin")
+	_stair.text = "Return to the Lower Archive" if canal else "Cross into the Canal Rings"
+	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
+
+func _route_journal(zone: String) -> String:
+	if zone == SummitRoute.ZONE:
+		var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
+		if status == "won":
+			return _engine_journal()
+		if status in ["defeated", "withdrawn"]:
+			return "The party regrouped at the lift landing. Return to the gantry to challenge the Custodian again."
+		return "The Gantry Custodian guards the Celestial Engine. Follow the terrace to the checkpoint."
+	if zone == Campaign.CANAL_ZONE:
+		return _canal_journal()
+	if zone == Lockkeeper.ZONE:
+		return _lockkeeper_journal(zone)
+	if zone == ConvergenceTrial.ZONE:
+		return _convergence_trial_journal(zone)
+	if zone == StarEngine.ZONE:
+		return _star_engine_journal(true)
+	if zone == WaterWrit.ZONE:
+		if _checkpoint["star_engine"]["stage"] in [StarEngine.SURVEYED, StarEngine.FILED]:
+			return _star_engine_journal(false)
+		return _water_writ_journal()
+	if zone == Counterseal.ZONE:
+		return _counterseal_journal()
+	if zone == CanalDispatch.ZONE:
+		return _canal_dispatch_journal(zone)
+	if zone == DryQuays.ZONE:
+		return _dry_quays_journal()
+	if zone == CedarSpine.ZONE:
+		return _cedar_spine_journal()
+	if zone == Iltara.ZONE:
+		if _checkpoint["iltara_register_filed"]:
+			return _iltara_vision_journal(false)
+		return "Take the restored household names to the harbor clerk. The arrival nexus returns to Dry Quays."
+	if zone == RiftVision.ZONE:
+		return _iltara_vision_journal(true)
+	if zone == Sink.ZONE or _checkpoint["cedar_spine"]["reported"]:
+		return _sink_journal(zone)
+	var quest: Dictionary = _checkpoint["warden"]
+	if quest["trial"].get("returned", false):
+		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
+	if _trial_status() == "won":
+		return "The Ledger Warden is disabled. Report to the Warden for your tier permit."
+	if _trial_status() in ["defeated", "withdrawn"]:
+		return "The Warden recalled your party to the checkpoint. Return to the practice court to retry."
+	if quest["briefed"]:
+		return "The Warden needs proof that the party can hold a bridge. Enter the practice court to the north and disable the Ledger Warden."
+	return "The court is safe. Find the Warden at the archive gate to earn passage into the Canal Rings."
+
+func _iltara_vision_journal(inside: bool) -> String:
+	match _checkpoint["iltara_vision"]:
+		RiftVision.UNSEEN:
+			return "Trace the return signal to steady the broken crossing." if inside else "The harbor clerk entered the household names in Iltara's shipping register. A rift flickers above the harbor overlook."
+		RiftVision.SIGNAL_TRACED:
+			return "The crossing is steady. Read the imprint in the east chamber." if inside else "The return signal is traced. Reenter the vision at the overlook to read the imprint."
+		RiftVision.WITNESSED:
+			return "The imprint showed a star-engine beneath Ekur-Nibiru. Wake at the return anchor." if inside else "Tell the harbor clerk about the star-engine beneath Ekur-Nibiru."
+		_:
+			var note := "The harbor clerk filed your account of the star-engine beneath Ekur-Nibiru."
+			if _checkpoint["star_engine"]["stage"] == StarEngine.UNSURVEYED:
+				note += " The clerk recognized the hatch marks. Take the nexus back to Dry Quays and look in the Sink's east vault."
+			return note
+
+func _star_engine_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["star_engine"]
+	match progress["stage"]:
+		StarEngine.UNSURVEYED:
+			if not inside:
+				return "The harbor clerk recognized the hatch marks. Look for the maintenance hatch in the Sink's east vault."
+			if progress["feed_tripped"]:
+				return "The breaker tripped and the party regrouped at the hatch. Ground the return conduit before testing the feed again."
+			return "Ground the return conduit on the north ledge before testing the auxiliary feed."
+		StarEngine.GROUNDED:
+			return "The conduit is grounded. Test the auxiliary feed at the south switch." if inside else "The conduit is grounded. Return through the hatch to test the feed."
+		StarEngine.AUXILIARY_LIVE:
+			return "The diagnostics gantry has power. Cross to the survey station in the east chamber." if inside else "The gantry has power. Return through the hatch to survey the engine."
+		StarEngine.SURVEYED:
+			return "The readings confirm a buried star-engine with a sealed aperture. File them at the Canal Records Office passage register."
+		_:
+			return _convergence_trial_journal(StarEngine.ZONE if inside else _checkpoint["zone"])
+
+func _convergence_trial_journal(zone: String) -> String:
+	match _checkpoint["convergence_return"]:
+		ConvergenceTrial.UNBOUND:
+			if zone == StarEngine.ZONE:
+				return "Bind the return anchor at the vault hatch. Then begin the trial at the survey station."
+			return "The registrar filed the readings under The Convergence Equation and awarded %d XP per character. Return to the star-engine vault to bind the anchor at the hatch." % StarEngine.REPORT_XP
+		ConvergenceTrial.ANCHOR_BOUND:
+			if zone == ConvergenceTrial.ZONE:
+				return "Synchronize the beacon, then recall from the arrival plate to test the return."
+			return "The vault return anchor is bound. Begin the trial at the survey station."
+		ConvergenceTrial.BEACON_SYNCED:
+			return "The beacon is synchronized. Recall from the arrival plate to prove the return."
+		ConvergenceTrial.RETURN_PROVEN:
+			return "The party returned to the bound hatch. File the proof at the Canal Records Office passage register."
+		_:
+			if zone == WaterWrit.ZONE:
+				return _archive_accord_journal()
+			return "The registrar recorded the tested return anchor in The Convergence Equation."
+
+func _archive_accord_journal() -> String:
+	var progress: Dictionary = _checkpoint["archive_accord"]
+	match progress["decision"]:
+		ArchiveAccord.PUBLIC_INDEX:
+			return "Ekur-Nibiru Act I complete. Home Order auditors maintain the public index of restored names."
+		ArchiveAccord.HOUSE_COPIES:
+			return "Ekur-Nibiru Act I complete. The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+	var cell := _coordinate(_checkpoint["travel"]["cell"])
+	if cell == WaterWrit.FREIGHT_TALLY and progress["heard_home_order"]:
+		return "The Home Order proposes a public index with city auditors responsible for every correction."
+	if cell == WaterWrit.RELIEF_ROSTER and progress["heard_houses"]:
+		return "The delegates propose keeping certified copies with the households and at Iltara so another flood cannot erase both."
+	if progress["heard_home_order"] and progress["heard_houses"]:
+		return "Both petitions are recorded. Choose how to safeguard the restored records at the passage register."
+	if progress["heard_home_order"]:
+		return "Hear the household delegates at the relief roster."
+	if progress["heard_houses"]:
+		return "Hear the Home Order at the freight tally."
+	return "The registrar recorded the tested return anchor. Hear both petitions to settle the Archive Accord."
+
+func _engine_journal() -> String:
+	var engine: Dictionary = _checkpoint["summit"]["engine"]
+	var cell := _coordinate(_checkpoint["travel"]["cell"])
+	if engine["active"]:
+		var note := "The Celestial Engine is stable. The service platform is running. Ekur-Nibiru opening complete."
+		if _checkpoint["return_current"] == ReturnCurrent.UNREAD:
+			note += " Check the restored flow at the Canal Rings pressure wheel."
+		elif _checkpoint["sink"]["register_filed"] and _checkpoint["dry_quays_nexus"] == Nexus.DORMANT:
+			note += " Record the return signal at the Summit temple."
+		return note
+	if engine["coolant_open"]:
+		return "Coolant is circulating. Return to the engine console to bring it online."
+	if engine["surges"] > 0 and cell == SummitRoute.LANDING_CELL:
+		return "The engine surged and forced the party back to the landing. Open the coolant return before trying again."
+	return "The Custodian is disabled. Open the coolant return south of the checkpoint before starting the engine. Starting it dry will force a retreat."
+
+func _canal_journal() -> String:
+	if _checkpoint["summit"]["engine"]["active"]:
+		match _checkpoint["return_current"]:
+			ReturnCurrent.UNREAD:
+				return "The Return Current. Take a pressure reading at the wheel below the far-bank lock."
+			ReturnCurrent.MEASURED:
+				return "The return pressure is steady. Test the powered lock at the far bank."
+			ReturnCurrent.TESTED:
+				return "The lock responded. File the readings at the west-bank audit desk to commission the maintenance carriage."
+			ReturnCurrent.FILED:
+				if _checkpoint["canal_dispatch"] != CanalDispatch.UNISSUED:
+					return _canal_dispatch_journal(Campaign.CANAL_ZONE)
+				return _lockkeeper_journal(Campaign.CANAL_ZONE)
+	var bridge: Dictionary = _checkpoint["canal"]
+	if Campaign.ambush_status(_checkpoint) == "won":
+		var route: Dictionary = _checkpoint["summit_route"]
+		if not route["lock_open"]:
+			return "The bridge and far bank are open. Open the far-bank lock gate to reach the engine lift."
+		if route["steam_diverted"]:
+			return "Steam is diverted. The engine lift connects the Canal Rings to the Summit."
+		if route["steam_incidents"] > 0 and _coordinate(_checkpoint["travel"]["cell"]) == SummitRoute.LOCK_CELL:
+			return "Live steam drove the party back to the lock gate. Divert it at the pressure wheel before stepping onto the lift."
+		return "Follow the gantry to the pressure wheel. Live steam will force a retreat to the lock gate if you try to reach the lift before diverting it."
+	if bridge["clearance"]:
+		return "The Ledger Warden cleared the crossing. Watch the blind turn by the bridge pier."
+	if bridge["failed_crossings"] > 0:
+		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
+	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
+
+func _lockkeeper_journal(zone: String) -> String:
+	match _checkpoint["missing_lockkeeper"]:
+		Lockkeeper.UNSTARTED:
+			return "The carriage is running. The report earned %d XP per character. Ask the Warden at the audit desk about The Missing Lockkeeper." % ReturnCurrent.REPORT_XP
+		Lockkeeper.ASSIGNED:
+			if zone == Lockkeeper.ZONE:
+				return "The aisle is flooded. Open the drain bypass on the intake side."
+			return "Take the carriage to the pressure wheel and enter the lower pump gallery."
+		Lockkeeper.DRAINED:
+			if zone == Lockkeeper.ZONE:
+				return "The aisle is drained. Reach the stranded lockkeeper on the far watch platform."
+			return "Return to the drained pump gallery through the hatch at the pressure wheel."
+		Lockkeeper.ESCORTING:
+			return "The lockkeeper is with you. Return across the drained aisle to the hatch."
+		Lockkeeper.AT_CARRIAGE:
+			return "The lockkeeper is waiting at the wheel. Take the westbound carriage together."
+		Lockkeeper.AT_DESK:
+			return "The lockkeeper is safe at the audit desk. Report the rescue to the Warden."
+		Lockkeeper.FILED:
+			return "The lockkeeper is back on duty. The rescue earned %d XP per character. Visit the Canal Records Office from the audit desk." % Lockkeeper.REPORT_XP
+	return ""
+
+func _water_writ_journal() -> String:
+	var progress: Dictionary = _checkpoint["water_writ"]
+	var route: String = progress["route"]
+	if progress["filed"]:
+		var note := "The Water Writ opens a two-way passage to %s." % WaterWrit.DESTINATIONS[route]
+		var seal: Dictionary = _checkpoint["counterseal"]
+		if Counterseal.filed(seal):
+			if _checkpoint["sink"]["register_copied"]:
+				return _sink_journal(WaterWrit.ZONE)
+			if _checkpoint["canal_dispatch"] == CanalDispatch.UNISSUED:
+				return note + " The counterseal earned %d XP per character. Collect the sealed dispatch at the register." % Counterseal.REPORT_XP
+			return _canal_dispatch_journal(WaterWrit.ZONE)
+		if seal["impression"]:
+			return note + " File the recovered counterseal at the passage register."
+		return note + " The writ earned %d XP per character. Enter the Sealhouse from the register to recover the counterseal." % WaterWrit.REPORT_XP
+	if not route.is_empty():
+		return "Take the authorized gate to the register and file the writ."
+	if WaterWrit.records_read(progress):
+		return "The review desk can assign the passage to relief crews at the Lower Archive stair or freight crews at the far-bank lock."
+	return "The Water Writ. Review the relief roster and the freight tally before issuing a passage."
+
+func _counterseal_journal() -> String:
+	var progress: Dictionary = _checkpoint["counterseal"]
+	if Counterseal.filed(progress):
+		return "The registrar recorded the counterseal and the way to the press remains clear."
+	if progress["impression"]:
+		return "Bring the impression back to the passage register."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.SEAL_BAILIFF_ID)
+	if status == "won":
+		return "The press gate is open. Continue to the counterseal press."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the entrance. Return to the Bailiff's post to retry."
+	return "The Counterseal. Reach the Bailiff's post and clear the way to the press."
+
+func _canal_dispatch_journal(zone: String) -> String:
+	var route: String = _checkpoint["water_writ"]["route"]
+	var stage: String = _checkpoint["canal_dispatch"]
+	if stage == CanalDispatch.DELIVERED:
+		var note := "The depot logged the dispatch. Delivery earned %d XP per character. The skiff still serves %s." % [CanalDispatch.REPORT_XP, WaterWrit.DESTINATIONS[route]]
+		if zone == CanalDispatch.ZONE:
+			note += " The depot walkway continues to Dry Quays."
+		return note
+	if zone != CanalDispatch.ZONE:
+		return "The Canal Dispatch. Board the skiff at %s to deliver the packet to %s at Outer Sluice Depot." % [WaterWrit.DESTINATIONS[route], CanalDispatch.DESK_NAMES[route]]
+	if stage == CanalDispatch.ISSUED:
+		return "Raise the berth signal to open the depot swing gate."
+	return "The gate is open. Deliver the sealed dispatch to %s." % CanalDispatch.DESK_NAMES[route]
+
+func _dry_quays_journal() -> String:
+	var progress: Dictionary = _checkpoint["dry_quays"]
+	if progress["manifest_reported"]:
+		var expedition: Dictionary = _checkpoint["cedar_spine"]
+		if expedition["reported"]:
+			if _checkpoint["sink"]["register_filed"]:
+				match _checkpoint["dry_quays_nexus"]:
+					Nexus.DORMANT:
+						return "Record the Celestial Engine's return signal at the Summit temple."
+					Nexus.SIGNAL_RECORDED:
+						return "Carry the recorded signal to the Dry Quays nexus to attune the relay."
+					Nexus.ATTUNED:
+						return "The attuned nexus serves the Summit temple and Iltara Harbor Court."
+			return "The factor restored the households' names to the city record. The expedition earned %d XP per character. The original register may still be in the Sink under the Lower Archive." % CedarSpine.REPORT_XP
+		if expedition["houses_found"]:
+			return "The quay factor is ready to file the households' signed account."
+		return "The manifest earned %d XP per character. Follow the frontier gate beyond the loading table to Cedar Spine." % DryQuays.REPORT_XP
+	if progress["manifest_copied"]:
+		return "Bring the copied cargo manifest to the quay factor."
+	if not progress["briefed"]:
+		return "The Dry Quays Manifest. Speak with the quay factor about the missing cargo records."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.QUAY_ID)
+	if status == "won":
+		return "The loading table is clear. Copy the cargo manifest."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the quay entrance. Return to the gate to retry."
+	return "The Pressure Agent holds the loading table. Confront the agent at the mustering yard gate."
+
+func _cedar_spine_journal() -> String:
+	var progress: Dictionary = _checkpoint["cedar_spine"]
+	if progress["reported"]:
+		var cell := _coordinate(_checkpoint["travel"]["cell"])
+		var anchor := Wilderness.anchor_at(cell)
+		match Campaign.cedar_wilderness_status(_checkpoint, anchor):
+			Wilderness.READY:
+				return "Tracks lead into the grove. The marauder is nearby." if anchor == Wilderness.GROVE_ID else "A Pressure Front patrol has stopped along the ridge."
+			Wilderness.QUIET:
+				return "This trail is quiet. Explore Cedar Spine before checking it again."
+			Wilderness.FRIENDLY:
+				return "The Pressure Front patrol recognizes the Archive Accord and lets the party pass."
+		return "The households' names are back in the city record. Optional encounters lie in the grove and on the ridge trail."
+	if progress["houses_found"]:
+		return "The camp rolls replaced the households' names with freight numbers. Take their signed account to the quay factor."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID)
+	if status == "won":
+		return "The camp passage is clear. Find the relocated households at the caravan landing."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the frontier gate. The trail is still charted and the camp can be retried."
+	if progress["trail_charted"]:
+		return "Follow the charted trail to the marauder camp and clear the passage."
+	return "The Cedar Spine Expedition. Chart the caravan trail from the ridge lookout."
+
+func _sink_journal(zone: String) -> String:
+	if _checkpoint["iltara_vision"] == RiftVision.REPORTED:
+		return _star_engine_journal(false)
+	var progress: Dictionary = _checkpoint["sink"]
+	if progress["register_filed"]:
+		var note := "The registrar matched the flooded register to the Cedar Spine account. Filing earned %d XP per character." % Sink.REPORT_XP
+		if _checkpoint["dry_quays_nexus"] == Nexus.DORMANT:
+			note += " A relay in Dry Quays answers the Celestial Engine. Record its return signal at the Summit temple."
+		return note
+	if progress["register_copied"]:
+		return "The register lists the original household names beside the freight numbers. File the copy at the Canal Records Office passage register."
+	if zone != Sink.ZONE:
+		return "The signed Cedar Spine account points to the flooded register. Take the stair to the Sink in the Lower Archive."
+	if not progress["gallery_drained"]:
+		return "The gallery is flooded. Open the drain at the wheel on the upper ledge."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.ASH_BOUND_ID)
+	if status == "won":
+		return "The east vault is clear. Copy the flooded register."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the stair. The gallery is still drained and the Ash-Bound House can be retried."
+	return "The drained gallery leads to the Ash-Bound House at the east vault."
+
+func _trial_status() -> String:
+	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
+
+func _refresh_practice_vest(available: bool) -> void:
+	_vest_label.visible = available
+	_vest.visible = available
+	if not available:
+		return
+	_vest.clear()
+	_add_choice(_vest, "Stowed in party pack", "")
+	for id in ArchiveEncounter.PARTY:
+		_add_choice(_vest, "Wearer · %s" % _checkpoint[id]["name"], id)
+	_select_choice(_vest, _checkpoint["vest_wearer"])
+
+func _assign_practice_vest(_index: int) -> void:
+	var result := _campaign.assign_practice_vest(_choice(_vest))
+	if result.get("ok", false):
+		_checkpoint = result
+		_feedback.text = "Equipment saved."
+	else:
+		_select_choice(_vest, _checkpoint["vest_wearer"])
+		_feedback.text = "The vest could not be equipped."
+
+func _coordinate(value: Dictionary) -> Vector2i:
+	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
+
+func _hide_creation() -> void:
+	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _back]:
+		control.hide()
+
+func _choice(control: OptionButton) -> String:
+	return str(control.get_item_metadata(control.selected)) if control.selected >= 0 else ""
+
+func _add_choice(control: OptionButton, label: String, value: String) -> void:
+	control.add_item(label)
+	control.set_item_metadata(control.item_count - 1, value)
+
+func _select_choice(control: OptionButton, value: String) -> void:
+	for index in range(control.item_count):
+		if control.get_item_metadata(index) == value:
+			control.select(index)
+			return

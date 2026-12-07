@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_gantry_custodians",
+  "display_name": "Gantry Custodians",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__summit_engine",
+  "encounter_id": "ekur_gantry_custodian_encounter",
+  "combat_board_ref": "board_ekur_engine_gantry",
+  "encounter_anchor_id": "ekur_gantry_custodian_anchor",
+  "faction_id": null,
+  "respawn_class": "rare",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 6,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Engine maintenance constructs are not replaceable in-world; rare respawn keeps the summit feeling finite."
+  },
+  "loot_table_id": "ekur_gantry_custodian_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": ["engine_gantry", "terrace"],
+  "lore_note": "Still maintaining an engine that has been failing for a very long time."
+}

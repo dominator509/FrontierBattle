@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "manidhara_exile_raiders_loot",
+  "display_name": "Dry-Reach Exiles Remains",
+  "mob_family_id": "manidhara_exile_raiders",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "chunk_coordinate",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "manidhara_dry_crystal",
+      "item_id": "item_manidhara_dry_crystal",
+      "weight": 45,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "manidhara_cairn_shard",
+      "item_id": "item_manidhara_cairn_shard",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "manidhara_vein_pick",
+      "item_id": "item_manidhara_vein_pick",
+      "weight": 8,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "Exiles who work the dead veins where the court's light does not reach."
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_ash_bound_house_loot",
+  "display_name": "Ash-Bound House Relics",
+  "mob_family_id": "ekur_ash_bound_houses",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Remnants of a drowned lower house. Their seals are lineage claims, not currency."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "chunk_coordinate",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "flooded_seal",
+      "item_id": "item_flooded_house_seal",
+      "weight": 38,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "silt_glass",
+      "item_id": "item_silt_glass_bead",
+      "weight": 30,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "lineage_fragment",
+      "item_id": "item_lineage_record_fragment",
+      "weight": 12,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "A bloodline record proving a house existed below the waterline."
+    },
+    {
+      "entry_id": "sink_key",
+      "item_id": "item_sink_vault_key",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "signature",
+      "claim_note": "Opens a flooded vault. Settlement must confirm the vault is not already claimed."
+    }
+  ],
+  "lore_note": "They drowned when the lower archive flooded. Nobody recorded it as a death."
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "namaru_water_raiders_loot",
+  "display_name": "Open-Water Reavers Remains",
+  "mob_family_id": "namaru_water_raiders",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "contributed_damage_or_support",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "chunk_coordinate",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "namaru_wreck_timber",
+      "item_id": "item_namaru_wreck_timber",
+      "weight": 45,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "namaru_buoy_core",
+      "item_id": "item_namaru_buoy_core",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "namaru_shoal_chart",
+      "item_id": "item_namaru_shoal_chart",
+      "weight": 8,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They work the open water beyond the temple's jurisdiction."
+}

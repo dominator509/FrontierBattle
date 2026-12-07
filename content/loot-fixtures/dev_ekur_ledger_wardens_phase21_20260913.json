@@ -1,0 +1,25 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "ekur_ledger_wardens",
+  "display_name": "Ledger Wardens",
+  "region_id": "nibiru_ekur_nibiru",
+  "zone_id": "nibiru_ekur_nibiru__canal_rings",
+  "encounter_id": "ekur_ledger_warden_encounter",
+  "combat_board_ref": "board_ekur_canal_bridge",
+  "encounter_anchor_id": "ekur_ledger_warden_anchor",
+  "faction_id": "ekur_home_order",
+  "respawn_class": "elite",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 2,
+    "seed_source": "chunk_coordinate",
+    "elimination": "once_per_bucket",
+    "notes": "Enforcement constructs are replaced by the city, not respawned naturally."
+  },
+  "loot_table_id": "ekur_ledger_warden_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": ["canal_bridge", "canal_bed", "processional_way"],
+  "lore_note": "They audit anyone crossing the rings. Height is rank, and they enforce it."
+}

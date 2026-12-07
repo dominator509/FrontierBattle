@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "manidhara_shaft_wardens",
+  "display_name": "Shaft Wardens",
+  "region_id": "earth_patala_naga_loka_manidhara_court",
+  "zone_id": "earth_patala_naga_loka_manidhara_court__jewel_galleries",
+  "encounter_id": "manidhara_shaft_wardens_encounter",
+  "combat_board_ref": "board_earth_patala_naga_loka_manidhara_court__jewel_galleries",
+  "encounter_anchor_id": "manidhara_vein_guardian_anchor",
+  "faction_id": "manidhara_guardian_order",
+  "respawn_class": "rare",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 6,
+    "seed_source": "encounter_anchor",
+    "elimination": "once_per_bucket",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "manidhara_shaft_wardens_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": false,
+  "terrain_affinity": [
+    "carved_gallery",
+    "cavern_floor",
+    "crystal_formation"
+  ],
+  "lore_note": "Sworn to the shaft temple, and to keeping the reliquary shut."
+}

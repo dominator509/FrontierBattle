@@ -8,6 +8,7 @@ Thumbs.db
 
 # Local environment and secrets
 .env
+.env.local
 .env.*
 !.env.example
 *.pem
@@ -58,3 +59,13 @@ release/checksums/
 
 # Obsidian local vault metadata
 .obsidian/
+
+# Local agent/tooling scratch state (machine-specific, never committed)
+.serena-home/
+.serena/logs/
+.serena/memories/
+.serena/news_read.pkl
+.serena/serena_config.yml
+logs/
+news_read.pkl
+serena_config.yml

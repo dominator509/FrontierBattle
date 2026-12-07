@@ -1,0 +1,57 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "ekur_cinder_scribe_loot",
+  "display_name": "Cinder Scribe Remains",
+  "mob_family_id": "ekur_cinder_scribes",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Archive workers burned by the record-fire; their satchels survive them."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "charred_tablet",
+      "item_id": "item_charred_ledger_tablet",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 2,
+      "rarity": "common",
+      "claim_note": "Inscribed fragment; value determined at settlement, not on drop."
+    },
+    {
+      "entry_id": "scribal_stylus",
+      "item_id": "item_cinder_stylus",
+      "weight": 25,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "sealing_wax",
+      "item_id": "item_house_sealing_wax",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "ember_core",
+      "item_id": "item_ember_core",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "rarity": "rare",
+      "claim_note": "Still warm. The Home Order pays for these to be returned, not sold."
+    }
+  ],
+  "lore_note": "The fire that killed them is still recorded as an accident."
+}

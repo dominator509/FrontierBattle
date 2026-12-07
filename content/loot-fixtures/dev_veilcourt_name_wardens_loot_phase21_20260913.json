@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "veilcourt_name_wardens_loot",
+  "display_name": "Name Wardens Remains",
+  "mob_family_id": "veilcourt_name_wardens",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "veilcourt_binding_thread",
+      "item_id": "item_veilcourt_binding_thread",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "veilcourt_ledger_page",
+      "item_id": "item_veilcourt_ledger_page",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "veilcourt_true_name_fragment",
+      "item_id": "item_veilcourt_true_name_fragment",
+      "weight": 6,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They keep the Hall of Names, where a name is a form of custody."
+}

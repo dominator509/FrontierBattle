@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "thuban_minor_house_retainers_loot",
+  "display_name": "Minor House Retainers Remains",
+  "mob_family_id": "thuban_minor_house_retainers",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 2,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "thuban_house_sigil",
+      "item_id": "item_thuban_house_sigil",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "thuban_service_record",
+      "item_id": "item_thuban_service_record",
+      "weight": 20,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "thuban_petition_draft",
+      "item_id": "item_thuban_petition_draft",
+      "weight": 7,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "Retainers of houses whose band is too low to be heard."
+}

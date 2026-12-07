@@ -1,0 +1,1349 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_earth_antarctic_white_base_station_borealis_7_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "earth_antarctic_white_base",
+  "worldRecordId": "0x67ffcb026415b7b9e26b5e70e9642a76386eda94315341a21d2370b41b24df81",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "earth_antarctic_white_base_station_borealis_7",
+      "recordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "parentWorldRecordId": "0x67ffcb026415b7b9e26b5e70e9642a76386eda94315341a21d2370b41b24df81",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:32f745e541ddfa96d8047b6728784fdbb8dd75cccce77bc87586ce24d633ffc0",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7",
+      "status": "APPROVED",
+      "approvalProposalId": "0xea5bbc48eb92cb9b88c5797c487d8dcc459dfea0c14f4308bded2abaf1b05fa1"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__receiving",
+      "recordId": "0xf871110a57fe00ebd285045d554e3c84030500bc6e8fd0f32066aca11ffd9931",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:dd6a5824332d040ee2aacc8ea8efeb444b79ed1592baa765ece93f33b6a96194",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__operations",
+      "recordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:6034f088f7b6f4d91cf3c8fd450c1342a7a8998482b8dc8e7c0af821952ebf80",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__habitation",
+      "recordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:165b5dee86ed837022991d28031ceb5af51b5112019b35b07118226286fad460",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__lab_wing",
+      "recordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:1f1df29864935e699520df514b73fcef75622a0f6ef9299534ef9ef4c61e82a5",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__hangar_deck",
+      "recordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:8b467669453b0c20e186364c81bb0ef6524d0f02e4aa4f4f0680007fa0ca9eac",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__borehole",
+      "recordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 63,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:c9de602cca4bd9a8d91dbb67352f9cc61ab34ffcfe19ee3e9ce33c2ff89d4ffe",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_antarctic_white_base_station_borealis_7__ice_shelf",
+      "recordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "parentRegionRecordId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:f1e7764361c8bbbfaf07f38392a458718eea48993e47b5054a4c1e63a2420620",
+      "assetManifestRef": "cid://frontier/earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving/0/0/0",
+      "zoneRecordId": "0xf871110a57fe00ebd285045d554e3c84030500bc6e8fd0f32066aca11ffd9931",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:50a2486e6f464368b3e190156785dbd30c6c133f1df8ee51be451b998ba4f152",
+      "collisionHash": "sha256:47691f88686815dc6a439f02ae464740364a6ef74116d4ce3968e2177e566bf1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving/1/0/0",
+      "zoneRecordId": "0xf871110a57fe00ebd285045d554e3c84030500bc6e8fd0f32066aca11ffd9931",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9189334cfb99fbf8ec657ddebb65923913e88d8daff720d2be01895d176db92",
+      "collisionHash": "sha256:0e4a6d27c738ceb6f576123aa852d469340a37ddc0d4d3c9ea3b9ef50872b1ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving/0/1/0",
+      "zoneRecordId": "0xf871110a57fe00ebd285045d554e3c84030500bc6e8fd0f32066aca11ffd9931",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5891f99d9ef0fc965f6858afecd34ee42df713909e273df9ba30176564b10f44",
+      "collisionHash": "sha256:16277b4f195d33698b548e0256ffff5aae200cc00f6996a659fc638b23df71f2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__receiving/1/1/0",
+      "zoneRecordId": "0xf871110a57fe00ebd285045d554e3c84030500bc6e8fd0f32066aca11ffd9931",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1158a61f79cfa327b5fd1cf98dfce3ba36c6fb8a9fc8db678b14b1c5d23f0031",
+      "collisionHash": "sha256:85d532bb668e15566128526c1b5c40e1b791c191b06ad91889974bade9272934",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/0/0/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a452a1547c397d70af0b197a0cda1cc4dee65e7600c69732bcbc1f020447d49a",
+      "collisionHash": "sha256:041bcc49e2027736e58d7f0e1d21f3ea594506f9e2bd04faa6a2fdb9bb3313bb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/1/0/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:57ba75ac270a57de6e97191765b7fdb4fbb7cd50c7ca22bebc2b66f157d0ec9a",
+      "collisionHash": "sha256:968aad7b4dfecb5f3bc3640daac31e4caf93e2e4ea7a517448116d7e5ed452f1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/2/0/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70e74204647827474cd19b417857bbcb06bfe167b5b80966c2e3126bd369d464",
+      "collisionHash": "sha256:7c7a99ce52edf45337cee3abec9a17ce034d281f5a5912e2930dc4cccce3bf37",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/0/1/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7c473b99ec9cdc140a68ee042b4f7ed3471088f18e13b3467652d6fbb0f63b39",
+      "collisionHash": "sha256:cb74742000421d4661e30df0e4b25fa411c25120c4baecb8f9c6899c6e4135af",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/1/1/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:17d63dccc01f226c68fde32ba86a5e7a8bcaca0d21a73cb2a7982d0522018e4e",
+      "collisionHash": "sha256:164d86a625cb69986ae925142a6f9cb08154e2aa8f977027e55368caf6b4d651",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__operations/2/1/0",
+      "zoneRecordId": "0x5864e86caf9e128a819a14a0aa72ecda2fbe011fa116bd5fb3dcb65650babea2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:894f830f062dcdf8fd56d36f2d4357fe18cc77460a41cfa3bac54defd11837b4",
+      "collisionHash": "sha256:5c5615df406c4b556853b092900ff33084c84a3c1a67229cea50b1fbb729db37",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/0/0/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2f33366608c077f484b1ad97a246e11068d02f6f0846ce7b795601f253243305",
+      "collisionHash": "sha256:9f445f7f59e812b478a60d399d654c35dea526d639921a6e6d4f5369a2be95d0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/1/0/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9a799afdaa08f13ce45a1525797e9190fb0b2fa44025f70b5fb903d7f05156ac",
+      "collisionHash": "sha256:e0704c70d802a109d00879a46e421ecb5810b0813f20ec6b7dee0482e23e0cff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/2/0/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9d3a04a0ca9de8f7b2be58c3b99b953e372c977562a3bbe92bde7057aaf820e1",
+      "collisionHash": "sha256:96a51d9d0e1a1c5b52c3b9b2978a3bf2cf122ba47443d37d0be12d345ff5d21b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/0/1/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:89bb0f90666e75579b463a922717e1f19f2baa3ae846a9c26abfa37c30d9da43",
+      "collisionHash": "sha256:ff5ed994b48fd27126aa5b42d4c85a3390a3e03ad6d2319feedc3eaf20685876",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/1/1/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ac3032fa413225332c66fbf3bcc78f1e4ab0f7bbb0047534836e55bce4e0e6ff",
+      "collisionHash": "sha256:7e72711f7d4346d486ce1b82d0f74b32b83f5bd09d6e809d7a77b513fab43757",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/2/1/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:429428e32cfbd8c3bcf496889493c2a0dff211762f60fbc4de865730c0b19371",
+      "collisionHash": "sha256:cf609197dbb3be3035e2338e81d5f7d43aae95a18de874a28e8acfe9b4ade518",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/0/2/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7132d40f836da8c83f3f72bbe6429ad8fc9372e743e8b8aaa843b5463c11c21f",
+      "collisionHash": "sha256:524eb90bd0d9784840a2d282f6b12bd2811ae19d184bbf49fe1208df7f32a877",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/1/2/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aadc6a8d18f33f9f95a2363e8babf9e0b0f8d7d9f54a8e090aff6130ae68cfeb",
+      "collisionHash": "sha256:90dbb3f56c119a56f0eb4fb8168666dbe7091f62fa5cf408239dac1f1e49e5dc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__habitation/2/2/0",
+      "zoneRecordId": "0x6a0e86b2f69df3c8a4f90afb4cfdd90211d0448abdeca75cf184a5070282c5c3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1439a6bbecf0a25b2363058056f64ca06cbf08b4bb4a2e8174cf00969cefe2ab",
+      "collisionHash": "sha256:39e939e0060a0c034b28f615068e7bb0dc021c3165801c141f9ed4502beddc60",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/0/0/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:712d7038df457812b31414c14f38840e1051ae2cb8caa0526e4cf6a97b9bad69",
+      "collisionHash": "sha256:7d88d27afa6d9c84b4ad68f52760c428859924ea9bdd9f24231dac85d512cace",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/1/0/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:31e154fe5a79e2908342061343bd350dad917bccd3777ea6506933727c22af22",
+      "collisionHash": "sha256:330e81f4397c5acba26235c021e5af6fc5515367d06d0d5a14a9c84a11e6e54c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/2/0/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bba0da3df8239fdbd5529d8fedcef0ad8b8f1975deb86b420b3bf447fb141d8c",
+      "collisionHash": "sha256:6f9d3da3a5f519ba25b26870de3a1f94b1feb34b7fe441b24669846105986124",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/3/0/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7592360319a55bc1279d0aecd278567687ac6d23d06da9353f1222184981e959",
+      "collisionHash": "sha256:f0ad50ca4cdfe44d1a8d59f918ab1910f6c89e793ca3405cadde8766e7f9c3f8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/0/1/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0527ff7cd91a67d5dea7705c55ab01f84ae186222b49c4f857e095399f4159c2",
+      "collisionHash": "sha256:152a23c3867a65bfcab9f956e6a25b872ee256f17fd56bc5a34e3c663a702ebb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/1/1/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3a6fa3b436afc401b7e90ccfdb26fee6968072ee508e0b673f535721f88a9b36",
+      "collisionHash": "sha256:6d0731d6d97feeee4faea480945a3638ac57d455f81bfd3319b4316ee740910a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/2/1/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9b2b333b45aa80e1d3c9b76f7a871f989bc53f5f2e5ec0ef4bf81ee835f382fe",
+      "collisionHash": "sha256:7afd62401fc93bce0f6d22c9a70424739b8ed0c82a86c3d67eca733caed30b64",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/3/1/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e031a2dfc598b0f3fe95b04dd6eb59cb8b664730ad22278071556a298ccee33a",
+      "collisionHash": "sha256:864459d3ca06d128ef098fa1ea78c4f08e7de0cff002b90453ce86d4ef54d5f8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/0/2/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:83fb6ec6558df4ff84f4ef197b88a4633cbda17ff4e3bc360cb81a589b203dfe",
+      "collisionHash": "sha256:bef6e8329613ef5dc5c008cf2fedeabe1c2d574cd410fc305b7bf7215421df79",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/1/2/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8d935accde07d2d0ee91de07e11a67c6905419b49507c0b4953644b04d641e7a",
+      "collisionHash": "sha256:6d3a4cff8862dad7c9e9969977d0980b5cc5c7d510b1386d430df4c232dc4b36",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/2/2/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:64733ea38b6c67649e4860d85d711396bdd72492c77c2ff73a88970d6aa36371",
+      "collisionHash": "sha256:7b7c06a4a07a447cb0e2478249bb0c8cde10ac19ebc205978b0f3391c927df73",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__lab_wing/3/2/0",
+      "zoneRecordId": "0x800c22d16d313aa1ec2091e1802c5d554f74a74d0626f56beb70c2db18cc9dd2",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0674e1ff9e444d48acfbc0a2c523f524eb83e62def405af5cbaafb4f88fe3970",
+      "collisionHash": "sha256:def6aca84e7e0a8e68d492384538c82c7f88a753d24a5abc24e315432c82fd35",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/0/0/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c85f6f6d8072c89ed6e83baf3c4b1d3845cf1b34345578dc79b0a2d5f785358b",
+      "collisionHash": "sha256:277c5cd506b390803aa07f334016e9aa2dbce29ffde2434dbc7ec3fce9966f3d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/1/0/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d88ae04f0dc11bb3505265fa5d3eb2d4a5d612166b3930330d55896f5e9ba056",
+      "collisionHash": "sha256:9a5893fd38f726ec09bba41a631eaa71841178cbdb461b787229d354bfe5b77a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/2/0/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:abc154f560b77fdcde8579859173c5a2316f47856dcada70a9e426a2373cf5c0",
+      "collisionHash": "sha256:46b84041e87c64ac2e00cf68c2ad782add812b4b5b57597061f45caa5a2ebf24",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/0/1/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3cd879545137eaf1b5e371e93bd142c0e5f5efdbe7cc7b852bdb936a822bac79",
+      "collisionHash": "sha256:9d1d112f90d41a07f3e30b8fd8dabde559b59a7bb3281b7905d6772219aed9f4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/1/1/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a0fad35e6121e4bf5d21e9f7bb79323377e08d91d1e9e9ee7266aec901aa0e3e",
+      "collisionHash": "sha256:4818996d2691cb36a46a33bd7473d24a011238fb5ad778910f58cce7a457b919",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/2/1/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:80f176d229abaffc23951f90b046237e1241667a0b81e526deae4336730073c3",
+      "collisionHash": "sha256:f0ed53ce609978b729301befa140ce80180bf356fb33b8e0df041b7160778fbc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/0/2/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6d5445a7427c4760088f489a38db6a512108e9eaa205f8d9339bbabfd86ce212",
+      "collisionHash": "sha256:5fabbbfaa92e3d8c1d5064c0225f431c6651e0072bae13867deea00d6ac4034f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/1/2/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e3ecb2695a61ae223729ef72b07d7fbb000ea9a4a1aac5b6130f51670f24cc88",
+      "collisionHash": "sha256:6db79be0d2ecbcc0d9822cd68600f990349fa7069593a861de4bf7f931a79386",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__hangar_deck/2/2/0",
+      "zoneRecordId": "0xa1c9897edac0726977c10f652dbe5ce7ee0524f5ff9a501c3309220b1b46ecc9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:655579d9ea57cb7929f3072dc505b593e7e5ab0c9cecab8632665ec7bce19cb0",
+      "collisionHash": "sha256:abef2b8272e223511c6178dc1e4d78e1cd13c3785b287e7bb7d955f951a2e3ef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/0/0/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0520e62ee3ba35e2d80f80507279aa1febfb310edc40958c04b3702f21ad640e",
+      "collisionHash": "sha256:62aa799266c58f01e019b2827730c6cbdca066769be5535123aab8a29f985dc3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/1/0/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b35751b5cedd255d1fa378be07a4aa4353a89bd360b61ba6381f3510e9fb855a",
+      "collisionHash": "sha256:0d35fec7fa1eeec79162061689bc7f94b573727b7d4e3330f9a61f3d99425218",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/0/1/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8db89e52cab867ac992f89d5714335735a3c80de18359cfd29ecd23990f65241",
+      "collisionHash": "sha256:57d19d0d4cdecf4a84968b3121530159f3db5715aed7a880d18ef67a336e9bcb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/1/1/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d05c0d730f99785a6c6b600371042f905bf1443edf56fc0b01a0f58812178da7",
+      "collisionHash": "sha256:d03d8f988c39b0959cb1215d0513f7435a1aeb673daa735037766cc87545d839",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/0/2/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:145a4839e9c124813c1fb81dee7ebbacd2c4f14a4bbdbfd40ef379de2cbe9987",
+      "collisionHash": "sha256:0a99f70946db374768ce6f69e1a61fd5d191256657e2a83f94041b5079b7da5c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/1/2/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f00887457ef7391b2f324dda1802e846095b93dca27083f2590a8e9e7f47aa89",
+      "collisionHash": "sha256:15af1751097ef497616cd3edc535ff92549b2c3ff1e6de7e9c4f18d1d21f40df",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/0/3/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:451a375dacdd3cb4ab4d1c7fd739547e2f23ea5d1b7be2f58d89f860c1539faa",
+      "collisionHash": "sha256:b409375b448f9ae08a37d662959645a1de10324a8d8d79273d26e8878617f91b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__borehole/1/3/0",
+      "zoneRecordId": "0x390265284020bf5015cd303a8f9480bbc55fce754f44f78ce1a59804888fcfb6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3e2518eced0d02d59b349f68023a002e81e4dd15a5e2e981b3c8cc1b63dc2ab",
+      "collisionHash": "sha256:666a2c1d6f98079e0b82f56963df425e6f7c2547af788b702376c1b7de367307",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/0/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:69bb06011b960c3f5cff4815e73210ba1327fc584e56c1d826593b64e8be1e2a",
+      "collisionHash": "sha256:5e768aa8ef806ad9b70a6a90f6b914645673fcb06f1e84f8e4f9166b11cd39cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/1/0/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7bb877aca076a30c952c1091899da9a8da3b759e3e040309bc73637784d31abc",
+      "collisionHash": "sha256:d850277b6c324a14ebd45a68c77fe4a69f547c8179f224aab9df3596af9d1b34",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/2/0/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3be81f934fa3713c7eda10a1d75aee6fbabf1876d2a9427a6ddc4f6414175065",
+      "collisionHash": "sha256:0a00e946d26575985ae51f3455dda46f3be37adce103bddc8df863164c10a7b9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/3/0/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5df03f8df25f3b09018b94f7f2ac2c88878254a2b6c0ce75135a479a538e179b",
+      "collisionHash": "sha256:62e818c299fd0b5ed98e7c26ca9e2c89231a9d397ca8bbed4bf970bda17ea560",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/4/0/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6fc8af20bf987c3cda27501a9ca6849c7908c99d4eac8e97744e7a5c4c40b2b2",
+      "collisionHash": "sha256:0803e85639c181ed54e89e420948b3c07500c2badf365b2485acb7ee7b1d71b5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/1/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:11367326b2ea67049cbd51ed2c0ab2cbda9e810b25c706d051cb4757e2d0aba9",
+      "collisionHash": "sha256:24da3a2bc521a9abf8ebbed9df9e50a8dcc908159a5a3422e6a3a33d9da66d78",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/1/1/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b7401a50d2ded112583f8cacf5510eb0a5c364295bb4c6a891c4560bfaafec05",
+      "collisionHash": "sha256:1c06a6624b4d930316f81ffababc9374e396367d7fbb6d5e5a6351f9ec0b3d09",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/2/1/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0ee4b8e0f5f09174de195df438ac0ee4e039deef4150332311be84fc48cf1199",
+      "collisionHash": "sha256:848f971ced60f57ff7a89dc7a6fcfded9f325370d51ab900f5aa96733282ae6d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/3/1/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3f76f619b1ab974e254ec01696290a88ad95033e1b5e3bc3fa55fc296576d170",
+      "collisionHash": "sha256:2f8e962b5607f60076c0e3a4814ba78436ff751c45dc3746e82f97b74205973a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/4/1/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bf05fb4a0a5331d95a6c87d85899e54e1170498e78e55ea1f623ca533281f9d2",
+      "collisionHash": "sha256:658ed83c0bf8380857b6c8d5ebca71ac77dacd5d741d9c110f2520faa0d9c70a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/2/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2c94ed2706c9ba3d80fc113ae2aae7e35eaa6d84ca98f56dc6cd9f904ad3e165",
+      "collisionHash": "sha256:6bc3113417706b512a77e5752b26cf213351e7b9eca9c207967c6a0f518d4a57",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/1/2/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f75d04480691a72789afcaf4475260ac455d1e35b53e7d35746bd64c850eda31",
+      "collisionHash": "sha256:856bbf162b8023fc0b4c23c85cac561a941588b09e30de56cdeab518cf96d90a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/2/2/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:db3bbf3d8a19ab48195633a8dc5e1e112e4f900fff5395ff4b77d0d7d483bd9c",
+      "collisionHash": "sha256:cc9e582eeb11647e647dc95805934159bb28e3a7454482a134c83b01a0ae06fc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/3/2/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8415b60737e47394cc75771c96f458e9e5b40c6ad59ed3a04741fd848b6016fa",
+      "collisionHash": "sha256:7b869ecfff86b1fd55ca52438a9a8f3178661e301aca949bf131f9d2086a16db",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/4/2/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f35286ec868b3cca89ed76bb382deac637132da9c968722c82f4e1b68f51167c",
+      "collisionHash": "sha256:7c5afe0d7aea661fe6226a9b2e4fe3686a92ff34eefbc52d5b216128307059dc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/3/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:266af5fc949119f5a5d999ba729492e52c41499c1abf5e86359e2f7b65d5d453",
+      "collisionHash": "sha256:b1ed305cd24e28d05542d3b04ba3c240225d56fc4848cc686e9a61f21b9b2661",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/1/3/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ced98664c8c461a1b94d6a51f02123e99d81731360f3e34722328554992cc16a",
+      "collisionHash": "sha256:06b5fa2589690839a051c30566d1ba69fddfd5c3e9a9e71d2301b894ca6d9fd7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/2/3/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dcd568fc4389bdc5ecf727beb2d3bd16808332f77c3c5da56d9baa3dfd88b3ea",
+      "collisionHash": "sha256:7cee63bd6939984343e1481acd7533057af9ae6b1a641cc84f0e194a92157a2a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/3/3/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:19d86ede9eee59cca306a0f76441b0c5962a2f728cd085dafaa6b4944614dc34",
+      "collisionHash": "sha256:99b7b1c500d461cb0d1ef61d1f132eeb0c89a3654a20206920944a61e4798349",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/4/3/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:618c46d4dadaf11864c95e75bfc3f64dda114fda1dfd41c11f9ee1b713e37630",
+      "collisionHash": "sha256:bd6e8217f57b0c2e7892d45f506c67311972bc252f25e7b8a4beb4b398a205cd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/0/4/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:769a8045cab60831ebcc0f44c2ce1555393bf112186a8618f781b72f7398f862",
+      "collisionHash": "sha256:63811b64d8e976ea3e0a53271d8b762a4c18c411926b2b9787a2c5017ca99019",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/1/4/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33cccb6975ee4e9e3343a3ac43aef13f393e05432e9562d33bfed0e02f2fc706",
+      "collisionHash": "sha256:693d6eb101a12f328ce13cf50ec8026df428e47c935917a1f0e5fd6530320b0b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/2/4/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a679500140940c04f6abc0fbdef1e380e920ded5e380d1ed5ebf22830bec92db",
+      "collisionHash": "sha256:705bdaef9d0c4ba6cea940d080030f93c3393a08d7f93aa5d235ec810a22b90f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/3/4/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1ae14d6dc5f545c6564ec0897219831a9c2d27b0329d5f54a80cae642a6fbf67",
+      "collisionHash": "sha256:e8a67597764e85e295d7fdf42f86c199bb675ada63cd1662c4612df8dd5206be",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_antarctic_white_base_station_borealis_7/earth_antarctic_white_base_station_borealis_7__ice_shelf/4/4/0",
+      "zoneRecordId": "0x58ddf38fc3a81ee9a8536ac24351be9cf50488f2554fcc6301e006e251d11510",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ce4de266a00e08e3fd12ecf25538a1ab662b364157ff311a069bb401a23c67cc",
+      "collisionHash": "sha256:564a0bf1fae76ea6db6fa4cd69f2cd00622c661a00db467b6318a94cf3f3ce11",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:earth_antarctic_white_base_station_borealis_7:region",
+      "titleKind": "region_title",
+      "titleId": "0x5ede1eede7623a4806bc7d233ed81afe5e1cec89d40e3a2e8a8b9d5fb06389eb",
+      "targetLocationId": "0xf71c14de2f60f1c4ea1e9612814706e1f2ba2a0b3c5a1765b296b6d5406e1278",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 7,
+    "chunkCount": 73,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

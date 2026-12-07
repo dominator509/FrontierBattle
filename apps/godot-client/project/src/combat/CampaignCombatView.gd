@@ -1,0 +1,134 @@
+extends VBoxContainer
+
+signal command_requested(actor: String, action: String, destination: Vector2i)
+
+const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+const OPPONENT_DISPLAY := {
+	Encounter.OPPONENT: ["P", "Pressure Agent", "Disarm the agent"],
+	Encounter.TRIAL_OPPONENT: ["L", "Ledger Warden", "Disable the Ledger Warden"],
+	Encounter.AMBUSH_OPPONENT: ["A", "Bridge ambusher", "Subdue the ambusher"],
+	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"],
+	Encounter.SEAL_BAILIFF: ["B", "Seal Bailiff", "Disable the Bailiff"],
+	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the Quay Pressure Agent"],
+	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
+	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
+	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
+	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
+}
+
+var _board := GridContainer.new()
+var _turn := Label.new()
+var _roster := Label.new()
+var _events := Label.new()
+var _strike := Button.new()
+var _guard := Button.new()
+var _actor := ""
+var _action := ""
+var _tiles: Dictionary = {}
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 8)
+	_turn.name = "ArchiveTurn"
+	_roster.name = "ArchiveRoster"
+	_events.name = "ArchiveEvents"
+	for label in [_turn, _roster, _events]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_turn)
+	add_child(_roster)
+	_board.add_theme_constant_override("h_separation", 4)
+	_board.add_theme_constant_override("v_separation", 4)
+	add_child(_board)
+	add_child(_events)
+	_strike.name = "ArchiveStrike"
+	_strike.custom_minimum_size.y = 44
+	_strike.pressed.connect(func(): command_requested.emit(_actor, _action, Vector2i(-1, -1)))
+	add_child(_strike)
+	_guard.name = "ArchiveGuard"
+	_guard.custom_minimum_size.y = 44
+	_guard.text = "Guard and end turn"
+	_guard.pressed.connect(func(): command_requested.emit(_actor, "guard", Vector2i(-1, -1)))
+	add_child(_guard)
+
+func show_turn(checkpoint: Dictionary) -> void:
+	var state: Dictionary = checkpoint["encounter"]
+	var opponent: String = state["opponent"]
+	var display: Array = OPPONENT_DISPLAY[opponent]
+	var captions := {"hero": "1", "companion": "2", opponent: display[0]}
+	var names := {
+		"hero": checkpoint["hero"]["name"],
+		"companion": checkpoint["companion"]["name"],
+		opponent: display[1]
+	}
+	_actor = state["active_unit"]
+	_turn.text = "%s’s turn. Strike or guard." % names[_actor]
+	if not state["moves"].is_empty():
+		_turn.text = "%s’s turn. Move up to %d tiles once, then strike or guard." % [names[_actor], state["units"][_actor]["movement"]]
+	var roster := PackedStringArray()
+	var occupied := {}
+	for id in captions:
+		var unit: Dictionary = state["units"][id]
+		var health := "%d/%d HP" % [unit["hp"], unit["max_hp"]] if unit["hp"] > 0 else "Downed"
+		if id == checkpoint["vest_wearer"]:
+			health += ", vest"
+		if unit["guarding"] and unit["hp"] > 0:
+			health += ", guarding"
+		roster.append("%s  %s (%s)" % [captions[id], names[id], health])
+		if id in Encounter.PARTY:
+			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
+		elif unit.get("reach", 1) > 1:
+			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
+		if unit["hp"] > 0:
+			occupied[Vector2i(unit["x"], unit["y"])] = id
+	_roster.text = "\n".join(roster)
+	var events := PackedStringArray()
+	for hit in state["events"]:
+		events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
+	_events.text = " ".join(events)
+	_events.visible = not events.is_empty()
+	if _board.columns != state["width"] or _tiles.size() != state["width"] * state["height"]:
+		for tile in _board.get_children():
+			tile.free()
+		_tiles.clear()
+		_build_board(state["width"], state["height"])
+	var first_move: Button
+	for cell in _tiles:
+		var tile: Button = _tiles[cell]
+		var coordinate := {"x": cell.x, "y": cell.y}
+		var id: String = occupied.get(cell, "")
+		var blocked: bool = state["blocked_cells"].has(coordinate)
+		tile.disabled = not state["moves"].has(coordinate)
+		tile.text = "×" if blocked else captions.get(id, "·")
+		tile.tooltip_text = names.get(id, "Crates" if blocked else "Tile %d, %d" % [cell.x + 1, cell.y + 1])
+		if first_move == null and not tile.disabled:
+			first_move = tile
+	_action = "finish" if state["can_finish"] else "strike"
+	_strike.disabled = state["strike_damage"] == 0
+	if state["can_finish"]:
+		_strike.text = display[2]
+	elif _strike.disabled:
+		_strike.text = "Strike (move adjacent first)"
+	else:
+		_strike.text = "Strike (%d damage)" % state["strike_damage"]
+	show()
+	if not _strike.disabled:
+		_strike.grab_focus()
+	elif first_move != null:
+		first_move.grab_focus()
+	else:
+		_guard.grab_focus()
+
+func _build_board(width: int, height: int) -> void:
+	_board.columns = width
+	for y in range(height):
+		for x in range(width):
+			var cell := Vector2i(x, y)
+			var tile := Button.new()
+			tile.name = "ArchiveTile%d_%d" % [x, y]
+			tile.custom_minimum_size = Vector2(44, 44)
+			tile.pressed.connect(_request_move.bind(cell))
+			_tiles[cell] = tile
+			_board.add_child(tile)
+
+func _request_move(cell: Vector2i) -> void:
+	command_requested.emit(_actor, "move", cell)

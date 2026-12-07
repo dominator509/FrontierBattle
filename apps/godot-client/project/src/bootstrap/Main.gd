@@ -21,6 +21,7 @@ const Phase14ProductionUiSurfaces = preload("res://src/visual/phase14_production
 const Phase17CreatorProposalView = preload("res://src/editor/phase17_creator_proposal_view_20260527.gd")
 const Phase21GameplayFlowView = preload("res://src/runtime/phase21_gameplay_flow_view_20260605.gd")
 const Phase21CanonPackageMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
+const CampaignOpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
 
 var runtime_context: RuntimeContext
 var input_router: InputRouter
@@ -101,6 +102,27 @@ func _ready() -> void:
     game_state_manager.transition_to(0)
     phase21_boot_route_smoke = build_phase21_boot_route_smoke()
     engine_logger.info("Bootstrap complete. Packaged canon mirror checked; deployed canon sync remains external evidence.")
+    if "--verify-packaged-runtime" in OS.get_cmdline_user_args():
+        _verify_packaged_runtime()
+    elif DisplayServer.get_name() != "headless":
+        var opening := CampaignOpeningView.new()
+        opening.configure(progression_view)
+        add_child(opening)
+
+func _verify_packaged_runtime() -> void:
+    var catalog_preview := progression_view.last_character_spec_preview
+    if not phase21_boot_route_smoke.get("ok", false):
+        push_error("Packaged runtime bootstrap failed: " + str(phase21_boot_route_smoke.get("blockers", [])))
+        get_tree().quit(1)
+    elif not catalog_preview.get("species_catalog_valid", false) or not catalog_preview.get("class_catalog_valid", false):
+        push_error("Packaged runtime RPG catalogs failed: " + str(progression_view.progression_snapshot().get("catalog_load_errors", [])))
+        get_tree().quit(1)
+    elif progression_view.get_available_species_ids().size() != 18 or progression_view.get_available_class_ids().size() != 8:
+        push_error("Packaged runtime did not load the 18 species and 8 starter classes.")
+        get_tree().quit(1)
+    else:
+        print("Packaged runtime verified.")
+        get_tree().quit()
 
 func build_phase21_boot_route_smoke() -> Dictionary:
     if not is_instance_valid(phase21_gameplay_flow_view):
@@ -123,10 +145,12 @@ func build_phase21_boot_route_smoke() -> Dictionary:
     var settlement_variant_handoffs: Dictionary = flow_summary.get("settlement_variant_handoffs", {})
     var indexer_readiness_handoff: Dictionary = flow_summary.get("indexer_readiness_handoff", {})
     var packaged_canon_mirror: Dictionary = _phase21_packaged_canon_mirror_snapshot()
-    var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
-    var project_text := FileAccess.get_file_as_string("res://project.godot")
-    var export_includes_all_resources: bool = export_presets_text.contains("export_filter=\"all_resources\"")
-    var main_scene_wired: bool = project_text.contains("run/main_scene=\"res://scenes/bootstrap.tscn\"")
+    var source_project := FileAccess.file_exists("res://project.godot")
+    var export_includes_all_resources := false
+    if source_project:
+        var export_presets_text := FileAccess.get_file_as_string("res://export_presets.cfg")
+        export_includes_all_resources = export_presets_text.contains("export_filter=\"all_resources\"")
+    var main_scene_wired: bool = ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/bootstrap.tscn"
     var production_sections_export_ready: bool = production_scene_state.get("section_count", 0) == 7 and production_scene_state.get("scrollable_layout") == true
     var production_navigation_export_ready: bool = production_navigation.get("route_order", []).has("settlement") and production_navigation.get("route_order", []).has("variants") and production_navigation.get("route_order", []).has("creator") and production_navigation.get("route_order", []).has("telemetry")
     var settlement_variants_export_ready: bool = settlement_variant_handoffs.get("case_count", 0) == 4 and settlement_variant_handoffs.get("all_non_authoritative") == true
@@ -150,7 +174,6 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         "phase21_packaged_canon_mirror_export_ready" if packaged_canon_mirror_export_ready else "phase21_packaged_canon_mirror_export_missing",
         "phase21_origin_pipeline_export_ready" if origin_pipeline_export_ready else "phase21_origin_pipeline_export_missing",
         "phase21_indexer_readiness_handoff_export_ready" if indexer_handoff_export_ready else "phase21_indexer_readiness_handoff_export_missing",
-        "godot_export_all_resources_filter_detected" if export_includes_all_resources else "godot_export_all_resources_filter_missing",
         "godot_main_scene_bootstrap_route_detected" if main_scene_wired else "godot_main_scene_bootstrap_route_missing"
     ]
     var blockers: Array[String] = []
@@ -180,8 +203,11 @@ func build_phase21_boot_route_smoke() -> Dictionary:
         blockers.append("phase21_origin_pipeline_not_export_ready")
     if not indexer_handoff_export_ready:
         blockers.append("phase21_indexer_readiness_handoff_not_export_ready")
-    if not export_includes_all_resources:
-        blockers.append("godot_export_filter_not_all_resources")
+    if source_project:
+        if export_includes_all_resources:
+            checks.append("godot_export_all_resources_filter_detected")
+        else:
+            blockers.append("godot_export_filter_not_all_resources")
     if not main_scene_wired:
         blockers.append("godot_main_scene_not_bootstrap")
 
@@ -256,18 +282,7 @@ func phase21_boot_route_smoke_snapshot() -> Dictionary:
 func _phase21_packaged_canon_mirror_snapshot() -> Dictionary:
     if not is_instance_valid(phase21_canon_package_mirror_loader):
         phase21_canon_package_mirror_loader = Phase21CanonPackageMirrorLoader.new()
-    return phase21_canon_package_mirror_loader.mirror_loading_snapshot_from_resource(
-        "res://assets/canon/dev_seed_manifest_phase06.json",
-        [
-            {
-                "mirror_id": "packaged_dev_seed_package",
-                "kind": "project_resource",
-                "resource_path": "res://assets/canon/dev_seed_universe_package.json",
-                "canonical_authority": false,
-                "settlement_authority": false
-            }
-        ]
-    )
+    return phase21_canon_package_mirror_loader.packaged_dev_seed_snapshot()
 
 func _all_layout_profiles_scrollable(profiles: Array) -> bool:
     if profiles.size() == 0:

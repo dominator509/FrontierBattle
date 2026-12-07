@@ -12,6 +12,7 @@ const Phase21IndexerHttpClient = preload("res://src/adapters/Phase21IndexerHttpC
 const Phase21OriginProductionView = preload("res://src/runtime/phase21_origin_production_view_20260606.gd")
 const PRODUCTION_SCENE_MANIFEST_PATH := "res://assets/phase21_gameplay_scene_manifest_20260605.json"
 const TRUST_HELPER := preload("res://src/runtime/Phase21LocalManifestTrust_20260617.gd")
+const RuntimeData = preload("res://src/runtime/PackagedRuntimeData.gd")
 const PRODUCTION_SCENE_MANIFEST_REPO_PATH := "apps/godot-client/project/assets/phase21_gameplay_scene_manifest_20260605.json"
 const TRANSPORT_SIMULATION_MATRIX_REPO_PATH := "content/network-fixtures/phase15_transport_simulation_matrix_20260606.json"
 const PHASE18_ADMIN_DASHBOARD_REPO_PATH := "content/telemetry-fixtures/phase18_admin_dashboard_fixture_20260608.json"
@@ -1383,7 +1384,7 @@ func production_content_manifest_snapshot() -> Dictionary:
 	if asset.get("presentation_only") != true:
 		errors.append("production_scene_asset_not_presentation_only")
 	var asset_path := str(asset.get("path", ""))
-	if asset_path == "" or not FileAccess.file_exists(asset_path):
+	if asset_path.is_empty() or not ResourceLoader.exists(asset_path, "Texture2D"):
 		errors.append("production_scene_asset_missing")
 	var missing_sections := _missing_string_values(_production_route_order(), manifest.get("required_sections", []))
 	for section_id in missing_sections:
@@ -1656,7 +1657,7 @@ func _production_content_manifest_report(manifest: Dictionary, errors: Array[Str
 		"manifest_schema": manifest.get("schema_version", ""),
 		"locale": manifest.get("locale", ""),
 		"asset_path": asset.get("path", ""),
-		"asset_exists": str(asset.get("path", "")) != "" and FileAccess.file_exists(str(asset.get("path", ""))),
+		"asset_exists": ResourceLoader.exists(str(asset.get("path", "")), "Texture2D"),
 		"asset_alt_text": asset.get("alt_text", ""),
 		"theme_family": style_tokens.get("theme_family", ""),
 		"style_tokens": style_tokens,
@@ -2375,7 +2376,7 @@ func _build_telemetry_section_review_summary(
 	return summary
 
 func _load_phase17_asset_import_fixture() -> Dictionary:
-	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE17_ASSET_IMPORT_FIXTURE_REPO_PATH).simplify_path()
+	var fixture_path := RuntimeData.resource_path(PHASE17_ASSET_IMPORT_FIXTURE_REPO_PATH)
 	var fixture_text := FileAccess.get_file_as_string(fixture_path)
 	if fixture_text == "":
 		return {}
@@ -2772,7 +2773,7 @@ func _localized(key: String) -> String:
 	return str(LOCALIZATION_CATALOG.get(key, key))
 
 func _load_transport_simulation_matrix() -> Dictionary:
-	var matrix_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(TRANSPORT_SIMULATION_MATRIX_REPO_PATH).simplify_path()
+	var matrix_path := RuntimeData.resource_path(TRANSPORT_SIMULATION_MATRIX_REPO_PATH)
 	var matrix_text := FileAccess.get_file_as_string(matrix_path)
 	if matrix_text == "":
 		return {}
@@ -2782,7 +2783,7 @@ func _load_transport_simulation_matrix() -> Dictionary:
 	return parsed
 
 func _load_phase18_admin_dashboard_fixture() -> Dictionary:
-	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_ADMIN_DASHBOARD_REPO_PATH).simplify_path()
+	var fixture_path := RuntimeData.resource_path(PHASE18_ADMIN_DASHBOARD_REPO_PATH)
 	var fixture_text := FileAccess.get_file_as_string(fixture_path)
 	if fixture_text == "":
 		return {}
@@ -2792,7 +2793,7 @@ func _load_phase18_admin_dashboard_fixture() -> Dictionary:
 	return parsed
 
 func _load_phase18_privacy_request_fixture() -> Dictionary:
-	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_PRIVACY_REQUEST_REPO_PATH).simplify_path()
+	var fixture_path := RuntimeData.resource_path(PHASE18_PRIVACY_REQUEST_REPO_PATH)
 	var fixture_text := FileAccess.get_file_as_string(fixture_path)
 	if fixture_text == "":
 		return {}
@@ -2802,7 +2803,7 @@ func _load_phase18_privacy_request_fixture() -> Dictionary:
 	return parsed
 
 func _load_phase18_retention_job_fixture() -> Dictionary:
-	var fixture_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(PHASE18_RETENTION_JOB_REPO_PATH).simplify_path()
+	var fixture_path := RuntimeData.resource_path(PHASE18_RETENTION_JOB_REPO_PATH)
 	var fixture_text := FileAccess.get_file_as_string(fixture_path)
 	if fixture_text == "":
 		return {}

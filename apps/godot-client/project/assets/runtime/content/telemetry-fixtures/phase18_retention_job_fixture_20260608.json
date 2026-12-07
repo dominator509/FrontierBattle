@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "phase18.retention_job_fixture.v1",
+  "authority": "LOCAL_TELEMETRY_RETENTION_JOB_FIXTURE_NOT_PRODUCTION_EXECUTION",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "productionTelemetryAuthority": false,
+  "generatedAtUnix": 1770100000,
+  "policy": {
+    "requiresRetentionJobConfigured": true,
+    "performsProductionDeletion": false,
+    "performsLiveStorageMutation": false
+  },
+  "operations": {
+    "privacyNoticePublished": true,
+    "telemetryCategoryListPublished": true,
+    "redactionPipelineEnabled": true,
+    "offlineQueueBehaviorDocumented": true,
+    "deletionExportProcessDocumented": true,
+    "attachmentConsentRequired": true,
+    "environmentEndpointsSeparated": true,
+    "clientTelemetrySecretsAbsent": true,
+    "abuseSpamThrottlingConfigured": true,
+    "adminAccessLoggingConfigured": true,
+    "crashSymbolHandlingConfigured": true,
+    "retentionJobConfigured": true
+  },
+  "retentionPolicy": {
+    "rawReportDays": 30,
+    "groupedSummaryDays": 365,
+    "allowUserDeletionRequest": true,
+    "publishSanitizedIncidentReportsOnly": true
+  },
+  "rawReports": [
+    {
+      "reportId": "phase18-retention-raw-old",
+      "receivedAtUnix": 1767400000,
+      "submitterHash": "userhash:phase18-retention-old",
+      "schema_version": "phase18_20260521",
+      "classification": "NETWORK_DESYNC",
+      "severity": "warning",
+      "message": "Old raw report with [REDACTED_AUTH_HEADER].",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "platform": "windows-dev",
+        "chain_network": "base-sepolia",
+        "attachment_consent": true
+      }
+    },
+    {
+      "reportId": "phase18-retention-raw-current",
+      "receivedAtUnix": 1769900000,
+      "submitterHash": "userhash:phase18-retention-current",
+      "schema_version": "phase18_20260521",
+      "classification": "ENGINE_CRASH",
+      "severity": "critical",
+      "message": "Current retained raw report.",
+      "context": {
+        "app_version": "0.0.0-phase21",
+        "platform": "windows-dev",
+        "chain_network": "base-sepolia",
+        "attachment_consent": true
+      }
+    }
+  ],
+  "groupedSummaries": [
+    {
+      "groupKey": "group-network-desync-old",
+      "count": 4,
+      "severity": "warning",
+      "classification": "NETWORK_DESYNC",
+      "firstSeenUnix": 1730000000,
+      "lastSeenUnix": 1731000000,
+      "affectedVersions": [
+        "0.0.0-phase18"
+      ]
+    },
+    {
+      "groupKey": "group-engine-current",
+      "count": 2,
+      "severity": "critical",
+      "classification": "ENGINE_CRASH",
+      "firstSeenUnix": 1769900000,
+      "lastSeenUnix": 1770000000,
+      "affectedVersions": [
+        "0.0.0-phase21"
+      ]
+    }
+  ],
+  "expectedRawPurgeReportIds": [
+    "phase18-retention-raw-old"
+  ],
+  "expectedExpiredGroupKeys": [
+    "group-network-desync-old"
+  ]
+}

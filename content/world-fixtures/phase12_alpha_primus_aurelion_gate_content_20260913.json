@@ -1,0 +1,353 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_alpha_primus_aurelion_gate_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_alpha_primus_aurelion_gate_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_alpha_primus_aurelion_gate_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__threshold_ring",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__threshold_ring",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/0/0/0",
+      "terrainTags": [
+        "ring_plaza",
+        "stair",
+        "processional_way"
+      ],
+      "biomeTags": [
+        "celestial_architecture",
+        "open_sky"
+      ],
+      "poiTypes": [
+        "arrival_dais",
+        "mentor_sanctum",
+        "law_tablet"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "threshold_ring_gate"
+        ],
+        "safeReturnAnchors": [
+          "threshold_ring_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "aurelion_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:1904dc91ebd553107d2fafe1e1540529f3903299e90fd35064abc75f1b3856fe"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__choir_of_arcs",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__choir_of_arcs",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/0/0/0",
+      "terrainTags": [
+        "ring_plaza",
+        "arc_bridge",
+        "gallery"
+      ],
+      "biomeTags": [
+        "celestial_architecture",
+        "resonant_hall"
+      ],
+      "poiTypes": [
+        "resonance_gallery",
+        "outfitter",
+        "gate_nexus"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "choir_west_arc"
+        ],
+        "safeReturnAnchors": [
+          "choir_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "gate_nexus_leads_offworld"
+      ],
+      "encounterAnchors": [
+        "aurelion_choir_dispute_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_nexus_attunement"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:714741400679cb9660445178181b86908442955f7f174006d6ace9d99aea5238"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__luminous_stacks",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__luminous_stacks",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/0/0/0",
+      "terrainTags": [
+        "gallery",
+        "archive_floor",
+        "arc_bridge"
+      ],
+      "biomeTags": [
+        "celestial_architecture",
+        "radiant_archive"
+      ],
+      "poiTypes": [
+        "luminous_record",
+        "copyist_cell",
+        "law_library"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "stacks_ring_gate"
+        ],
+        "safeReturnAnchors": [
+          "stacks_return"
+        ],
+        "restrictedZones": [
+          "sealed_luminous_vault"
+        ]
+      },
+      "travelWarnings": [
+        "stacks_are_patrolled"
+      ],
+      "encounterAnchors": [
+        "aurelion_luminous_warden_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_record_audit"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:0a7d80e719f101bcae89fb16d8d907a98e0822e57ae4399b1b40725470480752"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__gate_approach",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__gate_approach",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/0/0/0",
+      "terrainTags": [
+        "arc_bridge",
+        "processional_way",
+        "stair"
+      ],
+      "biomeTags": [
+        "celestial_architecture",
+        "open_sky"
+      ],
+      "poiTypes": [
+        "aperture_viewing_platform",
+        "oath_stone",
+        "guild_hall"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "approach_arc_gate"
+        ],
+        "safeReturnAnchors": [
+          "approach_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "aperture_edge_unfenced"
+      ],
+      "encounterAnchors": [
+        "aurelion_oath_breaker_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_oath_swearing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:de2c8b3e4498f893dd239cf9e5ecb29bd9871fa9e21ca5ad6ba6baf20168390a"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__aperture_rim",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__aperture_rim",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/0/0/0",
+      "terrainTags": [
+        "gate_gantry",
+        "stair",
+        "arc_bridge"
+      ],
+      "biomeTags": [
+        "aperture_interface",
+        "unstable_law"
+      ],
+      "poiTypes": [
+        "aperture_anchor",
+        "law_engine",
+        "rim_observatory"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "rim_ascent_gate"
+        ],
+        "safeReturnAnchors": [
+          "rim_return"
+        ],
+        "restrictedZones": [
+          "aperture_direct_interface"
+        ]
+      },
+      "travelWarnings": [
+        "aperture_interference",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "aurelion_rim_sentinel_anchor",
+        "aurelion_climax_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_aperture_activation_attempt"
+      ],
+      "memoryEstimateBytes": 327680,
+      "contentHash": "sha256:c8e52a460ba018c584ea3f647c5230097e1479d58a0fbfde30e857d3afdf739b"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__outer_vigil",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__outer_vigil",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/0/0",
+      "terrainTags": [
+        "vigil_ground",
+        "rubble",
+        "arc_bridge"
+      ],
+      "biomeTags": [
+        "outer_dark",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "vigil_camp",
+        "salvage_field",
+        "boundary_beacon"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "vigil_gate"
+        ],
+        "safeReturnAnchors": [
+          "vigil_return"
+        ],
+        "restrictedZones": [
+          "vigil_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_gate_territory"
+      ],
+      "encounterAnchors": [
+        "aurelion_vigil_raider_anchor",
+        "aurelion_outer_patrol_anchor",
+        "aurelion_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_outer_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:85477121214edd2ab96cdd8ef05fa000475efca4788b663420619b4279e934fc"
+    },
+    {
+      "caseId": "alpha_primus_aurelion_gate:alpha_primus_aurelion_gate__measureless_hall",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "alpha_primus_aurelion_gate",
+      "zoneId": "alpha_primus_aurelion_gate__measureless_hall",
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall/0/0/0",
+      "terrainTags": [
+        "gallery",
+        "ring_plaza"
+      ],
+      "biomeTags": [
+        "celestial_architecture",
+        "resonant_hall"
+      ],
+      "poiTypes": [
+        "proclamation_dais",
+        "witness_gallery"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "hall_gate"
+        ],
+        "safeReturnAnchors": [
+          "hall_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "proclamations_are_binding"
+      ],
+      "encounterAnchors": [
+        "aurelion_herald_anchor"
+      ],
+      "mapEvents": [
+        "aurelion_proclamation_event"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:ff9ebb17012b3b6d3d4b7f908b3023794e0a136aa5b8666111c81e167232ffa1"
+    }
+  ]
+}

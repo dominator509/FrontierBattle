@@ -1,0 +1,21 @@
+extends RefCounted
+
+const ZONE := "nibiru_iltara_harbor_court"
+const ARRIVAL := Vector2i(0, 2)
+const REGISTRAR := Vector2i(2, 1)
+const OVERLOOK := Vector2i(4, 2)
+const MAP := {
+	"area_id": ZONE,
+	"map_layout": {
+		"width": 6, "height": 4,
+		"blocked_cells": [
+			{"x": 0, "y": 0}, {"x": 1, "y": 0}, {"x": 3, "y": 0},
+			{"x": 4, "y": 1}, {"x": 5, "y": 1}, {"x": 5, "y": 3}
+		]
+	},
+	"spawn_anchors": {
+		"iltara_nexus": {"x": ARRIVAL.x, "y": ARRIVAL.y},
+		"iltara_harbor_registrar": {"x": REGISTRAR.x, "y": REGISTRAR.y},
+		"iltara_harbor_overlook": {"x": OVERLOOK.x, "y": OVERLOOK.y}
+	}
+}

@@ -1,6 +1,7 @@
 extends RefCounted
 class_name Phase21LocalManifestTrust20260617
 
+const RuntimeData = preload("res://src/runtime/PackagedRuntimeData.gd")
 const TRUST_BUNDLE_PATH := "content/manifest-trust/phase21_manifest_trust_bundle_20260606.json"
 
 func verify_manifest_trusted_record(
@@ -108,7 +109,7 @@ func verify_manifest_trusted_record(
 	}
 
 func _lookup_bundle_record(repo_manifest_path: String) -> Dictionary:
-	var bundle_path := ProjectSettings.globalize_path("res://").path_join("../../..").path_join(TRUST_BUNDLE_PATH).simplify_path()
+	var bundle_path := RuntimeData.resource_path(TRUST_BUNDLE_PATH)
 	var file := FileAccess.open(bundle_path, FileAccess.READ)
 	if file == null:
 		return {

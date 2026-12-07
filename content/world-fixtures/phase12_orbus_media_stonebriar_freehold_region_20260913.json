@@ -1,0 +1,1189 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_orbus_media_stonebriar_freehold_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "orbus_media",
+  "worldRecordId": "0xe784c19a4be42f712d2bbd15b59a21f1cb41c49664a64a58361ca5d1ad2a3af4",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "orbus_media_stonebriar_freehold",
+      "recordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "parentWorldRecordId": "0xe784c19a4be42f712d2bbd15b59a21f1cb41c49664a64a58361ca5d1ad2a3af4",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:8b1b3c269f53180e4fc79245ba5171a26585de30ec22766ceb51b2348ccdb26e",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold",
+      "status": "APPROVED",
+      "approvalProposalId": "0xb481500fbc87b1ecf2201753e165b29837afcfdd0ff1d8e85e5eebaf6a33574c"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__north_gate_yard",
+      "recordId": "0x903dc147ede1ee9010c5e090ab0705b55ec12f67ab7a70aeab54699e3e47b8b1",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:722dd3628f8d82a555e0a1f74242d6caa01d5864aa3b6d6cc8ec02ea49cbed47",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__market_square",
+      "recordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:28019e20ec1a58f6925cedb27d4707062ea4964b3470daaadc270480154752bf",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__craft_row",
+      "recordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:14ddcb7ec9a10bf95bc3a08b29e9b6c93bd9b4fee15cfd9729b06c47fe2aaf5a",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__old_barrow",
+      "recordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:0a3c92143d5ce9072f04f7ee8f1305d040ec24b703e39f276a09a2804f768bbb",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__high_crag",
+      "recordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:a9ab4184e8e45d38889988f8a578bf4c10cdb7ee02e651ed53a79d71e0f02fd0",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "orbus_media_stonebriar_freehold__wilds",
+      "recordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "parentRegionRecordId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:b2efa6971f93bd1d407e147388433a5ad286d21f539bbabb76bfbce0f7fe77e6",
+      "assetManifestRef": "cid://frontier/orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard/0/0/0",
+      "zoneRecordId": "0x903dc147ede1ee9010c5e090ab0705b55ec12f67ab7a70aeab54699e3e47b8b1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21386c539230f061d0b95593b9522564dea9cb7227cc827bfb4517e37754d00d",
+      "collisionHash": "sha256:15c5f1585bf0a8bfeaa35665ab439afd2ceb1077959d00dcd58aa69ed649b31c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard/1/0/0",
+      "zoneRecordId": "0x903dc147ede1ee9010c5e090ab0705b55ec12f67ab7a70aeab54699e3e47b8b1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b08dacc61ad575b56bfd0fdec61d0b3e48843b561578ec020b3501854b800578",
+      "collisionHash": "sha256:84869948f5bfc48f76c4fb19c0079e461af6265a6573aa8f85ab5c3b846ce041",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard/0/1/0",
+      "zoneRecordId": "0x903dc147ede1ee9010c5e090ab0705b55ec12f67ab7a70aeab54699e3e47b8b1",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ed4e1936ed64200bbc537fed6fd0eff9fc1c8d696cba124b28c4d3f2cbaf6308",
+      "collisionHash": "sha256:cd07b26bde6fa3a06e25ae74fda7205b246f603daccf99490521034e036d0736",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard/1/1/0",
+      "zoneRecordId": "0x903dc147ede1ee9010c5e090ab0705b55ec12f67ab7a70aeab54699e3e47b8b1",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f47e9cc4e0a4fe6c84070a5f9147265118446ee1ef472cd6f5e64d44fe9cdfb8",
+      "collisionHash": "sha256:64031942afcca155eb43d65d4e92bed68a8b8cd1b71648e6bfca62f3bcd2520e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/0/0/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:efd36369163aba7523c2c6701978f3f228a177d8af2acd5cd703b1c2d5e8e230",
+      "collisionHash": "sha256:28adce2c1dff5ccaef3b5a1033627f63b97d844099eb3c7bf6ce77abf4a2ad92",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/1/0/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e6e016bc80b2f2964da23f744a63d956b11359a5e899a057c1e19074e6b92cc",
+      "collisionHash": "sha256:06eaca941b221ad837d9d7d59d2978f54adbf768559ca969ae7bda465fbf76ff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/2/0/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e69f9b342e934c82af3282560c9cb6033b7b743921de0f66341c9841dd30ca3b",
+      "collisionHash": "sha256:68ea56a6b48646e8590ab790b9280808f3b2286d6df3e245b0204a6d1d19f93b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/0/1/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5e4c012534f378803e08833331b4cdb7bb9ef58b661df40fd7a08a9f7a15f957",
+      "collisionHash": "sha256:394b8b612468270b8d21beebdf19edd758445b95e4068cfc428be3a293a2bbf0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/1/1/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0562ef91221069520fbd50779bad4778f89b408dc595bd306bc5ac8ae8808132",
+      "collisionHash": "sha256:889a34016e5e2653b15c5659c4a61b64c835df345692b9cb8120ebd88c58d405",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/2/1/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d561c01383beed6dc0d9e8adabf5e6b46df160ad55c11c15b382489aadbbb63c",
+      "collisionHash": "sha256:565f1a15f6bfefc42d67d9481f2284f189b25fefc5cf97ff6594c807e08a2b28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/0/2/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3d2fcadb34481aea2182d89d347f9240848baaef7830d625aa41fc3c83148a30",
+      "collisionHash": "sha256:2b94ab19e7a17b3b3eacbda2f2a0c7dd2bfd50817d2a879c5df37c774b4d1a85",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/1/2/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1b15900d0a20893c212250cb069c0d431ae82f1b5a296035e465c23a943e7db0",
+      "collisionHash": "sha256:b82d8f705a43a9964e27781f4cab55b766debcedb615bbef46788f983014b99a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/2/2/0",
+      "zoneRecordId": "0x88fe170a179c989ea106bb63e6823f6e2a0c387f2377a3ee2bd8065119f500a3",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ccd61c5c23c20a1a0feb2551039fcbbbd65e1d42151152d2ebfd80c911eec875",
+      "collisionHash": "sha256:f1d26a683db220b2e7191abbf28b8b69e749ed8542bdee356480e05d2098194d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/0/0/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2faafe8e5ddd740be9fda65a98f12bef6e16dd1295b2e01193b0975c06e89efb",
+      "collisionHash": "sha256:088259ce11352f8384de0eea73a5616ecbee763e8d11482177c0b0ce70e4f0f9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/1/0/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3ab4a483893ade99f759012b4ee4408bf448b5a84f8aeef6cf58721288910a4",
+      "collisionHash": "sha256:c1bf52c724146d7a62ef514b2c2cf6043f6adea4bbdc53e158f95921b9ff5f43",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/2/0/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c87bc77e1b9ed318ead76be5d018d4d2b1c7d02cf5f92bdfd6c4b183da3c0663",
+      "collisionHash": "sha256:7bb7f899be2d6cce6c488bf5679e92c5b1e4bb8fd7a940bafeddd63875627222",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/0/1/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3f5d7810dd45f6931a3239536cd47f16d3a05bcc6e58d01d0f1232fa81032d00",
+      "collisionHash": "sha256:1a36d8595686b313fa355250960d1746224340f19e25bc42be315a8b8dbffc5a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/1/1/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b8a3972462faa209f430549bcea5c6024250e2a1f5421cb72fd7236d6f7862e9",
+      "collisionHash": "sha256:eefc9af82bd20f236f2afa21b52d6db2a0f62f00a37fd0f70ed21bfb6e3fec96",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/2/1/0",
+      "zoneRecordId": "0xada149c0b9c62841d24991c6b057850b864e14917b6fbe135a05eb1585299c54",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f3f4de67363cd7d45a6a250c07b1a6ceb0580756a176f07ba820b96b2ff2cb09",
+      "collisionHash": "sha256:4e10645efb6772bb8d13ad1491796cf766a821f7306bc9bb352e004846fb3aed",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/0/0/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:096b590bd91ec700541e48b25a4fe928ef0dd977204a09050466fcf6bd0c18f7",
+      "collisionHash": "sha256:cea0f87121971af81e0e28205364b2a3ae564ac1313b538fb0407c3754179f27",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/1/0/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:286c6287413057047442eeb7dc2258b07e240742d459069058c0bce8a5aa9cf5",
+      "collisionHash": "sha256:d78910827f1c69b4df645112bfc14b7e775128f4d3b77a806495a82f1bb5545a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/2/0/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d2820e13b66d4324a742e11106ca51fa10ec295efbda324f154e2271ffc26ac7",
+      "collisionHash": "sha256:255910432a31ce69ddf2ee1b1ae4390590512e7201ad0d691bc6bb6eff6e103b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/0/1/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cea5f5605e2b693ab5f69a88f7b0cc6825734897a38982934274d986f80a3183",
+      "collisionHash": "sha256:176bc04c2290f62ee508cae12cf5f475a647be8065607209dd7d3011f92eae07",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/1/1/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:da59feedd5e547e172c810db2d9e4e1469417bcdf5ff2953a265d2a5bedf4ccf",
+      "collisionHash": "sha256:a8d9fb6414cd8d96da1309361ea262ae8cc62247c3ff7032d9b8a7bfcfdf3114",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/2/1/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4e9da657bcfb67578d4826b82e1b0594b8fdc63eecd715c36cf91239e8862d3b",
+      "collisionHash": "sha256:6c51289a1d56c29ead9f920efccedea0399598af7a8a65cce75e1f1f777f601a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/0/2/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:46ecc43aa7b6e5d02b0ed060fe1b742436a91f1f545981186d6093490c74e328",
+      "collisionHash": "sha256:83ed9a0c957c5faf9f6af417edc3746ed5756069cdad2d9c06452b322e73e3e3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/1/2/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e4e294a24ee88c464868dd9cfde3e4afd564894f2e543a6447116f2351a837b8",
+      "collisionHash": "sha256:3cdb43e8b75b438a4a5bd61b64641bd9447fd6c3046c0d8c868180e6765b33b5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/2/2/0",
+      "zoneRecordId": "0x4ccef05fb6e15fc78c4cbe64fe3faf1025bbddccae149b2f369f5de791718f53",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fbda6d74c631eb132c48861a900365957d30b40fad49850632ecb286235fa993",
+      "collisionHash": "sha256:3a976cd037e5df092f7bc5d57fc294403c18a67cd275e64156c8197a8e128cc2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/0/0/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a12c031a41c31437ded1011bd3342db40b72208da6cd8d7627b83b70b9d52d6b",
+      "collisionHash": "sha256:bd554e60ff333c6911279dd4a6804bbdca2d74eaeb91d986f9ec0e442b7e20b1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/1/0/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:797d5d3e16e41eeb933620d625b9286bc930f3f390ca75f63fe3731436187eab",
+      "collisionHash": "sha256:371215f0b8212e0792cde2d68e7eb7e3887d95fe767eccf1c33274015c34b511",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/0/1/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:da3bfa9b79885e4aa09335912c6c299b8ef1b275bf72e2ccb0c86992c2a7dc5a",
+      "collisionHash": "sha256:c005e42c476912a754ac46457a35f522a9752484e1044b4dd845a307bc217590",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/1/1/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c14418b843786f3a83d3106ae11460d4d0863dc0cf9dbbcbfb1247a49acbb790",
+      "collisionHash": "sha256:2079d0d27ea816df6e27069f39adbb26a4670fc8636fb37e67cbe442fb7ce057",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/0/2/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a9707c8502859b8b4fa28dac2d6ce083fb4d12c70a0017b31a92a47be1526cda",
+      "collisionHash": "sha256:613b3acfb8f1ae2c709f2ff6a2bcceada4ce96c4b1e7970cbfc906ee53b54bae",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/1/2/0",
+      "zoneRecordId": "0x5bd24b18eff5fa1eb3b1f0fd0f148b66b1e338f4a9eabdcfc6936603392684b7",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1f52496b8ea18ce0128cd95660debda55dd3e05f332785cb0b6422dbae304d86",
+      "collisionHash": "sha256:cbc963d974911a7d75585053a2921c596454cf43e4d9e22d6403ce952a1d16a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7de8e76dda0fd36ea85c6e32ff28e262745c5146fdcbc1c631d1490812c0a595",
+      "collisionHash": "sha256:c3420e9ac0645be4654b8bbd2fa0a84066b53cbf2adb8715c369f189603de655",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/1/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5b1b6fd76c3417190e97941f6349eaa196942c3de968ad8e9d2ae4f22e40f93b",
+      "collisionHash": "sha256:1486f6903eecef29bf59556ab869f32e4acfd0ff4531d8532e1a73add8a31f28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/2/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d96efc1f24af5ff168871146a25f5950b2816d57274f5160cdd3aaa0ff638efa",
+      "collisionHash": "sha256:01d3821dea4ce5beb11750a491729f16d8cb11aa57cdeecd012d153096f237f3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/3/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f7410882ae8386ca0c4f20d2ef564c9a4decb88db6561d4b4e8c5e6e65ba7914",
+      "collisionHash": "sha256:2fcf04434b5b51ab99b0b226779dca753ff8f48ba7f70fcb15f75ab3595eb7d9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/4/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:563ee1552ddbd2d85fc98bf167517f611df290fe65ebd74f024988d8a9e6b873",
+      "collisionHash": "sha256:5a9322d3174c7d35d9ac7837ea843900f5bca1a1f9f49f5621b35e0f311e490e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/5/0/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e9f6844dd56a6cb51e8ab2c9ce5c961a87ed77fea670b33d67bf9638c402bc45",
+      "collisionHash": "sha256:a9bec609ab15f126152dfc7ebb5d314c82cf1e358ed15af6262ee856569bbe33",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:eca7c3c7a135ebbff06abaf6e624d7bbc2d51bb150964b07b1dada212d48eb52",
+      "collisionHash": "sha256:3dd7f923dc4e6191c6cc417e71f323ac6a12adf84bc3e348d62a49469d0e92f8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/1/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:85fec31d45fcc0bfbf8a8bfe943ba8c2d70b4381dba9cd1e79635c1b3232323b",
+      "collisionHash": "sha256:b8b452da1ad87f0dc0325fdef7825ffdf7cb624fde54c5ff8d0ec23d75272259",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/2/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aea775050def28992028d4ae0890b55d51c27950bbef2991b5698477e700d314",
+      "collisionHash": "sha256:18cdb312329ca1a5832a97c0bd18cd5a37203b83598c124aec99e6e8b0e458a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/3/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a7603ce31941c4c3eee43f9152a64b01e6194984826cbf8558e075ab98c16071",
+      "collisionHash": "sha256:11cce35b823459bcec12fdfcb1aea1d014a6e860de84aa521abd53f52b3b13eb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/4/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9f3084344eadd46035876aeabe093cf71327280ffbb578c542213840b7218e49",
+      "collisionHash": "sha256:5e0f79b4d057095ae698995eeec7d18a04a78793516afdf2ac83a87291921c52",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/5/1/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:52e94dbc6127c48f8bf1dd0da2c834eb5204dd44d0c3c71c289e6622082ade24",
+      "collisionHash": "sha256:fb0671f5ff3f797c95c3250427d3bb4496c921aa78871a380d4781b1bdf2b394",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cca3867b5962847afc8b2005e3a946107d911501da885842d17da41bff1deafb",
+      "collisionHash": "sha256:6dea4a4475bedf57c59649d58b2da7f13ad7bc0cf767d776648b13b22ce5d835",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/1/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:50f7ac3021c5d591a09265c933ea763cca6594b92c1f54b4112ef68fe32b6617",
+      "collisionHash": "sha256:a0607b6c84ba10d1da7a0815a77aa063ae37f994f45a0f3dea3a40e8d42f6684",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/2/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0517c907aaea44933e8343bbbc18d5ea2604ae8bac243b58c51421c31d31a08f",
+      "collisionHash": "sha256:47bb065a4a2d350e844e82837becfaae19deaf63513c0851b1cf9da1b6574215",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/3/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:813ee177a568bf9ef1be2f0219f9c9002733e3d1a1df603208cc71078a5fa735",
+      "collisionHash": "sha256:2e2cb17fbfed058c251c1f73ae261a87184e47f359dc997a61526c0a021345a1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/4/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0011b07465f17aacc0c504035e102c1658b2e06acd9fd52d94c2d690774bb0e0",
+      "collisionHash": "sha256:545f5105e05677dcca063def9052796a84c3e32b27a43a428e9f6e392089e8a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/5/2/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:266500655d0cc9deba0858e39ab6781262b508d92c3cab07eac5b1e79232d879",
+      "collisionHash": "sha256:829b47b17219f7f5ac67fce09aae478c99a8ec2670266e8db58b588fe44177bc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6a31a721cc9e61551b722fb13329184cc7fa1a6d8a937a8c62ab0eb84763107d",
+      "collisionHash": "sha256:5c4a1b5765971ee387a4a8bc1e818c800ab8334241beffbe581aa0b7da70e23a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/1/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:27598b35ba9763f206472c9d544303e76df26dd682fb06ea96155a95cf54f3d5",
+      "collisionHash": "sha256:47e339c04f5ab73f45f6f19d1f5662a20f20d3b416c584c4145a5b7952b1924f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/2/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d775a9245239af0f5eec1006774347a6f80581b22eaee3f168c45e77003d11f4",
+      "collisionHash": "sha256:5d56a09e41f9d08f8cf15fb12e7cba2c074e10ed712ae71375dff2d052a0a0a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/3/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a17a16f7386f68429839f03c4b689daec058ae43af92124d92736071c879ce32",
+      "collisionHash": "sha256:3b7ad4c5ff4d83c3053f4d5eeca36c984aed9350d79c0c33d142d783efc315cc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/4/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3aba1917cbfe0a67106af2b50b18e18b0588dba4ed4da887770eb447f6652bc7",
+      "collisionHash": "sha256:1697a3620baa50e365c9a408f6aff8fe19e4cb21eaac899451fbfed13f7f261e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/5/3/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e37e326db3bcbcbef163aadd3184ccc62f65254149164fceb893b584d8ed9bee",
+      "collisionHash": "sha256:4cb968072aac8fc17898204e1ab0f1b341142292379b78df8cdde6886dce282e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d6a9dcb4cbe2efd6552006c9f8617a2823cd7c16ad0d41a85374ea716f155b11",
+      "collisionHash": "sha256:1fd2c37bd570af75e1e63e961e5df76cfc4f449db6b340b49567fb9e41f97d0e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/1/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:812ff3a67b72df40d6baf0d9e3d3181a195e66cbafa649388176016a083854d0",
+      "collisionHash": "sha256:0b97e100ab20e89a7801e967a7069c965e01eaff096d0d2d8473557f39bd7a2c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/2/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:34cf7e3347f4028cd5a687d400398fc87a9e6d22817e062e624a06e03b38977d",
+      "collisionHash": "sha256:9f54dc752ee303546884c571aa85357426c3352f5f3cdc7f86623d0b9feaa07a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/3/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e4dec27a9fcc21a9c46312e3983ac983e4a37a8edaf7283e4e277c740404638a",
+      "collisionHash": "sha256:ff462833abeabc4bb6e068accef291872e0d94edec178e39657ce5ced17a6cf2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/4/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9af27adb10de7597d59388fcd5d28d88a3a0df56229fe00882c8d4a8acd06934",
+      "collisionHash": "sha256:4f35e3de10e6c1160c2aa7a2f10c55a365e825c7095d0b6199e697a7d79d7b2d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/5/4/0",
+      "zoneRecordId": "0x8469efbcc191623fab99b43c2bf250a520eac25c97a7610a898235d9d7fea302",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1044cfe056b718d70dd8f35eb1d673e87549cece7ace3afff5deb29409093100",
+      "collisionHash": "sha256:e623e93ea4f309b2542d80fb7b6d1e3db98d7851da18b570658f7fa4a35fe7b3",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:orbus_media_stonebriar_freehold:region",
+      "titleKind": "region_title",
+      "titleId": "0xb215162c82e1bef10055462729ed0fc6779966078c596220a860565597b09267",
+      "targetLocationId": "0x98220c73558f8d00009151ef3fd712a71a7b781f9db850356f237dd0dd649e1d",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 64,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

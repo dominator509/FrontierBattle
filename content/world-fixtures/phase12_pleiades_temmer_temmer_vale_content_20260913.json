@@ -1,0 +1,312 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_pleiades_temmer_temmer_vale_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_pleiades_temmer_temmer_vale_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_pleiades_temmer_temmer_vale_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__vale_head",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__vale_head",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__vale_head/0/0/0",
+      "terrainTags": [
+        "valley_floor",
+        "terrace",
+        "plaza"
+      ],
+      "biomeTags": [
+        "resonant_valley",
+        "frontier_settlement"
+      ],
+      "poiTypes": [
+        "arrival_stockade",
+        "mentor_house",
+        "vale_law_stone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "vale_head_gate"
+        ],
+        "safeReturnAnchors": [
+          "vale_head_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "temmer_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "temmer_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:86d6adf165d5316d00717844032b9e42ac8753ae511d855eece716ac4dc90669"
+    },
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__home_terraces",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__home_terraces",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__home_terraces/0/0/0",
+      "terrainTags": [
+        "terrace",
+        "farmland",
+        "valley_floor"
+      ],
+      "biomeTags": [
+        "resonant_valley",
+        "cultivated"
+      ],
+      "poiTypes": [
+        "terrace_farm",
+        "outfitter",
+        "caravan_head"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "home_terrace_gate"
+        ],
+        "safeReturnAnchors": [
+          "home_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "caravan_road_leaves_the_vale"
+      ],
+      "encounterAnchors": [
+        "temmer_terrace_dispute_anchor"
+      ],
+      "mapEvents": [
+        "temmer_caravan_departure"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:32183fc1159cb123b0b66db609332ba01e8db2864cd104b73647e9c943df257e"
+    },
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__resonance_springs",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__resonance_springs",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__resonance_springs/0/0/0",
+      "terrainTags": [
+        "spring_pool",
+        "valley_floor",
+        "rubble"
+      ],
+      "biomeTags": [
+        "resonant_valley",
+        "mineral_spring"
+      ],
+      "poiTypes": [
+        "spring_head",
+        "mineral_basin",
+        "echo_cave"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "springs_gate"
+        ],
+        "safeReturnAnchors": [
+          "springs_return"
+        ],
+        "restrictedZones": [
+          "echo_cave_deep"
+        ]
+      },
+      "travelWarnings": [
+        "spring_water_resonant"
+      ],
+      "encounterAnchors": [
+        "temmer_spring_guardian_anchor"
+      ],
+      "mapEvents": [
+        "temmer_spring_reading"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:dfeb1e1439945d420fa030b11a15fca701a88a7b3965e0de690ccd1814539819"
+    },
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__lower_vale",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__lower_vale",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__lower_vale/0/0/0",
+      "terrainTags": [
+        "valley_floor",
+        "farmland",
+        "grove"
+      ],
+      "biomeTags": [
+        "resonant_valley",
+        "cultivated"
+      ],
+      "poiTypes": [
+        "market_row",
+        "guild_hall",
+        "waystone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "lower_vale_gate"
+        ],
+        "safeReturnAnchors": [
+          "lower_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "waystones_mark_safe_routes_only"
+      ],
+      "encounterAnchors": [
+        "temmer_lower_vale_anchor"
+      ],
+      "mapEvents": [
+        "temmer_market_event"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:65a5a70507c6274e5c0149697f38033c660074c684ec4820b8cd210d0343c537"
+    },
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__high_scarp",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__high_scarp",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__high_scarp/0/0/0",
+      "terrainTags": [
+        "scarp_wall",
+        "stair",
+        "terrace"
+      ],
+      "biomeTags": [
+        "resonant_valley",
+        "cliff_face"
+      ],
+      "poiTypes": [
+        "scarp_watch",
+        "resonance_vent",
+        "cliff_shrine"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "scarp_ascent"
+        ],
+        "safeReturnAnchors": [
+          "scarp_return"
+        ],
+        "restrictedZones": [
+          "resonance_vent_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "scarp_falls",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "temmer_scarp_warden_anchor",
+        "temmer_climax_anchor"
+      ],
+      "mapEvents": [
+        "temmer_vent_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:ac08255abba19c7aefd0c78fe1d2339a573d227876a926d2df8ba3740498fdfe"
+    },
+    {
+      "caseId": "pleiades_temmer_temmer_vale:pleiades_temmer_temmer_vale__open_frontier",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor",
+        "map_event"
+      ],
+      "regionId": "pleiades_temmer_temmer_vale",
+      "zoneId": "pleiades_temmer_temmer_vale__open_frontier",
+      "chunkKey": "pleiades_temmer_temmer_vale/pleiades_temmer_temmer_vale__open_frontier/0/0/0",
+      "terrainTags": [
+        "valley_floor",
+        "grove",
+        "rubble"
+      ],
+      "biomeTags": [
+        "frontier_wilderness",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "raider_camp",
+        "caravan_wreck",
+        "boundary_post"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "frontier_gate"
+        ],
+        "safeReturnAnchors": [
+          "frontier_return"
+        ],
+        "restrictedZones": [
+          "raider_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_vale_territory"
+      ],
+      "encounterAnchors": [
+        "temmer_frontier_raider_anchor",
+        "temmer_caravan_patrol_anchor",
+        "temmer_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "temmer_frontier_warning"
+      ],
+      "memoryEstimateBytes": 983040,
+      "contentHash": "sha256:68d05cc05002d16ea59f407929a601c9c7ca3d65ab8bc0247adf635a48a9624c"
+    }
+  ]
+}

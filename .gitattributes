@@ -1,0 +1,5 @@
+# Keep exported and content-addressed bytes consistent across Git checkouts.
+*.json text eol=lf
+*.svg text eol=lf
+*.gd text eol=lf
+*.sol text eol=lf

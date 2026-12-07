@@ -1,0 +1,1157 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_earth_ancient_greece_asterion_polis_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "earth_ancient_greece",
+  "worldRecordId": "0x5b1ded3d151e01e881ba1265901671111e65026509a4246b5cf90141ba565dfc",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "earth_ancient_greece_asterion_polis",
+      "recordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "parentWorldRecordId": "0x5b1ded3d151e01e881ba1265901671111e65026509a4246b5cf90141ba565dfc",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:45718fef12f5f390a16d6d77580371f0f57e315872db8f6c5264bc99657b7b3f",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis",
+      "status": "APPROVED",
+      "approvalProposalId": "0x93074d7509614532904a556cd613440fa3eb9ad5f6a93389e0f4bbcdf1f8f465"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__lower_town",
+      "recordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:70837c1fb3aff2cb21084e59168eb8189ffbf42caf07d91329a1d5a9a4718748",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__agora",
+      "recordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:11a6493e91073fe622c5a837e7f716d40f12e5475652c1b6829625b3a1472075",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__acropolis_flank",
+      "recordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:024e9fb9984ef987d26990d87105ed39db585928f1829aa16e355d89666be133",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__thesmophorion",
+      "recordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:2b46d081dbbfe0c24158707c000d3034aedd3fe99b53d399a5f73fd149b30148",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__acropolis_crest",
+      "recordId": "0xf44291eeae0a2ed7d921d97f0976ee15afaa5e158ba7306840591de31f475836",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:3392378862be7bf6e8dc9d395b73a4693609322747e12f370a9564078551ea8e",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "earth_ancient_greece_asterion_polis__hinterland",
+      "recordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "parentRegionRecordId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:5f79d3580d93a26e257731feb90e4c88d8c4e907e65bd145ce98b833b8d3b675",
+      "assetManifestRef": "cid://frontier/earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/0/0/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2c06744a3f764f149a0346a1e544ba13374bd1f895c97a1a407f4656a6227103",
+      "collisionHash": "sha256:f579068e8b2bbb451556e16c523be71e1a62fd562de633455b4be461e03b0dcf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/1/0/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d6bf8599bb27692a2c55035f1580ca1a88182ab65ce5bae3d82dabe1e8c58cb0",
+      "collisionHash": "sha256:90a14b0e25864ee5410f01860e12e4bf932ba68ed2e9c611d333b314806b80b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/2/0/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b64b58eecabeeb2125982165d457f440511879037ad527c93b7ad763426cf4b8",
+      "collisionHash": "sha256:f4d50709df4edb8464278556177f4673610d26a2308b4f51c06c182add6ff391",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/0/1/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:43fbb4e6277180b6acbcb0b236427e70de44e0efbefea9f75d430bdc4b790c79",
+      "collisionHash": "sha256:34f8809840ddee17f2cf557636f404473cbfb4d952a8dd7938123429e1c7ad64",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/1/1/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1f639810afe75bdce6343c5a68a4418e7739cc37c2b49f33e10228ef4a3af484",
+      "collisionHash": "sha256:a9d253d7135f70e1aedb9871fd2c95814650c7bb8714422608541dca2356d0ff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/2/1/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5fd67823047842eb49d0f9a6f4819c9ed55d6647593dfc5223b9378f052a1a9f",
+      "collisionHash": "sha256:c78126d174ef7b3d1b6732d1a44007ac23b80a439527629125a30accfaa1b9fd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/0/2/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:92c07ea4ab1f3283575af0a06e2714a06fcf97aea0cac3a3871b7915aad4ea7e",
+      "collisionHash": "sha256:8d3874d33c6c8867905bb88888f2a2291702882b083495d5eb71638796ed08a7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/1/2/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c48d41e061af8138b4ecdb823d1c4909ca25eed441c396a173acfae387ced5d0",
+      "collisionHash": "sha256:de95cb1ae21f7f6b163256c65fa953fd717a4bbd9cde3e443992a979b76f7608",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__lower_town/2/2/0",
+      "zoneRecordId": "0x429e60a812adb9f8f6ab280f7adf449c19a28d1aab348b22d77ecc3f182365cb",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:52fd07c16acddbcff33f9cb370f50a593b6f14535cc6d1eb8ebcf1efe49575db",
+      "collisionHash": "sha256:448bb2b6766f601edce5e31afa5f94654840a4ce1e71b96ec0244dba8c6a0747",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/0/0/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:04e029ef6bb09e8073e83ff8c4958cca8a92ef7689d54bd768fa5ecd37ec8865",
+      "collisionHash": "sha256:f4a1ad3eb1d96a1219971e6ee422352fc2d072d93054019ee1bd5828dbda6f0e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/1/0/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:37dffef708db190b4ac867850bb759800387c0887980373d2546236b7d173d49",
+      "collisionHash": "sha256:cfb140d5fb2fc2bd98553fa036d5e545b1680715b0a434684cc4b59180d36b5d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/2/0/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:98fa1c0f3f70cd0be5a58d4b46f597362fe26081f25fbb0f93dc3e00da9b7f69",
+      "collisionHash": "sha256:3be614f5f41a33aa06572e0160bf0edcedd7d602eb4f055c9d55988afee816f2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/0/1/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:44ee2f112450b7ab451344096c4ff2c1b71ff472bbaf793d85f0ac9ddd679256",
+      "collisionHash": "sha256:45d812c9a7651faff7a6adca9ef352de4bc59e796604c2a9272f6ca7d8b3f070",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/1/1/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1af64ad0a25fc3818756df2d2cbfd383d27d347f164aa8e3396f0890babcf254",
+      "collisionHash": "sha256:b85f7c7c57607873cb27a506c2796dca59cb5ddb7dcf72e3c9215ac51ed61369",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/2/1/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:10d87e172620b40f9473426d89bf046470877c8e6eab3dc0801bb78852033594",
+      "collisionHash": "sha256:a8eb0dea0a93a4381cf9892eb1aba5db0be712fe3a26416dffc6ee924a0b943c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/0/2/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3545dfa45be638d60cf4a69f3c5c5149b8d474ef2ff79bcf6aed77dcec46902d",
+      "collisionHash": "sha256:1b6976003378b3a89fa7b023da03da9540ad02f3cafff67d8396cb1c9466940e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/1/2/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:21f08c6b9483fd180d22da697dc744da7516ae6e6aad2790f3af35ad2a1e3c42",
+      "collisionHash": "sha256:ff20dc40f70ce93c5a1e59e1ca8dd9b93507621d54bc08dd73df5f78cd9f9518",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__agora/2/2/0",
+      "zoneRecordId": "0xefc24e6b22b6bce3ccf222c0c8ad652cac5590d11f167d812cbf1a8397915e18",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b9f22b252d6a90d6f7d578f91c9db77d2c5db71830e5f9562b78d6aeb2053b45",
+      "collisionHash": "sha256:0e3a7f6db30cef90f08bb52c294190425a099b842af3d56ee1a4526de6202632",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/0/0/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:894429a6435240302f601ba663038a556b1bfb6ed30a25e691ff92c10f6408d3",
+      "collisionHash": "sha256:86786b847ee3230160322361ff06b46b4b45f6ad34e19528533156aa248c432c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/1/0/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6b04d42c1d348a1d3b7f2582e1a28914104d15dedd8bd3e865ac8a4777b6a46c",
+      "collisionHash": "sha256:db722348403aac7dc2f9bc405693a1d2e8d1c3631445ffdf77ffc793ff1865c3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/2/0/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:535d4e9460ed8d2c4fa580946b812e5dc28191c8123bc98fe1c248a96cae1990",
+      "collisionHash": "sha256:2a88c640ca0c12b0b0500c06c68e06e971ea63b426cbae13294e4fbe9613e530",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/0/1/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:feb06c19591fcbff618394dcf3fd0825d819945bb6965633938fa6e78dcdea31",
+      "collisionHash": "sha256:bd1ea4a5272a80d2d3b55feaf6f2d36ce3e5cb4fe72129f177ee7358fbd18f73",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/1/1/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:299569311f12099417a05c291b38ec1d49e5009eac0f65c0d01fce531efd7196",
+      "collisionHash": "sha256:2ff785c367e1fa06ecfa3ed86b806994444094926d151e5d24e1405f4f15eab5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/2/1/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:91b11516d7a8b595f9f35660ceac95aa49eee6b1599d64a7bdf4a8d0a403b7bd",
+      "collisionHash": "sha256:8556b065b342d2d190781510fcbc18fb3cc6a67f8df25548151597a2df8eabb9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/0/2/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:31920ce3671de51cecbf9e3a4396ae470f0480bd9775218b7c3502aad536bcff",
+      "collisionHash": "sha256:1cd23161a05f31d52f9ccc4af853c81cefa9cb9b633057da21eca4c9df3e62f7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/1/2/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:158f07f860d994879b5169639d7fd2103d62021cfecebea82cb80337c2ce8481",
+      "collisionHash": "sha256:24c267ac30c68304520d359af19647c73649e9f83c98354d470dfdee27972d09",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_flank/2/2/0",
+      "zoneRecordId": "0x211509349fdd0ad9ef696b4d48841b218eecd8020726dc732435db911569b1b0",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d7d444d6988bee69769258bd77c55e81b334013906a2c8deb442785ff2876606",
+      "collisionHash": "sha256:ae15d8b0266de90b22a8bde9c766510c3c019a5d891c3e717ac5ed26a9ef8ec7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/0/0/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:64d2edb65d5e4090e9811b81e8ca062d8ba9c2ab6774b134591e1383ca5ab1e8",
+      "collisionHash": "sha256:0c8a04e0b05b3197e5ed53b497cf9d3a031aa66ba99fe11155273f13d3f4323b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/1/0/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:87b40b198dd8bf89fc16219d6cb3689ac701f4b00d2dfff1348f07f13c706520",
+      "collisionHash": "sha256:e1d6418bb9601863c869b1f3f794fc98a2b945019aca94481ab989876b05704a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/0/1/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bbfac9028f6b76f93656de9a7ebae323556f5ab9480d5252a1e95f2621ede01a",
+      "collisionHash": "sha256:b783af2e727f88edc76f9d1a26f54c0edd61fe85fe9fc25a1773de994348580d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/1/1/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9b545fce8ecacb17f729e754ccac6c014cfa26fa76aff0e128ed91c4b90aa46a",
+      "collisionHash": "sha256:7cbb02b2d99d36d8b62d8c76b4e565dfcda48ca48efd562544509d54769ef03f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/0/2/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:418abee3d56049d32d402d41cc5e9efb1fca7345fc8c5ef435bc79690318e9c2",
+      "collisionHash": "sha256:f15d6374711a2a2fc3781ed27ad5808f76604f52ba0829558196f7be9bd82f08",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__thesmophorion/1/2/0",
+      "zoneRecordId": "0x56e27721882abd4b224ec2a883cdba74ba5d80cbd745fff027399d52924a6c05",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:540b535ca5082cf5541dca264873765a90d7f12b3dfbd4b61335add710fa5f9d",
+      "collisionHash": "sha256:87694094cabe1421904e543aed483a373882e5b3f07a5dfa230d62b1fd7c9175",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest/0/0/0",
+      "zoneRecordId": "0xf44291eeae0a2ed7d921d97f0976ee15afaa5e158ba7306840591de31f475836",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fb3985a71892db6fbd6cbf404e6cf394352dec1b6b6b5fb97cd09d4ec5ade04a",
+      "collisionHash": "sha256:134d8a81da5d673dea70831a19abf9165f413491573aa9a61d9770c132474d8d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest/1/0/0",
+      "zoneRecordId": "0xf44291eeae0a2ed7d921d97f0976ee15afaa5e158ba7306840591de31f475836",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:112157de96eaa652fd8947d7741c931b119537a1ac832aa49a54a7b6f769b47d",
+      "collisionHash": "sha256:d36cb6afe3b55046a889f0845f800dc15c4071f4f19c98c6b8983c1759388eef",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest/0/1/0",
+      "zoneRecordId": "0xf44291eeae0a2ed7d921d97f0976ee15afaa5e158ba7306840591de31f475836",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:775059ff4a15121d7d76b69018df879d3847920a1c9d47cac04c9f44a6d35661",
+      "collisionHash": "sha256:3a0347c8f5e80409c2a6d12cd92a8c7522cec9bb18050f101e4f9d0ea57a5093",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__acropolis_crest/1/1/0",
+      "zoneRecordId": "0xf44291eeae0a2ed7d921d97f0976ee15afaa5e158ba7306840591de31f475836",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7300f2ad659c42432d36b57ddcb7758c1201545a2956e4a8df27baa5dbf572f5",
+      "collisionHash": "sha256:d0476715bad554d18343c84bcb6b8d9a7de3fdbcf7e501e899e3dcb5a6f5e307",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/0/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dabac8009f2ed7bb2eb51d0ad1dc3abeea160389b3df028bebc8fbf69df2c822",
+      "collisionHash": "sha256:1038750562b0a59d0ddf9c44bf9c57d439bb4d4b5b8ffb48abf6efeb314fb21e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/1/0/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:10ecf440a02e6f2670d7a9403e1f93a0a37b4e47af897905ada222022fbee91a",
+      "collisionHash": "sha256:f4cda7530e12bf48e8f8f6b01432300ff4a0093b5e012bedde996d2bbbfe0ca4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/2/0/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3b5267e35d8541331468d7a2b5bdefa3e217b9599006e1fc4af6bb1d6ca402f2",
+      "collisionHash": "sha256:9f1c88f391f8e9374a627626ab59eb35a83631c0eeef154947fd358cf8d71761",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/3/0/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e546f9f337cf9a41d651f52dc35d0a5f200fcc80b0f9342e77eefe3e5435923",
+      "collisionHash": "sha256:c95f8f6a49db2a35bdcbaace13d4264ff4c658eb28df4fc91d43eff45148d60f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/4/0/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aaa73587b2acc6f17add69e3537d15119abf8c2c679d49cd2366a245f93e597a",
+      "collisionHash": "sha256:1886ed6d8069e69e17dbb11edd1c4258b9b7dda5eabc5699875c1a3f9bcf25d2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/1/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c9cdad1abfed3a504749d19104b049b8717d859643f4ebc40057733e442485f7",
+      "collisionHash": "sha256:2ba29f1e93c1bb9b942d4b1d0f54179d3c6ac4dddd22f68b37d9a9f94543ec6b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/1/1/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8925d780e1556debc052bc8d62cb905dcb754a4899140df0776ee2d9227dda05",
+      "collisionHash": "sha256:68a28833dbcae09973234d5f821605fb16e49c80d88d3214df308d3949ad5b55",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/2/1/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:449d2cb99a610c8d640f1e475d186023b7314a57d9dfce737452cd2799b5148d",
+      "collisionHash": "sha256:a450ff8e099a6d74858d1a94025785b1ac9d3e322efe25066132f9c5bfecde77",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/3/1/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5c3ff87ae83b6fd8b4ade015ce8f67e00891aca72cd2f54adf0a14b176121926",
+      "collisionHash": "sha256:389f22c9004b620f48c9821beafdb084d15a150adc20b71c410c22ed5ea9eec4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/4/1/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8ce0e5e1991a19806fae78365b381e9a63bb533c9318369c650644e50442e5d4",
+      "collisionHash": "sha256:7995896c39829932cf7fd0b52a3bbace6e9dc613075727c9865f3e9505bd9de6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/2/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bf812fe83539bfc4d2bef018f5fe6ecca509b76f965889fa32c8b0ca372c4a40",
+      "collisionHash": "sha256:231a6d230855ee672c1cdfbecfa4e203e70e318b11d1172539117d8f1a8b4b12",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/1/2/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2c6beaa8d7e2085df3338a737f7401482fa4b3bc92d24cec7867c98b8198b6e0",
+      "collisionHash": "sha256:41faee69bee6cbf504e7000ea440c40177456ac960eae4773e4d4b03273be45e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/2/2/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b24305f9f6564f149deeae8670101e28b4d70f80b56e8261a7b31199652a7949",
+      "collisionHash": "sha256:1ab9d32970493bb8929bd451aa09bd600cac1eb690f70b2f6bae64c6ef6cfbb6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/3/2/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9eac028e2ceb218541fb2ffe9ccee71f878c82d9bba67763585fa9dd95709ced",
+      "collisionHash": "sha256:ab9a46445bb9c6990848e5f93d8cce2c015cbb9ec034ee4c5b80549905048343",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/4/2/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b4c4f53c68caaa7cc8a7487cac576ba010fdb0d88bbac75e79cfa3dfa07e2372",
+      "collisionHash": "sha256:238ec7e248ca92c943a938566107e0c5e6c698d74a806b3622d0769916448e76",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/3/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:58db4b14f0ae58dbdf459e42bf41a33f74e42f4e93202a895d9acacae165ed2c",
+      "collisionHash": "sha256:b49e2790d34a0c95e0c14b8d321e46aa2e90aa26d9bff87e3c14a0cfabfe522e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/1/3/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a642e7240b15ecbaaa7241eec1e3160cccffb894ca320631d3a0c0d6424c8a6b",
+      "collisionHash": "sha256:7b9cf8c82b9ac11340d7125347fa7b655872d4466c5a10117c82c4555e9b33a5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/2/3/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4572e83e0f028e30e3405e006e51c547e763915d8b81ad08773a2249eeb01f4e",
+      "collisionHash": "sha256:8b16e06e06722b623ed72d87ffb761d994c5c5aa2b0f6dda875ebd4645303d1c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/3/3/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dc386fbf1e21e6ca591419e83ba1026bd94659bf3cc85ae5a3a450a22a177249",
+      "collisionHash": "sha256:b0ffcbcc652465bfc4eebd27f753b161083c073392e91f9382313297d089a309",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/4/3/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:db21c93968a40bd75efa4218841352c66be33cdec31e24b54d618cb585993c53",
+      "collisionHash": "sha256:6453145b1aea47e366aad50c92e9a7941d97c80764cedfcc4df3cc55f307bdb1",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/0/4/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d79fce08e1d00253191135876046f3adea5df12edeb9f768d354a33fa619f12d",
+      "collisionHash": "sha256:72cc1430b1500128f7f30cf1ee57cca1b22103d04406e640701ff8d991ddc6e5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/1/4/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:43837ec5d94a1b0b368823f02194554fd96d6b7c6f9371b90796330372f56b8a",
+      "collisionHash": "sha256:29927f31a01e21e4e664092233bf3837188bd2b441498807275376fb1181867b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/2/4/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e490b3130c3635a3330fda646ab5b355a819d273b6cb2cfb13f485868996667e",
+      "collisionHash": "sha256:baeaa7fd7798191e3a52d118428d5a8c395d14921d048b5d7652073cfb1064e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/3/4/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:70c728357617f1b45ea8d05ef553c5c1cc997ebd68c5054c89d7e06b24ca697a",
+      "collisionHash": "sha256:0cd5dfa77bca9473c25f2b01c6781122131375d450499a0350083833cb2ac3db",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "earth_ancient_greece_asterion_polis/earth_ancient_greece_asterion_polis__hinterland/4/4/0",
+      "zoneRecordId": "0x7d49bd30111952e20925622294ba9a9fe552840062b5b3c3f146b5cfa1588038",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cfa70774cb45c8832fbd9cf5482e02468c81e3c22f76adbc1628660d7aecb459",
+      "collisionHash": "sha256:76255a7eeef2bf24c97b2c0916d8ffbce7d0cb18303cb83f7b311690f597e705",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:earth_ancient_greece_asterion_polis:region",
+      "titleKind": "region_title",
+      "titleId": "0xd935161372c1a0acd5a345c4b29f9cab7adacb975e232fbb1fdd3bad9ae51cb4",
+      "targetLocationId": "0x524512c6b3a2af29a8a9cb718119adec733c9aaff0439544b09d2aed43b537f6",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 6,
+    "chunkCount": 62,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

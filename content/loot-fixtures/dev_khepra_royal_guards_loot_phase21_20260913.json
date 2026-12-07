@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "khepra_royal_guards_loot",
+  "display_name": "Royal Guards Remains",
+  "mob_family_id": "khepra_royal_guards",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "khepra_guard_chitin",
+      "item_id": "item_khepra_guard_chitin",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "khepra_genetic_sample",
+      "item_id": "item_khepra_genetic_sample",
+      "weight": 15,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare"
+    },
+    {
+      "entry_id": "khepra_royal_pheromone",
+      "item_id": "item_khepra_royal_pheromone",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They will not parley, and they do not need to be told twice."
+}

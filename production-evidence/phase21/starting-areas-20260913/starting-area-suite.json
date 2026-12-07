@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "phase21.starting_area_suite.v1",
+  "status": "passed",
+  "areaCount": 16,
+  "passedCount": 16,
+  "totalZones": 102,
+  "totalChunks": 1132,
+  "areas": [
+    {
+      "areaId": "alpha_draconis_thuban_dominion_spire",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 67,
+      "blockers": []
+    },
+    {
+      "areaId": "alpha_primus_aurelion_gate",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 7,
+      "chunkCount": 73,
+      "blockers": []
+    },
+    {
+      "areaId": "antares_khepra_brood_citadel",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 67,
+      "blockers": []
+    },
+    {
+      "areaId": "arcturus_calitha_light_station",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 65,
+      "blockers": []
+    },
+    {
+      "areaId": "astral_plane_veilcourt",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 67,
+      "blockers": []
+    },
+    {
+      "areaId": "earth_ancient_greece_asterion_polis",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 62,
+      "blockers": []
+    },
+    {
+      "areaId": "earth_antarctic_white_base_station_borealis_7",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 7,
+      "chunkCount": 73,
+      "blockers": []
+    },
+    {
+      "areaId": "earth_patala_naga_loka_manidhara_court",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 7,
+      "chunkCount": 74,
+      "blockers": []
+    },
+    {
+      "areaId": "machine_forge_synthetic_network_foundry_zero",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 75,
+      "blockers": []
+    },
+    {
+      "areaId": "nibiru_ekur_nibiru",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 8,
+      "chunkCount": 95,
+      "blockers": []
+    },
+    {
+      "areaId": "omega_ultimus_varrak_crucible",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 7,
+      "chunkCount": 75,
+      "blockers": []
+    },
+    {
+      "areaId": "orbus_media_stonebriar_freehold",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 64,
+      "blockers": []
+    },
+    {
+      "areaId": "pleiades_erra_seren_erra",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 70,
+      "blockers": []
+    },
+    {
+      "areaId": "pleiades_temmer_temmer_vale",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 66,
+      "blockers": []
+    },
+    {
+      "areaId": "sirius_namaru_tide_temple",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 72,
+      "blockers": []
+    },
+    {
+      "areaId": "zeta_reticuli_zeta_node_nine",
+      "regionStatus": "passed",
+      "contentStatus": "passed",
+      "zoneCount": 6,
+      "chunkCount": 67,
+      "blockers": []
+    }
+  ],
+  "blockers": [],
+  "checks": [
+    "starting_area_fixtures_found",
+    "all_starting_areas_pass_both_layers",
+    "zone_ids_globally_unique"
+  ],
+  "reportHash": "sha256:0e537d11de3c78ed0767597fa1dd1e7b63b42e1da9c1d755754d0de8b3297e76"
+}

@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_omega_ultimus_varrak_crucible_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_omega_ultimus_varrak_crucible_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_omega_ultimus_varrak_crucible_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__rim_redoubt",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__rim_redoubt",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__rim_redoubt/0/0/0",
+      "terrainTags": [
+        "rampart",
+        "plaza",
+        "stair"
+      ],
+      "biomeTags": [
+        "volcanic_rim",
+        "fortified_stone"
+      ],
+      "poiTypes": [
+        "arrival_redoubt",
+        "mentor_blockhouse",
+        "law_forge"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "rim_redoubt_gate"
+        ],
+        "safeReturnAnchors": [
+          "rim_redoubt_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "varrak_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "varrak_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:1393e996bde3a8f8f0faf42bea47cdf1d5a8f9c675a6cb580662140895ee3942"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__muster_yard",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__muster_yard",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__muster_yard/0/0/0",
+      "terrainTags": [
+        "plaza",
+        "forge_floor",
+        "stair"
+      ],
+      "biomeTags": [
+        "fortified_stone",
+        "smithing"
+      ],
+      "poiTypes": [
+        "mustering_ground",
+        "outfitter",
+        "crucible_gate"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "muster_yard_gate"
+        ],
+        "safeReturnAnchors": [
+          "muster_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "descending_is_one_way_until_cleared"
+      ],
+      "encounterAnchors": [
+        "varrak_yard_dispute_anchor"
+      ],
+      "mapEvents": [
+        "varrak_muster_call"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:1f4d68f0e01b442a6826106284a7536dce7bdd0cc38f77f39febf3670567db65"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__first_descent",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__first_descent",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__first_descent/0/0/0",
+      "terrainTags": [
+        "stair",
+        "forge_floor",
+        "rubble"
+      ],
+      "biomeTags": [
+        "volcanic_interior",
+        "slag_terrace"
+      ],
+      "poiTypes": [
+        "slag_terrace",
+        "chain_lift",
+        "overseer_post"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "first_descent_stair"
+        ],
+        "safeReturnAnchors": [
+          "descent_return"
+        ],
+        "restrictedZones": [
+          "collapsed_forge_gallery"
+        ]
+      },
+      "travelWarnings": [
+        "falling_slag",
+        "overseers_are_hostile"
+      ],
+      "encounterAnchors": [
+        "varrak_slag_bound_anchor"
+      ],
+      "mapEvents": [
+        "varrak_overseer_audit"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:3d60b440228ae3341e2629c076096f925d293f87d9a37b2df55e5788eac3b5f2"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__chain_terraces",
+      "categories": [
+        "terrain_taxonomy"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__chain_terraces",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__chain_terraces/0/0/0",
+      "terrainTags": [
+        "chain_walk",
+        "forge_floor",
+        "stair"
+      ],
+      "biomeTags": [
+        "volcanic_interior",
+        "suspended_structure"
+      ],
+      "poiTypes": [
+        "chain_anchor",
+        "smelter",
+        "terrace_market"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "chain_terrace_head"
+        ],
+        "safeReturnAnchors": [
+          "chain_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "chains_sway",
+        "unsecured_footing"
+      ],
+      "encounterAnchors": [
+        "varrak_chain_hauler_anchor"
+      ],
+      "mapEvents": [
+        "varrak_chain_failure_event"
+      ],
+      "memoryEstimateBytes": 409600,
+      "contentHash": "sha256:5fa71188a381f2bfa0d852ae9895694dffff5b9693a4646842a4d5bf4879ccfe"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__heat_wards",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__heat_wards",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__heat_wards/0/0/0",
+      "terrainTags": [
+        "forge_floor",
+        "vent_field",
+        "stair"
+      ],
+      "biomeTags": [
+        "volcanic_interior",
+        "thermal_hazard"
+      ],
+      "poiTypes": [
+        "ward_lock",
+        "coolant_gallery",
+        "exile_pit"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "heat_ward_gate"
+        ],
+        "safeReturnAnchors": [
+          "heat_ward_return"
+        ],
+        "restrictedZones": [
+          "coolant_gallery_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "thermal_damage",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "varrak_heat_warden_anchor"
+      ],
+      "mapEvents": [
+        "varrak_ward_breach"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:b77af9e8eb94da941f33a623400ca0964c2983ebc0465d18789fbcc1e4dfbf94"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__crucible_floor",
+      "categories": [
+        "map_event"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__crucible_floor",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__crucible_floor/0/0/0",
+      "terrainTags": [
+        "crucible_basin",
+        "forge_floor"
+      ],
+      "biomeTags": [
+        "magma_interface",
+        "forbidden_forge"
+      ],
+      "poiTypes": [
+        "prime_forge",
+        "exile_throne",
+        "crucible_vent"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "crucible_floor_lift"
+        ],
+        "safeReturnAnchors": [
+          "crucible_return"
+        ],
+        "restrictedZones": [
+          "prime_forge_core"
+        ]
+      },
+      "travelWarnings": [
+        "magma_proximity",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "varrak_forge_custodian_anchor",
+        "varrak_climax_anchor"
+      ],
+      "mapEvents": [
+        "varrak_prime_forge_attempt"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:94806c619007fcc8027906ff6780d43ba12089a765c929e198bab7eaa8aefa29"
+    },
+    {
+      "caseId": "omega_ultimus_varrak_crucible:omega_ultimus_varrak_crucible__outer_scoria",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "omega_ultimus_varrak_crucible",
+      "zoneId": "omega_ultimus_varrak_crucible__outer_scoria",
+      "chunkKey": "omega_ultimus_varrak_crucible/omega_ultimus_varrak_crucible__outer_scoria/0/0/0",
+      "terrainTags": [
+        "scoria_field",
+        "rubble",
+        "rampart"
+      ],
+      "biomeTags": [
+        "volcanic_wasteland",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "raider_camp",
+        "ash_pit",
+        "boundary_pyre"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "scoria_gate"
+        ],
+        "safeReturnAnchors": [
+          "scoria_return"
+        ],
+        "restrictedZones": [
+          "raider_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_crucible_territory"
+      ],
+      "encounterAnchors": [
+        "varrak_scoria_raider_anchor",
+        "varrak_patrol_anchor",
+        "varrak_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "varrak_scoria_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:f83c204c211d7d1453920076b22cf33d9c1d4c42733f881fac97257853d2e065"
+    }
+  ]
+}

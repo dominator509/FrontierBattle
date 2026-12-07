@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "phase17.asset_import_transcode_fixture.v1",
+  "fixtureId": "phase17_creator_asset_import_fixture_20260608",
+  "authority": "LOCAL_CREATOR_ASSET_IMPORT_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "activationAuthority": false,
+  "importPolicy": {
+    "cleanRoomRequired": true,
+    "licenseRequired": true,
+    "executableContentAllowed": false,
+    "clientCanActivateCanon": false,
+    "clientCanUploadToProductionStorage": false,
+    "clientCanBypassModeration": false,
+    "maxTotalBytes": 200000
+  },
+  "assets": [
+    {
+      "assetId": "phase17_frontier_panel_svg",
+      "sourcePath": "apps/godot-client/project/assets/phase21_frontier_panel.svg",
+      "assetKind": "svg",
+      "declaredMimeType": "image/svg+xml",
+      "licenseStatus": "original",
+      "cleanRoomProvenance": "creator_original",
+      "transcode": "svg_safe_normalized",
+      "maxBytes": 100000,
+      "outputFileName": "phase17_frontier_panel.normalized.svg"
+    },
+    {
+      "assetId": "phase17_editor_content_pack_json",
+      "sourcePath": "content/mod-fixtures/dev_editor_content_pack_phase17_20260521.json",
+      "assetKind": "json",
+      "declaredMimeType": "application/json",
+      "licenseStatus": "original",
+      "cleanRoomProvenance": "creator_original",
+      "transcode": "json_stable_canonical",
+      "maxBytes": 100000,
+      "outputFileName": "dev_editor_content_pack_phase17_20260521.canonical.json"
+    },
+    {
+      "assetId": "phase17_asset_pipeline_text",
+      "sourcePath": "ASSET_PIPELINE_PHASE17_20260521.md",
+      "assetKind": "text",
+      "declaredMimeType": "text/markdown",
+      "licenseStatus": "original",
+      "cleanRoomProvenance": "creator_original",
+      "transcode": "text_utf8_normalized",
+      "maxBytes": 100000,
+      "outputFileName": "asset_pipeline_phase17.normalized.md"
+    }
+  ]
+}

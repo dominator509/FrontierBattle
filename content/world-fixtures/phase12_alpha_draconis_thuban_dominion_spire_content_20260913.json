@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_alpha_draconis_thuban_dominion_spire_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_alpha_draconis_thuban_dominion_spire_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_alpha_draconis_thuban_dominion_spire_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__base_platform",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__base_platform",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__base_platform/0/0/0",
+      "terrainTags": [
+        "platform",
+        "plaza",
+        "lift_gantry"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "ground_level"
+      ],
+      "poiTypes": [
+        "arrival_platform",
+        "mentor_chamber",
+        "dominion_tablet"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "base_platform_gate"
+        ],
+        "safeReturnAnchors": [
+          "base_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "thuban_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "thuban_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:ed4269e6288ac19b8564ec9df2e27741aeaba22ea82ed1d886f425e1571f2f70"
+    },
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__mustering_band",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__mustering_band",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__mustering_band/0/0/0",
+      "terrainTags": [
+        "spire_floor",
+        "lift_gantry",
+        "armoury_floor"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "military"
+      ],
+      "poiTypes": [
+        "muster_hall",
+        "outfitter",
+        "lift_nexus"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "muster_band_gate"
+        ],
+        "safeReturnAnchors": [
+          "muster_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "lift_nexus_requires_house_standing"
+      ],
+      "encounterAnchors": [
+        "thuban_muster_dispute_anchor"
+      ],
+      "mapEvents": [
+        "thuban_muster_call"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:c4b0d124e9abb046ba0a0d7ca49d7ca2f4f9af342b7010b7ac81c98d5910407b"
+    },
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__lower_house_bands",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__lower_house_bands",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__lower_house_bands/0/0/0",
+      "terrainTags": [
+        "spire_floor",
+        "house_hall",
+        "servant_corridor"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "servant_quarter"
+      ],
+      "poiTypes": [
+        "minor_house_hall",
+        "servant_market",
+        "record_nook"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "lower_band_lift"
+        ],
+        "safeReturnAnchors": [
+          "lower_band_return"
+        ],
+        "restrictedZones": [
+          "minor_house_archive"
+        ]
+      },
+      "travelWarnings": [
+        "house_halls_are_private"
+      ],
+      "encounterAnchors": [
+        "thuban_minor_house_anchor"
+      ],
+      "mapEvents": [
+        "thuban_house_petition"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:4d1e3ccf9f2182ccef9ce38b2120b9cb5dd889d39eb478bdec81334901b3d962"
+    },
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__great_hall_band",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__great_hall_band",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__great_hall_band/0/0/0",
+      "terrainTags": [
+        "spire_floor",
+        "great_hall",
+        "colonnade"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "civic_grandeur"
+      ],
+      "poiTypes": [
+        "great_hall",
+        "guild_embassy",
+        "audience_chamber"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "great_hall_gate"
+        ],
+        "safeReturnAnchors": [
+          "great_hall_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "audiences_are_rank_ordered"
+      ],
+      "encounterAnchors": [
+        "thuban_court_anchor"
+      ],
+      "mapEvents": [
+        "thuban_audience_event"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:7990fae765426361fd44d6525bb94af09d792ec18de7c64e5b74622efa062c91"
+    },
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__dominion_crest",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__dominion_crest",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__dominion_crest/0/0/0",
+      "terrainTags": [
+        "spire_floor",
+        "throne_approach",
+        "lift_gantry"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "sovereign_band"
+      ],
+      "poiTypes": [
+        "dominion_throne",
+        "house_registry",
+        "crest_beacon"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "crest_lift"
+        ],
+        "safeReturnAnchors": [
+          "crest_return"
+        ],
+        "restrictedZones": [
+          "house_registry_vault",
+          "throne_precinct"
+        ]
+      },
+      "travelWarnings": [
+        "precinct_is_warded",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "thuban_crest_warden_anchor",
+        "thuban_climax_anchor"
+      ],
+      "mapEvents": [
+        "thuban_registry_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:af1a26f7be447ccc8ae4ec98493d1676edc4f1178ed6a8d793ae440818255764"
+    },
+    {
+      "caseId": "alpha_draconis_thuban_dominion_spire:alpha_draconis_thuban_dominion_spire__spire_shadow",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "alpha_draconis_thuban_dominion_spire",
+      "zoneId": "alpha_draconis_thuban_dominion_spire__spire_shadow",
+      "chunkKey": "alpha_draconis_thuban_dominion_spire/alpha_draconis_thuban_dominion_spire__spire_shadow/0/0/0",
+      "terrainTags": [
+        "plaza",
+        "rubble",
+        "market_row"
+      ],
+      "biomeTags": [
+        "spire_architecture",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "shadow_camp",
+        "scrap_market",
+        "boundary_marker"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "shadow_gate"
+        ],
+        "safeReturnAnchors": [
+          "shadow_return"
+        ],
+        "restrictedZones": [
+          "shadow_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_spire_territory"
+      ],
+      "encounterAnchors": [
+        "thuban_shadow_raider_anchor",
+        "thuban_dominion_patrol_anchor",
+        "thuban_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "thuban_shadow_warning"
+      ],
+      "memoryEstimateBytes": 1024000,
+      "contentHash": "sha256:577d1959c2ff12cb57be3b631d14c00f3d2364a9e78c7c987aa9e79987e786dc"
+    }
+  ]
+}

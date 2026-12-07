@@ -10,7 +10,9 @@
   "scripts": {
     "accessibility:device-matrix": "tsx tools/accessibility/phase21_device_accessibility_matrix_20260606.ts",
     "build:contracts": "cd chain/contracts && forge build",
-    "build:godot:headless": "godot --headless --path apps/godot-client/project --quit",
+    "build:godot:headless": "tsx tools/release/check_godot_runtime.ts bootstrap",
+    "godot:sync-runtime-data": "node tools/release/sync_godot_runtime_data.mjs",
+    "test:godot:pack": "tsx tools/release/check_godot_runtime.ts pack",
     "combat:balance-matrix": "tsx tools/combat/phase10_combat_balance_matrix_20260607.ts",
     "combat:death-workflow": "tsx tools/combat/phase10_death_workflow_matrix_20260608.ts",
     "combat:encounter-archetypes": "tsx tools/combat/phase10_encounter_archetype_matrix_20260606.ts",
@@ -216,7 +218,7 @@
     "test:creator-operator-pipeline": "vitest run --testNamePattern \"Phase 17 creator operator pipeline\"",
     "test:editor-fixtures": "vitest run --testNamePattern \"Phase 17 editor fixture\"",
     "test:title-persist": "vitest run --testNamePattern \"title persist\"",
-    "test:godot:phase": "godot --headless --path apps/godot-client/project --script res://tests/PhaseScaffoldTestRunner.gd",
+    "test:godot:phase": "tsx tools/release/check_godot_runtime.ts phase",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:contracts": "cd chain/contracts && forge test -vvv",
@@ -241,7 +243,7 @@
     "validate:phase19-21": "npm run validate:phase19 && npm run validate:phase20 && npm run validate:phase21",
     "world:stress-validate": "tsx tools/world/phase21_world_streaming_stress_matrix_20260606.ts",
     "world:content-breadth": "tsx tools/world/phase12_region_content_breadth_matrix_20260606.ts",
-    "release:local": "npm run validate:phase06-21 && npm run schema:validate && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run release:godot-runtime-snapshot && npm run build:godot:headless"
+    "release:local": "npm run godot:sync-runtime-data && npm run validate:phase06-21 && npm run schema:validate && npm run typecheck && npm test && npm run build:contracts && npm run test:contracts && npm run test:contracts:gas && npm run deploy:contracts:dry-run && npm run test:godot:phase && npm run release:godot-runtime-snapshot && npm run build:godot:headless && npm run test:godot:pack"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

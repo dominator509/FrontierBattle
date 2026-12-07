@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_orbus_media_stonebriar_freehold_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_orbus_media_stonebriar_freehold_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_orbus_media_stonebriar_freehold_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__north_gate_yard",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__north_gate_yard",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__north_gate_yard/0/0/0",
+      "terrainTags": [
+        "yard",
+        "palisade_walk",
+        "plaza"
+      ],
+      "biomeTags": [
+        "temperate_settlement",
+        "timber"
+      ],
+      "poiTypes": [
+        "arrival_gate",
+        "mentor_house",
+        "freehold_stone"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "north_gate"
+        ],
+        "safeReturnAnchors": [
+          "north_gate_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "stonebriar_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 163840,
+      "contentHash": "sha256:4fca0ba49a1b31556b22e2464d94eb9abffd060a8664b4adf9e5f8e199c6df51"
+    },
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__market_square",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__market_square",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__market_square/0/0/0",
+      "terrainTags": [
+        "market_row",
+        "plaza",
+        "well"
+      ],
+      "biomeTags": [
+        "temperate_settlement",
+        "market"
+      ],
+      "poiTypes": [
+        "market_stalls",
+        "outfitter",
+        "trade_road_head",
+        "well"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "market_gate"
+        ],
+        "safeReturnAnchors": [
+          "market_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "trade_road_leaves_the_palisade"
+      ],
+      "encounterAnchors": [
+        "stonebriar_market_dispute_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_trade_departure"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:604cac59ddfacbc66375aed2e4e3f3b5b21c0837f75e605a9d88663f798e7463"
+    },
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__craft_row",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__craft_row",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__craft_row/0/0/0",
+      "terrainTags": [
+        "workshop_floor",
+        "market_row"
+      ],
+      "biomeTags": [
+        "temperate_settlement",
+        "artisan"
+      ],
+      "poiTypes": [
+        "smithy",
+        "tannery",
+        "crafting_bench"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "craft_row_gate"
+        ],
+        "safeReturnAnchors": [
+          "craft_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "smithy_fires_never_go_out"
+      ],
+      "encounterAnchors": [
+        "stonebriar_craft_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_craft_commission"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:58a6adb097fc75527ca7c46fd8a304022e77e6ce544b617e29a2d9e047f9adf5"
+    },
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__old_barrow",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__old_barrow",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__old_barrow/0/0/0",
+      "terrainTags": [
+        "barrow_mound",
+        "stone_circle",
+        "tunnel"
+      ],
+      "biomeTags": [
+        "temperate_woodland",
+        "burial_site"
+      ],
+      "poiTypes": [
+        "barrow_door",
+        "standing_stone",
+        "sunken_vault"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "barrow_mouth"
+        ],
+        "safeReturnAnchors": [
+          "barrow_return"
+        ],
+        "restrictedZones": [
+          "sunken_vault_sealed"
+        ]
+      },
+      "travelWarnings": [
+        "barrow_air_is_bad",
+        "old_wards_active"
+      ],
+      "encounterAnchors": [
+        "stonebriar_barrow_wight_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_barrow_disturbance"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:857ba55144aecfc76804850e11cc1c282ee8ed4616f1be7b7d8e9b9de73ab6da"
+    },
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__high_crag",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__high_crag",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__high_crag/0/0/0",
+      "terrainTags": [
+        "crag_path",
+        "stair",
+        "stone_circle"
+      ],
+      "biomeTags": [
+        "temperate_highland",
+        "exposed"
+      ],
+      "poiTypes": [
+        "crag_watchtower",
+        "ward_stone",
+        "signal_beacon"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "crag_path_start"
+        ],
+        "safeReturnAnchors": [
+          "crag_return"
+        ],
+        "restrictedZones": [
+          "ward_stone_ring"
+        ]
+      },
+      "travelWarnings": [
+        "exposed_ridge",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "stonebriar_crag_warden_anchor",
+        "stonebriar_climax_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_ward_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:0f5d162958218d94dc61927a537df38f1fd468cb8a35870433c8b9074f679575"
+    },
+    {
+      "caseId": "orbus_media_stonebriar_freehold:orbus_media_stonebriar_freehold__wilds",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "orbus_media_stonebriar_freehold",
+      "zoneId": "orbus_media_stonebriar_freehold__wilds",
+      "chunkKey": "orbus_media_stonebriar_freehold/orbus_media_stonebriar_freehold__wilds/0/0/0",
+      "terrainTags": [
+        "woodland",
+        "field",
+        "rubble"
+      ],
+      "biomeTags": [
+        "temperate_wilderness",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "bandit_camp",
+        "ruined_stead",
+        "boundary_cairn"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "palisade_gate"
+        ],
+        "safeReturnAnchors": [
+          "wilds_return"
+        ],
+        "restrictedZones": [
+          "bandit_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_freehold_territory"
+      ],
+      "encounterAnchors": [
+        "stonebriar_bandit_anchor",
+        "stonebriar_ranger_patrol_anchor",
+        "stonebriar_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "stonebriar_wilds_warning"
+      ],
+      "memoryEstimateBytes": 1228800,
+      "contentHash": "sha256:34a003c5acb1a216f8128026bf8237f66732dbc4247b2dd7c32b4a51dbbab927"
+    }
+  ]
+}

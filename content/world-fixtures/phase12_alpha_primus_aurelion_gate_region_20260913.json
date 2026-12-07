@@ -1,0 +1,1349 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_alpha_primus_aurelion_gate_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "alpha_primus",
+  "worldRecordId": "0x61d4d03017ab402820ccc2830e0e554caf16fd34fa82c9e4e06b2a253738ce74",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "alpha_primus_aurelion_gate",
+      "recordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "parentWorldRecordId": "0x61d4d03017ab402820ccc2830e0e554caf16fd34fa82c9e4e06b2a253738ce74",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:4f6d7a71f4bacc66307a3f56c590387e23dd2f034cf13f9f676cfab2b57e40cd",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate",
+      "status": "APPROVED",
+      "approvalProposalId": "0x366a518d22cd79fdb1f0c8515e8f5963a6e2f781a61c84e3c42730904c4aa9dc"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "alpha_primus_aurelion_gate__threshold_ring",
+      "recordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:a98ef17acc875e6d9c7f4cea8bfeb1a43807afd71b5738993b1013dfae7a04cd",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__choir_of_arcs",
+      "recordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:cbb2430700ab3b7a0823c9a527badd460a0281c03d6edf7f92b14389b9dfdcf9",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__luminous_stacks",
+      "recordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:ab1ac7cb43f524b26bb9bbdfe5f0afd9ccc38181f66e6e955e2aeb723dbb6fc4",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__gate_approach",
+      "recordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:b21d162ee3739ce8cbc29c91e1b15e7a636d4143b9d3e2df0f07e90e395f3d43",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__aperture_rim",
+      "recordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 63,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:dc479e57470cce67c27c0e81d0661bd165f1a60219c9789c649dbbf304c69d90",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__outer_vigil",
+      "recordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 79,
+        "minY": 0,
+        "maxY": 79,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:681613137ceac001ea4b86f4f29622893412e9710ef9af493d187363883a6c97",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "alpha_primus_aurelion_gate__measureless_hall",
+      "recordId": "0x9f35e7f8b7832e0f12b21dcbac76342e9b606c7a91563ad9f1d52abca0038379",
+      "parentRegionRecordId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:07932a02ec535ccd4e70bd07aacee15c22d6c16f4d15233adb2a2258d0d2d605",
+      "assetManifestRef": "cid://frontier/alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/0/0/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b137389cac4c72f66a2d780ac3fe38fc0d9139e7232bef541e44ff1d8951b248",
+      "collisionHash": "sha256:501b017010fb1787df65c310cb41058ccd86797747ccc792ebd4cb04025ad372",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/1/0/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d9cd5f4e6b285172eba4128efb3cb2bd3d55d7a8ced5221269a1ef3663634b59",
+      "collisionHash": "sha256:abd8cd8b78b6235c84353c01d8b013885f329f728210d3fd0055d461343f38da",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/2/0/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7bcbdba0b193c75274d8abe6edc58a789c10f10c5e0ce1c0047ed072e7599d78",
+      "collisionHash": "sha256:037a18761b7181db16dd96ee8e79b4bf7add4363f43d482bcf3c792ef9a2de9f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/0/1/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bcf01047d23ed2090a00af8b4a5891896d82c1d8722c03ae8a6f03a6e101072a",
+      "collisionHash": "sha256:f9fbab6e4de2343012c87182459a219950ddb2eb9ec9127bfeaee849c40a6411",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/1/1/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:48f9199d69afc806e09fe8b6d3ea2fcfbd802540cf45483fac6f95269b582c43",
+      "collisionHash": "sha256:3f81319177d745fbfd8bb46483174c2520d6b231a7b793b3d4e1f13658b2b0c7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/2/1/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33fba08bc8e4a630160646557d9648ee6c113bcb866888eb668228c30c5ae203",
+      "collisionHash": "sha256:b8c18eb49cb029fb467951ff8f654bc292788ab6b9c21369ba189bfdf3d345a0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/0/2/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fa94a8ebe53c3634abd189acd172058ed250e46c8cbc52c3dcf3ad1a531d6f08",
+      "collisionHash": "sha256:4a2ffd66177b5b1403b91299b247069508b06017536e1fbbb9bc22c4e772e502",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/1/2/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:201767901720d9c392560c6c7c061fec7fdfa9e5e421315299cb5cfe1161a158",
+      "collisionHash": "sha256:5e0b1bb87b2fb31799d2be3fe765ae8cd4d4882287ceae57d0e1943e297daa70",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__threshold_ring/2/2/0",
+      "zoneRecordId": "0x59eae3e0664c7a27e972cd9112e4ddb0807969d8e029217f5e7605603b8d8412",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2e91eb8ce7812ae86e1457bdb5aff03825494e0ef58008391d2c4f3400453b5e",
+      "collisionHash": "sha256:9e7a0f5790cd1523bde8c21eae402d67b672f30be04eca54e93e252c8274595e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/0/0/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8bdae01ee8b88b9ee6a65771dc61fa66e47391a602b9213293fdf7dc51a4815b",
+      "collisionHash": "sha256:0b0cc59defeeed6d228ac3e479fe3e1baf88bdaa257632e5313a69b3a2892041",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/1/0/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d50a9e13127b7712002466efb3f13eba535f5b8f21ef0861ec5a540778d62702",
+      "collisionHash": "sha256:08576876b843de6c73f1519094c24c78059a448af2d9f54af0e03765f4d1671a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/2/0/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b30ea6518bd9eb1e830dd305f4e5219322b55f91cff30edcea31dd93c8ba9009",
+      "collisionHash": "sha256:6648b8d3a22525927b35dbaf525758e4b1006b142506eb5580c0089f20af9d39",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/0/1/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:361a61dcf9e3b319274dde72c35df887640f53e76188e4b5b1bddf62bea6ab3d",
+      "collisionHash": "sha256:14d0dcb0c0123a33f0047c6f4146b0f3ac60969f7bc2c3d6bb1c4e171c91cb28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/1/1/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:55b976db0e2119647868a93d4066e500889edda3003fd76846c537525de5b470",
+      "collisionHash": "sha256:f53dc90fd3d27c23c5dfce1852eeae05da19cb060d85e51016dfae260760b44a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__choir_of_arcs/2/1/0",
+      "zoneRecordId": "0x7fecab61e3d576d67eb2a1642401014616ec18d82c1214b3ebcbef566e20d8c9",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d5c5ec6f685f31f0ec8b2aea650ae204c83f7ee5e5577381ecd2d19fcbf90d5b",
+      "collisionHash": "sha256:6311eb0d875523cd002f000b5111a0b167282664adf5ce1c8319edb76bd6a00c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/0/0/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:23b5c3037445f7f3fdf805a33dbf4ba44dfd372894cd088ffc0e9875aca8844e",
+      "collisionHash": "sha256:e7c64ea15c4034ca04e7602728f594888ded9dff73918d705adb02926273aa31",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/1/0/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:791c1e5d9dd8fcbc0a880888ac16b6ebb3241d1b4d01537d8000a79385559e90",
+      "collisionHash": "sha256:e585c2e82d8e519cd9c45e78529419216d153e2e917c0a23d643402528b5c2b3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/2/0/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:83d60c584888921409d788cd7d3a844dc2258c82994643484c18cc0afd32a013",
+      "collisionHash": "sha256:12dba281d4d0acbab0ca0520875904eacd2290b283e485d0c0e2b90a685d153e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/3/0/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:af0b55211372334d8aba0a1a64caa44adea048077443f479ffbe6faf1feb5e53",
+      "collisionHash": "sha256:207338f917e4cb3baac020642e9beb6e3697e497fb3681dbee5c54e73dceb6ab",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/0/1/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:838719f46e350c063cc2503648cfbb745f1fdd2c8c33b6651f193817032e4a8a",
+      "collisionHash": "sha256:8afa5582a4a21a5617d8f835069e6e2b2645be80deaa9c89e293de6341dabaa0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/1/1/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8e85e3e594f88c9e95270772f8a931fdfd13e4b3ebba376e8d25be3716cc6d5c",
+      "collisionHash": "sha256:a36640f0c79cd970af5ecee8028cf472b27545fba2ecf0c6cf43e97be4aff25f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/2/1/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:24a78eadd917384e9b88df3c254b0e4187db9dc4933c781350a503730ea8a4bf",
+      "collisionHash": "sha256:4527d2da7a8b502f31cd89f1abd6e27b74a9888b45028aaf38864927f88822f3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/3/1/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fb5b40cfadec57c955c655412df57dafa83f6aa96c8ed1b2bb66b3b3bda87a94",
+      "collisionHash": "sha256:e7842c8902af4cd08ef72ffaed4d1fb87d9977de7e46906224a0d91327d9e23d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/0/2/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e90ac7e7a209e022dd76357f553fc623d8428f9ea947e3e0cc6c606a48f5bd0d",
+      "collisionHash": "sha256:640de8222ec00f8ecc63e0aa1ddb114fcba7b616e37c8378119e12175bcff161",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/1/2/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff82a289d0908b8a7bfedea74f00ecd4a68d7a62c01c229ecc5b9677a2593a15",
+      "collisionHash": "sha256:213e0bc7e1e7913d7da2e646bef1cc351147c1bce028e0347b20eb85028eafb2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/2/2/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:af1e02dff1f63232695f74d267d0fdb3282c107ac3eadcaa33143fc5fc26b035",
+      "collisionHash": "sha256:cb8f13313b69727d30700421f541ba9277c39d656ef4fbfbaa15c6061164ab61",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__luminous_stacks/3/2/0",
+      "zoneRecordId": "0xa5d8edd48cf229d33e8a8575b18994f079c45b1fd7ed03cd433879387a8d38e6",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e30b7626df2ff2c9da6263d04bbfd68d1d51de1c95546e20becb76e9b1e12112",
+      "collisionHash": "sha256:115fbbbc9254bf5b2980e71eef1cbf702db2729114756869b240e9a38101585d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/0/0/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c5f1a240c65b38609ae70d0b1e33461a7c0c7128fa20d6d0bf30f9fdc98e60fa",
+      "collisionHash": "sha256:2651c5b7498bfab29423c5bb0eaab4a1ace50f4ad53dd31ebd1a6e05888eb160",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/1/0/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d54b9ef94b3bc7d53f858a53162fe15dd04f7919d42702bb6fff43370524cf17",
+      "collisionHash": "sha256:c30091278b06db076e94bf55490b279f6747097f9731b9de5f0677208282b546",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/2/0/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:27bf0d332ef3e03f9426c5591aed7de4352334eed0b3f2040c97a4ee7d78971c",
+      "collisionHash": "sha256:89d9cb820c54b73b3e4b2f5628424086d9ae34782efec49c43a140b4178bb927",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/0/1/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d32b2dcdff2d2977e70dfb848a32063d5075eaaee8fa3fb22e595fed35639811",
+      "collisionHash": "sha256:3125b073537c1d2cfaa2bbb4f6c13d895844a4ad8494465250b487139b4e35e7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/1/1/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:256a1db29331eeee77f18030f6ba2aa38ad98389e7accdb365013c3b2bf569d8",
+      "collisionHash": "sha256:fba38335fae861952a3749ed08adbcd7bd02e983042c6e9c5b6dc0a231426fd5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/2/1/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3a92a7d5f0d8bfec3682208f1e328f814ca34b344a086d10758cf1c4f80f8b7",
+      "collisionHash": "sha256:65f5fbad14672c9ecd8994782175ceb1c4e1f936f45fbf16b4759101ecaecc3f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/0/2/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:191de545bccb58a17868713a088749cd777e4cd525c072bbaa5a4072ac4e6dbc",
+      "collisionHash": "sha256:18df0f43a38d56bfdc0ac7cc98313491557ecd9a2e097d4b17519d614779390d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/1/2/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9904b451f84e02751da6830fe32ac89290ed9f17b78134fb87322c05f74760b4",
+      "collisionHash": "sha256:57785cc51115171cfd08281b0d4fc85980116e47e1e8b1ede5f58b38cac8ee81",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__gate_approach/2/2/0",
+      "zoneRecordId": "0x670dfaf83826b5688bcc966637792ee80e93978365c21007f2e442c3c80a04ac",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:07b0d31acebc29f0851df142fa19eb537b3d417ffc164823a763006be1dc9293",
+      "collisionHash": "sha256:72a7a0bca6bbf40c7bf36f721a7908a718f959bc9d88b9bc472b9663db08d692",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/0/0/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:633e18a6a99c19c6c1809b59713e11bf7bc39e31c242dc0a741f4829e85956a0",
+      "collisionHash": "sha256:59e969f86e98a6de1714d81313de30cfc1d5f25f85a7360e7b92a127e2f7177f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/1/0/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d5287f7408206a0f92a0603041d2285d240a2a3cbbac4bfb2a27328cc4b6fe5a",
+      "collisionHash": "sha256:9c8d81e903d09aa17d19e36a1e050fb5b92c4df9ef9b9dbfe68bf073c26c269f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/0/1/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5c8d0b76bbb37bcff8225cc88baa9fe6e5b6f4369eb715ce216d946d11cd4fe2",
+      "collisionHash": "sha256:e82a1d2cdf8b5db6be752403ca2737281c1e577f212c3ed67e4aeaea1cde603d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/1/1/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2455c4361e00d4c520fd15235bc17ad786f7cb70ddc76a553afc3a7d8ef49b1a",
+      "collisionHash": "sha256:170be5f3c8c1409a084979ba32a2bd93acde20b1f048ece32103085568f91027",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/0/2/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5f4aaf4b9970bfa0ccd7eb3bfebf43ef2ee943ca59d5551b2ec5709f78e932dd",
+      "collisionHash": "sha256:daa2ce6c2af41575ab3e4798b234b5c19350523943682e92267ff0ba1d196ee8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/1/2/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ad971302d47d4d7d6a1758ba212e9b66b6cc2511e8c01e0407b8662e8fb23ce8",
+      "collisionHash": "sha256:7a7a8597a4fe3731d1845f55a5c954443dbb737ef16ea8ca6c6fcba60dcd5dd3",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/0/3/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c658afb05ec87791417f6a5e1d2a58cba84afb377b7fabb552702a018e9ba59e",
+      "collisionHash": "sha256:351a7211db659e3b02fcfe80e26fd058021dfab3e3b9ae588037d1fdd018a7fc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__aperture_rim/1/3/0",
+      "zoneRecordId": "0x4d393aac6e6fcebf394f4c7eb23529bb2adbc2158b2a362679f4cbf4ca3a271d",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:53d280c047722c8fbcfd0239a2101a61e58e8199e30a76ed2c414b3620062f5b",
+      "collisionHash": "sha256:1393260a042fc9153ea722f8481224f0bf659c668dcb289b9b6f7ff213b7048b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/0/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:953961f14c41c25d1dacb718b27266fc45f80d101ebb614c9364171ef03c4e44",
+      "collisionHash": "sha256:da557676f8bfb7ccdbcb92ecec2420cc88c573009b81a43b861dfc3fc0259a2b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/1/0/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:da3cf00e3b950d68e08eace2a0b9e17126e6f31648909ca6f2da5a234a918856",
+      "collisionHash": "sha256:39fada565541fa4e7661b6570dad389f5b9cf59c740653e9884d5c2f5aa94615",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/2/0/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:35bec24dd21e60e03417fdb406621778c578ed6c0c6caea6f9222170c43bac80",
+      "collisionHash": "sha256:ca35ac153758a92697a183937e01bfdefd1391a2b6254ca798198a16120106c2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/3/0/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b31e4c87b5b0eb539eb8203632e9097ef5eba1c494064867d7120141a3b10c06",
+      "collisionHash": "sha256:d64dfb0858bf402415fafaed7753c111dabd1a098028d062c638de960e4900a9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/4/0/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e433be4e5c5395b3b46e3b65662ed7792f752736179c5780dd83206b8c94b3d9",
+      "collisionHash": "sha256:b21479a2ed9e25cbe09316a330fe8cc88370498535e4d81c7317027ba3bfa252",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/1/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5fd232ed2ad2b1fe6ef5aed3bd10477436d2ba702447d402bebbd950e5a1e1bb",
+      "collisionHash": "sha256:2805fd0a83bf1ec6f9d66f37de51a4cf162ed6519337823a32707a639391c687",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/1/1/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:affb9798f401a397c9333ccefe777286cd3960942706d1dd2cdf4d27bd3ed4d0",
+      "collisionHash": "sha256:a50284a7507dc523f7cda223a30e271d3fbd542ed63ecd853c4cd42eb56acd68",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/2/1/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1e42223f91c475e5a59b450893481bd44e8d27104a87fad14e05bdb03109c529",
+      "collisionHash": "sha256:3b6d1288351ae166ff677d2f334ec0a8da6e124325ca897fad021a51e60dbb3a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/3/1/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3f8f38fe03a1090579bdcdb1d5c7f64268325dd9c244c84d86d78fbbd7d96548",
+      "collisionHash": "sha256:81d4ec451b03cda5f273b098337fb7327705e39b8aad07a8744d9e6d1320d3ce",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/4/1/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d6e22f625c80661941bfdd3a88fa7a686b1a1b42218c2154b1ae736d5ffed565",
+      "collisionHash": "sha256:543821a3a02250dd5313e8b34651d17957be5d8f86322270d3ea886f9598e9e4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/2/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:86d3bc40b41d753c0924b995a49a5515f2a801157550e99a986508e077d2f5d3",
+      "collisionHash": "sha256:9192a821ce82482b073c82e25550270d47baf56ea8b188d3f6757e163c992b2c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/1/2/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:83a3a7537fd1c9225638595ecd6a538a8d1bd1b7b72f72631220142dfb2566c8",
+      "collisionHash": "sha256:c20dac24b30b8a0bd789c7588d1bd9f80a3980c072fe694695def0c27f4d9428",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/2/2/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6ba12365640b367d5692240d03ace01ae1f5eccefa5f80c515124f5cf34c1571",
+      "collisionHash": "sha256:88845a606e9dba5b59836bac64aeed62a6e69586cd37b21c9b7ac4ce10417776",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/3/2/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:13d6b7ec1bfd7483ed9c83a2fdad381fbc8a5a6253284405ff47a7fbc82ced90",
+      "collisionHash": "sha256:b2f2ae5fb70e40489bf32fe46384088aba08c96875193c7a94e1066af72dd967",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/4/2/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a088ce60d46c916d78b7d8343da2014cb9efcf3e857ea0008156655f695d363f",
+      "collisionHash": "sha256:0db4f9e619dc89e4a76bfeaea66f186a59c39cf447d475a32f234238924d1665",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/3/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:09d4dfd9e72ab27688a67e8d88c8a8bd62a283eb334881a2def644078ef44560",
+      "collisionHash": "sha256:5487f512e13cfe919da3b46d07f9d80d95995cc6fa6644e7b4c3d9a4c363b549",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/1/3/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2378c8036e8732161774ff75d0d711d68c6150f729745cf8ad9ccb6c26a7e1b9",
+      "collisionHash": "sha256:231b00f6189e21da3a50f7f5e1515ed5dfcb260fdd04751d4f8f153a5bb0608e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/2/3/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ae32895b4749c1a9cfe8b3163d9d3b0b9ffbe17fa2281f8c7e7e26ad07369f23",
+      "collisionHash": "sha256:7d2f3b0037039e07e83c652c4deb060537837deae7fa514076607dc2cbcaf990",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/3/3/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a7a80118f9e7efc942d29de8a6fd4f1c71003896f29977852378fecb55cfc62f",
+      "collisionHash": "sha256:d3cdb4af552b5c1b8cb919ca6cb6a5b306b034258c52ade0f805b33eb20df2dd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/4/3/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a2b1cc3a5aa40a5753d02b4c48e9caa6965f60aeb5d60c3c51921395169daee0",
+      "collisionHash": "sha256:5648e291027b41363cea5774b17c230dec6762eda6b8625954d018ae97a633c0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/0/4/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:58ca0b335b8830fe952dd40971dda1301e5f74862ec7e7a1d6ea3ba24b74f3ea",
+      "collisionHash": "sha256:b50d619ef8a391ff7f1e5b5cfe6b10632cb65b326f7f34ce41c4637bdf72d1d5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/1/4/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:981699c480a96519185bbcdaf3e196e82b2d07d4b5bf88d93aa6abae47f1610d",
+      "collisionHash": "sha256:30f97a8569b2953455321a2338d36444fe5c7c8a542634ecce6b8358f5332d4e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/2/4/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2c998d0aa879af3a73dd5f8ecd1a06e012cc85162f72b51d13dd5e044910f2ff",
+      "collisionHash": "sha256:88b4610f75d64d7fc8de3a38693afe923a1b3e46a813f4379265ee93f188ddea",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/3/4/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d4a256f8041836d93600558869128d4d5102a924f7f50a5de47441cc88efcc93",
+      "collisionHash": "sha256:8d26d7c29ca6df0a90443c63e511799769d33ef792938911554933d21943fc7f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__outer_vigil/4/4/0",
+      "zoneRecordId": "0x01dc6a3107bf4ecd3f0d288ef15a8a0189f70c4428bcbcc6e4aa5514a2f30220",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:b62b4a577b265b56058dff1f04f1c9508cf688bc32ae9f8dad640f4090f02501",
+      "collisionHash": "sha256:933f28ef17d17c4e446b0664ed432df13a5dc02d0be31c948d1842090e2caff9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall/0/0/0",
+      "zoneRecordId": "0x9f35e7f8b7832e0f12b21dcbac76342e9b606c7a91563ad9f1d52abca0038379",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:327e6d749408ef19064d243af13d95718f49d2d93000aa4e4edca452b65840ff",
+      "collisionHash": "sha256:496248abae6d2e7bda085ea73072ee3d5751e734ef5accfb9e24a5c119bc5eb9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall/1/0/0",
+      "zoneRecordId": "0x9f35e7f8b7832e0f12b21dcbac76342e9b606c7a91563ad9f1d52abca0038379",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d2cf9ec83b6839184107b89d307f7014eca8ad4031b635d1b6e30bc6096e6046",
+      "collisionHash": "sha256:a2449692fdafd82e6644a17bd4b214a8737ac70ec32c76ff3ddf442ddac26a90",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall/0/1/0",
+      "zoneRecordId": "0x9f35e7f8b7832e0f12b21dcbac76342e9b606c7a91563ad9f1d52abca0038379",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c92774be410aa8420b0e6d0c10ab779b58d3e2561345cc7d766b7faf888a249d",
+      "collisionHash": "sha256:7a871bb0ad1c29b8f03f7e745092426431943eb163ee4bd15fed1ac868ae40b0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "alpha_primus_aurelion_gate/alpha_primus_aurelion_gate__measureless_hall/1/1/0",
+      "zoneRecordId": "0x9f35e7f8b7832e0f12b21dcbac76342e9b606c7a91563ad9f1d52abca0038379",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:06c6d3cfde763d39b2441c721a7917f97e3a8085dddb5f2c10196a384d0728aa",
+      "collisionHash": "sha256:ec138fe4144e11892f38d7b50b1f83b4879f4cfec8a16377b851b3f55dd2ca99",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:alpha_primus_aurelion_gate:region",
+      "titleKind": "region_title",
+      "titleId": "0x65bdc1efb29abe47be16532a54ff4d8233e7a903124d038d212730f7698d6b71",
+      "targetLocationId": "0xb9ae28785d0749b1aa96e75a0f6fb7b609b7f55856ea276b9ca6a71e865a1ffd",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 7,
+    "chunkCount": 73,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

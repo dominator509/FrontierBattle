@@ -1,0 +1,313 @@
+{
+  "schemaVersion": "phase12.region_content_breadth_matrix.v1",
+  "matrixId": "phase12_sirius_namaru_tide_temple_content_20260913",
+  "authority": "LOCAL_REGION_CONTENT_BREADTH_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "regionManifestRef": "content/world-fixtures/phase12_sirius_namaru_tide_temple_region_20260913.json",
+  "chunkFixtureRef": "content/world-fixtures/phase12_sirius_namaru_tide_temple_region_20260913.json",
+  "validationPolicy": {
+    "requiresContentAddressedRefs": true,
+    "requiresTravelWarnings": true,
+    "requiresEncounterAnchors": true,
+    "requiresMinimapCoverage": true,
+    "requiresLocalMemoryEstimate": true,
+    "clientCanCanonizeRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "requiredCategories": [
+    "terrain_taxonomy",
+    "biome_catalog",
+    "poi_taxonomy",
+    "dungeon_format",
+    "city_layout",
+    "base_layout",
+    "ship_layout",
+    "travel_route",
+    "encounter_anchor",
+    "map_event"
+  ],
+  "cases": [
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__high_terrace",
+      "categories": [
+        "city_layout"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__high_terrace",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__high_terrace/0/0/0",
+      "terrainTags": [
+        "terrace",
+        "temple_floor",
+        "stair"
+      ],
+      "biomeTags": [
+        "tidal_temple",
+        "always_dry"
+      ],
+      "poiTypes": [
+        "arrival_terrace",
+        "mentor_cell",
+        "tide_tablet"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "high_terrace_gate"
+        ],
+        "safeReturnAnchors": [
+          "high_terrace_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "origin_safe_no_loot_risk"
+      ],
+      "encounterAnchors": [
+        "namaru_tutorial_mentor_anchor"
+      ],
+      "mapEvents": [
+        "namaru_mentor_briefing"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:3be4f449455b544be4d514e5d2fade5a29ae1fd1fb250036d5318dbcc92e6ed4"
+    },
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__tide_gate_yard",
+      "categories": [
+        "base_layout",
+        "travel_route"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__tide_gate_yard",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__tide_gate_yard/0/0/0",
+      "terrainTags": [
+        "yard",
+        "tide_gate",
+        "terrace"
+      ],
+      "biomeTags": [
+        "tidal_temple",
+        "harbour"
+      ],
+      "poiTypes": [
+        "tide_gate",
+        "outfitter",
+        "channel_head"
+      ],
+      "layoutProfile": {
+        "layoutType": "base",
+        "entranceAnchors": [
+          "tide_gate_yard_arch"
+        ],
+        "safeReturnAnchors": [
+          "yard_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "channel_leads_to_open_water"
+      ],
+      "encounterAnchors": [
+        "namaru_yard_dispute_anchor"
+      ],
+      "mapEvents": [
+        "namaru_channel_departure"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:03d8af0e7ffce61582413e255a05040123c42ef28fbdfdfeeaf0d05fed760cd8"
+    },
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__mid_tide_walks",
+      "categories": [
+        "dungeon_format",
+        "biome_catalog"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__mid_tide_walks",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__mid_tide_walks/0/0/0",
+      "terrainTags": [
+        "tidal_walk",
+        "terrace",
+        "tide_pool"
+      ],
+      "biomeTags": [
+        "tidal_temple",
+        "intertidal"
+      ],
+      "poiTypes": [
+        "tide_pool",
+        "walk_marker",
+        "shell_shrine"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "mid_tide_stair"
+        ],
+        "safeReturnAnchors": [
+          "mid_tide_return"
+        ],
+        "restrictedZones": [
+          "flooded_gallery"
+        ]
+      },
+      "travelWarnings": [
+        "route_floods_at_high_tide"
+      ],
+      "encounterAnchors": [
+        "namaru_tide_crawler_anchor"
+      ],
+      "mapEvents": [
+        "namaru_tide_turn"
+      ],
+      "memoryEstimateBytes": 491520,
+      "contentHash": "sha256:4442f36b9af82cd1122d3c7798a9787ffa999ac95b7be18c6de5e85be735a607"
+    },
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__temple_precinct",
+      "categories": [
+        "poi_taxonomy"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__temple_precinct",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__temple_precinct/0/0/0",
+      "terrainTags": [
+        "temple_floor",
+        "colonnade",
+        "stair"
+      ],
+      "biomeTags": [
+        "tidal_temple",
+        "sacred"
+      ],
+      "poiTypes": [
+        "initiation_pool",
+        "guardian_hall",
+        "oath_tablet"
+      ],
+      "layoutProfile": {
+        "layoutType": "city",
+        "entranceAnchors": [
+          "precinct_gate"
+        ],
+        "safeReturnAnchors": [
+          "precinct_return"
+        ],
+        "restrictedZones": []
+      },
+      "travelWarnings": [
+        "guardians_rank_visitors"
+      ],
+      "encounterAnchors": [
+        "namaru_guardian_trial_anchor"
+      ],
+      "mapEvents": [
+        "namaru_initiation_rite"
+      ],
+      "memoryEstimateBytes": 368640,
+      "contentHash": "sha256:7bf411e8fa157fa9def388bd9c516effd980f525bd7477a6313dc8f761629d31"
+    },
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__deep_temple",
+      "categories": [
+        "terrain_taxonomy",
+        "map_event"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__deep_temple",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__deep_temple/0/0/0",
+      "terrainTags": [
+        "temple_floor",
+        "flooded_gallery",
+        "stair"
+      ],
+      "biomeTags": [
+        "tidal_temple",
+        "submerged"
+      ],
+      "poiTypes": [
+        "tide_heart",
+        "sunken_altar",
+        "sealed_reliquary"
+      ],
+      "layoutProfile": {
+        "layoutType": "dungeon",
+        "entranceAnchors": [
+          "deep_temple_descent"
+        ],
+        "safeReturnAnchors": [
+          "deep_return"
+        ],
+        "restrictedZones": [
+          "sealed_reliquary",
+          "tide_heart_chamber"
+        ]
+      },
+      "travelWarnings": [
+        "chambers_flood_completely",
+        "hostile_zone"
+      ],
+      "encounterAnchors": [
+        "namaru_deep_warden_anchor",
+        "namaru_climax_anchor"
+      ],
+      "mapEvents": [
+        "namaru_tide_heart_attempt"
+      ],
+      "memoryEstimateBytes": 245760,
+      "contentHash": "sha256:afd749ff026bdf4544e5bd3877ae0eb365af203112f9fe0db41f96179fc767ca"
+    },
+    {
+      "caseId": "sirius_namaru_tide_temple:sirius_namaru_tide_temple__open_water",
+      "categories": [
+        "ship_layout",
+        "encounter_anchor"
+      ],
+      "regionId": "sirius_namaru_tide_temple",
+      "zoneId": "sirius_namaru_tide_temple__open_water",
+      "chunkKey": "sirius_namaru_tide_temple/sirius_namaru_tide_temple__open_water/0/0/0",
+      "terrainTags": [
+        "open_water",
+        "shoal",
+        "wreck"
+      ],
+      "biomeTags": [
+        "tidal_wilds",
+        "contested_space"
+      ],
+      "poiTypes": [
+        "floating_camp",
+        "wreck_site",
+        "boundary_buoy"
+      ],
+      "layoutProfile": {
+        "layoutType": "ship",
+        "entranceAnchors": [
+          "open_water_channel"
+        ],
+        "safeReturnAnchors": [
+          "open_water_return"
+        ],
+        "restrictedZones": [
+          "floating_camp_perimeter"
+        ]
+      },
+      "travelWarnings": [
+        "war_zone_lootable",
+        "leaving_temple_territory"
+      ],
+      "encounterAnchors": [
+        "namaru_water_raider_anchor",
+        "namaru_temple_patrol_anchor",
+        "namaru_wilderness_procedural_anchor"
+      ],
+      "mapEvents": [
+        "namaru_water_warning"
+      ],
+      "memoryEstimateBytes": 1228800,
+      "contentHash": "sha256:70a6aa40fc6e7e509daf3623bfbfbe74b88e77271b286eed66a90a8749364263"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
+import { godotExitCode } from "./godot_command";
 import { pathToFileURL } from "node:url";
 import {
   collectPhase21GodotProjectFiles,
@@ -459,15 +460,16 @@ export async function buildPhase21GodotExportExecutionReport(
       await io.mkdir(dirname(absoluteArtifactPath));
       const command = [input.godotBin, "--headless", "--path", projectPath, "--export-release", profile.name, absoluteArtifactPath];
       const result = await io.runCommand(input.godotBin, command.slice(1), process.cwd());
+      const exitCode = godotExitCode(result);
       const plan: Phase21GodotExportCommandPlan = {
         target,
         presetName: profile.name,
         artifactPath,
         command,
-        exitCode: result.exitCode,
+        exitCode,
       };
       exportCommands.push(plan);
-      if (result.exitCode !== 0) {
+      if (exitCode !== 0) {
         blockers.push(`godot_export_command_failed:${target}`);
         warnings.push(`godot_export_stderr:${target}:${redactCommandOutput(result.stderr)}`);
         continue;
@@ -1033,7 +1035,8 @@ async function runPreExportGodotSmoke(
     "res://tests/PhaseScaffoldTestRunner.gd",
   ];
   const phaseScaffold = await io.runCommand(input.godotBin, phaseScaffoldCommand.slice(1), process.cwd());
-  if (phaseScaffold.exitCode === 0) checks.push("godot_phase_scaffold_pre_export_smoke_passed");
+  const phaseScaffoldExitCode = godotExitCode(phaseScaffold);
+  if (phaseScaffoldExitCode === 0) checks.push("godot_phase_scaffold_pre_export_smoke_passed");
   else {
     blockers.push("godot_phase_scaffold_pre_export_smoke_failed");
     warnings.push(`godot_phase_scaffold_pre_export_stderr:${redactCommandOutput(phaseScaffold.stderr)}`);
@@ -1041,7 +1044,8 @@ async function runPreExportGodotSmoke(
 
   const headlessBootstrapCommand = [input.godotBin, "--headless", "--path", input.projectPath, "--quit"];
   const headlessBootstrap = await io.runCommand(input.godotBin, headlessBootstrapCommand.slice(1), process.cwd());
-  if (headlessBootstrap.exitCode === 0) checks.push("godot_headless_bootstrap_pre_export_smoke_passed");
+  const headlessBootstrapExitCode = godotExitCode(headlessBootstrap);
+  if (headlessBootstrapExitCode === 0) checks.push("godot_headless_bootstrap_pre_export_smoke_passed");
   else {
     blockers.push("godot_headless_bootstrap_pre_export_smoke_failed");
     warnings.push(`godot_headless_bootstrap_pre_export_stderr:${redactCommandOutput(headlessBootstrap.stderr)}`);
@@ -1049,9 +1053,9 @@ async function runPreExportGodotSmoke(
 
   return {
     phaseScaffoldCommand,
-    phaseScaffoldExitCode: phaseScaffold.exitCode,
+    phaseScaffoldExitCode,
     headlessBootstrapCommand,
-    headlessBootstrapExitCode: headlessBootstrap.exitCode,
+    headlessBootstrapExitCode,
     checks,
     blockers,
     warnings,

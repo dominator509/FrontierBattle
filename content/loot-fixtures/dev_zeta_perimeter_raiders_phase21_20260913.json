@@ -1,0 +1,29 @@
+{
+  "schema_version": "phase21.mob_family.v1",
+  "mob_family_id": "zeta_perimeter_raiders",
+  "display_name": "Perimeter Salvagers",
+  "region_id": "zeta_reticuli_zeta_node_nine",
+  "zone_id": "zeta_reticuli_zeta_node_nine__outer_perimeter",
+  "encounter_id": "zeta_perimeter_raiders_encounter",
+  "combat_board_ref": "board_zeta_reticuli_zeta_node_nine__outer_perimeter",
+  "encounter_anchor_id": "zeta_perimeter_raider_anchor",
+  "faction_id": null,
+  "respawn_class": "common",
+  "respawn_rule": {
+    "mode": "deterministic_tick_seed",
+    "tick_bucket_span": 1,
+    "seed_source": "chunk_coordinate",
+    "elimination": "always",
+    "notes": "Deterministic: respawn state is a pure function of tick bucket, seed and content."
+  },
+  "loot_table_id": "zeta_perimeter_raiders_loot",
+  "authority_class": "settlement_required",
+  "hostile_to_player": true,
+  "procedural": true,
+  "terrain_affinity": [
+    "regolith",
+    "rubble",
+    "blast_wall"
+  ],
+  "lore_note": "They strip the wrecks the node left outside its own perimeter."
+}

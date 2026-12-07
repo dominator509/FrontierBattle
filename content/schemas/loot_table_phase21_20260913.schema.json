@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "loot_table_phase21_20260913.schema.json",
+  "title": "FrontierBattle loot table",
+  "description": "Loot is an ELIGIBILITY CLAIM, never a client-granted item. Every table declares settlement authority requirements; the client may display a roll result but may not apply it. See content/combat-fixtures/phase10_death_workflow_matrix_20260608.json (requiresSettlementBeforeOfficialLoot) and tools/settlement/*.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "loot_table_id",
+    "display_name",
+    "mob_family_id",
+    "authority_class",
+    "settlement_required",
+    "client_can_apply_loot",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase21.loot_table.v1"
+    },
+    "loot_table_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mob_family_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "authority_class": {
+      "const": "settlement_required"
+    },
+    "settlement_required": {
+      "const": true
+    },
+    "client_can_apply_loot": {
+      "const": false
+    },
+    "lootable": {
+      "type": "boolean",
+      "description": "False for non-lethal or scripted encounters that must not produce a corpse escrow."
+    },
+    "eligibility": {
+      "type": "object",
+      "required": ["participation_rule"],
+      "properties": {
+        "participation_rule": {
+          "enum": [
+            "present_at_defeat",
+            "contributed_damage_or_support",
+            "party_member_at_defeat",
+            "faction_standing_minimum"
+          ]
+        },
+        "min_faction_standing": {
+          "type": "integer"
+        },
+        "max_claimants": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "roll_policy": {
+      "type": "object",
+      "required": ["rolls_per_defeat"],
+      "properties": {
+        "rolls_per_defeat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed_source": {
+          "enum": ["encounter_anchor", "chunk_coordinate", "combat_match_id"]
+        },
+        "independent_rolls": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["entry_id", "item_id", "weight", "quantity_min", "quantity_max"],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "item_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quantity_min": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quantity_max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "guaranteed": {
+            "type": "boolean"
+          },
+          "rarity": {
+            "enum": ["common", "uncommon", "rare", "signature"]
+          },
+          "claim_note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "lore_note": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

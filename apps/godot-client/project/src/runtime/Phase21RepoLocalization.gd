@@ -1,6 +1,7 @@
 extends RefCounted
 class_name Phase21RepoLocalization
 
+const RuntimeData = preload("res://src/runtime/PackagedRuntimeData.gd")
 const CATALOG_REPO_PATH := "content/localization/phase21_repo_en_US_catalog_20260606.json"
 const AUTHORITY := "CLIENT_REPO_LOCALIZATION_LOOKUP_NOT_CANONICAL"
 
@@ -38,16 +39,7 @@ func _ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	var catalog_path := _repo_path(CATALOG_REPO_PATH)
-	if not FileAccess.file_exists(catalog_path):
-		return
-	var text := FileAccess.get_file_as_string(catalog_path)
-	var parsed = JSON.parse_string(text)
-	if not parsed is Dictionary:
-		return
+	var parsed := RuntimeData.read_json(CATALOG_REPO_PATH)
 	var entries = parsed.get("entries", {})
 	if entries is Dictionary:
 		_entries = entries.duplicate(true)
-
-func _repo_path(relative_path: String) -> String:
-	return ProjectSettings.globalize_path("res://").path_join("../../..").path_join(relative_path).simplify_path()

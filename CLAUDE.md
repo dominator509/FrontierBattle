@@ -1,4 +1,4 @@
-﻿# CLAUDE.md
+# CLAUDE.md
 
 ## Project
 
@@ -86,6 +86,29 @@ Avoid:
 
 Use deterministic command shapes where possible.
 
+### Context safety on a large repo
+
+This repo contains files that exceed the model context window. `read` is the dangerous
+tool: unlike `glob`/`grep`/shell output it is **not** capped by the harness's
+output-retention layer, so one call can consume the session.
+
+Never read in a session:
+
+- `GAPS_FOR_CODEX_PHASE21_20260521.md` — ~185k tokens
+- `CHANGELOG.md`, `CHANGELOG_PHASE21_20260521.md` — ~85k and ~78k tokens
+- any future `docs/ai/repomix-summary.xml` build artifact (a ~1.13M-token copy was
+  deleted on 2026-09-13; do not recreate or read one)
+
+Instead:
+
+- Search first (Serena or `grep`), then `read` with explicit `offset` and `limit`.
+- Never `read` a file over ~2k tokens without a line window.
+- Never `Get-Content -Raw` a large file; the full output lands in context.
+- Cap shell output with `Select-Object -First/-Last` or `-TotalCount`.
+- Prefer `docs/ai/ARCHITECTURE_MAP.md` (~850 tokens) and `docs/ai/API_CONTRACTS.md`
+  (~490) for orientation over `ARCHITECTURE.md` (~5.5k) or control docs wholesale.
+- See `docs/ai/obsidian/Where-To-Look.md` for a map of the oversized files.
+
 ## Serena Usage
 
 Use Serena for semantic code navigation before broad grep/read operations.
@@ -105,13 +128,17 @@ Do not read entire large files when symbol-level lookup is enough.
 
 Use Obsidian only for targeted project memory.
 
+Note paths live in the repo itself, so they are inside the agent sandbox and
+versioned with the code. Open `C:\dev\FrontierBattle` as the Obsidian vault.
+
 Allowed:
 
-- read Projects/FrontierBattle/Repo-Brief.md
-- read Projects/FrontierBattle/Architecture.md
-- read Projects/FrontierBattle/API-Contracts.md
-- append concise handoff notes to Projects/FrontierBattle/DeepSeek-Handoffs.md
-- read prior Decisions.md when relevant
+- read `docs/ai/obsidian/FrontierBattle-Memory.md` (index, read first)
+- read `docs/ai/obsidian/FrontierBattle-System-Map.md` (environment facts and rules)
+- read `docs/ai/obsidian/Where-To-Look.md` to navigate the oversized docs
+- read `docs/ai/obsidian/Decisions.md` when relevant
+- add handoff summaries to `docs/ai/obsidian/DeepSeek-Handoffs.md`
+- add decisions to `docs/ai/obsidian/Decisions.md`
 
 Forbidden:
 
@@ -120,6 +147,8 @@ Forbidden:
 - storing secrets
 - deleting notes
 - overwriting notes unless explicitly approved
+
+These notes are plain Markdown — edit by hand, newest entry at the top.
 
 ## MCP Safety
 

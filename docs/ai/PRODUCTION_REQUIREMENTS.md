@@ -1,0 +1,228 @@
+# FrontierBattle production requirements
+
+The release target is a 20–30-hour premium Acts I–IV campaign for adults, with
+Windows, macOS, Linux, Web, Android, and iOS launching together. The service
+admits up to 500 concurrent players at launch and must demonstrate capacity for
+1,000. The [Phase 21 index](../../SOURCE_OF_TRUTH_INDEX_PHASE21_20260521.md)
+continues to govern individual game and protocol requirements.
+
+Codex owns client, architecture, integration, and review. DeepSeek handles
+scoped backend implementation under Codex review. The owner controls accounts,
+funding, creative direction, production approvals, and signer selection.
+Specialist approvals require evidence signed or issued by the responsible party.
+
+| Requirement | Gate and owner | Implementation or prerequisite | Acceptance and production evidence |
+|---|---|---|---|
+| Reproducible baseline | G0 · Codex | Phase validators, TypeScript, Foundry, Godot and release tooling | Clean-checkout local gate and hosted CI on the reviewed commit. |
+| Self-contained Godot runtime | G0 · Codex | Shared models under Godot resources and checked runtime data mirrors | Run the main scene from a resource pack in a directory without the checkout. Verify origin and RPG catalogs and fail on any runtime error. |
+| Signed and versioned canon delivery | G0–G2 · Codex/DeepSeek | Dev manifest, verifier, signed packages, content-addressed storage, bootstrap API | Reject stale, tampered, or unsupported payloads. Load a verified package through staging and prove offline cache recovery. |
+| Prologue and first playable journey | G1 · Codex | Halls, original origin tutorial content, combat, progression and save integration | Unaided playtest of the 45–60 minute slice on each platform with gamepad, keyboard, or touch where supported. |
+| Account, recovery, wallet link | G1–G2 · DeepSeek | Recoverable identity, server sessions, optional wallet challenge and revocation | Exercise registration, recovery, revoked devices and a used wallet challenge. Show account-first campaign access. |
+| Premium purchases and shared saves | G1–G2 · DeepSeek | Server verified receipts, refund events, storefront entitlements and versioned checkpoints | Restore each storefront's sandbox purchase, process a refund once and resume the same account save across devices. |
+| Platform capability policy | G1–G2 · Codex/owner | Versioned bootstrap capability profile, server authorization, platform-specific builds | Test disallowed NFT-dependent unlocks and transferable high-risk modes through UI, APIs and matchmaking. Obtain policy review before launch. |
+| Durable multiplayer | G2 · DeepSeek | Hosted relay, lobbies, invites, co-op, PvP admission, signed commands, snapshots and ordered transcripts | Two independent clients recover from interruption with matching hashes. Exercise mobile suspend/resume and stale confirmations. |
+| Validation and finality | G2 · DeepSeek | Headless shared simulation, validator, operation status, outbox and testnet settlement | Complete signed command through replay, validation, chain confirmation, and indexed readback. Reconcile retry, restart, duplicate and reorganization cases. |
+| Canon and indexer recovery | G2/G6 · DeepSeek | Staging/prod Postgres, append-only chain events, migrations and rebuild jobs | Rebuild and compare cursors, records and confirmed chain state. Verify migration/restore under the designated environment. |
+| Species/classes and character growth | G3 · Codex | 18 species, eight classes, avatar choices, traits, stats, growth, skills and equipment | Run build legality over the complete matrix, with budgets, sidegrades, overlays, class restrictions and equivalent deterministic outcomes. Review tuning. |
+| All origin arcs | G3 · Codex/owner | 16 authored origins using world, quest, dialogue, encounter and NPC content | Play every origin. Verify main character origin controls initial party travel, both Nephilim routes, Pleiadian choice and Starseed inheritance. |
+| Acts II–IV and Collider | G3 · Codex/owner | Authored campaign plus Convergence story and progression gates | Complete Acts I–IV in 20–30 hours without mandatory grind. Verify Act II scripted travel, Act III level/story gate and three approved destinations, and calibrated Act IV routes. |
+| Tactical encounters and party | G3 · Codex | Scene assembly, terrain, abilities, cover, AI, status, encounter objectives, roster and equipment | Real player journey from exploration through combat, rewards, loadout changes and world return. Verify supported client replay parity. |
+| Quests, faction and law | G3 · Codex/DeepSeek | Journal, objective transitions, decisions, local laws, contraband, reputation and bounties | Play legal and illegal choices across relevant origins. Test persistence, recovery and validator requirements for official changes. |
+| Economy and property | G3 · Codex/DeepSeek | Earned credits, inventory, equipped/at-risk items, crafting, shops, training/rest, storage, land/base/shop, and vehicle titles | Exercise product flows and reconcile transfers, escrow, grants and failures against authoritative state. Verify protected inventory and no sold power. |
+| Death and high-risk play | G3 · Codex/DeepSeek | Lootable arenas, hostile zones, corpse escrow, ghost guardian, hardcore and resurrection timers | Show explicit consent, test expiry and reconnect, race simultaneous claims and enforce safe-storage and platform restrictions. |
+| Final art, audio and UX | G3 · Owner/Codex | Original assets and approved licenses, localized player UI, platform budgets | Asset provenance and localization QA complete. Reference devices meet performance targets. Test remapping, reduced motion, contrast and 200% text scale. |
+| Creator tools and moderation | G4 · Codex/DeepSeek | Data-driven editors, local sandbox, import, validation, submission, moderation and appeal | Independent creator produces and submits a pack. Reject broken and oversized inputs. Unapproved packs cannot grant official outcomes. |
+| Governed canon expansion | G4/G6 · DeepSeek/owner | Votes, multisig, approved timelock, activation, pause, supersession and sync | Rehearse proposal to activation and deprecation with real testnet readback, approved signer custody and independent review. |
+| Load, fairness and stability | G5 · Codex/DeepSeek | Cross-platform beta with representative sessions and anti-farm monitoring | Sustain 500 concurrent players for 72 hours and 1,000 for 24 hours. At least 1,000 beta sessions per platform targeting 99.8% crash-free. |
+| Privacy, support and moderation | G5 · Owner/DeepSeek | Consent, diagnostic redaction, retention, export/delete, abuse reports and escalation | Verified privacy workflows and alert routing, reviewer approval, staffed response and live beta exercise. |
+| Independent security and legal approvals | G5 · Owner/specialists | Scoped contract audit, application assessment, asset/economy/privacy/platform review | Signed review records scoped to the release. Resolve and retest all high and critical findings. |
+| Release artifact qualification | G6 · Codex/owner | Native installers, iOS and Android store packages, hosted Web, managed signing, provenance | Six actual artifacts from approved source and package revisions. Verify signatures, notarization where needed, browser/device behavior, update/rollback and store approvals. |
+| Mainnet and operating readiness | G6 · Owner/DeepSeek | Approved production environment, RPC failover, multisig, backups, alerts and incident response | Approved audited contract bytecode, deployed readback, migration and recovery drills. RTO four hours and RPO 15 minutes for recoverable off-chain data. |
+| Coordinated launch and stability | G7 · Owner/Codex | Six approved release builds, support coverage, status page and incident playbooks | Admit 10, 50, 200 and 500 concurrent players with health checks between cohorts. Demonstrate 30 days of stable operation and reconciliation. |
+
+## Recording evidence
+
+Use the existing [operator checklist](../../production-evidence/phase21/phase21_external_evidence_operator_checklist_20260606.json)
+and release tooling. Record the requirement, environment, release commit,
+artifact digest, test or reviewer identity, timestamp, scope and expiry where
+applicable. Treat staging and historical evidence as evidence for those specific
+environments and versions. An implementation or fixture pass cannot clear an
+external approval requirement.
+
+G0 precedes G1. G2 and G3 can proceed in parallel after G1. Begin G4 once its
+content contracts stabilize. G5 needs G2–G4. G6 needs G5 and G7 needs G6 across
+all platforms. Owner procurement of devices, signing, independent reviews, and
+production accounts can proceed while engineering works through G0.
+
+## Baseline commands
+
+- Run `npm run godot:sync-runtime-data -- --write` after changing a source
+  catalog or fixture used by the Godot client. The command without `--write`
+  verifies the packaged copies. Review changes to the dev canon package and
+  update the source manifest pin before regenerating its Godot mirror.
+- On a fresh checkout, import Godot resources with
+  `godot --headless --path apps/godot-client/project --editor --import`,
+  then run `npm run release:local`.
+- `npm run test:godot:pack` builds the Godot resource pack and boots it from
+  an isolated directory. Platform export and device qualification remain
+  separate acceptance checks.
+
+## Campaign opening
+
+The regular client opens in the Halls and uses the packaged species and class
+catalogs for main character creation. The player then chooses a companion and
+enters the main character's resolved starting area. On subsequent starts the
+client can resume the private party and origin checkpoint. The starting area
+uses its packaged map layout and spawn anchors. At Ekur-Nibiru the mentor
+directs the party to mark the safe return, then confront the Pressure Agent at
+the archive. The party can assign the mentor’s practice vest for one point of
+defense. The encounter uses the shared tactical board, targeting, and combat
+resolver and retains the starting loadout for its replay. Defeat sends the
+party back to the return anchor for a retry.
+A nonlethal victory earns both characters 180 local XP and opens the final
+return objective. After the First Oath, the Warden at the archive gate briefs
+the party for a practice-court trial against a Ledger Warden construct.
+Bringing the result back to the Warden awards 220 local XP per character and
+the permit that opens the lower stair into the Canal Rings.
+
+At the bridge approach, the Ledger Warden audits the tier permit for
+60 local XP per character and clears the crossing. Stepping onto the bridge
+saves the move and starts the ambush together. Defeat or withdrawal returns
+the party to the lower stair, records a failed crossing, and suspends
+clearance. The party can present the permit again without repeating the
+award. Subduing the ambusher awards 240 local XP per character and opens the
+far bank and its lock gate approach. Settlement-bound loot stays outside
+this local flow. Saves made on the far bank before the audit was introduced
+resume at the audit checkpoint with their prior progression.
+
+The far-bank lock gate requires the bridge victory and a visit to its
+control. Opening it grants access to the gantry and pressure wheel. Crossing
+live steam sends the party back to the lock gate and records the incident.
+Diverting steam opens the lift approach. Each ascent requires confirmation of
+the hostile Summit warning, and the resulting checkpoint saves the Summit
+landing and discovery together. The same lift returns the party to the
+Canal Rings pad. Older far-bank saves start with the gate closed and retain
+their saved position and bridge outcome.
+
+On the Summit, the Gantry Custodian guards the engine approach. Its sweep
+reaches two tiles along a clear row or column. Defeat returns the party to
+the landing and records a retreat. Disabling the Custodian opens the engine
+approach and awards 200 local XP per character once. Older saves on the
+previously open engine approach resume at the Custodian checkpoint with
+their prior progression.
+
+The Celestial Engine console opens after the Custodian victory. A start
+with the coolant return closed requires confirmation. A confirmed dry start
+triggers a surge, records the incident, and forces a retreat to the Summit
+landing. The party can open the coolant return at the gantry and retry.
+Successful activation closes the local
+Ekur-Nibiru opening, awards 300 local XP per character once, and powers the
+service platform back to the landing. Saves with a completed Custodian fight
+from before activation preserve their engine-approach position and reward.
+
+After activation, The Return Current tests flow at the pressure wheel and
+power at the far-bank lock. Filing the results at the west-bank audit desk
+awards 150 local XP per character and commissions the maintenance carriage.
+Both stations persist as usable stops, and existing saves with an active
+Engine can start the inspection at the wheel.
+
+The Missing Lockkeeper follows the carriage commissioning. The party can
+enter the lower pump gallery at the pressure wheel, drain the flooded aisle,
+and bring the lockkeeper out through the hatch. The westbound carriage saves
+both arrivals at the audit desk together. Reporting the rescue awards 180
+local XP per character once.
+
+The Water Writ opens the Canal Records Office after the rescue. Read both
+claims and authorize one gate at the review desk. Filing the writ awards 220
+local XP per character once and opens the selected two-way passage, to the
+Lower Archive stair for relief or the far-bank lock for freight.
+
+The filed writ admits the party to the Sealhouse. The Bailiff controls the
+press gate and threatens three tiles along clear rows and columns. A defeat
+returns the party to the entrance for a retry. Defeating it opens the gate.
+Recovering the impression and filing it at the passage register awards 260
+local XP per character once.
+
+The Canal Dispatch follows counterseal filing. Collect the sealed packet at
+the passage register and take the skiff from the stop authorized by the
+Water Writ. Raise the berth signal at Outer Sluice Depot and hand the packet
+to the matching relief or freight desk for 280 local XP per character. The
+skiff remains available in both directions after delivery.
+
+The delivered dispatch opens the depot walkway to Dry Quays. The quay
+factor commissions a visit to the loading table, which the Pressure Agent
+guards. Defeat returns the party to the quay entrance. Victory opens the
+loading table so the party can copy and report the manifest for 320 local
+XP per character once. The manifest points to Cedar Spine.
+
+The Cedar Spine Expedition starts at the Dry Quays frontier gate after the
+manifest is filed. Chart the trail from the lookout before confronting the
+marauder. Defeat returns the party to the frontier gate and retains the
+chart. The relocated households at the caravan landing provide a signed
+account. Reporting it in Dry Quays restores their names to the city record
+and awards 360 local XP per character once.
+
+After the expedition is reported, the grove and ridge trail offer optional
+wilderness fights. The region, detour, and eight-step Cedar Spine travel
+interval seed each board. The committed encounter keeps its seed through
+resume, and a resolved detour stays quiet until the next interval.
+Defeat returns to the frontier gate and preserves expedition progress.
+
+The Cedar Spine report opens the stair to the Sink in the Lower Archive.
+Drain the gallery and disperse the Ash-Bound House to reach the flooded
+register. Defeat returns the party to the stair with the drain still open.
+The Canal Records Office registrar matches the recovered register to the
+households' account and awards 400 local XP per character once.
+
+After filing the flooded register, record the activated Celestial Engine's
+return signal at the Summit temple and use it to attune the Dry Quays nexus.
+The attuned pair provides two-way local travel between the relay and temple.
+Travel into the hostile Summit requires confirmation before the checkpoint
+changes. The signal, attunement, and arrival persist through resume.
+
+The attuned nexus also links Dry Quays to Iltara Harbor Court on Nibiru.
+The harbor clerk enters the recovered household names in Iltara's shipping
+register. The arrival nexus can return the party to Dry Quays before or
+after filing. Both arrival location and the filed register persist in saves.
+
+The filed register opens a scripted rift vision at the harbor overlook. Trace
+the return signal to cross and read the buried star-engine imprint. Waking at
+the return anchor restores the overlook. The harbor clerk records the account
+after the party wakes. Older saves and partially completed visions can resume.
+
+The filed vision identifies a hatch in the Sink's east vault. Ground the
+return conduit and test the auxiliary feed to power the survey gantry.
+Testing before grounding trips the breaker and returns the party to the
+hatch. Record the sealed aperture and file the readings at the Canal Records
+Office for 420 local XP per character once. The survey opens a story lead
+toward the Convergence Equation.
+
+After filing the survey, bind the return anchor at the vault hatch and open
+the test aperture at the survey station. Synchronize the calibration beacon
+and recall from the arrival plate to prove the return to the bound hatch.
+An early recall keeps the anchor bound for another attempt. File the tested
+return at the Canal Records Office as evidence for The Convergence Equation.
+The trial takes place beneath Ekur-Nibiru.
+
+The filed proof opens the Archive Accord at the Canal Records Office. Hear
+the Home Order at the freight tally and the household delegates at the relief
+roster, then ratify one proposal at the passage register. A public index adds
+Home Order standing. Certified household copies add Pressure Front standing
+and grant peaceful passage past its Cedar Spine patrol. Either accord closes
+the local Ekur-Nibiru Act I route and persists through resume.
+
+New encounters allocate an eight-point starter budget using the packaged
+species and class tendencies. A Starseed's overlay and physical species share
+the species contribution. Health, power, defense, movement, initiative, and
+focus affect combat. The save keeps those opening stats and the loadout with
+the command history. Earlier First Oath fights replay with their original
+balance. Local campaign saves carry no official progression or settlement
+authority.
+
+The Godot phase check and the standalone pack check both exercise the campaign
+through the player controls, including equipment assignment, combat resume,
+permit turn-in, the bridge audit, defeat and re-audit, and travel to the
+Summit. They also cover Custodian defeat and retry, interrupted victory and
+activation saves, the surge, the coolant interlock, and return travel after
+activation. Account and purchase exercises, slice playtime, and six-platform
+device playtesting remain G1 work.

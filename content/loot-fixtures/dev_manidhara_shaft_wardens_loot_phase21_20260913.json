@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "manidhara_shaft_wardens_loot",
+  "display_name": "Shaft Wardens Remains",
+  "mob_family_id": "manidhara_shaft_wardens",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "manidhara_shaft_chain",
+      "item_id": "item_manidhara_shaft_chain",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "manidhara_reliquary_key",
+      "item_id": "item_manidhara_reliquary_key",
+      "weight": 14,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare"
+    },
+    {
+      "entry_id": "manidhara_water_oath",
+      "item_id": "item_manidhara_water_oath",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "Sworn to the shaft temple, and to keeping the reliquary shut."
+}

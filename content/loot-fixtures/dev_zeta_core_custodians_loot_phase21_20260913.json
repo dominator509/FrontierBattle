@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "zeta_core_custodians_loot",
+  "display_name": "Core Custodians Remains",
+  "mob_family_id": "zeta_core_custodians",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "zeta_containment_cell",
+      "item_id": "item_zeta_containment_cell",
+      "weight": 35,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "zeta_clearance_chip",
+      "item_id": "item_zeta_clearance_chip",
+      "weight": 15,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "rare"
+    },
+    {
+      "entry_id": "zeta_director_memo",
+      "item_id": "item_zeta_director_memo",
+      "weight": 5,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They maintain the containment array and file reports nobody reads."
+}

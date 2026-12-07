@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { godotExitCode } from "./godot_command";
 
 export interface Phase21GodotRuntimeSnapshot {
   schema_version: "phase21.godot_runtime_snapshot.v1";
@@ -133,8 +134,9 @@ export async function buildPhase21GodotRuntimeSnapshotCliReport(
         projectPath,
         { PHASE21_RUNTIME_SNAPSHOT_OUT: snapshotPath },
       );
-      if (command.exitCode !== 0) {
-        blockers.push(`godot_runtime_snapshot_${runId}_failed:${command.exitCode}`);
+      const exitCode = godotExitCode(command);
+      if (exitCode !== 0) {
+        blockers.push(`godot_runtime_snapshot_${runId}_failed:${exitCode}`);
         if (command.stderr.trim()) blockers.push(`godot_runtime_snapshot_${runId}_stderr:${command.stderr.trim().slice(0, 200)}`);
         continue;
       }

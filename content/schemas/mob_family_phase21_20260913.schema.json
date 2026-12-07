@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mob_family_phase21_20260913.schema.json",
+  "title": "FrontierBattle mob family",
+  "description": "A wilderness/encounter mob family bound to a Phase 12 starting area. Combat is resolved by the existing tactical board (combat_board_ref); this record supplies identity, spawn placement, respawn policy and the loot table reference. Respawn is deterministic and seed-driven: no wall-clock state is introduced.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mob_family_id",
+    "display_name",
+    "region_id",
+    "zone_id",
+    "encounter_id",
+    "combat_board_ref",
+    "respawn_class",
+    "respawn_rule",
+    "loot_table_id",
+    "authority_class"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "phase21.mob_family.v1"
+    },
+    "mob_family_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "region_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zone_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "encounter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "combat_board_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "encounter_anchor_id": {
+      "type": "string",
+      "description": "Anchor in the Phase 12 chunk that spawns this family."
+    },
+    "faction_id": {
+      "type": ["string", "null"]
+    },
+    "respawn_class": {
+      "enum": ["common", "elite", "rare", "faction", "boss"]
+    },
+    "respawn_rule": {
+      "type": "object",
+      "required": ["mode", "tick_bucket_span"],
+      "properties": {
+        "mode": {
+          "const": "deterministic_tick_seed"
+        },
+        "tick_bucket_span": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed_source": {
+          "enum": ["chunk_coordinate", "encounter_anchor", "zone_id"]
+        },
+        "elimination": {
+          "enum": ["always", "once_per_bucket", "faction_standing_gated"]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "loot_table_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "authority_class": {
+      "enum": ["preview_only", "settlement_required"]
+    },
+    "hostile_to_player": {
+      "type": "boolean"
+    },
+    "procedural": {
+      "type": "boolean",
+      "description": "True when the family may be placed by the Phase 12 procedural generator in wilderness chunks."
+    },
+    "terrain_affinity": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lore_note": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

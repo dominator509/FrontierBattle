@@ -1,0 +1,1717 @@
+{
+  "schemaVersion": "phase12.coordinate_registry_hook_fixture.v1",
+  "fixtureId": "phase12_nibiru_ekur_nibiru_region_20260913",
+  "authority": "LOCAL_COORDINATE_REGISTRY_HOOK_FIXTURE_NOT_CANONICAL",
+  "canonicalAuthority": false,
+  "activationAuthority": false,
+  "settlementAuthority": false,
+  "sourcePhase": "12",
+  "worldId": "nibiru",
+  "worldRecordId": "0x3eea28c2c40b27f04640e62a2699fe50812e9160fda7a12c78b29780345e1b4a",
+  "registryPolicy": {
+    "requiresApprovedWorldRecord": true,
+    "requiresRegionBounds": true,
+    "requiresZoneBoundsInsideRegion": true,
+    "requiresChunkBoundsInsideZone": true,
+    "requiresContentAddressedManifestHash": true,
+    "requiresGovernanceApprovalReference": true,
+    "requiresValidatorReviewBeforeLocationSettlement": true,
+    "clientCanRegisterCanonRegion": false,
+    "clientCanActivateRegion": false,
+    "clientCanSettleLocation": false
+  },
+  "regions": [
+    {
+      "regionId": "nibiru_ekur_nibiru",
+      "recordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "parentWorldRecordId": "0x3eea28c2c40b27f04640e62a2699fe50812e9160fda7a12c78b29780345e1b4a",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 95,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:867edbd45d257bde8436eacf84553d38eaaa015c4820bee5b1c2886317ebfc04",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru",
+      "status": "APPROVED",
+      "approvalProposalId": "0xedbbb6b894ec707f0c8da78bcadff7a52acf2f484e28ce5ec2a201324ee99d9e"
+    }
+  ],
+  "zones": [
+    {
+      "zoneId": "nibiru_ekur_nibiru__arrival_court",
+      "recordId": "0x812b487c51eb16ac253844f34eeeefc50f45642ab0139b698f342eae5e824146",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:126457943ccb643a66e118ace6757645fdc9a5b68ca27fafe7d71073db928d23",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__dry_quays",
+      "recordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:c54cbc625019a4df05d6780b21ad453cb2386e00afe94214ebb0ceac1923e0e4",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__lower_archive",
+      "recordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 63,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:f0922d1387a0125b8df73b486357e6ae2f1db8a72d9498a2f6e5aacde153be96",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__scribal_quarter",
+      "recordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:50640218ba536554479555d82c05bdaee5b80261a5f3fccfc32d04ef009b173e",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__canal_rings",
+      "recordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:db7e1ad1ff5bf1da0534ea0de6edbbfcf99b6c771a876c17461ed444372de7e7",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__upper_archive",
+      "recordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 47,
+        "minY": 0,
+        "maxY": 47,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:124f570aa7bfa14337f469ce825280cf13e16443cfcdd2284d2412d885045ccf",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__summit_engine",
+      "recordId": "0xb3563af87761570cd45d7ddb5fe557a6ee0e60d0e69765ef50cee9d7d45c51b5",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 31,
+        "minY": 0,
+        "maxY": 31,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:56a2574345012ff20ddf19b0dfcf25fd287f2f88960f01a95132150c0cd6c39c",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine",
+      "status": "APPROVED"
+    },
+    {
+      "zoneId": "nibiru_ekur_nibiru__cedar_spine",
+      "recordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "parentRegionRecordId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "bounds": {
+        "minX": 0,
+        "maxX": 95,
+        "minY": 0,
+        "maxY": 95,
+        "minLayer": 0,
+        "maxLayer": 0
+      },
+      "manifestHash": "sha256:167b56b238ec1b0719b2456204a9d1d2df123ad896157cd33ef140efc29440ee",
+      "assetManifestRef": "cid://frontier/nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine",
+      "status": "APPROVED"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court/0/0/0",
+      "zoneRecordId": "0x812b487c51eb16ac253844f34eeeefc50f45642ab0139b698f342eae5e824146",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:91695324c770b7553818d158c3aacaa52aade19dcc781f7752a9a2e81679bce1",
+      "collisionHash": "sha256:7850cb7205e6d839fa29450bdadf4568db56de455ec24ae12bde9cfc15204e98",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court/1/0/0",
+      "zoneRecordId": "0x812b487c51eb16ac253844f34eeeefc50f45642ab0139b698f342eae5e824146",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:404a452d45d853c3b3b8f10a6065aead0edfde6b6acbc734385ab0b4305329bc",
+      "collisionHash": "sha256:6e607510c13b77ee31630e8e5a91ce03214ad9465cf1e970728ead95a6f17727",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court/0/1/0",
+      "zoneRecordId": "0x812b487c51eb16ac253844f34eeeefc50f45642ab0139b698f342eae5e824146",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a87eb2f23a9275e56b11eb571fbdabbcfddcff0018694f992441ca6c72a205fc",
+      "collisionHash": "sha256:7425f4a15dacc813df15e2dabea0039c7bce2993543142e92792b58fc5bc8a8e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__arrival_court/1/1/0",
+      "zoneRecordId": "0x812b487c51eb16ac253844f34eeeefc50f45642ab0139b698f342eae5e824146",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3c937425832f8979bf2283729fa1933f4d5bb40580218b9b4f3fb9c571d06bea",
+      "collisionHash": "sha256:10c8d8b67cd3ca953cf63e74c085706355f3594a952f47b538a91d22d68c645c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/0/0/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fbb6cb0c42728d01440336b7136167c4323ef62b4383f7dcc3ea8f090f9a755a",
+      "collisionHash": "sha256:20ce7ca3c120f44f1cf2be2377f81978f3ef101ca3d0666dd3507089aa9c2525",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/1/0/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4050232cb08f4979fc7f8c607d93666fc628d2d33c2b53f4d0178a2194437a14",
+      "collisionHash": "sha256:b887d4f93bc5e5e7f7c10dcfe232ffe518b7b32f9d332b1b253faf4402188fdc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/2/0/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7c3d3c695a65080d653bc9dbdceb04345e31f2992d110ee964945da283ec353f",
+      "collisionHash": "sha256:19e25cc7049b7f2db655f881fbf6bd3d85370df2c962409aa6394b2d47e33d16",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/0/1/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ea829bb677959d34351cd664060928a6aeb0fe324c2b5d2428c9d5ea0e59b065",
+      "collisionHash": "sha256:931b14f09677f465acc1c1d142086ede26cb7bdf6f8834ec267afb99a88fe506",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/1/1/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:83d0036248210ae3031e584399cad98068b5d645027b10ac69ba61862a8e3806",
+      "collisionHash": "sha256:75ca23ea2a827010fce55f25b79055401a2194949ebb5c3e80b4f17546317f6d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/2/1/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:c0eb987f997c5f3ce564200bd218751f5f8198629ed2498a0fd1612146310cc2",
+      "collisionHash": "sha256:a041b406f9f848ceb78a965a2d35e32b3dff72d6144604417399d071ffc74961",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/0/2/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7cb19f7656c7edc882af62dd7dd106375634c9e63f7b79c7dce5a82d99d85b93",
+      "collisionHash": "sha256:b6f42020829201756e5ad48786f8f506e7ce17907352976e2c8facbbf4c0a3dd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/1/2/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7d8f8aa788c76f805c5408833052679f389558bf1913b20e9430a098302242b8",
+      "collisionHash": "sha256:8e0c411e948a7c3f7c8b40eaf4f8c002035425842b547442ed15e53fa140b37b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__dry_quays/2/2/0",
+      "zoneRecordId": "0x85cd311000109127ad2e4613a1b9b78eeae650a4b19a15370203c22005fa8d67",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:168ba921eba4fbc358f180f70a7cb4c7cc4fc8b7f324d3ba7df510323cc0a10e",
+      "collisionHash": "sha256:721a3fc741aab0cbb2b7c9f02721aeb79262a91c45b50c1d1658313bf7732ce4",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/0/0/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3b65a6f38955fe5354f5e00402d2c8a4c85c5d13a1f817432df19d3c54d0ca9c",
+      "collisionHash": "sha256:245765369317deb85a0d0a5b50ce3a23e358df19bc180aace95b059bf05f9acc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/1/0/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0fac1a7519dcd060dc1517cdc7eddd74efedd4ff34e3e8e5f214dcc9ffca5cb5",
+      "collisionHash": "sha256:01ffe004f11128b3fdad9c6a0c11e22019d1ef9945f59a107ffb02856d5b22e8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/2/0/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a405013751edc65b59cb57dbaeb59980d280b872de29812d3ca02a5c5f2ae596",
+      "collisionHash": "sha256:92e91827113e7d3826c90f803c4f7c4713786e393eb1ef4d7229acada5c97ead",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/3/0/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ee7055b2200d6925132a14c842906c19aa9bb760eda6908463e8e9abcaa4f2b8",
+      "collisionHash": "sha256:c5b3d36f50464b79dc4f461f58d274adae2b1eb120bb64a741d17e9ad2433ded",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/0/1/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2751f58d98a58d14f6cfb7531451b290680e034f144d166b98b10dd23f77eb72",
+      "collisionHash": "sha256:78b6b2c23481360ca6071d8a41f76004c20af76f16ca46f05608a21431c69a8a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/1/1/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e4f5e8c00ef1c15ad5905f37d2113db3d9dad1719151036fc0ef8c8457786138",
+      "collisionHash": "sha256:341a7ca5303a9a17b0da1e4ceee0c443a1740b246f8c26240aec16b345de0439",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/2/1/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0cba96e591b5e62e69c31e7f6e684e347e613e4be95a2a132da1a7692698b104",
+      "collisionHash": "sha256:2a1aaf9f9bbeddabf0930e96341e1ab6737a9aab3720fd31635d2645024cc769",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/3/1/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:874c8ee5f70cf0c5a1d5b2ed29628c84a321fb4ee435090aeea8f6d4061a4d04",
+      "collisionHash": "sha256:fb7ca8cd7f30fd107102b79653ac8ac6d8597929e0f136280897cc5baa9f0677",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/0/2/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:02a9a941288e8ff2381c25b77b555dbf240fcda383eedb31973d94b3d724a12b",
+      "collisionHash": "sha256:07a25b7dd73d33a9c896afdc166aefa568ee49be12ae6d026369a123b7963dd0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/1/2/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3ce5e7709185bffbb81f6321029e5929fead9af986fcb875a171a8e39456bafb",
+      "collisionHash": "sha256:3d1a04621b4ee1b6d66fcd2ff036df61a0ed217443ca2e63d3ba95b3afcde635",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/2/2/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3d39260b67b8d0fe8f61f5939e6365ea656920edc67221e1b735170552e5457b",
+      "collisionHash": "sha256:ba96807fdc91b5d9b389d5b106b77d6c6c5b780e87217c50d46caae9f7d91391",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__lower_archive/3/2/0",
+      "zoneRecordId": "0x886f4b51e2547f57bc0ecaa5b9143b8de7ca70a14ba4a086cbecb83b40e718e5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:684e7a9173297c81bd85029e16f35ee4351f4b15130bcc633c8d810357f2ed51",
+      "collisionHash": "sha256:fe6f60518117215945e66f23391d20f504ae97f19d12aed844bec1051c5c6957",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/0/0/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4c3f37f693697d67e70dc8bc0938210ca086b8a6cab0f875294e3d3a322ef92d",
+      "collisionHash": "sha256:de7493473fa53b03c5cff5f9ce5099c635560f127faad22c0e284a426caeb091",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/1/0/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:35adc7d9c5d8616639758062ae468062e5ce14b0a0047bb8ea985c217d1a5b53",
+      "collisionHash": "sha256:811b4a273a7a3729517e14bf3caf1a9f28affb558d94bd7e4ffd3fc89e861530",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/2/0/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4b68243a3a9cc498817c766a5ab503d63379e03f4216f140b5697642ddce19bc",
+      "collisionHash": "sha256:8f331dc52ac0325587314120263bd3941504d119974fb0984aaa79adde354163",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/0/1/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7cc3f9fac0e087f103fba076a82f948aabb927f4b6194fd6b82e042d140db3fc",
+      "collisionHash": "sha256:6d94c1ad65d06dbfe208e17dd305f527a11e2a140b69f9bde3ba9c1c689e62dc",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/1/1/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:134131b4c3f368027ebf83760137baaa9bc1eeaf7913fa1932fd971261f54541",
+      "collisionHash": "sha256:04896e0c29a453cd13225feb85c0ea899f0093fb6abb5bb0ca693f92c0310bc6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/2/1/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0f7aed6c8edcd3b6b02a214622ea714d0574f108866a2f6941e70128155ba24a",
+      "collisionHash": "sha256:61d453f663b8963c97d49911b7b7be5fd05316fe27a817eba9d5881a387220c0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/0/2/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ecc1cee8e32d8bbacf150242a0b5ae8843ea6d0d6db4ce01fe0d92bbd654048c",
+      "collisionHash": "sha256:1eaf8c254ae0e8ef3d92da3cdc2e8ddbd6a9cf97204ff231af417df01078350a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/1/2/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:bbe63305c70c6863b268da54e19681b29cf28bafe9da1e6387940f5c60f75e6f",
+      "collisionHash": "sha256:0922f813c96255e40c552ebe83daea821a5df4d2170635d29a15113fa372a76b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__scribal_quarter/2/2/0",
+      "zoneRecordId": "0x34c1cd706fc78b381be6d28a52dd7e8c408ed1d6aa0234ac5913b567e347b9af",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:303edde745b71926d7840f2c51eaf11cb3e953b76e3f017aa0d569c1f51bbdaf",
+      "collisionHash": "sha256:131ffcccbb9eb15aed0a37e6c893542b61187f49acb18148edc9865b01ee16c7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/0/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6d11ad41f141c96d8bbd8ce825ceec0ff7d806b614ddfc34bf720c81175d144e",
+      "collisionHash": "sha256:cbe57536263d7539adad98e0eb860bab8cd0968f0c07ce30ece8ed808d3d2c34",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/1/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ee291e633cd4c425d96b6a42cfa4f10ab509eb01b35762f53f09195d4677b7be",
+      "collisionHash": "sha256:534eba327d1cf9665c43e751d977edb2ef23ac6640a7f12fe30b1af67104fb29",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/2/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:91699be3ff896d0bf695d00acf7cb4ed0ed6bca40053cc5f939937831542ab08",
+      "collisionHash": "sha256:f4ee9283e52e070f569b297eaa520d4c46bb24bc5dfdcd9aeaa988fc41b145ff",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/3/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:da261362aca4d0da1cf63eda9f007fd907f51a9b2aee90754438f6457f3059dc",
+      "collisionHash": "sha256:49d5c180ef99d5c23d2e43377c235752342d25c387346c96b21bc1e2134cde6e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/4/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2d8a09ffe42d7cf398b7f721af3be3cbc0ce5d3b3d9e5c96668ce36dfa193d8d",
+      "collisionHash": "sha256:76256e40f0ce6b70d7a2f79c8349eb874cfba390a0cc50fe340a7fb4d67782db",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/5/0/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:07e560b31e0e6b2c4aae6eb9722a12bb96d0f86c819ef0b27eba67d4095be145",
+      "collisionHash": "sha256:43bcb8e41112329c5a201ce3cb51f4608dc192a6d0cec73c5fcf1cfed7f73d54",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/0/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:071fc286a6dea26743595ad092b6f739c044b1b3ec159cd38f331da7ea60acd9",
+      "collisionHash": "sha256:6414666ec96912fd64209f54af74077162a3b24f9e7ed6a9fb7c70cfc145754e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/1/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cb21470638d853ae293a850a5017ca18c7d08685d7d00b8ee535d84569a7c781",
+      "collisionHash": "sha256:a1bd7a2dc43a6ed1477ea0948d67acb23f296a655e33b1023d151ffd3935da3b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/2/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:56d887a6c39bfa2a1ae0484550ab43f2d1491d1bf389c651a675f83fd6d74588",
+      "collisionHash": "sha256:2522dca9cba509defb3b33419bbfd0f44d8f2eab16e638734d29bca6e00c8c6b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/3/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9be2cabf6340b683e9b338e7b9352e8770b8e60cf3abd22a762a44a5b4e7c145",
+      "collisionHash": "sha256:afe97e77cc01b0b47d24d62aef71244358684e00073274a60285d96344637f28",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/4/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a3e58020aff0373ccf04aeb5599be9ed51d8ecdc566c7a6412d2c09cb2948aaf",
+      "collisionHash": "sha256:df9f3fda072f9b152e988261124132cdcafa1ad3b5738a043ed7fc162ac3943a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__canal_rings/5/1/0",
+      "zoneRecordId": "0x2b912a8d485c910f609fdbb6a3757ae18eca169a4ab0d41e869047473feab0c5",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f4d4d176ee5df88151ea2690bca7b277ac69b37bc536a3ab28d7cce2688067ba",
+      "collisionHash": "sha256:a9d830ed687af7c0406ad516750bdfe6bae8a475eefee9ff2828ba623b0db80c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/0/0/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d205785ad58f4a3d39ae0023e2d9ab407a8db8d5f6a71988062e262373627b86",
+      "collisionHash": "sha256:2b74856e037ccc1c21069f4a658955b84b47d6392efaa48b0159bac72f87bf48",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/1/0/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:764f6c23c6b7f873364862ee79606e00549bb2b246b1b7c8ee1d178d3c2b472b",
+      "collisionHash": "sha256:f559e6a572afe0683ddcbe11fb3f4f0c55876f2766945ae328a67839245825a2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/2/0/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:472c92b2cc49f3cf07750a484abd19eb518d01c4841032d00fdf4bf952548238",
+      "collisionHash": "sha256:2990d4a40f1345831a1ac1fafb096691734d792ecc3a89c31c78ea54d0381d65",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/0/1/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dea9886f68b4a1f2645399b8775629e07ddbc8aac16880bdaadf16a1bd0af587",
+      "collisionHash": "sha256:7fb4f3dbe15edb58dfa0373aa9c0de6a1b3c7986b87bd178615c1f939ec2cf20",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/1/1/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0197c6f2689917efa50f7260a3ee33c2d32f1573810cbab37d684bec6b5e54a6",
+      "collisionHash": "sha256:18efda97512895e00a91d346c266d1c7d664f892a419c1b0e2b3035c415549a2",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/2/1/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0d05b0671285630a0be36a530dfc78af6cb85d263a651c67cd23cf0a319e798f",
+      "collisionHash": "sha256:86dcdb12c961fb13abbff82981a2c23da8943a972ada962ad05179f08a3dc8cf",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/0/2/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:fbfba95789fe8bdf7c530a876cd2c3deaca877fa73baca3743ec54f432ee7e35",
+      "collisionHash": "sha256:79bbb930747184bb6486b09e3775ee240ec75717dd20b35608059b0908c199f6",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/1/2/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cedfa7bbfce920c07989683ad6dfc54ead08ef0f1983542f1e88225dd01fda23",
+      "collisionHash": "sha256:1271a2a4193aa4445b5e2593e9a4046a2ccc9c7246df06cf5dd7f2fb08665a69",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__upper_archive/2/2/0",
+      "zoneRecordId": "0x21b8e1494bc3ff5a4987d9b1dddfe30628aa934539c7428f7cdf3401b6270d3c",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:824c31331e29c17e1f0e01287ab61f840e6c09e0956f7e1a7371ba708a4ee65b",
+      "collisionHash": "sha256:bcdc182a8cd9b2270ba2833de2d3dd847320e27fc837d781cca8d360a35cac8e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine/0/0/0",
+      "zoneRecordId": "0xb3563af87761570cd45d7ddb5fe557a6ee0e60d0e69765ef50cee9d7d45c51b5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:ff6e51c2e84d35506557ea27e345015f2e0fe205d8ec0b14741fa77b898059d9",
+      "collisionHash": "sha256:70c60f423e2e05559323debc3d4efdb9c4503a6b169118a33f37b8ba6bf04eeb",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine/1/0/0",
+      "zoneRecordId": "0xb3563af87761570cd45d7ddb5fe557a6ee0e60d0e69765ef50cee9d7d45c51b5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:112f76ff372c055f85818d36221f10d7907fbbe70e11cb7dc49ebc5618f51b6c",
+      "collisionHash": "sha256:e5222b2e81b500d678195ad3f09b7cd5bb146154fbf07db30b55ef357a7b929d",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine/0/1/0",
+      "zoneRecordId": "0xb3563af87761570cd45d7ddb5fe557a6ee0e60d0e69765ef50cee9d7d45c51b5",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9e517a07593e95aee88909eff3daf4e67573838175e43184e2a6ed52dbe81a0d",
+      "collisionHash": "sha256:e3d9d41dfb46bf0d923249b7602cfdea9b48e0ae51837a324f0260f3e765e047",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__summit_engine/1/1/0",
+      "zoneRecordId": "0xb3563af87761570cd45d7ddb5fe557a6ee0e60d0e69765ef50cee9d7d45c51b5",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:aeb56067d6c2a7ae1c1bfb0658876dc0e8aad666c72aa67d570c7fbabbe61dcb",
+      "collisionHash": "sha256:7a763cc61be0fb18af84b370aaa9327b67fdfe3cd04f2bb218202125289d0919",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0676e20bd8c3ed7b5989365132de9fedd4096ed00f13373bb3cdec5d03bcc0a9",
+      "collisionHash": "sha256:6f300183f14c5952d7304bbc9849ca7a858cc4db8dd9a7911d9be2bcac8bf75b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:617e1858a5ba5a63218269f056e2b3d2a79f1eba9704de9d40c8dd170268a217",
+      "collisionHash": "sha256:dafa4bb0368a11045f55f567e62e04cc62b79fee9c84fbcf2b79ad5763f953c9",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:e44b72e24c8524b638e74bbea4755ab1cfc196706c711a5077b765ba3dc41221",
+      "collisionHash": "sha256:2270ed51844663a78778c825bc90660014c65cbdbc84baff2a12372f62cb732c",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:33a51c91c62bf2479120f6f0a13eaa4b1ef8d6813a18481c7a3837ba1f1c5ae1",
+      "collisionHash": "sha256:7a01a8b1412c9a01164af15fa0c101bb6e06ba49b2f03f15fe02b17b425eb80e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4b294acb4816871f32f541ce31b41007bf111cdd8ef867242fdc5dd674ebbb27",
+      "collisionHash": "sha256:cd84b118763cc5f3ae538bb9577b94d1bc4b13e015bdd86b42d952176b692775",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/0/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 0,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0e33c187e7e79862ac7d4be81fa5c7c3ecad6c811fdae2850a5c1d08c7c7d5cc",
+      "collisionHash": "sha256:e31927ba767ad829ee0d133f2a6a6e0d9c8ac997f5c0e0ce05cfc53a9e23241f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2387ade23ae1b4304a6f3c139957688d78ff2d996741d9240da8bcec186386d5",
+      "collisionHash": "sha256:95f9b83a864d910a47548f579a49fe4b132075b1e3400724c6bee38c46c8ad26",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:8334424d1b45677bc19d6f51e4c56f782d5a7b7bd3ca3a1ab25804ed48fe6388",
+      "collisionHash": "sha256:a46a32d47ea824ae972ae3ab70d0f3855f517cc63b61baa1aa4035af9afe3a74",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9cbe0e7c20325706a0172cc4c1b511c9083d9dc83d4110f29341cee24e6a1010",
+      "collisionHash": "sha256:a6f2316b4c7056d4fc70154a334f62d76224629e9fdb89b968a5ba4660faccb0",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:dc0c401cf69fe81c155d29cce3a2cf9c051ed6c7c3560c71c3b47a0d33fd5420",
+      "collisionHash": "sha256:03313d6c4bf48e3857d7dfadb64670f6f4a326332c11581c1eeb4962ae839e10",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1ffff0334ff810562a9aeea4f5b7e3599893c47b09f49cb59177cffd66842277",
+      "collisionHash": "sha256:af31a83d21dbece54a0cb105a066d8cd4e4b277418eb29cf68119d8ef9a29bc8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/1/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 1,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:042f73916c1aa716860497a74b624be81691d2a313a43bdb5189b898a4f0ce21",
+      "collisionHash": "sha256:68f2a370077f1301d8eea0d3e8c04a78890b42ada696541168b152f982198a2e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:3bf8e7f41cca27f5b38f530b7f983ba8e4b4e5301e38f79c83e60d46b4341a8d",
+      "collisionHash": "sha256:feec42c607e964c9753f72f296e380b06e7281618edeb3a0da42959cd7a17a51",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:537978b875e5ec61dc0030576ee6cf9ca8057d146bfa1c35782c2d83cd49c0c9",
+      "collisionHash": "sha256:6fe8403388edfd98173b15820b22ca26d7d03bbac30629d553767edf30ffa0e7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:d62d8f80475a30b426762dac1a971867fe601b8fa46dc8046419e259e90d41b3",
+      "collisionHash": "sha256:e308d0ae1dae8dcb224dc0fef20198ab9d79b87dd5c96dd01f7ca978f5b1d74f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6f0c9f2f9ba441263edb928932f0433c18a23df7b24697cf84a6ab4dde91e7fb",
+      "collisionHash": "sha256:31bd8d8a42b0bd2f543aa45979260d57acb1438e4ef08cb1186f3d5476af8ffd",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:7a718265b5b9be5ae3771171462fc76ebbff4dea4fb84c15b32bd16fd94b76f2",
+      "collisionHash": "sha256:3b9e2c4ffc908ae9097f15cebd7d1ed5b67e62fbd403c52491b6532c7eace46b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/2/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 2,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:9a20783afa7f805084d1479e3422b8d47de882a3e19ddcc6385aa80e1569797b",
+      "collisionHash": "sha256:959ec0026015eb6607bf8d3bffed9ff07a546ca83ee8b38f016d4c32ba686381",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:1a9ff1a291cbbf8a3dc0632f356786c0e00f74fbe069db2a0291a4ca8317967d",
+      "collisionHash": "sha256:bca88e6e17272c44a62895d9849d508d92d2019a5b6c8a2de803dccb7a25771f",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:616c96774b71e56907337a32f79f6b9b8460518d0ac932340a3bb484773d304d",
+      "collisionHash": "sha256:35405207f6dbdc6f4ff82e8451fba0801d48bb74bc89508fb0ce910a4e345cd7",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6565dc7e15e63610f3c2dfb47af51a067269299b243ff525afa967b7e5adca59",
+      "collisionHash": "sha256:7731130b2475b3896e7e5072e0aa2fa1a00919268c2f7f9b96247d372b6cba9b",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:2b7a5395cd6972a2cc4e3926577fb01b215054545e1359325f0944a3040b5415",
+      "collisionHash": "sha256:e30edbbc0447e44adf6c66912b69b1d195f933e93977bb304a9e78e345dfa132",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a9a715954651dbf6551c18109095424fb20e2a3311d07c00a1b71641b7707acc",
+      "collisionHash": "sha256:418f3f5304fdcc6a97b067cb40bfec8815c96aa0a8c4b282bca96c58f4d5b911",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/3/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 3,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:84c247d73351de8a7b18d6923149b71dd2573449026e61f183e1250d37eb8588",
+      "collisionHash": "sha256:4098c30c3f09ab9bc4dc600cd6ecc9f1d2f679b0ed4fcd028728232a88e86718",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:f2eb2e1cc2cd550edd5e08dbfcc045f037b41ab55f8cc399984d9c3204231f69",
+      "collisionHash": "sha256:d021b88b83528799350f9e9363adffb6aa061206f77c143e333218d57213f9da",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:07a95cbd05fa6191d452dcf828fd80faeb0479b706c9d058b15617e945b0ce5b",
+      "collisionHash": "sha256:ad0db91c075b4f05a201ea7c953d0b6b7eb5b20fd5fa10b30eea826ce2d10198",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:cc142bfe44a305027407fd9e82ca828641c75f514a155862854ece76bd5a9d84",
+      "collisionHash": "sha256:af6ac6dbf0d176c53c529d08c51108d1b661a54d7798a70cefd9e6f04c32903a",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:98d755624f7195b34fa69fbb83954757c0e5006407722ecc91d1a01025c5c72a",
+      "collisionHash": "sha256:d6b2ffcaba6b4d9abcd16d72dc3f1a985cf498710122591ec80b393acb8ee7e8",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:5abe83b5a513fae695a74657d0198a45f72e79e26c248460760e2101e92d8a01",
+      "collisionHash": "sha256:af0e70fc53ebdf0abc6aa717fab0539d0e40471c5b0f2ad7fe9d54d7dabdb671",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/4/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 4,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:23cb62fd9f4132b9696160d7b2623e1bf12f40714f386cb67a30145dafa5c5c7",
+      "collisionHash": "sha256:3a22de0ec8126e1f7da81603cae295f1bbd9f767c67617448eaf56ef56de046e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/0/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 0,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:af63f408986a7fdb2a8072e64e26f788f98a0c9f0d896328a10459448da7f77d",
+      "collisionHash": "sha256:be4d8d325714d26fa58325ab59db5d83ae4c3d44702149219f6bccb250d49909",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/1/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 1,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:6d02f006370fa4790fbaf1e69af6167c6c5ac13031f4af1d5690e42f90663b6c",
+      "collisionHash": "sha256:86ecf632ea613926de6b9a7e2bccb28f31ecbccfd0287797013d61ee0717396e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/2/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 2,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:4b3daa0b8ab32467615876d7582793d9ff1e3431581f3db704601eff5b6217dc",
+      "collisionHash": "sha256:97a2aff085968fc7f3801f5248bbe97e2de02889dac0e00c5cae18de403c183e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/3/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 3,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:38e1a557a0f74bf695d96cddbd49d26814ece989dc876533f3c6d3d5232bdfc6",
+      "collisionHash": "sha256:033af08f17fe49282071ab41855a2c353031e991fd93c7dc8d719040d55faa0e",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/4/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 4,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:a9299e903e6e19003fb4ef4c8d2eeaa33a9d5539dc4b0a9fb3717554065d61f9",
+      "collisionHash": "sha256:3d0b8416a5a80a147ea259a91c9906b0d5aacf070e022bf2ffba65d30e8442a5",
+      "status": "LOCAL_READY"
+    },
+    {
+      "chunkKey": "nibiru_ekur_nibiru/nibiru_ekur_nibiru__cedar_spine/5/5/0",
+      "zoneRecordId": "0xb92b87f3b302376f9e829b53ce1a68605431e1f0f66e1c3bad2f3fdc66e9bd8a",
+      "coordinate": {
+        "chunkX": 5,
+        "chunkY": 5,
+        "layer": 0
+      },
+      "tileSpan": {
+        "width": 16,
+        "height": 16
+      },
+      "contentHash": "sha256:0b2fa44ae1fa5eebaabeb515e274491e0d02c58f8ca9eee47774b9c630d9c9f4",
+      "collisionHash": "sha256:45ea26ec2d55dfd0f38c24fd5406c9d35b8960b7a3de46284af3a336eaaa0e99",
+      "status": "LOCAL_READY"
+    }
+  ],
+  "titleLocationHandoffs": [
+    {
+      "handoffId": "handoff:nibiru_ekur_nibiru:region",
+      "titleKind": "region_title",
+      "titleId": "0xbedab163350dace1942fbe49e426d8b204d1a43bdd6112d5daaddc91e26c53b8",
+      "targetLocationId": "0xb2893fcd733508c291ef14b870f8350ae0db86529f5c2c101170e8302fd6b846",
+      "targetLocationType": "Region",
+      "requiredReviews": [
+        "validator_review",
+        "indexer_mirror_confirmation",
+        "on_chain_title_registry_setTitleLocation"
+      ],
+      "clientCanSettleLocation": false,
+      "settlementAuthority": false
+    }
+  ],
+  "expected": {
+    "regionCount": 1,
+    "zoneCount": 8,
+    "chunkCount": 95,
+    "titleLocationHandoffCount": 1,
+    "warnings": []
+  }
+}

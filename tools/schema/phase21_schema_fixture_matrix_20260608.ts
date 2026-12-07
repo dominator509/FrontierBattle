@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import Ajv2020, { type ErrorObject } from "ajv/dist/2020";
+import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
 import type { AnySchema, ValidateFunction } from "ajv";
 
 export const PHASE21_SCHEMA_FIXTURE_PAIRS = [
@@ -109,6 +109,16 @@ export const PHASE21_SCHEMA_FIXTURE_PAIRS = [
     schemaPath: "content/schemas/telemetry_report_phase18_20260521.schema.json",
     fixturePath: "content/telemetry-fixtures/dev_telemetry_report_phase18_20260521.json",
     phase: "18",
+  },
+  {
+    schemaPath: "content/schemas/loot_table_phase21_20260913.schema.json",
+    fixturePath: "content/loot-fixtures/dev_ekur_cinder_scribe_loot_phase21_20260913.json",
+    phase: "21",
+  },
+  {
+    schemaPath: "content/schemas/mob_family_phase21_20260913.schema.json",
+    fixturePath: "content/loot-fixtures/dev_ekur_cinder_scribes_phase21_20260913.json",
+    phase: "21",
   },
 ] as const;
 

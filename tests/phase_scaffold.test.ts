@@ -4351,6 +4351,28 @@ describe("Phase scaffold authority boundaries", () => {
     expect(report.reportHash).toBe(computePhase11SpeciesReadinessReportHash(report));
   });
 
+  it("validates Phase 11 species stat tendencies, trait budgets, and equipment slots", () => {
+    const manifest = parsePhase11SpeciesReadinessManifest(readFileSync(PHASE11_SPECIES_READINESS_MANIFEST_PATH, "utf8"));
+    const canonPackage = JSON.parse(readFileSync(PHASE06_CANON_PACKAGE_PATH, "utf8"));
+    const malformed = JSON.parse(JSON.stringify(manifest)) as typeof manifest;
+    const human = malformed.profiles.find((profile) => profile.speciesId === "human_terran");
+    expect(human).toBeDefined();
+    human!.statTendencies = { unrecognized_stat: -1 };
+    human!.traitBudget.strengthTraitCount = 1;
+    human!.equipmentCompatibility.allowedSlots = ["helmet"];
+
+    const report = evaluatePhase11SpeciesReadinessManifest(malformed, canonPackage);
+    const humanResult = report.profileResults.find((profile) => profile.speciesId === "human_terran");
+    expect(humanResult?.errors).toEqual(
+      expect.arrayContaining([
+        "stat_tendency_unknown:unrecognized_stat",
+        "stat_tendency_weight_invalid:unrecognized_stat",
+        "trait_budget_strength_count_mismatch",
+        "equipment_slot_unknown:helmet",
+      ]),
+    );
+  });
+
   it("blocks Phase 11 species readiness manifests with missing profiles or unsafe authority", () => {
     const manifest = parsePhase11SpeciesReadinessManifest(readFileSync(PHASE11_SPECIES_READINESS_MANIFEST_PATH, "utf8"));
     const canonPackage = JSON.parse(readFileSync(PHASE06_CANON_PACKAGE_PATH, "utf8"));
@@ -7968,7 +7990,7 @@ describe("Phase scaffold authority boundaries", () => {
       schemaInventoryCount: PHASE21_SCHEMA_FIXTURE_PAIRS.length,
       uncoveredSchemaPaths: [],
     });
-    expect(report.phasesCovered).toEqual(["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+    expect(report.phasesCovered).toEqual(["06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "21"]);
     expect(report.checks).toContain("repo_json_schema_validation_uses_ajv_2020");
     expect(report.checks).toContain("all_schema_fixture_pairs_valid");
     expect(report.checks).toContain("required_schema_fixture_phases_covered");
@@ -22210,7 +22232,7 @@ keystore/release_password="not-empty"
     }
   });
 
-  it("blocks Godot export execution after failed pre-export scene smoke", async () => {
+  it("blocks Godot export after a pre-export script error despite a zero exit code", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "frontier-godot-export-smoke-blocked-"));
     const projectPath = join(tempDir, "apps", "godot-client", "project");
     let exportCommands = 0;
@@ -22237,7 +22259,13 @@ keystore/release_password="not-empty"
           fileSize: async (path) => (await stat(path)).size,
           collectProjectFiles: (path) => collectPhase21GodotProjectFiles(path),
           runCommand: async (_command, args) => {
-            if (args.includes("--script")) return { exitCode: 1, stdout: "", stderr: "phase scaffold failed" };
+            if (args.includes("--script")) {
+              return {
+                exitCode: 0,
+                stdout: "Godot phase scaffold tests passed: 1900 checks",
+                stderr: "SCRIPT ERROR: Invalid call in packaged progression.",
+              };
+            }
             if (args.includes("--export-release")) exportCommands++;
             return { exitCode: 0, stdout: "ok", stderr: "" };
           },

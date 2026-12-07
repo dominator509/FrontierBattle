@@ -1,0 +1,51 @@
+{
+  "schema_version": "phase21.loot_table.v1",
+  "loot_table_id": "stonebriar_barrow_wights_loot",
+  "display_name": "Barrow-Wights Remains",
+  "mob_family_id": "stonebriar_barrow_wights",
+  "authority_class": "settlement_required",
+  "settlement_required": true,
+  "client_can_apply_loot": false,
+  "lootable": true,
+  "eligibility": {
+    "participation_rule": "present_at_defeat",
+    "max_claimants": 6,
+    "notes": "Loot is an eligibility claim; the settlement pipeline grants it."
+  },
+  "roll_policy": {
+    "rolls_per_defeat": 1,
+    "seed_source": "encounter_anchor",
+    "independent_rolls": true
+  },
+  "entries": [
+    {
+      "entry_id": "stonebriar_barrow_gold",
+      "item_id": "item_stonebriar_barrow_gold",
+      "weight": 40,
+      "quantity_min": 1,
+      "quantity_max": 3,
+      "guaranteed": false,
+      "rarity": "common"
+    },
+    {
+      "entry_id": "stonebriar_ward_stone",
+      "item_id": "item_stonebriar_ward_stone",
+      "weight": 18,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "uncommon"
+    },
+    {
+      "entry_id": "stonebriar_barrow_crown",
+      "item_id": "item_stonebriar_barrow_crown",
+      "weight": 6,
+      "quantity_min": 1,
+      "quantity_max": 1,
+      "guaranteed": false,
+      "rarity": "signature",
+      "claim_note": "Signature claim; settlement validates it before granting."
+    }
+  ],
+  "lore_note": "They were buried with their wards intact. The wards are failing."
+}
