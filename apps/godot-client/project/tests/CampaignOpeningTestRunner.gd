@@ -31,6 +31,7 @@ const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
+const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3119,6 +3120,128 @@ func _test_convergence_comparison(progression: ProgressionView, campaign: Campai
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Act II complete") and journal.text.contains("Act III Convergence review"), "The Act II completion and Act III readiness survive resume")
+	view.free()
+	_test_act_iii_convergence_review(progression, campaign, path)
+
+func _test_act_iii_convergence_review(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("convergence_review")
+	var unfiled := legacy.duplicate(true)
+	unfiled["convergence_comparison"]["stage"] = Comparison.MATCHED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unfiled))
+	var view := _resume_campaign(progression, path)
+	var action := _button(view, "CampaignConvergenceReview")
+	_expect(not action.is_visible_in_tree() and not campaign.use_convergence_review(Review.BEGIN).get("ok", true), "The Act III review requires a filed final comparison")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["convergence_review"] == Review.INITIAL_PROGRESS and Campaign.ekur_act_iii_ready(previous), "An older level-twenty save retains Act II completion and initializes the Act III review")
+	var underleveled := previous.duplicate(true)
+	underleveled["progression"]["level"] = Comparison.ACT_III_LEVEL - 1
+	_expect(campaign.convergence_review_actions(underleveled, Iltara.REGISTRAR).is_empty(), "A completed origin story cannot bypass the review's level gate")
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignConvergenceReview")
+	_expect(action.is_visible_in_tree() and action.text == "Begin the Act III Convergence review", "The harbor clerk opens the review after both gates pass")
+	action.pressed.emit()
+	var options := view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton
+	_expect(not options.is_visible_in_tree() and not campaign.use_convergence_review(Review.SELECT_ROUTE, "orbus_media").get("ok", true), "Choosing a route requires the warning and tested return point")
+
+	_walk_campaign_tiles(view, [Vector2i(2, 2), Vector2i(3, 2), Iltara.OVERLOOK])
+	_expect(action.is_visible_in_tree() and action.text == "Review the departure warning", "The overlook offers the departure warning")
+	_expect(campaign.use_convergence_review(Review.ACKNOWLEDGE).get("errors", []).has("convergence_review_requires_confirmation"), "The warning requires explicit acknowledgement")
+	var warning := view.find_child("CampaignConvergenceReviewWarning", true, false) as ConfirmationDialog
+	var before_warning := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("hostile") and warning.dialog_text.contains("return anchor"), "The warning explains arrival and return risks")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_warning, "Cancelling does not acknowledge the departure risk")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the warning acknowledgement")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_warning and action.is_visible_in_tree(), "An interrupted acknowledgement leaves the warning pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The warning acknowledgement can be retried")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var warning_read := campaign.load_checkpoint()
+	_expect(warning_read["convergence_review"]["danger_acknowledged"] and not warning_read["convergence_review"]["return_confirmed"], "The acknowledgement records only the reviewed warning")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == warning_read, "The danger acknowledgement survives resume")
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Vector2i(2, 2), Iltara.REGISTRAR])
+	_expect(not (view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton).is_visible_in_tree(), "The reviewed warning alone leaves route selection locked")
+	_walk_campaign_tiles(view, [Iltara.ANCHORHOUSE_LIFT])
+	var lift := _button(view, "CampaignAnchorhouse")
+	lift.pressed.emit()
+	_expect(not campaign.use_convergence_review(Review.CONFIRM_ANCHOR).get("ok", true), "Only the tested home anchor can confirm the return point")
+	_walk_campaign_tiles(view, [Anchorhouse.ENTRY, Vector2i(1, 2), Anchorhouse.HOME_ANCHOR])
+	action = _button(view, "CampaignConvergenceReview")
+	_expect(action.is_visible_in_tree() and action.text == "Confirm the Anchorhouse return point", "The home anchor offers the round-trip return point")
+	action.pressed.emit()
+	var confirmed := campaign.load_checkpoint()
+	_expect(confirmed["convergence_review"]["return_confirmed"] and confirmed["convergence_review"]["danger_acknowledged"], "The review records the verified return point alongside the warning")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == confirmed, "The confirmed return anchor survives resume")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.ENTRY, Anchorhouse.LIFT])
+	_button(view, "CampaignAnchorhouse").pressed.emit()
+	_walk_campaign_tiles(view, [Iltara.REGISTRAR])
+	options = view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton
+	action = _button(view, "CampaignConvergenceReview")
+	var catalog := campaign.convergence_review_routes()
+	_expect(options.is_visible_in_tree() and options.item_count == 4 and catalog.keys() == ["orbus_media", "earth_ancient_greece", "astral_plane"], "The review exposes the three packaged approvals for Nibiru")
+	_expect(options.get_item_text(1).contains("Stonebriar Freehold") and options.get_item_text(2).contains("Asterion Polis") and options.get_item_text(3).contains("Veilcourt"), "Each approved route identifies its arrival")
+	_expect(not action.is_visible_in_tree() and not campaign.use_convergence_review(Review.FILE).get("ok", true), "The clerk cannot file a review without a selected route")
+	_expect(campaign.use_convergence_review(Review.SELECT_ROUTE, "alpha_primus").get("errors", []).has("convergence_review_destination_unapproved"), "A globally listed route outside Nibiru's approvals is rejected")
+
+	options.item_selected.emit(1)
+	var first_draft := campaign.load_checkpoint()
+	_expect(first_draft["convergence_review"]["destination_id"] == "orbus_media" and first_draft["convergence_review"]["arrival_id"] == "orbus_media_stonebriar_freehold", "Selecting Orbus Media binds the exact packaged arrival")
+	var before_change := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the route change")
+	options.item_selected.emit(2)
+	_expect(FileAccess.get_file_as_string(path) == before_change and options.selected == 1, "A failed route change preserves the previous route and dropdown")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The review can save the alternate route again")
+	options.item_selected.emit(2)
+	var greek_draft := campaign.load_checkpoint()
+	_expect(greek_draft["convergence_review"]["destination_id"] == "earth_ancient_greece" and greek_draft["convergence_review"]["arrival_id"] == "earth_ancient_greece_asterion_polis", "Asterion Polis is the exact approved arrival for Ancient Greece")
+	options.item_selected.emit(3)
+	var draft := campaign.load_checkpoint()
+	_expect(draft["convergence_review"]["destination_id"] == "astral_plane" and draft["convergence_review"]["arrival_id"] == "astral_plane_veilcourt" and not draft["convergence_review"]["filed"], "The draft may be changed before filing")
+	view.free()
+
+	var draft_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(draft_save)
+	invalid["convergence_review"]["arrival_id"] = "earth_ancient_greece_asterion_polis"
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("convergence_review_checkpoint_invalid"), "A reviewed route cannot substitute a different canonical arrival")
+	invalid = JSON.parse_string(draft_save)
+	invalid["convergence_review"]["return_confirmed"] = false
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("convergence_review_checkpoint_invalid"), "A review with a selected route requires a confirmed return point")
+	FileAccess.open(path, FileAccess.WRITE).store_string(draft_save)
+
+	view = _resume_campaign(progression, path)
+	options = view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton
+	action = _button(view, "CampaignConvergenceReview")
+	_expect(campaign.load_checkpoint() == draft and options.selected == 3 and action.text == "File the expedition review", "Resume restores the selected route and filing control")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing the review")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == draft_save and action.is_visible_in_tree(), "An interrupted filing leaves the docket in draft")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The review can be filed again")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["convergence_review"]["filed"] and filed["convergence_review"]["destination_id"] == "astral_plane" and not options.is_visible_in_tree(), "Filing fixes the chosen expedition route")
+	_expect(filed["zone"] == draft["zone"] and filed["travel"]["cell"] == draft["travel"]["cell"] and filed["progression"] == previous["progression"] and not filed["official_rewards_allowed"], "Review filing leaves the party at the clerk with a local expedition docket")
+	_expect(not campaign.use_convergence_review(Review.FILE).get("ok", true) and not campaign.use_convergence_review(Review.SELECT_ROUTE, "orbus_media").get("ok", true), "A filed docket cannot be filed again or edited")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	var arrival := view.find_child("CampaignConvergenceReviewArrival", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("filed the Act III") and arrival.text.contains("The Veilcourt"), "The filed review and exact arrival survive resume")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

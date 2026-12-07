@@ -285,7 +285,13 @@ Compare the predicted outward and home readings with both stamped legs.
 The outward-only correction matches the evidence. Filing it closes Act II
 and awards 3,900 local XP per character once, bringing the party to level
 20. Act III review readiness requires both the filed comparison and level
-20. Stable Collider travel remains a later milestone.
+20.
+
+The Act III review begins at the harbor desk after both gates pass. Acknowledge
+the departure risk at the overlook and confirm the tested home anchor in
+Meridian Anchorhouse. Choose from the packaged approvals for Nibiru, each
+paired with its exact arrival. Filing locks the local expedition docket.
+Departure and return through the Collider are the next milestone.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

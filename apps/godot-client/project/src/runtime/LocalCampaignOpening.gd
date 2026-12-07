@@ -37,6 +37,7 @@ const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
+const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -71,12 +72,15 @@ const CANAL_MAP := {
 var _catalog: ProgressionView
 var _save_path: String
 var _maps: Dictionary = {}
+var _convergence_review_routes: Dictionary
 
 func _init(catalog: ProgressionView, save_path: String = DEFAULT_PATH) -> void:
 	_catalog = catalog
 	_save_path = save_path
-	for map in CanonMirrorLoader.new().load_packaged_dev_seed().get("starting_area_maps", []):
+	var canon := CanonMirrorLoader.new().load_packaged_dev_seed()
+	for map in canon.get("starting_area_maps", []):
 		_maps[map["area_id"]] = map
+	_convergence_review_routes = Review.routes_from_package(canon)
 
 func resolve_hero(hero: Dictionary) -> Dictionary:
 	if not _character_is_valid(hero):
@@ -1676,6 +1680,55 @@ func use_convergence_comparison(action: String) -> Dictionary:
 			progress["stage"] = Comparison.MATCHED
 	return _write_checkpoint(state)
 
+func convergence_review_routes() -> Dictionary:
+	return _convergence_review_routes.duplicate(true)
+
+func convergence_review_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if not ekur_act_iii_ready(state) or _convergence_review_routes.is_empty() or state["encounter"].get("status") == "active":
+		return []
+	var review: Dictionary = state["convergence_review"]
+	if review["filed"]:
+		return []
+	if state["zone"] == Iltara.ZONE and cell == Iltara.REGISTRAR:
+		if not review["started"]:
+			return [Review.BEGIN]
+		if Review.prerequisites_confirmed(review):
+			if review["destination_id"].is_empty():
+				return [Review.SELECT_ROUTE]
+			return [Review.FILE, Review.SELECT_ROUTE]
+	if not review["started"]:
+		return []
+	if state["zone"] == Iltara.ZONE and cell == Iltara.OVERLOOK and not review["danger_acknowledged"]:
+		return [Review.ACKNOWLEDGE]
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and not review["return_confirmed"]:
+		return [Review.CONFIRM_ANCHOR]
+	return []
+
+func use_convergence_review(action: String, destination_id := "", accept_danger := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in convergence_review_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["convergence_review_action_unavailable"]}
+	var review: Dictionary = state["convergence_review"]
+	match action:
+		Review.BEGIN:
+			review["started"] = true
+		Review.ACKNOWLEDGE:
+			if not accept_danger:
+				return {"ok": false, "errors": ["convergence_review_requires_confirmation"]}
+			review["danger_acknowledged"] = true
+		Review.CONFIRM_ANCHOR:
+			review["return_confirmed"] = true
+		Review.SELECT_ROUTE:
+			if not _convergence_review_routes.has(destination_id):
+				return {"ok": false, "errors": ["convergence_review_destination_unapproved"]}
+			review["destination_id"] = destination_id
+			review["arrival_id"] = _convergence_review_routes[destination_id]["arrival_id"]
+		Review.FILE:
+			review["filed"] = true
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1817,6 +1870,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"fractured_causeway": state["fractured_causeway"],
 		"meridian_anchorhouse": state["meridian_anchorhouse"],
 		"convergence_comparison": state["convergence_comparison"],
+		"convergence_review": state["convergence_review"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2034,6 +2088,10 @@ func load_checkpoint() -> Dictionary:
 	state["convergence_comparison"] = comparison
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
+	var review := Review.read_progress(save.get("convergence_review", Review.INITIAL_PROGRESS), _convergence_review_routes)
+	if review.is_empty() or (review["started"] and not ekur_act_iii_ready(state)):
+		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
+	state["convergence_review"] = review
 	return state
 
 func _restore_fractured_causeway(state: Dictionary, position: Vector2i, value: Variant) -> bool:
@@ -2479,6 +2537,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"fractured_causeway": Causeway.INITIAL_PROGRESS.duplicate(true),
 		"meridian_anchorhouse": Anchorhouse.UNBOUND,
 		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
+		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
