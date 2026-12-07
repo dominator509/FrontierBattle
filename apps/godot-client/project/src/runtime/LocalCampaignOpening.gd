@@ -33,6 +33,7 @@ const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
 const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
+const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -135,6 +136,14 @@ func move_to(cell: Vector2i) -> Dictionary:
 			return {"ok": false, "errors": ["north_meridian_gallery_live"]}
 		if relay["stage"] == NorthRelay.ESCORTING:
 			relay["crew_cell"] = {"x": current.x, "y": current.y}
+	if state["zone"] == Riftwatch.ZONE:
+		var outpost: Dictionary = state["riftwatch_outpost"]
+		if outpost["stage"] != Riftwatch.UNANCHORED:
+			outpost["recoiled"] = outpost["surging"] and cell == Riftwatch.EXPOSED_TILE
+			outpost["surging"] = not outpost["surging"]
+			if outpost["recoiled"]:
+				_set_cell(state, Riftwatch.FAR_PAD)
+				return _write_checkpoint(state)
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -1426,6 +1435,66 @@ func use_north_meridian_relay(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func riftwatch_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["north_meridian_relay"]["stage"] != NorthRelay.FILED or state["encounter"].get("status") == "active":
+		return ""
+	var outpost: Dictionary = state["riftwatch_outpost"]
+	var stage: String = outpost["stage"]
+	match state["zone"]:
+		NorthRelay.ZONE:
+			if cell == NorthRelay.SHELTER:
+				return Riftwatch.ENTER
+		Iltara.ZONE:
+			if cell == Iltara.REGISTRAR and stage == Riftwatch.SAMPLED:
+				return Riftwatch.FILE
+		Riftwatch.ZONE:
+			match cell:
+				Riftwatch.ENTRY:
+					return Riftwatch.LEAVE
+				Riftwatch.TETHER:
+					if stage == Riftwatch.UNANCHORED:
+						return Riftwatch.ANCHOR
+				Riftwatch.NEAR_PAD, Riftwatch.FAR_PAD:
+					if stage != Riftwatch.UNANCHORED:
+						return Riftwatch.WAIT if outpost["surging"] else Riftwatch.CROSS
+				Riftwatch.RECEIVER:
+					if stage == Riftwatch.CROSSED:
+						return Riftwatch.SAMPLE
+	return ""
+
+func use_riftwatch_outpost(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	var position := _cell(state["travel"]["cell"])
+	if action.is_empty() or action != riftwatch_action(state, position):
+		return {"ok": false, "errors": ["riftwatch_action_unavailable"]}
+	var outpost: Dictionary = state["riftwatch_outpost"]
+	match action:
+		Riftwatch.ENTER:
+			state["zone"] = Riftwatch.ZONE
+			_set_cell(state, Riftwatch.ENTRY)
+		Riftwatch.LEAVE:
+			state["zone"] = NorthRelay.ZONE
+			_set_cell(state, NorthRelay.SHELTER)
+		Riftwatch.ANCHOR:
+			outpost["stage"] = Riftwatch.ANCHORED
+			outpost["surging"] = true
+		Riftwatch.WAIT:
+			outpost["surging"] = false
+		Riftwatch.CROSS:
+			if outpost["stage"] == Riftwatch.ANCHORED:
+				outpost["stage"] = Riftwatch.CROSSED
+			outpost["surging"] = true
+			outpost["recoiled"] = false
+			_set_cell(state, Riftwatch.FAR_PAD if position == Riftwatch.NEAR_PAD else Riftwatch.NEAR_PAD)
+		Riftwatch.SAMPLE:
+			outpost["stage"] = Riftwatch.SAMPLED
+		Riftwatch.FILE:
+			outpost["stage"] = Riftwatch.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1559,6 +1628,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"iltara_observatory": state["iltara_observatory"],
 		"meridian_vault": state["meridian_vault"],
 		"north_meridian_relay": state["north_meridian_relay"],
+		"riftwatch_outpost": state["riftwatch_outpost"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1599,7 +1669,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1755,9 +1825,25 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
 	if not _restore_north_meridian_relay(state, position, save.get("north_meridian_relay", NorthRelay.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["north_meridian_checkpoint_invalid"]}
+	if not _restore_riftwatch_outpost(state, position, save.get("riftwatch_outpost", Riftwatch.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["riftwatch_checkpoint_invalid"]}
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
+
+func _restore_riftwatch_outpost(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var outpost := Riftwatch.read_progress(value)
+	if outpost.is_empty():
+		return false
+	var visiting: bool = state["zone"] == Riftwatch.ZONE
+	if (visiting or outpost != Riftwatch.INITIAL_PROGRESS) and state["north_meridian_relay"]["stage"] != NorthRelay.FILED:
+		return false
+	if visiting and position.x >= Riftwatch.FAR_PAD.x and not Riftwatch.has_crossed(outpost["stage"]):
+		return false
+	if outpost["recoiled"] and (not visiting or position != Riftwatch.FAR_PAD):
+		return false
+	state["riftwatch_outpost"] = outpost
+	return true
 
 func _restore_north_meridian_relay(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var relay := NorthRelay.read_progress(value)
@@ -2084,6 +2170,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += MeridianVault.REPORT_XP
 	if state["north_meridian_relay"]["stage"] == NorthRelay.FILED:
 		award += NorthRelay.REPORT_XP
+	if state["riftwatch_outpost"]["stage"] == Riftwatch.FILED:
+		award += Riftwatch.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2162,6 +2250,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"iltara_observatory": Observatory.INITIAL_PROGRESS.duplicate(),
 		"meridian_vault": MeridianVault.INITIAL_PROGRESS.duplicate(true),
 		"north_meridian_relay": NorthRelay.INITIAL_PROGRESS.duplicate(true),
+		"riftwatch_outpost": Riftwatch.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2213,6 +2302,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return MeridianVault.MAP
 		NorthRelay.ZONE:
 			return NorthRelay.MAP
+		Riftwatch.ZONE:
+			return Riftwatch.MAP
 		_:
 			return _map(state)
 

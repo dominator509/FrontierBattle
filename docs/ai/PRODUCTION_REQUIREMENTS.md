@@ -258,6 +258,12 @@ step records both positions. Evacuate the crew from the loading ramp, start
 the emergency circuit, and file the rescue for 3,100 local XP per character
 once. The crew traces the disturbance to Riftwatch Outpost.
 
+The filed rescue opens the survey trail at the relay shelter. Set the safety
+tether and cross Riftwatch's rift during a quiet phase. The pulse alternates
+with movement, and a surge on the exposed walkway recoils to the far pad.
+Sample the receiver, return through the rift, and file the survey for 3,300
+local XP per character once. The receiver points to the Fractured Causeway.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

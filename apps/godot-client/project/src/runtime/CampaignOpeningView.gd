@@ -39,6 +39,16 @@ const ObservatoryPanel = preload("res://src/runtime/IltaraUplandObservatoryPanel
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const MeridianVaultPanel = preload("res://src/runtime/IltaraMeridianVaultPanel.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
+const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
+const RIFTWATCH_CAPTIONS := {
+	Riftwatch.ENTER: "Follow the survey trail to Riftwatch",
+	Riftwatch.LEAVE: "Return to the North Meridian relay",
+	Riftwatch.ANCHOR: "Set the safety tether",
+	Riftwatch.WAIT: "Wait for the surge to pass",
+	Riftwatch.CROSS: "Cross the quiet rift",
+	Riftwatch.SAMPLE: "Record the far-bank receiver",
+	Riftwatch.FILE: "File the Riftwatch survey"
+}
 const NORTH_RELAY_CAPTIONS := {
 	NorthRelay.ENTER: "Follow the North Road to the relay",
 	NorthRelay.RETURN: "Return to Iltara Harbor Court",
@@ -156,6 +166,8 @@ var _survey_station_panel: SurveyStationPanel
 var _observatory_panel: ObservatoryPanel
 var _meridian_vault_panel: MeridianVaultPanel
 var _north_relay: Button
+var _riftwatch: Button
+var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -339,6 +351,13 @@ func _ready() -> void:
 	_north_relay.name = "CampaignNorthRelay"
 	_north_relay.hide()
 	_north_relay.pressed.connect(_use_north_meridian_relay)
+	_riftwatch_pulse = _label("", 14)
+	_riftwatch_pulse.name = "CampaignRiftwatchPulse"
+	_riftwatch_pulse.hide()
+	_riftwatch = _button("")
+	_riftwatch.name = "CampaignRiftwatch"
+	_riftwatch.hide()
+	_riftwatch.pressed.connect(_use_riftwatch_outpost)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -686,6 +705,12 @@ func _build_map(map: Dictionary) -> void:
 		"north_meridian_switchboard": ["S", "Switchboard"],
 		"north_meridian_gallery": ["G", "Relay gallery"],
 		"north_meridian_shelter": ["H", "Survey shelter"],
+		"riftwatch_trail": ["T", "Survey trail to the relay"],
+		"riftwatch_tether": ["A", "Safety tether"],
+		"riftwatch_near_pad": ["N", "Near rift pad"],
+		"riftwatch_far_pad": ["F", "Far rift pad"],
+		"riftwatch_exposed": ["!", "Exposed walkway"],
+		"riftwatch_receiver": ["R", "Far-bank receiver"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -791,6 +816,8 @@ func _refresh_opening() -> void:
 		_observatory_panel.hide()
 		_meridian_vault_panel.hide()
 		_north_relay.hide()
+		_riftwatch.hide()
+		_riftwatch_pulse.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -870,6 +897,10 @@ func _refresh_opening() -> void:
 			map = NorthRelay.MAP
 			_heading.text = "North Meridian Relay"
 			_description.text = "A gallery links the relay landing to the survey shelter across the channel."
+		Riftwatch.ZONE:
+			map = Riftwatch.MAP
+			_heading.text = "Riftwatch Outpost"
+			_description.text = "An unstable rift divides the outpost. The far-bank receiver overlooks the exposed walkway."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -903,6 +934,7 @@ func _refresh_map() -> void:
 	var conflict_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("first_conflict", {}))
 	var relay_progress: Dictionary = _checkpoint["north_meridian_relay"]
 	var crew_cell := _coordinate(relay_progress["crew_cell"])
+	var riftwatch_progress: Dictionary = _checkpoint["riftwatch_outpost"]
 	var first_choice: Button
 	for position in _tiles:
 		var tile: Button = _tiles[position]
@@ -1058,6 +1090,10 @@ func _refresh_map() -> void:
 				if position != cell:
 					tile.text = "C"
 				tile.tooltip_text = "Escorted survey crew"
+			elif position == NorthRelay.SHELTER and relay_progress["stage"] == NorthRelay.FILED:
+				tile.tooltip_text = "Survey shelter · Trail to Riftwatch Outpost"
+		if zone == Riftwatch.ZONE and position == Riftwatch.EXPOSED_TILE:
+			tile.tooltip_text = "Exposed walkway. The tether will pull you back during a surge." if riftwatch_progress["surging"] else "Exposed walkway. Quiet enough to cross."
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1133,6 +1169,12 @@ func _refresh_map() -> void:
 	var relay_action := Campaign.north_meridian_action(_checkpoint, cell)
 	_north_relay.visible = not relay_action.is_empty()
 	_north_relay.text = NORTH_RELAY_CAPTIONS.get(relay_action, "")
+	var riftwatch_action := Campaign.riftwatch_action(_checkpoint, cell)
+	_riftwatch.visible = not riftwatch_action.is_empty()
+	_riftwatch.text = RIFTWATCH_CAPTIONS.get(riftwatch_action, "")
+	_riftwatch_pulse.visible = zone == Riftwatch.ZONE and riftwatch_progress["stage"] != Riftwatch.UNANCHORED
+	if _riftwatch_pulse.visible:
+		_riftwatch_pulse.text = _riftwatch_pulse_text(riftwatch_progress)
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1167,6 +1209,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif _riftwatch.visible:
+		_riftwatch.grab_focus()
 	elif _north_relay.visible:
 		_north_relay.grab_focus()
 	elif vault_button != null:
@@ -1340,6 +1384,10 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_riftwatch_outpost() -> void:
+	var action := Campaign.riftwatch_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_riftwatch_outpost(action))
+
 func _use_north_meridian_relay() -> void:
 	var action := Campaign.north_meridian_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.use_north_meridian_relay(action))
@@ -1469,7 +1517,11 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Riftwatch.ZONE:
+		return _riftwatch_journal()
 	if zone == NorthRelay.ZONE:
+		if _checkpoint["riftwatch_outpost"]["stage"] in [Riftwatch.SAMPLED, Riftwatch.FILED]:
+			return _riftwatch_journal()
 		return _north_meridian_journal(true)
 	if zone == MeridianVault.ZONE:
 		return _meridian_vault_journal()
@@ -1486,6 +1538,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["riftwatch_outpost"]["stage"] in [Riftwatch.SAMPLED, Riftwatch.FILED]:
+			return _riftwatch_journal()
 		if _checkpoint["meridian_vault"]["filed"]:
 			return _north_meridian_journal(false)
 		if _checkpoint["meridian_vault"]["dispatch_read"]:
@@ -1716,7 +1770,29 @@ func _north_meridian_journal(inside: bool) -> String:
 		NorthRelay.RESTORED:
 			return "The relay can transmit again. File the rescue report with the harbor clerk."
 		_:
-			return "The crew is back in Iltara. Their report traces the disturbance to Riftwatch Outpost. Each party member earned %d XP." % NorthRelay.REPORT_XP
+			if inside:
+				return "The crew's report charts the trail from the survey shelter to Riftwatch Outpost."
+			return "The crew is back in Iltara. Each party member earned %d XP. Follow the trail from the relay shelter to Riftwatch Outpost." % NorthRelay.REPORT_XP
+
+func _riftwatch_pulse_text(progress: Dictionary) -> String:
+	if progress["recoiled"]:
+		return "The tether pulled the party back to the far pad. The rift is quiet now."
+	if progress["surging"]:
+		return "Surging. Stay off the exposed walkway or the tether will pull the party back."
+	return "Quiet. The pulse changes after each step or crossing."
+
+func _riftwatch_journal() -> String:
+	match _checkpoint["riftwatch_outpost"]["stage"]:
+		Riftwatch.FILED:
+			return "The clerk marked the Fractured Causeway on the survey chart. Each party member earned %d XP." % Riftwatch.REPORT_XP
+		Riftwatch.SAMPLED:
+			return "The receiver traces the pulse to the Fractured Causeway. File the survey with the harbor clerk."
+		Riftwatch.CROSSED:
+			return "Record the far-bank receiver. Use the rift pad to cross back when the pulse is quiet."
+		Riftwatch.ANCHORED:
+			return "The tether is set. Use the near pad to cross during a quiet phase."
+		_:
+			return "The outpost is split by an unstable rift. Set the safety tether before crossing."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
