@@ -7,6 +7,7 @@ const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
+const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
 
 var _routes := OptionButton.new()
 var _control := Button.new()
@@ -85,6 +86,8 @@ func _select_action() -> void:
 				_warning.dialog_text += " Aurelion’s light bridge needs a charged prism before you can reach the survey terrace."
 			Varrak.ARRIVAL_ID:
 				_warning.dialog_text += " At Varrak, use the quench vent before stepping onto the hot furnace grates."
+			Calitha.ARRIVAL_ID:
+				_warning.dialog_text += " Calitha’s shutters need power. Charge the infirmary reserve before aligning the rangefinder."
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	elif not _action.is_empty():
