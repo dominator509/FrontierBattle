@@ -51,6 +51,8 @@ const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const ExpeditionPanel = preload("res://src/runtime/CampaignColliderExpeditionPanel.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
+const Procession = preload("res://src/runtime/AsterionProcession.gd")
+const ProcessionPanel = preload("res://src/runtime/AsterionProcessionPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -195,6 +197,7 @@ var _comparison_panel: ComparisonPanel
 var _review_panel: ReviewPanel
 var _collider_expedition_panel: ExpeditionPanel
 var _stonebriar_waybill_panel: WaybillPanel
+var _asterion_procession_panel: ProcessionPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -410,6 +413,10 @@ func _ready() -> void:
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
 	_layout.add_child(_stonebriar_waybill_panel)
+	_asterion_procession_panel = ProcessionPanel.new()
+	_asterion_procession_panel.hide()
+	_asterion_procession_panel.action_requested.connect(_use_asterion_procession)
+	_layout.add_child(_asterion_procession_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -676,6 +683,14 @@ func _build_map(map: Dictionary) -> void:
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
+		"asterion_oracle_keeper": ["K", "Oracle Keeper"],
+		"asterion_precinct_exit": ["E", "Return to the Asterion survey post"],
+		"asterion_stoa_ledger": ["L", "Stoa ledger"],
+		"asterion_watch_slate": ["W", "Watch slate"],
+		"asterion_steward": ["S", "Steward's table"],
+		"asterion_procession_gate": ["P", "Processional gate"],
+		"asterion_watch_gate": ["G", "Watch gate"],
+		"asterion_shrine_register": ["R", "Shrine register"],
 		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
 		"bridge": ["B", "Canal bridge"],
 		"lock_gate": ["G", "Far-bank lock gate"],
@@ -898,6 +913,7 @@ func _refresh_opening() -> void:
 		_review_panel.hide()
 		_collider_expedition_panel.hide()
 		_stonebriar_waybill_panel.hide()
+		_asterion_procession_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -993,6 +1009,10 @@ func _refresh_opening() -> void:
 			map = _campaign.collider_destination_map(_checkpoint)
 			_heading.text = map["display_name"]
 			_description.text = "The Collider opens onto a marked arrival lane. The return beacon leads back to the Meridian Anchorhouse."
+		Procession.ZONE:
+			map = Procession.MAP
+			_heading.text = "Asterion Oracle Precinct"
+			_description.text = "The steward reviews permits between the stoa and the watch station. Two gated lanes lead east to the shrine."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1199,6 +1219,12 @@ func _refresh_map() -> void:
 					tile.tooltip_text = "Eastern imprint marker" if span_open else "The Echo holds the eastern span"
 		if (zone == Iltara.ZONE and position == Iltara.ANCHORHOUSE_LIFT) or (zone == Anchorhouse.ZONE and position == Anchorhouse.LIFT):
 			tile.tooltip_text = "Anchorhouse service lift" if lift_open else "Service lift · Requires a verified return trace"
+		if zone == Procession.ZONE:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			var procession: Dictionary = _checkpoint["asterion_procession"]
+			if tile.text != "×" and not Procession.precinct_step_allowed(procession, position):
+				tile.disabled = true
+				tile.tooltip_text = "The steward must issue a permit" if procession["decision"].is_empty() else "This gate stayed closed under the issued permit"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1295,6 +1321,8 @@ func _refresh_map() -> void:
 	var expedition_control := _collider_expedition_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
+	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
+	var procession_control := _asterion_procession_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1329,6 +1357,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif procession_control != null:
+		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
 	elif expedition_control != null:
@@ -1516,6 +1546,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_asterion_procession(action: String, confirm_decision: bool) -> void:
+	_apply_campaign_result(_campaign.use_asterion_procession(action, confirm_decision))
+
 func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_stonebriar_waybill(action, accept_danger))
 
@@ -1644,6 +1677,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if zone == Procession.ZONE or Campaign.at_asterion_arrival(_checkpoint):
+		return _asterion_procession_journal(zone == Procession.ZONE)
 	if Campaign.at_stonebriar_expedition(_checkpoint):
 		return _stonebriar_waybill_journal()
 	if zone == Expedition.ZONE or (zone == Anchorhouse.ZONE and _checkpoint["convergence_review"]["filed"]):
@@ -2041,6 +2076,28 @@ func _convergence_review_journal() -> String:
 	if not review["return_confirmed"]:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
+
+func _asterion_procession_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["asterion_procession"]
+	var outcome := "The processional lane is open and the witness record is posted." if progress["decision"] == Procession.REOPEN_PROCESSION else "The watch escorts the procession through its gate. The public lane stays closed."
+	if progress["reported"]:
+		var note := "%s The Keeper filed the permit. Each party member earned %d XP." % [outcome, Procession.REPORT_XP]
+		return note if inside else note + " " + _collider_expedition_journal()
+	if progress["permit_recorded"]:
+		return "The shrine stamped the permit. Bring it to the Oracle Keeper."
+	if not inside:
+		if progress["accepted"]:
+			return "Enter the Oracle Precinct from the arrival survey post to continue the Disputed Procession."
+		return _collider_expedition_journal() + " The Oracle Keeper is investigating a disputed gate."
+	if not progress["decision"].is_empty():
+		return outcome + " Follow the open lane to the shrine register."
+	if Procession.records_read(progress):
+		return "The charter allows supervised public passage or a watch escort. Choose a permit at the steward's table."
+	if progress["ledger_read"]:
+		return "The stoa charter reserves the processional lane for foot traffic. Check the watch slate for the current restrictions."
+	if progress["slate_read"]:
+		return "The watch can escort the procession below the disputed arch. Check the stoa ledger before choosing a route."
+	return "The Keeper needs a valid procession permit. Read the stoa ledger and the watch slate."
 
 func _stonebriar_waybill_journal() -> String:
 	var progress: Dictionary = _checkpoint["stonebriar_waybill"]

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
+const Procession = preload("res://src/runtime/AsterionProcession.gd")
 
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
@@ -26,8 +27,11 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 	var site_anchors := {
 		ARRIVAL_ANCHOR: anchors["arrival"], SURVEY_ANCHOR: anchors["first_conflict"], RETURN_ANCHOR: anchors["safe_return"]
 	}
-	if source["area_id"] == Waybill.ARRIVAL_ID:
-		site_anchors.merge(Waybill.ANCHORS)
+	match source["area_id"]:
+		Waybill.ARRIVAL_ID:
+			site_anchors.merge(Waybill.ANCHORS)
+		Procession.ARRIVAL_ID:
+			site_anchors.merge(Procession.ARRIVAL_ANCHORS)
 	return {
 		"area_id": source["area_id"], "display_name": source["display_name"],
 		"map_layout": source["map_layout"], "spawn_anchors": site_anchors
