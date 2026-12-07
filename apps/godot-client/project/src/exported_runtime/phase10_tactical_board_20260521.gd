@@ -32,6 +32,9 @@ func add_blocker(coord: Dictionary) -> void:
 	if in_bounds(coord):
 		blockers[_key(coord)] = true
 
+func remove_blocker(coord: Dictionary) -> void:
+	blockers.erase(_key(coord))
+
 func place_unit(unit_id: String, coord: Dictionary) -> bool:
 	if not can_enter(coord):
 		return false

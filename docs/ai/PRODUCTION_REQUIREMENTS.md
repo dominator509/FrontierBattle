@@ -296,7 +296,17 @@ confirming the exact destination and way home. Explore the packaged arrival at
 The Veilcourt, Stonebriar Freehold, or Asterion Polis. The return beacon leads
 to the tested home anchor, even before the survey. Surveying the arrival and
 returning records a verified round trip in the local checkpoint and journal.
-The next local milestone is the first quest at a Collider destination.
+At Stonebriar Freehold, take the missing waybill quest from the Warden. Clear
+the quarry rubble during the toll raider encounter, recover the freight
+waybill, then bring it back to release the caravan. A lost fight sends the
+party to the wayhouse to regroup. Reporting the waybill grants 2,400 local XP
+per party member once. The route and survey stay available throughout.
+At Asterion Polis, accept the Disputed Procession and enter the Oracle Precinct
+from the survey post. Read the stoa ledger and watch slate. Issue a binding
+permit to reopen public passage or take the watch detour. Only the permitted
+gate opens. Stamp the permit at the shrine and report to the Oracle Keeper
+for 2,600 local XP per party member once. The permit, route, and survey survive
+return and revisit. The next local milestone is the first quest in The Veilcourt.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
