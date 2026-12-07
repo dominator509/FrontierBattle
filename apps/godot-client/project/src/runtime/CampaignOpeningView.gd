@@ -32,6 +32,8 @@ const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 const BreakwaterPanel = preload("res://src/runtime/IltaraBreakwaterPanel.gd")
 const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 const AqueductPanel = preload("res://src/runtime/IltaraReturnAqueductPanel.gd")
+const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
+const SurveyStationPanel = preload("res://src/runtime/IltaraSurveyStationPanel.gd")
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -136,6 +138,7 @@ var _archive_accord_panel: ArchiveAccordPanel
 var _act_two_signal: Button
 var _breakwater_panel: BreakwaterPanel
 var _aqueduct_panel: AqueductPanel
+var _survey_station_panel: SurveyStationPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -302,6 +305,10 @@ func _ready() -> void:
 	_aqueduct_panel.hide()
 	_aqueduct_panel.action_requested.connect(_use_iltara_aqueduct)
 	_layout.add_child(_aqueduct_panel)
+	_survey_station_panel = SurveyStationPanel.new()
+	_survey_station_panel.hide()
+	_survey_station_panel.action_requested.connect(_use_iltara_survey_station)
+	_layout.add_child(_survey_station_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -626,6 +633,14 @@ func _build_map(map: Dictionary) -> void:
 		"iltara_aqueduct_aperture": ["R", "Aqueduct rift"],
 		"iltara_aqueduct_return": ["A", "Rift return anchor"],
 		"iltara_aqueduct_plate": ["P", "Survey plate"],
+		"iltara_survey_jetty": ["J", "Survey jetty"],
+		"survey_station_landing": ["L", "Boat landing"],
+		"survey_station_harbor_receiver": ["H", "Harbor receiver"],
+		"survey_station_upland_receiver": ["U", "Upland receiver"],
+		"survey_station_switch": ["P", "Power switch"],
+		"survey_station_bridge": ["B", "Service bridge"],
+		"survey_station_stair": ["S", "Maintenance stair"],
+		"survey_station_records": ["R", "Records room"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -723,6 +738,7 @@ func _refresh_opening() -> void:
 		_act_two_signal.hide()
 		_breakwater_panel.hide()
 		_aqueduct_panel.hide()
+		_survey_station_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -786,6 +802,10 @@ func _refresh_opening() -> void:
 			map = Aqueduct.MAP
 			_heading.text = "Iltara Return Aqueduct"
 			_description.text = "A collapsed channel cuts the intake off from the old survey chamber."
+		SurveyStation.ZONE:
+			map = SurveyStation.MAP
+			_heading.text = "Upstream Survey Station"
+			_description.text = "Two receivers overlook the weir. The station records lie across the channel."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -906,6 +926,8 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
 			if position == Sink.GALLERY:
 				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.SURVEY_JETTY:
+			tile.tooltip_text = "Survey jetty" if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED else "Survey jetty. File the aqueduct survey first."
 		if zone == Iltara.ZONE and position == Iltara.AQUEDUCT_GATE:
 			tile.tooltip_text = "Aqueduct gate" if _checkpoint["breakwater"]["reported"] else "Aqueduct gate. File the breakwater findings first."
 		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
@@ -934,6 +956,16 @@ func _refresh_map() -> void:
 				tile.tooltip_text = "The sentry guards the relay"
 			elif position == Breakwater.RELAY_CELL:
 				tile.tooltip_text = "Breakwater relay"
+		if zone == SurveyStation.ZONE:
+			var survey: Dictionary = _checkpoint["iltara_survey_station"]
+			var passage_open := SurveyStation.step_allowed(survey, position)
+			tile.disabled = tile.disabled or not passage_open
+			if position == SurveyStation.SERVICE_BRIDGE:
+				tile.tooltip_text = "Service bridge · River markers lit" if passage_open else "Service bridge · Raised"
+			elif position == SurveyStation.MAINTENANCE_STAIR:
+				tile.tooltip_text = "Maintenance stair · Raised" if passage_open else "Maintenance stair · Submerged"
+			elif position == SurveyStation.RECORDS:
+				tile.tooltip_text = "Records room" if passage_open else "Records room · Route the station battery to cross"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1000,6 +1032,8 @@ func _refresh_map() -> void:
 	var breakwater_button := _breakwater_panel.first_action()
 	_aqueduct_panel.refresh(_checkpoint, cell)
 	var aqueduct_button := _aqueduct_panel.first_action()
+	_survey_station_panel.refresh(_checkpoint, cell)
+	var station_button := _survey_station_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1034,6 +1068,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif station_button != null:
+		station_button.grab_focus()
 	elif aqueduct_button != null:
 		aqueduct_button.grab_focus()
 	elif breakwater_button != null:
@@ -1199,6 +1235,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_iltara_survey_station(action: String, confirm_route: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_survey_station(action, confirm_route))
+
 func _use_iltara_aqueduct(action: String, confirm_crossing: bool) -> void:
 	_apply_campaign_result(_campaign.use_iltara_aqueduct(action, confirm_crossing))
 
@@ -1311,11 +1350,15 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == SurveyStation.ZONE:
+		return _survey_station_journal(true)
 	if zone == Aqueduct.ZONE:
 		return _aqueduct_journal(true)
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED:
+			return _survey_station_journal(false)
 		if _checkpoint["breakwater"]["reported"]:
 			return _aqueduct_journal(false)
 		if _checkpoint["act_two_signal"] == ActTwoSignal.REPORTED:
@@ -1469,6 +1512,26 @@ func _aqueduct_journal(inside: bool) -> String:
 			if _coordinate(_checkpoint["travel"]["cell"]).x < Aqueduct.RETURN_ANCHOR.x:
 				return "Cross the aligned rift to reach the survey plate in the east chamber."
 			return "Copy the survey plate in the east chamber, then come back through the return anchor."
+
+func _survey_station_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["iltara_survey_station"]
+	if progress["filed"]:
+		return "The clerk filed the log and traced the returning call to the old upland observatory. Each party member earned %d XP." % SurveyStation.REPORT_XP
+	if progress["log_copied"]:
+		return "The log links the call to the old upland observatory. Bring the copy to the harbor clerk."
+	if not inside:
+		return "The aqueduct survey charts the upstream survey station. Take the survey boat from the jetty south of the nexus."
+	if progress["powered_route"] == SurveyStation.POWER_BRIDGE:
+		return "The service bridge is down and the river markers are lit. Cross the weir and copy the station log."
+	if progress["powered_route"] == SurveyStation.POWER_STAIR:
+		return "The sheltered maintenance stair is raised. Cross the weir and copy the station log."
+	if SurveyStation.readings_complete(progress):
+		return "The receivers agree. Choose which passage to power at the battery switch."
+	if progress["harbor_reading"]:
+		return "The harbor receiver repeats the breakwater pulse. Check the upland receiver for a matching signal."
+	if progress["upland_reading"]:
+		return "A second call arrives between pulses. Check the harbor receiver to confirm the interval."
+	return "Record both receivers to identify the returning call and release the power switch."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

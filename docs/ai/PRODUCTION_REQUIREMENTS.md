@@ -231,6 +231,13 @@ to the survey chamber. Copy the plate, use the return anchor, and file the
 survey for 2,000 local XP per character once and a lead to the upstream
 survey station.
 
+The filed aqueduct survey opens the boat from Iltara's survey jetty.
+Record both station receivers, then commit the battery to the service
+bridge with lit river markers or the sheltered maintenance stair.
+The selected passage remains open for return trips and after resume.
+Copy the station log and file it for 2,500 local XP per character once.
+The log identifies the old upland observatory as the source.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
