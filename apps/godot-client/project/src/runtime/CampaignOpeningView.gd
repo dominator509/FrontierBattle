@@ -18,6 +18,7 @@ const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 const NexusPanel = preload("res://src/runtime/EkurDryQuaysNexusPanel.gd")
+const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -556,7 +557,10 @@ func _build_map(map: Dictionary) -> void:
 		"sink_gallery": ["G", "Flooded gallery"],
 		"ekur_ash_bound_house_anchor": ["A", "Ash-Bound House"],
 		"sink_flooded_register": ["F", "Flooded register"],
-		Nexus.EVENT_ID: ["N", "Dry Quays nexus"]
+		Nexus.EVENT_ID: ["N", "Dry Quays nexus"],
+		"iltara_nexus": ["N", "Iltara nexus"],
+		"iltara_harbor_registrar": ["R", "Harbor clerk"],
+		"iltara_harbor_overlook": ["H", "Harbor overlook"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -683,6 +687,10 @@ func _refresh_opening() -> void:
 			map = Sink.MAP
 			_heading.text = "The Sink"
 			_description.text = "The intake ledge overlooks a flooded gallery that leads to the east vault."
+		Iltara.ZONE:
+			map = Iltara.MAP
+			_heading.text = "Iltara Harbor Court"
+			_description.text = "The harbor court overlooks a provincial capital downriver on Nibiru."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -1102,6 +1110,10 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Iltara.ZONE:
+		if _checkpoint["iltara_register_filed"]:
+			return "The harbor clerk entered the restored household names in Iltara's shipping register. The arrival nexus returns to Dry Quays."
+		return "Take the restored household names to the harbor clerk. The arrival nexus returns to Dry Quays."
 	if zone == Sink.ZONE or _checkpoint["cedar_spine"]["reported"]:
 		return _sink_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
@@ -1242,7 +1254,7 @@ func _dry_quays_journal() -> String:
 					Nexus.SIGNAL_RECORDED:
 						return "Carry the recorded signal to the Dry Quays nexus to attune the relay."
 					Nexus.ATTUNED:
-						return "The attuned nexus links Dry Quays to the Summit temple."
+						return "The attuned nexus serves the Summit temple and Iltara Harbor Court."
 			return "The factor restored the households' names to the city record. The expedition earned %d XP per character. The original register may still be in the Sink under the Lower Archive." % CedarSpine.REPORT_XP
 		if expedition["houses_found"]:
 			return "The quay factor is ready to file the households' signed account."

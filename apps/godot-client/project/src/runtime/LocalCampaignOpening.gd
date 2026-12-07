@@ -21,6 +21,7 @@ const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
+const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -784,27 +785,32 @@ func use_sink(action: String, confirmed := false) -> Dictionary:
 static func _dry_quays_nexus_ready(state: Dictionary) -> bool:
 	return state["sink"]["register_filed"] and state["summit_route"]["summit_reached"] and state["summit"]["engine"]["active"]
 
-static func dry_quays_nexus_action(state: Dictionary, cell: Vector2i) -> String:
+static func dry_quays_nexus_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
 	if not _dry_quays_nexus_ready(state) or state["encounter"].get("status") == "active":
-		return ""
+		return []
 	var stage: String = state["dry_quays_nexus"]
 	if state["zone"] == SummitRoute.ZONE and cell == SummitRoute.TEMPLE_CELL:
 		if stage == Nexus.DORMANT:
-			return Nexus.RECORD_SIGNAL
+			return [Nexus.RECORD_SIGNAL]
 		if stage == Nexus.ATTUNED:
-			return Nexus.TO_QUAYS
+			return [Nexus.TO_QUAYS]
 	elif state["zone"] == DryQuays.ZONE and cell == DryQuays.NEXUS_CELL:
 		if stage == Nexus.SIGNAL_RECORDED:
-			return Nexus.ATTUNE
+			return [Nexus.ATTUNE]
 		if stage == Nexus.ATTUNED:
-			return Nexus.TO_SUMMIT
-	return ""
+			return [Nexus.TO_SUMMIT, Nexus.TO_ILTARA]
+	elif state["zone"] == Iltara.ZONE and stage == Nexus.ATTUNED:
+		if cell == Iltara.ARRIVAL:
+			return [Nexus.TO_QUAYS]
+		if cell == Iltara.REGISTRAR and not state["iltara_register_filed"]:
+			return [Nexus.FILE_ILTARA_REGISTER]
+	return []
 
 func use_dry_quays_nexus(action: String, accept_hostile_zone := false) -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	if action.is_empty() or action != dry_quays_nexus_action(state, _cell(state["travel"]["cell"])):
+	if action not in dry_quays_nexus_actions(state, _cell(state["travel"]["cell"])):
 		return {"ok": false, "errors": ["dry_quays_nexus_action_unavailable"]}
 	match action:
 		Nexus.RECORD_SIGNAL:
@@ -816,9 +822,14 @@ func use_dry_quays_nexus(action: String, accept_hostile_zone := false) -> Dictio
 				return {"ok": false, "errors": ["dry_quays_nexus_warning_requires_confirmation"]}
 			state["zone"] = SummitRoute.ZONE
 			_set_cell(state, SummitRoute.TEMPLE_CELL)
+		Nexus.TO_ILTARA:
+			state["zone"] = Iltara.ZONE
+			_set_cell(state, Iltara.ARRIVAL)
 		Nexus.TO_QUAYS:
 			state["zone"] = DryQuays.ZONE
 			_set_cell(state, DryQuays.NEXUS_CELL)
+		Nexus.FILE_ILTARA_REGISTER:
+			state["iltara_register_filed"] = true
 	return _write_checkpoint(state)
 
 func use_engine_service_platform() -> Dictionary:
@@ -934,6 +945,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"cedar_wilderness": state["cedar_wilderness"],
 		"sink": state["sink"],
 		"dry_quays_nexus": state["dry_quays_nexus"],
+		"iltara_register_filed": state["iltara_register_filed"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -974,7 +986,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1066,6 +1078,10 @@ func load_checkpoint() -> Dictionary:
 	if nexus_stage not in Nexus.STAGES or (nexus_stage != Nexus.DORMANT and not _dry_quays_nexus_ready(state)):
 		return {"ok": false, "errors": ["dry_quays_nexus_checkpoint_invalid"]}
 	state["dry_quays_nexus"] = nexus_stage
+	var iltara_filed: Variant = save.get("iltara_register_filed", false)
+	if not iltara_filed is bool or ((zone == Iltara.ZONE or iltara_filed) and nexus_stage != Nexus.ATTUNED):
+		return {"ok": false, "errors": ["iltara_checkpoint_invalid"]}
+	state["iltara_register_filed"] = iltara_filed
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1395,6 +1411,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"cedar_wilderness": Wilderness.INITIAL_PROGRESS.duplicate(true),
 		"sink": Sink.INITIAL_PROGRESS.duplicate(true),
 		"dry_quays_nexus": Nexus.DORMANT,
+		"iltara_register_filed": false,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1426,6 +1443,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return CedarSpine.MAP
 		Sink.ZONE:
 			return Sink.MAP
+		Iltara.ZONE:
+			return Iltara.MAP
 		_:
 			return _map(state)
 

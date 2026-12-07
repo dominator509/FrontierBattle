@@ -15,6 +15,7 @@ const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
+const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -1230,7 +1231,7 @@ func _test_sink(progression: ProgressionView, campaign: Campaign, path: String) 
 	_expect(campaign.load_checkpoint() == at_registrar and action.visible and action.text == "File the flooded register", "The recovered copy is ready at the registrar after resume")
 	var waiting_at_temple := at_registrar.duplicate()
 	waiting_at_temple["zone"] = SummitRoute.ZONE
-	_expect(Campaign.dry_quays_nexus_action(waiting_at_temple, SummitRoute.TEMPLE_CELL).is_empty(), "A copied register does not yet authorize signal recording")
+	_expect(Campaign.dry_quays_nexus_actions(waiting_at_temple, SummitRoute.TEMPLE_CELL).is_empty(), "A copied register does not yet authorize signal recording")
 	var before_file := FileAccess.get_file_as_string(path)
 	var premature: Dictionary = JSON.parse_string(before_file)
 	premature["dry_quays_nexus"] = Nexus.ATTUNED
@@ -1290,7 +1291,14 @@ func _test_dry_quays_nexus(progression: ProgressionView, campaign: Campaign, pat
 	_walk_campaign_tiles(view, [DryQuays.FACTOR, Vector2i(2, 2), DryQuays.NEXUS_CELL])
 	action = _button(view, "CampaignDryQuaysNexus")
 	_expect(action.is_visible_in_tree() and action.text == "Attune the Dry Quays nexus" and not campaign.use_dry_quays_nexus(Nexus.TO_SUMMIT, true).get("ok", true), "The quay relay requires attunement before travel")
+	_expect(not _button(view, "CampaignNexusToIltara").is_visible_in_tree() and not campaign.use_dry_quays_nexus(Nexus.TO_ILTARA).get("ok", true), "Iltara requires the attuned relay")
 	var before_attune := FileAccess.get_file_as_string(path)
+	var premature_iltara: Dictionary = JSON.parse_string(before_attune)
+	premature_iltara["zone"] = Iltara.ZONE
+	premature_iltara["travel"]["cell"] = {"x": Iltara.ARRIVAL.x, "y": Iltara.ARRIVAL.y}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(premature_iltara))
+	_expect(campaign.load_checkpoint().get("errors", []).has("iltara_checkpoint_invalid"), "A checkpoint in Iltara requires relay attunement")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_attune)
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt attunement")
 	action.pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_attune and action.text == "Attune the Dry Quays nexus", "A failed save leaves the signal ready to attune")
@@ -1323,6 +1331,58 @@ func _test_dry_quays_nexus(progression: ProgressionView, campaign: Campaign, pat
 	action.pressed.emit()
 	var returned := campaign.load_checkpoint()
 	_expect(returned == attuned and returned["progression"] == initial["progression"] and not returned["official_rewards_allowed"], "The paired relay returns to the quay with the same quest progress")
+	view.free()
+	_test_iltara_nexus(progression, campaign, path)
+
+func _test_iltara_nexus(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("iltara_register_filed")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	_expect(initial["dry_quays_nexus"] == Nexus.ATTUNED and not initial["iltara_register_filed"], "An older attuned relay can open an unfiled visit to Iltara")
+
+	var view := _resume_campaign(progression, path)
+	var travel := _button(view, "CampaignNexusToIltara")
+	var main_action := _button(view, "CampaignDryQuaysNexus")
+	_expect(travel.is_visible_in_tree() and main_action.is_visible_in_tree() and main_action.text == "Travel to the Summit temple", "Dry Quays offers both attuned routes")
+	var before_crossing := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the Iltara crossing")
+	travel.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_crossing and travel.is_visible_in_tree(), "An interrupted crossing preserves the quay arrival")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The Iltara crossing can be retried")
+	travel.pressed.emit()
+	var arrived := campaign.load_checkpoint()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(arrived["zone"] == Iltara.ZONE and arrived["travel"]["cell"] == {"x": Iltara.ARRIVAL.x, "y": Iltara.ARRIVAL.y} and heading.text == "Iltara Harbor Court", "The crossing lands at the harbor nexus and changes the map")
+	_expect(main_action.is_visible_in_tree() and main_action.text == "Return to the Dry Quays nexus" and not arrived["iltara_register_filed"], "The return nexus is available before filing")
+	main_action.pressed.emit()
+	_expect(campaign.load_checkpoint() == initial and travel.is_visible_in_tree(), "An early return restores the same quay state")
+	travel.pressed.emit()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	main_action = _button(view, "CampaignDryQuaysNexus")
+	_expect(campaign.load_checkpoint() == arrived and main_action.is_visible_in_tree(), "Resume restores the harbor arrival and return")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Iltara.REGISTRAR])
+	_expect(main_action.is_visible_in_tree() and main_action.text == "File the register with the harbor clerk" and not campaign.use_dry_quays_nexus(Nexus.TO_QUAYS).get("ok", true), "The clerk handles filing and the return requires the nexus")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt harbor filing")
+	main_action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and main_action.is_visible_in_tree(), "An interrupted filing leaves the register pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Harbor filing can be retried")
+	main_action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["iltara_register_filed"] and filed["progression"] == initial["progression"] and not campaign.use_dry_quays_nexus(Nexus.FILE_ILTARA_REGISTER).get("ok", true), "The clerk records the household names once")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	main_action = _button(view, "CampaignDryQuaysNexus")
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("shipping register") and not main_action.is_visible_in_tree(), "The filed register and clerk location survive resume")
+	_walk_campaign_tiles(view, [Vector2i(2, 2), Vector2i(1, 2), Iltara.ARRIVAL])
+	main_action.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == DryQuays.ZONE and returned["travel"]["cell"] == initial["travel"]["cell"] and returned["iltara_register_filed"] and returned["dry_quays_nexus"] == Nexus.ATTUNED and not returned["official_rewards_allowed"], "Returning preserves the harbor filing and relay")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

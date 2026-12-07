@@ -180,6 +180,11 @@ The attuned pair provides two-way local travel between the relay and temple.
 Travel into the hostile Summit requires confirmation before the checkpoint
 changes. The signal, attunement, and arrival persist through resume.
 
+The attuned nexus also links Dry Quays to Iltara Harbor Court on Nibiru.
+The harbor clerk enters the recovered household names in Iltara's shipping
+register. The arrival nexus can return the party to Dry Quays before or
+after filing. Both arrival location and the filed register persist in saves.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
