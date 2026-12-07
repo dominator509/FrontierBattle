@@ -42,6 +42,7 @@ const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
+const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
@@ -171,6 +172,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		if not Varrak.step_allowed(furnace, cell):
 			return {"ok": false, "errors": ["varrak_grates_hot"]}
 		furnace["moves_left"] = maxi(0, furnace["moves_left"] - 1)
+	if at_calitha_station(state) and not Calitha.step_allowed(state["calitha_quiet_signal"], cell):
+		return {"ok": false, "errors": ["calitha_shutter_unpowered"]}
 	if state["zone"] == Procession.ZONE and not Procession.precinct_step_allowed(state["asterion_procession"], cell):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
 	if state["zone"] == Petition.ZONE and Petition.escorting(state["veilcourt_petition"]["stage"]):
@@ -1828,6 +1831,9 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 				Varrak.ARRIVAL_ID:
 					if not Varrak.stabilized(state["varrak_furnace_watch"]["stage"]):
 						return ""
+				Calitha.ARRIVAL_ID:
+					if not Calitha.aligned(state["calitha_quiet_signal"]["stage"]):
+						return ""
 			return Expedition.SURVEY
 	return ""
 
@@ -1994,6 +2000,57 @@ func use_varrak_action(action: String) -> Dictionary:
 			progress["stage"] = Varrak.STABILIZED
 		Varrak.FILE:
 			progress["stage"] = Varrak.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
+static func at_calitha_station(state: Dictionary) -> bool:
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Calitha.ARRIVAL_ID
+
+func calitha_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if not ekur_act_iv_ready(state) or state["encounter"].get("status") == "active":
+		return []
+	var progress: Dictionary = state["calitha_quiet_signal"]
+	var stage: String = progress["stage"]
+	var feed: String = progress["feed"]
+	if at_calitha_station(state):
+		if stage == Calitha.UNSTARTED and cell == Calitha.TECHNICIAN:
+			return [Calitha.ACCEPT]
+		if cell == Calitha.CONSOLE and stage in [Calitha.BRIEFED, Calitha.WARD_RESERVED]:
+			var actions: Array[String] = []
+			if feed != Calitha.WARD_FEED:
+				actions.append(Calitha.POWER_WARD)
+			if feed != Calitha.ARRAY_FEED:
+				actions.append(Calitha.POWER_ARRAY)
+			return actions
+		if stage == Calitha.BRIEFED and feed == Calitha.WARD_FEED and cell == Calitha.RESERVE_RACK:
+			return [Calitha.CHARGE_RESERVE]
+		if stage == Calitha.WARD_RESERVED and feed == Calitha.ARRAY_FEED and cell == _cell(collider_destination_map(state)["spawn_anchors"][Expedition.SURVEY_ANCHOR]):
+			return [Calitha.ALIGN]
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and stage == Calitha.ALIGNED:
+		if state["collider_expedition"]["visits"].get(Calitha.ARRIVAL_ID) == Expedition.VERIFIED:
+			return [Calitha.FILE]
+	return []
+
+func use_calitha_action(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in calitha_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["calitha_action_unavailable"]}
+	var progress: Dictionary = state["calitha_quiet_signal"]
+	match action:
+		Calitha.ACCEPT:
+			progress["stage"] = Calitha.BRIEFED
+		Calitha.POWER_WARD:
+			progress["feed"] = Calitha.WARD_FEED
+		Calitha.POWER_ARRAY:
+			progress["feed"] = Calitha.ARRAY_FEED
+		Calitha.CHARGE_RESERVE:
+			progress["stage"] = Calitha.WARD_RESERVED
+		Calitha.ALIGN:
+			progress["stage"] = Calitha.ALIGNED
+		Calitha.FILE:
+			progress["stage"] = Calitha.FILED
 			_update_progression(state)
 	return _write_checkpoint(state)
 
@@ -2325,6 +2382,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"collider_calibration": state["collider_calibration"],
 		"aurelion_beacon": state["aurelion_beacon"],
 		"varrak_furnace_watch": state["varrak_furnace_watch"],
+		"calitha_quiet_signal": state["calitha_quiet_signal"],
 		"stonebriar_waybill": state["stonebriar_waybill"],
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
@@ -2578,6 +2636,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["aurelion_checkpoint_invalid"]}
 	if not _restore_varrak(state, position, save.get("varrak_furnace_watch", Varrak.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["varrak_checkpoint_invalid"]}
+	if not _restore_calitha(state, position, save.get("calitha_quiet_signal", Calitha.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["calitha_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -2622,6 +2682,29 @@ func _restore_varrak(state: Dictionary, position: Vector2i, value: Variant) -> b
 		return false
 	state["varrak_furnace_watch"] = progress
 	if stage == Varrak.FILED:
+		_update_progression(state)
+	return true
+
+func _restore_calitha(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Calitha.read_progress(value)
+	if progress.is_empty():
+		return false
+	var stage: String = progress["stage"]
+	var expedition: Dictionary = state["collider_expedition"]
+	var visit: String = expedition["visits"].get(Calitha.ARRIVAL_ID, "")
+	if (collider_arrival_id(state) == Calitha.ARRIVAL_ID or not visit.is_empty()) and not ekur_act_iv_ready(state):
+		return false
+	if stage != Calitha.UNSTARTED and visit.is_empty():
+		return false
+	var visiting := at_calitha_station(state)
+	if visiting and not Calitha.step_allowed(progress, position):
+		return false
+	if (visit == Expedition.VERIFIED or (visiting and expedition["surveyed"])) and not Calitha.aligned(stage):
+		return false
+	if stage == Calitha.FILED and visit != Expedition.VERIFIED:
+		return false
+	state["calitha_quiet_signal"] = progress
+	if stage == Calitha.FILED:
 		_update_progression(state)
 	return true
 
@@ -3036,6 +3119,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Aurelion.REPORT_XP
 	if state["varrak_furnace_watch"]["stage"] == Varrak.FILED:
 		award += Varrak.REPORT_XP
+	if state["calitha_quiet_signal"]["stage"] == Calitha.FILED:
+		award += Calitha.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3123,6 +3208,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"collider_calibration": Calibration.INITIAL_PROGRESS.duplicate(true),
 		"aurelion_beacon": Aurelion.UNSTARTED,
 		"varrak_furnace_watch": Varrak.INITIAL_PROGRESS.duplicate(),
+		"calitha_quiet_signal": Calitha.INITIAL_PROGRESS.duplicate(),
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),

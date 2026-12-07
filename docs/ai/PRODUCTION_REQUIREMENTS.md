@@ -336,7 +336,13 @@ Watch from the foreman, use the quench vent, and cross both grates in two
 moves. Detours spend the cooling window. Secure the bypass damper on the far
 side to keep the crossing open for the crews. Survey the bearing and return
 to the Anchorhouse to file the Varrak trace for 6,500 local XP per party member
-once. The next local milestone is Calitha Light Station.
+once.
+At Calitha Light Station, take The Quiet Signal from the technician. Route
+power to the infirmary and charge its reserve, then send the main feed to
+the rangefinder. Align it on the observation deck, survey the bearing, and
+return to the home anchor. Filing the trace grants 6,600 local XP per party
+member once. The reserve and rangefinder stay active on later visits.
+The next local milestone is the calibrated Astral route beyond The Veilcourt.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

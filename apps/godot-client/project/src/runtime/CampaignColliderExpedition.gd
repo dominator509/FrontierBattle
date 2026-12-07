@@ -5,6 +5,7 @@ const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
+const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
 
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
@@ -15,7 +16,11 @@ const ARRIVAL_ANCHOR := "collider_arrival"
 const SURVEY_ANCHOR := "collider_arrival_survey"
 const RETURN_ANCHOR := "collider_return_beacon"
 const ACT_IV_LEVEL := 30
-const CALIBRATED_WORLDS := {Aurelion.ARRIVAL_ID: Aurelion.WORLD_ID, Varrak.ARRIVAL_ID: Varrak.WORLD_ID}
+const CALIBRATED_WORLDS := {
+	Aurelion.ARRIVAL_ID: Aurelion.WORLD_ID,
+	Varrak.ARRIVAL_ID: Varrak.WORLD_ID,
+	Calitha.ARRIVAL_ID: Calitha.WORLD_ID
+}
 const ARRIVED := "arrived"
 const VERIFIED := "verified"
 const INITIAL_PROGRESS := {"active": false, "surveyed": false, "selected_arrival_id": "", "visits": {}}
@@ -25,7 +30,8 @@ const FIELD_NOTES := {
 	"earth_ancient_greece_asterion_polis": "The oracle watch marked the lane below the polis walls. The road beyond the marker is under patrol.",
 	"astral_plane_veilcourt": "A court prism repeats the home anchor's signal. The return beacon holds the same bearing.",
 	Aurelion.ARRIVAL_ID: "The relit lantern repeats the calibrated return pulse across the bridge.",
-	Varrak.ARRIVAL_ID: "The secured bypass keeps the furnace crossing cool. The survey signal reaches the return beacon."
+	Varrak.ARRIVAL_ID: "The secured bypass keeps the furnace crossing cool. The survey signal reaches the return beacon.",
+	Calitha.ARRIVAL_ID: "The rangefinder repeats Calitha’s return bearing while the infirmary holds on reserve power."
 }
 
 static func calibrated_arrivals_from_package(canon: Dictionary) -> Array[String]:
@@ -62,6 +68,8 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 			Aurelion.configure_site(site)
 		Varrak.ARRIVAL_ID:
 			Varrak.configure_site(site)
+		Calitha.ARRIVAL_ID:
+			Calitha.configure_site(site)
 	return site
 
 static func arrival_id(review: Dictionary, progress: Dictionary) -> String:

@@ -55,6 +55,8 @@ const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const AurelionPanel = preload("res://src/runtime/AurelionReturningLightPanel.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 const VarrakPanel = preload("res://src/runtime/VarrakFurnaceWatchPanel.gd")
+const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
+const CalithaPanel = preload("res://src/runtime/CalithaQuietSignalPanel.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
@@ -207,6 +209,7 @@ var _collider_expedition_panel: ExpeditionPanel
 var _collider_calibration_panel: CalibrationPanel
 var _aurelion_panel: AurelionPanel
 var _varrak_panel: VarrakPanel
+var _calitha_panel: CalithaPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
@@ -434,6 +437,10 @@ func _ready() -> void:
 	_varrak_panel.hide()
 	_varrak_panel.action_requested.connect(_use_varrak_action)
 	_layout.add_child(_varrak_panel)
+	_calitha_panel = CalithaPanel.new()
+	_calitha_panel.hide()
+	_calitha_panel.action_requested.connect(_use_calitha_action)
+	_layout.add_child(_calitha_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
@@ -717,6 +724,11 @@ func _build_map(map: Dictionary) -> void:
 		"varrak_near_grate": ["!", "Near furnace grate"],
 		"varrak_far_grate": ["!", "Far furnace grate"],
 		"varrak_bypass_damper": ["D", "Bypass damper"],
+		"calitha_station_technician": ["T", "Station technician"],
+		"calitha_feed_console": ["C", "Station feed console"],
+		"calitha_infirmary_shutter": ["I", "Infirmary shutter"],
+		"calitha_reserve_rack": ["R", "Infirmary reserve rack"],
+		"calitha_array_shutter": ["A", "Observation deck shutter"],
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
@@ -959,6 +971,7 @@ func _refresh_opening() -> void:
 		_collider_calibration_panel.hide()
 		_aurelion_panel.hide()
 		_varrak_panel.hide()
+		_calitha_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
@@ -1095,6 +1108,7 @@ func _refresh_map() -> void:
 	var witness := _coordinate(_checkpoint["veilcourt_petition"]["witness_cell"])
 	var at_aurelion := Campaign.at_aurelion_gate(_checkpoint)
 	var at_varrak := Campaign.at_varrak_crucible(_checkpoint)
+	var at_calitha := Campaign.at_calitha_station(_checkpoint)
 	var canal := zone == Campaign.CANAL_ZONE
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
@@ -1304,6 +1318,11 @@ func _refresh_map() -> void:
 			if not Varrak.step_allowed(_checkpoint["varrak_furnace_watch"], position):
 				tile.disabled = true
 				tile.tooltip_text = "Hot furnace grate. Open the quench vent to cross."
+		if at_calitha and tile.text != "×":
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if not Calitha.step_allowed(_checkpoint["calitha_quiet_signal"], position):
+				tile.disabled = true
+				tile.tooltip_text += " · Power required"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1404,6 +1423,8 @@ func _refresh_map() -> void:
 	var aurelion_control := _aurelion_panel.first_action()
 	_varrak_panel.refresh(_campaign, _checkpoint, cell)
 	var varrak_control := _varrak_panel.first_action()
+	_calitha_panel.refresh(_campaign, _checkpoint, cell)
+	var calitha_control := _calitha_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
@@ -1450,6 +1471,8 @@ func _refresh_map() -> void:
 		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
+	elif calitha_control != null:
+		calitha_control.grab_focus()
 	elif varrak_control != null:
 		varrak_control.grab_focus()
 	elif aurelion_control != null:
@@ -1653,6 +1676,9 @@ func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
 
+func _use_calitha_action(action: String) -> void:
+	_apply_campaign_result(_campaign.use_calitha_action(action))
+
 func _use_varrak_action(action: String) -> void:
 	_apply_campaign_result(_campaign.use_varrak_action(action))
 
@@ -1791,6 +1817,11 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var signal_stage: String = _checkpoint["calitha_quiet_signal"]["stage"]
+	var selected_calitha := Campaign.collider_arrival_id(_checkpoint) == Calitha.ARRIVAL_ID
+	var at_calitha_return := zone == Anchorhouse.ZONE and (signal_stage == Calitha.ALIGNED or (selected_calitha and signal_stage == Calitha.FILED))
+	if Campaign.at_calitha_station(_checkpoint) or at_calitha_return:
+		return _calitha_journal(zone == Anchorhouse.ZONE)
 	var furnace_stage: String = _checkpoint["varrak_furnace_watch"]["stage"]
 	var varrak_trace_pending := furnace_stage == Varrak.STABILIZED
 	var selected_varrak := Campaign.collider_arrival_id(_checkpoint) == Varrak.ARRIVAL_ID
@@ -2258,6 +2289,29 @@ func _stonebriar_waybill_journal() -> String:
 	if _coordinate(_checkpoint["travel"]["cell"]) == Waybill.WARDEN:
 		return "The Freehold Warden needs the freight waybill to release the next caravan. A toll raider has seized the cart on the quarry road."
 	return _collider_expedition_journal() + " Speak to the Freehold Warden at the wayhouse."
+
+func _calitha_journal(at_home: bool) -> String:
+	var progress: Dictionary = _checkpoint["calitha_quiet_signal"]
+	match progress["stage"]:
+		Calitha.BRIEFED:
+			match progress["feed"]:
+				Calitha.WARD_FEED:
+					return "The infirmary shutter is open. Charge the reserve at the rack so the ward can run on its own."
+				Calitha.ARRAY_FEED:
+					return "The observation deck is open. Charge the infirmary reserve before aligning the rangefinder."
+				_:
+					return "The console powers one section at a time. Send power to the infirmary to charge its reserve."
+		Calitha.WARD_RESERVED:
+			if progress["feed"] == Calitha.ARRAY_FEED:
+				return "The infirmary runs on its reserve. Align the rangefinder on the observation deck."
+			return "The infirmary runs on its reserve. Send the main feed to the rangefinder to open the observation deck."
+		Calitha.ALIGNED:
+			if at_home and _checkpoint["collider_expedition"]["visits"].get(Calitha.ARRIVAL_ID) == Expedition.VERIFIED:
+				return "Calitha’s bearing guided the return home. File the verified trace at the home anchor."
+			return "The rangefinder has a stable bearing and the reserve is holding. Survey the post and return through the marked beacon."
+		Calitha.FILED:
+			return "The infirmary stays powered while the rangefinder guides incoming crews. The filed Calitha trace earned each party member %d XP. " % Calitha.REPORT_XP + _collider_expedition_journal()
+	return "Calitha has lost its long-range bearing. Speak with the station technician about restoring the signal and keeping the infirmary powered."
 
 func _varrak_journal(at_home: bool) -> String:
 	var progress: Dictionary = _checkpoint["varrak_furnace_watch"]
