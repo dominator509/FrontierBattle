@@ -16,6 +16,7 @@ const ANCHORS := {
 const CONFRONT := "confront_cedar_wilderness"
 const READY := "ready"
 const QUIET := "quiet"
+const FRIENDLY := "friendly"
 const GENERATION_VERSION := 1
 const STEPS_PER_BUCKET := 8
 const MAX_TRAVEL_TICKS := 1000000000

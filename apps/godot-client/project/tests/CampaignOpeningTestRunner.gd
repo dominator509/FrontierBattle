@@ -19,6 +19,7 @@ const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
+const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -1718,6 +1719,121 @@ func _test_convergence_return_trial(progression: ProgressionView, campaign: Camp
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("tested return anchor"), "The Convergence return proof survives resume at the registrar")
+	view.free()
+	_test_archive_accord(progression, campaign, path)
+
+func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("archive_accord")
+	var unfiled := legacy.duplicate(true)
+	unfiled["convergence_return"] = ConvergenceTrial.RETURN_PROVEN
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unfiled))
+	var view := _resume_campaign(progression, path)
+	_expect(not _button(view, "CampaignAccordPublicIndex").is_visible_in_tree() and Campaign.archive_accord_actions(campaign.load_checkpoint(), WaterWrit.FREIGHT_TALLY).is_empty(), "The accord requires the filed return proof")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	_expect(initial["archive_accord"] == ArchiveAccord.INITIAL_PROGRESS and initial["convergence_return"] == ConvergenceTrial.FILED and not Campaign.ekur_act_i_complete(initial), "An older save keeps the return proof and opens the hearing")
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(journal.text.contains("Hear both petitions") and not campaign.use_archive_accord(ArchiveAccord.PUBLIC_INDEX, true).get("ok", true), "The registrar requires both petitions before accepting a decision")
+	var gate: Vector2i = WaterWrit.GATES[initial["water_writ"]["route"]]
+	var to_review := [WaterWrit.REGISTER, Vector2i(5, gate.y), Vector2i(4, gate.y), gate, Vector2i(2, gate.y), WaterWrit.REVIEW_DESK]
+	var from_review := to_review.duplicate()
+	from_review.reverse()
+	_walk_campaign_tiles(view, to_review.slice(1))
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.FREIGHT_TALLY])
+	var hearing := _button(view, "CampaignAccordHearing")
+	_expect(hearing.is_visible_in_tree() and hearing.text.contains("Home Order"), "The freight tally offers the Home Order petition")
+	hearing.pressed.emit()
+	var first_petition := campaign.load_checkpoint()
+	_expect(first_petition["archive_accord"]["heard_home_order"] and not first_petition["archive_accord"]["heard_houses"] and journal.text.contains("city auditors"), "Hearing the Home Order records the proposal")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == first_petition and journal.text.contains("public index"), "Resume preserves the first petition and location")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.REVIEW_DESK])
+	_walk_campaign_tiles(view, from_review.slice(1))
+	_expect(not _button(view, "CampaignAccordHouseCopies").is_visible_in_tree() and not campaign.use_archive_accord(ArchiveAccord.HOUSE_COPIES, true).get("ok", true), "One hearing leaves both decisions unavailable")
+	_walk_campaign_tiles(view, to_review.slice(1))
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.RELIEF_ROSTER])
+	hearing = _button(view, "CampaignAccordHearing")
+	_expect(hearing.is_visible_in_tree() and hearing.text.contains("household delegates"), "The relief roster offers the household petition")
+	hearing.pressed.emit()
+	_expect(campaign.load_checkpoint()["archive_accord"]["heard_houses"] and journal.text.contains("certified copies"), "Hearing the delegates records their proposed safeguard")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.REVIEW_DESK])
+	_walk_campaign_tiles(view, from_review.slice(1))
+	var public_index := _button(view, "CampaignAccordPublicIndex")
+	var house_copies := _button(view, "CampaignAccordHouseCopies")
+	var confirmation := view.find_child("CampaignAccordConfirmation", true, false) as ConfirmationDialog
+	_expect(public_index.is_visible_in_tree() and house_copies.is_visible_in_tree() and campaign.use_archive_accord(ArchiveAccord.PUBLIC_INDEX).get("errors") == ["archive_accord_confirmation_required"], "Both decisions become available and require ratification")
+	var before_choice := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(before_choice)
+	invalid["archive_accord"]["heard_houses"] = false
+	invalid["archive_accord"]["decision"] = ArchiveAccord.PUBLIC_INDEX
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors") == ["archive_accord_checkpoint_invalid"], "A saved decision requires both hearings")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
+	public_index.pressed.emit()
+	_expect(confirmation.visible and confirmation.dialog_text.contains("Home Order standing"), "The public index confirmation explains standing")
+	confirmation.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_choice, "Canceling keeps both proposals available")
+	public_index.pressed.emit()
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt ratification")
+	confirmation.get_ok_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_choice and public_index.is_visible_in_tree() and not Campaign.ekur_act_i_complete(campaign.load_checkpoint()), "Interrupted ratification leaves the decision pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Ratification can be retried")
+	public_index.pressed.emit()
+	confirmation.get_ok_button().pressed.emit()
+	var public_filed := campaign.load_checkpoint()
+	_expect(Campaign.ekur_act_i_complete(public_filed) and public_filed["archive_accord"]["decision"] == ArchiveAccord.PUBLIC_INDEX, "Publishing the index completes Ekur-Nibiru Act I")
+	_expect(Campaign.ekur_faction_standing(public_filed, ArchiveAccord.HOME_ORDER) == 1 and Campaign.ekur_faction_standing(public_filed, ArchiveAccord.PRESSURE_FRONT) == 0, "The public index grants Home Order standing")
+	_expect(not campaign.use_archive_accord(ArchiveAccord.HOUSE_COPIES, true).get("ok", true), "A completed accord cannot be changed")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == public_filed and journal.text.contains("Ekur-Nibiru Act I complete"), "Resume restores the public accord and Act I completion")
+	view.free()
+	var public_patrol: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	public_patrol["zone"] = CedarSpine.ZONE
+	public_patrol["travel"]["cell"] = {"x": Wilderness.PATROL_CELL.x, "y": Wilderness.PATROL_CELL.y}
+	public_patrol["cedar_wilderness"]["travel_ticks"] += Wilderness.STEPS_PER_BUCKET
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(public_patrol))
+	view = _resume_campaign(progression, path)
+	_expect(Campaign.cedar_wilderness_status(campaign.load_checkpoint(), Wilderness.PATROL_ID) == Wilderness.READY and _button(view, "CampaignCedarSpine").is_visible_in_tree(), "The public index keeps the pending patrol encounter available")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
+	view = _resume_campaign(progression, path)
+	house_copies = _button(view, "CampaignAccordHouseCopies")
+	confirmation = view.find_child("CampaignAccordConfirmation", true, false) as ConfirmationDialog
+	house_copies.pressed.emit()
+	_expect(confirmation.visible and confirmation.dialog_text.contains("Pressure Front standing") and confirmation.dialog_text.contains("patrol"), "The household confirmation explains standing and patrol passage")
+	confirmation.get_ok_button().pressed.emit()
+	var house_filed := campaign.load_checkpoint()
+	_expect(Campaign.ekur_act_i_complete(house_filed) and house_filed["archive_accord"]["decision"] == ArchiveAccord.HOUSE_COPIES and not house_filed["official_rewards_allowed"], "Certified copies complete the local Act I route")
+	_expect(Campaign.ekur_faction_standing(house_filed, ArchiveAccord.HOME_ORDER) == 0 and Campaign.ekur_faction_standing(house_filed, ArchiveAccord.PRESSURE_FRONT) == 1, "Certified copies grant Pressure Front standing")
+	_expect(house_filed["progression"] == initial["progression"] and house_filed["convergence_return"] == initial["convergence_return"] and house_filed["cedar_wilderness"] == initial["cedar_wilderness"], "Ratification preserves the party's prior progress and patrol history")
+	view.free()
+
+	var house_save := FileAccess.get_file_as_string(path)
+	var house_patrol: Dictionary = JSON.parse_string(house_save)
+	house_patrol["zone"] = public_patrol["zone"]
+	house_patrol["travel"]["cell"] = public_patrol["travel"]["cell"]
+	house_patrol["cedar_wilderness"]["travel_ticks"] = public_patrol["cedar_wilderness"]["travel_ticks"]
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(house_patrol))
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(Campaign.cedar_wilderness_status(campaign.load_checkpoint(), Wilderness.PATROL_ID) == Wilderness.FRIENDLY and not _button(view, "CampaignCedarSpine").is_visible_in_tree() and journal.text.contains("lets the party pass"), "The recorded household accord grants peaceful patrol passage")
+	_expect(not campaign.use_cedar_spine(Wilderness.CONFRONT, true).get("ok", true), "A friendly patrol cannot be started as a hostile encounter")
+	view.free()
+	FileAccess.open(path, FileAccess.WRITE).store_string(house_save)
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == house_filed and journal.text.contains("certified copies"), "Resume restores the household accord")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

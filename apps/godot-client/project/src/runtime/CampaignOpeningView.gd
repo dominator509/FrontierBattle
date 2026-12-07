@@ -25,6 +25,8 @@ const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const StarEnginePanel = preload("res://src/runtime/EkurStarEngineVaultPanel.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPanel.gd")
+const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
+const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -119,6 +121,7 @@ var _nexus_panel: NexusPanel
 var _vision_panel: RiftVisionPanel
 var _star_engine_panel: StarEnginePanel
 var _convergence_trial_panel: ConvergenceTrialPanel
+var _archive_accord_panel: ArchiveAccordPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -269,6 +272,10 @@ func _ready() -> void:
 	_convergence_trial_panel.hide()
 	_convergence_trial_panel.action_requested.connect(_use_convergence_trial)
 	_layout.add_child(_convergence_trial_panel)
+	_archive_accord_panel = ArchiveAccordPanel.new()
+	_archive_accord_panel.hide()
+	_archive_accord_panel.action_requested.connect(_use_archive_accord)
+	_layout.add_child(_archive_accord_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -672,6 +679,7 @@ func _refresh_opening() -> void:
 		_vision_panel.hide()
 		_star_engine_panel.hide()
 		_convergence_trial_panel.hide()
+		_archive_accord_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -806,6 +814,11 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not can_enter
 			if position in WaterWrit.GATES.values():
 				tile.tooltip_text = "Authorized passage gate" if can_enter else "Passage gate. Requires the matching authorization."
+			var hearing_open: bool = _checkpoint["convergence_return"] == ConvergenceTrial.FILED and not Campaign.ekur_act_i_complete(_checkpoint)
+			if position == WaterWrit.FREIGHT_TALLY:
+				tile.tooltip_text = "Home Order petition" if hearing_open else "Freight tally"
+			elif position == WaterWrit.RELIEF_ROSTER:
+				tile.tooltip_text = "Household delegates" if hearing_open else "Relief roster"
 		if zone == Counterseal.ZONE and position == Counterseal.PRESS_GATE:
 			var press_open := Campaign.counterseal_step_allowed(_checkpoint, position)
 			tile.disabled = tile.disabled or not press_open
@@ -834,6 +847,8 @@ func _refresh_map() -> void:
 						tile.tooltip_text = landmark + " · Encounter available"
 					Wilderness.QUIET:
 						tile.tooltip_text = landmark + " · Quiet"
+					Wilderness.FRIENDLY:
+						tile.tooltip_text = landmark + " · Friendly patrol"
 					_:
 						tile.tooltip_text = landmark
 		if zone == Sink.ZONE:
@@ -916,6 +931,8 @@ func _refresh_map() -> void:
 	var star_engine_button := _star_engine_panel.first_action()
 	_convergence_trial_panel.refresh(_checkpoint, cell)
 	var trial_button := _convergence_trial_panel.first_action()
+	_archive_accord_panel.refresh(_checkpoint, cell)
+	var accord_button := _archive_accord_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -950,6 +967,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif accord_button != null:
+		accord_button.grab_focus()
 	elif trial_button != null:
 		trial_button.grab_focus()
 	elif star_engine_button != null:
@@ -1106,6 +1125,9 @@ func _use_sink() -> void:
 		_sink_warning.get_cancel_button().grab_focus()
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
+
+func _use_archive_accord(action: String, confirm_decision: bool) -> void:
+	_apply_campaign_result(_campaign.use_archive_accord(action, confirm_decision))
 
 func _use_convergence_trial(action: String, accept_trial: bool) -> void:
 	_apply_campaign_result(_campaign.use_convergence_trial(action, accept_trial))
@@ -1270,7 +1292,29 @@ func _convergence_trial_journal(zone: String) -> String:
 		ConvergenceTrial.RETURN_PROVEN:
 			return "The party returned to the bound hatch. File the proof at the Canal Records Office passage register."
 		_:
+			if zone == WaterWrit.ZONE:
+				return _archive_accord_journal()
 			return "The registrar recorded the tested return anchor in The Convergence Equation."
+
+func _archive_accord_journal() -> String:
+	var progress: Dictionary = _checkpoint["archive_accord"]
+	match progress["decision"]:
+		ArchiveAccord.PUBLIC_INDEX:
+			return "Ekur-Nibiru Act I complete. Home Order auditors maintain the public index of restored names."
+		ArchiveAccord.HOUSE_COPIES:
+			return "Ekur-Nibiru Act I complete. The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+	var cell := _coordinate(_checkpoint["travel"]["cell"])
+	if cell == WaterWrit.FREIGHT_TALLY and progress["heard_home_order"]:
+		return "The Home Order proposes a public index with city auditors responsible for every correction."
+	if cell == WaterWrit.RELIEF_ROSTER and progress["heard_houses"]:
+		return "The delegates propose keeping certified copies with the households and at Iltara so another flood cannot erase both."
+	if progress["heard_home_order"] and progress["heard_houses"]:
+		return "Both petitions are recorded. Choose how to safeguard the restored records at the passage register."
+	if progress["heard_home_order"]:
+		return "Hear the household delegates at the relief roster."
+	if progress["heard_houses"]:
+		return "Hear the Home Order at the freight tally."
+	return "The registrar recorded the tested return anchor. Hear both petitions to settle the Archive Accord."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
@@ -1425,6 +1469,8 @@ func _cedar_spine_journal() -> String:
 				return "Tracks lead into the grove. The marauder is nearby." if anchor == Wilderness.GROVE_ID else "A Pressure Front patrol has stopped along the ridge."
 			Wilderness.QUIET:
 				return "This trail is quiet. Explore Cedar Spine before checking it again."
+			Wilderness.FRIENDLY:
+				return "The Pressure Front patrol recognizes the Archive Accord and lets the party pass."
 		return "The households' names are back in the city record. Optional encounters lie in the grove and on the ridge trail."
 	if progress["houses_found"]:
 		return "The camp rolls replaced the households' names with freight numbers. Take their signed account to the quay factor."

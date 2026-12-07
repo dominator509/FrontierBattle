@@ -204,6 +204,13 @@ An early recall keeps the anchor bound for another attempt. File the tested
 return at the Canal Records Office as evidence for The Convergence Equation.
 The trial takes place beneath Ekur-Nibiru.
 
+The filed proof opens the Archive Accord at the Canal Records Office. Hear
+the Home Order at the freight tally and the household delegates at the relief
+roster, then ratify one proposal at the passage register. A public index adds
+Home Order standing. Certified household copies add Pressure Front standing
+and grant peaceful passage past its Cedar Spine patrol. Either accord closes
+the local Ekur-Nibiru Act I route and persists through resume.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

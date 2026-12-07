@@ -25,6 +25,7 @@ const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
+const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -691,6 +692,8 @@ static func cedar_spine_action(state: Dictionary, cell: Vector2i) -> String:
 static func cedar_wilderness_status(state: Dictionary, encounter_id: String) -> String:
 	if state["zone"] != CedarSpine.ZONE or not state["cedar_spine"]["reported"] or not Wilderness.ANCHORS.has(encounter_id):
 		return ""
+	if encounter_id == Wilderness.PATROL_ID and ekur_faction_standing(state, ArchiveAccord.PRESSURE_FRONT) > 0:
+		return Wilderness.FRIENDLY
 	var progress: Dictionary = state["cedar_wilderness"]
 	var record: Dictionary = progress["encounters"].get(encounter_id, {})
 	if not record.is_empty() and record["spawn_bucket"] == Wilderness.bucket(progress["travel_ticks"]):
@@ -984,6 +987,45 @@ func use_convergence_trial(action: String, accept_trial := false) -> Dictionary:
 			state["convergence_return"] = ConvergenceTrial.FILED
 	return _write_checkpoint(state)
 
+static func ekur_faction_standing(state: Dictionary, faction: String) -> int:
+	var standing: Dictionary = ArchiveAccord.STANDING.get(state["archive_accord"]["decision"], {})
+	return standing.get(faction, 0)
+
+static func ekur_act_i_complete(state: Dictionary) -> bool:
+	return not state["archive_accord"]["decision"].is_empty()
+
+static func archive_accord_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if state["zone"] != WaterWrit.ZONE or state["encounter"].get("status") == "active":
+		return []
+	if state["convergence_return"] != ConvergenceTrial.FILED or ekur_act_i_complete(state):
+		return []
+	var progress: Dictionary = state["archive_accord"]
+	if cell == WaterWrit.FREIGHT_TALLY and not progress["heard_home_order"]:
+		return [ArchiveAccord.HEAR_HOME_ORDER]
+	if cell == WaterWrit.RELIEF_ROSTER and not progress["heard_houses"]:
+		return [ArchiveAccord.HEAR_HOUSES]
+	if cell == WaterWrit.REGISTER and progress["heard_home_order"] and progress["heard_houses"]:
+		return [ArchiveAccord.PUBLIC_INDEX, ArchiveAccord.HOUSE_COPIES]
+	return []
+
+func use_archive_accord(action: String, confirm_decision := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in archive_accord_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["archive_accord_action_unavailable"]}
+	var progress: Dictionary = state["archive_accord"]
+	match action:
+		ArchiveAccord.HEAR_HOME_ORDER:
+			progress["heard_home_order"] = true
+		ArchiveAccord.HEAR_HOUSES:
+			progress["heard_houses"] = true
+		ArchiveAccord.PUBLIC_INDEX, ArchiveAccord.HOUSE_COPIES:
+			if not confirm_decision:
+				return {"ok": false, "errors": ["archive_accord_confirmation_required"]}
+			progress["decision"] = action
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1101,6 +1143,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"iltara_vision": state["iltara_vision"],
 		"star_engine": state["star_engine"],
 		"convergence_return": state["convergence_return"],
+		"archive_accord": state["archive_accord"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1257,6 +1300,10 @@ func load_checkpoint() -> Dictionary:
 	if zone != ConvergenceTrial.ZONE and return_stage == ConvergenceTrial.BEACON_SYNCED:
 		return {"ok": false, "errors": ["convergence_trial_checkpoint_invalid"]}
 	state["convergence_return"] = return_stage
+	var accord := ArchiveAccord.read_progress(save.get("archive_accord", ArchiveAccord.INITIAL_PROGRESS))
+	if accord.is_empty() or (accord != ArchiveAccord.INITIAL_PROGRESS and return_stage != ConvergenceTrial.FILED):
+		return {"ok": false, "errors": ["archive_accord_checkpoint_invalid"]}
+	state["archive_accord"] = accord
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1592,6 +1639,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"iltara_vision": RiftVision.UNSEEN,
 		"star_engine": StarEngine.INITIAL_PROGRESS.duplicate(),
 		"convergence_return": ConvergenceTrial.UNBOUND,
+		"archive_accord": ArchiveAccord.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
