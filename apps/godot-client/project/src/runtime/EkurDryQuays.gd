@@ -6,6 +6,7 @@ const ENTRY := Vector2i(0, 2)
 const FACTOR := Vector2i(1, 2)
 const MUSTER_GATE := Vector2i(3, 2)
 const MANIFEST := Vector2i(5, 2)
+const CEDAR_GATE := Vector2i(5, 0)
 
 const ENTER := "enter_dry_quays_from_depot"
 const LEAVE := "return_to_outer_sluice_depot"
@@ -27,7 +28,8 @@ const MAP := {
 		"dry_quays_return": {"x": ENTRY.x, "y": ENTRY.y},
 		"dry_quays_factor": {"x": FACTOR.x, "y": FACTOR.y},
 		"dry_quays_muster_gate": {"x": MUSTER_GATE.x, "y": MUSTER_GATE.y},
-		"dry_quays_manifest": {"x": MANIFEST.x, "y": MANIFEST.y}
+		"dry_quays_manifest": {"x": MANIFEST.x, "y": MANIFEST.y},
+		"dry_quays_cedar_gate": {"x": CEDAR_GATE.x, "y": CEDAR_GATE.y}
 	}
 }
 

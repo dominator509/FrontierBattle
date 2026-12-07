@@ -13,6 +13,15 @@ const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
+const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
+const CEDAR_SPINE_CAPTIONS := {
+	CedarSpine.ENTER: "Enter Cedar Spine",
+	CedarSpine.LEAVE: "Return to Dry Quays",
+	CedarSpine.CHART: "Chart the caravan trail",
+	CedarSpine.CONFRONT: "Confront the Cedar Marauder",
+	CedarSpine.FIND_HOUSES: "Speak with the relocated households",
+	CedarSpine.REPORT: "Report the Cedar Spine expedition"
+}
 const DRY_QUAYS_CAPTIONS := {
 	DryQuays.ENTER: "Continue to Dry Quays",
 	DryQuays.LEAVE: "Return to Outer Sluice Depot",
@@ -83,6 +92,8 @@ var _canal_dispatch: Button
 var _dispatch_warning: ConfirmationDialog
 var _dry_quays: Button
 var _quay_warning: ConfirmationDialog
+var _cedar_spine: Button
+var _cedar_warning: ConfirmationDialog
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -209,6 +220,10 @@ func _ready() -> void:
 	_dry_quays.name = "CampaignDryQuays"
 	_dry_quays.hide()
 	_dry_quays.pressed.connect(_use_dry_quays)
+	_cedar_spine = _button("")
+	_cedar_spine.name = "CampaignCedarSpine"
+	_cedar_spine.hide()
+	_cedar_spine.pressed.connect(_use_cedar_spine)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -276,6 +291,14 @@ func _ready() -> void:
 	_quay_warning.cancel_button_text = "Stay at the gate"
 	_quay_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_dry_quays(DryQuays.CONFRONT, true)))
 	add_child(_quay_warning)
+	_cedar_warning = ConfirmationDialog.new()
+	_cedar_warning.name = "CampaignCedarWarning"
+	_cedar_warning.title = "Cross the Cedar frontier gate?"
+	_cedar_warning.dialog_text = CedarSpine.WARNING
+	_cedar_warning.ok_button_text = "Enter Cedar Spine"
+	_cedar_warning.cancel_button_text = "Stay in Dry Quays"
+	_cedar_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_cedar_spine(CedarSpine.ENTER, true)))
+	add_child(_cedar_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -488,7 +511,13 @@ func _build_map(map: Dictionary) -> void:
 		"dry_quays_return": ["R", "Walkway to Outer Sluice Depot"],
 		"dry_quays_factor": ["F", "Quay factor"],
 		"dry_quays_muster_gate": ["G", "Mustering yard gate"],
-		"dry_quays_manifest": ["M", "Cargo manifest"]
+		"dry_quays_manifest": ["M", "Cargo manifest"],
+		"dry_quays_cedar_gate": ["G", "Cedar frontier gate"],
+		"cedar_spine_return": ["R", "Frontier gate to Dry Quays"],
+		"cedar_boundary_marker": ["!", "War zone boundary"],
+		"cedar_ridge_lookout": ["L", "Ridge lookout"],
+		"cedar_marauder_camp": ["C", "Marauder camp"],
+		"cedar_caravan_landing": ["H", "Caravan landing"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -534,6 +563,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.QUAY_ID:
 				_heading.text = "Dry Quays Mustering Yard"
 				_description.text = "Use the cargo stacks to cover the approach to the Pressure Agent."
+			ArchiveEncounter.MARAUDER_ID:
+				_heading.text = "Cedar Marauder Camp"
+				_description.text = "Fallen timber narrows the approaches. Use the open trail to reach the camp's sentry."
 			_:
 				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
@@ -549,6 +581,7 @@ func _refresh_opening() -> void:
 		_counterseal.hide()
 		_canal_dispatch.hide()
 		_dry_quays.hide()
+		_cedar_spine.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -592,6 +625,10 @@ func _refresh_opening() -> void:
 			map = DryQuays.MAP
 			_heading.text = "Dry Quays"
 			_description.text = "The quay factor keeps watch by the entrance. The loading table stands beyond the mustering yard."
+		CedarSpine.ZONE:
+			map = CedarSpine.MAP
+			_heading.text = "Cedar Spine"
+			_description.text = "The trail climbs from the frontier gate to a lookout above the caravan landing."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -668,6 +705,13 @@ func _refresh_map() -> void:
 			tile.disabled = true
 			if tile.text != "×":
 				tile.tooltip_text = "The Pressure Agent holds the loading table"
+		if zone == DryQuays.ZONE and position == DryQuays.CEDAR_GATE and Campaign.dry_quays_step_allowed(_checkpoint, position):
+			tile.tooltip_text = "Cedar frontier gate" if _checkpoint["dry_quays"]["manifest_reported"] else "Cedar frontier gate. Report the cargo manifest for clearance."
+		if zone == CedarSpine.ZONE:
+			var trail_open := Campaign.cedar_spine_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not trail_open
+			if position == CedarSpine.CAMP:
+				tile.tooltip_text = "Marauder camp" if trail_open else "Chart the caravan trail from the ridge lookout"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -705,6 +749,11 @@ func _refresh_map() -> void:
 	_dry_quays.text = DRY_QUAYS_CAPTIONS.get(quay_action, "")
 	if quay_action == DryQuays.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.QUAY_ID) in ["defeated", "withdrawn"]:
 		_dry_quays.text = "Retry the Quay Pressure Agent"
+	var cedar_action := Campaign.cedar_spine_action(_checkpoint, cell)
+	_cedar_spine.visible = not cedar_action.is_empty()
+	_cedar_spine.text = CEDAR_SPINE_CAPTIONS.get(cedar_action, "")
+	if cedar_action == CedarSpine.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID) in ["defeated", "withdrawn"]:
+		_cedar_spine.text = "Retry the marauder camp encounter"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -737,6 +786,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _cedar_spine.visible:
+		_cedar_spine.grab_focus()
 	elif _dry_quays.visible:
 		_dry_quays.grab_focus()
 	elif _canal_dispatch.visible:
@@ -868,6 +919,14 @@ func _use_dry_quays() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_dry_quays(action))
 
+func _use_cedar_spine() -> void:
+	var action := Campaign.cedar_spine_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == CedarSpine.ENTER:
+		_cedar_warning.popup_centered()
+		_cedar_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_cedar_spine(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -945,6 +1004,8 @@ func _route_journal(zone: String) -> String:
 		return _canal_dispatch_journal(zone)
 	if zone == DryQuays.ZONE:
 		return _dry_quays_journal()
+	if zone == CedarSpine.ZONE:
+		return _cedar_spine_journal()
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -1070,7 +1131,12 @@ func _canal_dispatch_journal(zone: String) -> String:
 func _dry_quays_journal() -> String:
 	var progress: Dictionary = _checkpoint["dry_quays"]
 	if progress["manifest_reported"]:
-		return "The manifest earned %d XP per character. The factor traced the missing households to the timber camps at Cedar Spine." % DryQuays.REPORT_XP
+		var expedition: Dictionary = _checkpoint["cedar_spine"]
+		if expedition["reported"]:
+			return "The factor restored the households' names to the city record. The expedition earned %d XP per character." % CedarSpine.REPORT_XP
+		if expedition["houses_found"]:
+			return "The quay factor is ready to file the households' signed account."
+		return "The manifest earned %d XP per character. Follow the frontier gate beyond the loading table to Cedar Spine." % DryQuays.REPORT_XP
 	if progress["manifest_copied"]:
 		return "Bring the copied cargo manifest to the quay factor."
 	if not progress["briefed"]:
@@ -1081,6 +1147,21 @@ func _dry_quays_journal() -> String:
 	if status in ["defeated", "withdrawn"]:
 		return "The party regrouped at the quay entrance. Return to the gate to retry."
 	return "The Pressure Agent holds the loading table. Confront the agent at the mustering yard gate."
+
+func _cedar_spine_journal() -> String:
+	var progress: Dictionary = _checkpoint["cedar_spine"]
+	if progress["reported"]:
+		return "The households' names are back in the city record. The frontier gate still leads to Dry Quays."
+	if progress["houses_found"]:
+		return "The camp rolls replaced the households' names with freight numbers. Take their signed account to the quay factor."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID)
+	if status == "won":
+		return "The camp passage is clear. Find the relocated households at the caravan landing."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the frontier gate. The trail is still charted and the camp can be retried."
+	if progress["trail_charted"]:
+		return "Follow the charted trail to the marauder camp and clear the passage."
+	return "The Cedar Spine Expedition. Chart the caravan trail from the ridge lookout."
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)

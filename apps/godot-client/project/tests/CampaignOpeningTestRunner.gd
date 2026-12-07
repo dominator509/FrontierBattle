@@ -11,6 +11,7 @@ const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
+const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -950,6 +951,7 @@ func _test_dry_quays_manifest(progression: ProgressionView, campaign: Campaign, 
 	view = _resume_campaign(progression, path)
 	action = _button(view, "CampaignDryQuays")
 	_expect(campaign.load_checkpoint() == copied and action.visible and action.text == "Report the cargo manifest", "The manifest and report location survive resume")
+	_expect(Campaign.cedar_spine_action(copied, DryQuays.CEDAR_GATE).is_empty(), "The frontier gate requires the filed manifest")
 	var before_report := FileAccess.get_file_as_string(path)
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the manifest handoff")
 	action.pressed.emit()
@@ -964,6 +966,90 @@ func _test_dry_quays_manifest(progression: ProgressionView, campaign: Campaign, 
 	action.pressed.emit()
 	var returned := campaign.load_checkpoint()
 	_expect(returned["zone"] == CanalDispatch.ZONE and returned["travel"]["cell"] == {"x": DryQuays.DEPOT_WALKWAY.x, "y": DryQuays.DEPOT_WALKWAY.y} and returned["dry_quays"] == filed["dry_quays"], "The return walkway preserves the filed cargo record")
+	view.free()
+	_test_cedar_spine(progression, campaign, path)
+
+func _test_cedar_spine(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("cedar_spine")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["dry_quays"]["manifest_reported"] and initial["cedar_spine"] == CedarSpine.INITIAL_PROGRESS, "An older filed manifest opens the Cedar Spine expedition")
+
+	var view := _resume_campaign(progression, path)
+	_button(view, "CampaignDryQuays").pressed.emit()
+	_walk_campaign_tiles(view, [DryQuays.FACTOR, Vector2i(2, 2), DryQuays.MUSTER_GATE, Vector2i(4, 2), DryQuays.MANIFEST, Vector2i(5, 1), DryQuays.CEDAR_GATE])
+	var action := _button(view, "CampaignCedarSpine")
+	_expect(action.visible and action.text == "Enter Cedar Spine", "The filed manifest opens the frontier gate beyond the loading table")
+	_expect(campaign.use_cedar_spine(CedarSpine.ENTER).get("errors", []).has("cedar_spine_requires_confirmation"), "Crossing the frontier requires consent")
+	var before_crossing := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	var warning := view.find_child("CampaignCedarWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("war zone") and warning.dialog_text.contains("regroups"), "The crossing warning explains the zone and retreat consequence")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_crossing, "Declining keeps the party at the Dry Quays gate")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(campaign.load_checkpoint()["zone"] == CedarSpine.ZONE and heading.text == "Cedar Spine" and action.text == "Return to Dry Quays", "The expedition lands at a usable return gate")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2)])
+	_expect(_button(view, "CampaignTile3_2").disabled and campaign.move_to(CedarSpine.CAMP).get("errors", []).has("cedar_spine_trail_closed"), "The camp approach requires a charted trail")
+	_walk_campaign_tiles(view, [CedarSpine.LOOKOUT])
+	_expect(action.visible and action.text == "Chart the caravan trail", "The ridge lookout can chart the route")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(2, 2), CedarSpine.CAMP])
+	_expect(action.visible and action.text == "Confront the Cedar Marauder" and _button(view, "CampaignTile4_2").disabled, "The chart opens the camp while the marauder holds the landing trail")
+	action.pressed.emit()
+	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(battle["id"] == Encounter.MARAUDER_ID and battle["blocked_cells"] == Encounter.MARAUDER_BLOCKERS, "The camp loads the marauder and fallen timber")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var paused := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == paused, "The chart and mid-fight tactical checkpoint survive resume")
+	battle = paused["encounter"]
+	for turn in range(48):
+		if battle["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		battle = campaign.load_checkpoint()["encounter"]
+	var retreated := campaign.load_checkpoint()
+	_expect(battle["status"] in ["defeated", "withdrawn"] and retreated["travel"]["cell"] == {"x": CedarSpine.ENTRY.x, "y": CedarSpine.ENTRY.y} and retreated["cedar_spine"]["trail_charted"] and retreated["progression"] == initial["progression"], "Defeat regroups at the gate with the chart and prior progress")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), CedarSpine.CAMP])
+	action = _button(view, "CampaignCedarSpine")
+	_expect(action.visible and action.text == "Retry the marauder camp encounter", "The camp can be retried after regrouping")
+	action.pressed.emit()
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.MARAUDER_ID) == "won" and not _button(view, "CampaignTile4_2").disabled, "Victory opens the landing trail")
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Vector2i(5, 2), CedarSpine.LANDING])
+	_expect(action.visible and action.text == "Speak with the relocated households", "The delegates are reachable at the landing")
+	action.pressed.emit()
+	var found := campaign.load_checkpoint()
+	_expect(found["cedar_spine"]["houses_found"] and found["progression"] == initial["progression"], "Speaking with the delegates records their account before the reward")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(4, 2), CedarSpine.CAMP, Vector2i(2, 2), Vector2i(1, 2), CedarSpine.ENTRY])
+	action.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == DryQuays.ZONE and returned["travel"]["cell"] == {"x": DryQuays.CEDAR_GATE.x, "y": DryQuays.CEDAR_GATE.y} and returned["cedar_spine"]["houses_found"], "Returning to Dry Quays preserves the signed account")
+	_walk_campaign_tiles(view, [Vector2i(5, 1), DryQuays.MANIFEST, Vector2i(4, 2), DryQuays.MUSTER_GATE, Vector2i(2, 2), DryQuays.FACTOR])
+	var at_factor := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignCedarSpine")
+	_expect(campaign.load_checkpoint() == at_factor and action.visible and action.text == "Report the Cedar Spine expedition", "The account and filing location survive resume")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt expedition filing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and action.visible, "A failed filing leaves the account and reward pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Expedition filing can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["cedar_spine"]["reported"] and filed["progression"]["xp_per_member"] == xp + CedarSpine.REPORT_XP and filed["dry_quays"] == initial["dry_quays"], "Filing adds one reward and preserves the earlier manifest")
+	_expect(not campaign.use_cedar_spine(CedarSpine.REPORT).get("ok", true) and not filed["official_rewards_allowed"], "The report cannot repeat its local reward")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

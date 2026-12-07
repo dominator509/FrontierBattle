@@ -155,6 +155,13 @@ guards. Defeat returns the party to the quay entrance. Victory opens the
 loading table so the party can copy and report the manifest for 320 local
 XP per character once. The manifest points to Cedar Spine.
 
+The Cedar Spine Expedition starts at the Dry Quays frontier gate after the
+manifest is filed. Chart the trail from the lookout before confronting the
+marauder. Defeat returns the party to the frontier gate and retains the
+chart. The relocated households at the caravan landing provide a signed
+account. Reporting it in Dry Quays restores their names to the city record
+and awards 360 local XP per character once.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

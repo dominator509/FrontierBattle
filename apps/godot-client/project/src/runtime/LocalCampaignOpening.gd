@@ -17,6 +17,7 @@ const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
+const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -97,6 +98,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["outer_sluice_gate_closed"]}
 	if state["zone"] == DryQuays.ZONE and not dry_quays_step_allowed(state, cell):
 		return {"ok": false, "errors": ["dry_quays_muster_gate_closed"]}
+	if state["zone"] == CedarSpine.ZONE and not cedar_spine_step_allowed(state, cell):
+		return {"ok": false, "errors": ["cedar_spine_trail_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -170,6 +173,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, Counterseal.ENTRY)
 		elif encounter_id == ArchiveEncounter.QUAY_ID:
 			_set_cell(state, DryQuays.ENTRY)
+		elif encounter_id == ArchiveEncounter.MARAUDER_ID:
+			_set_cell(state, CedarSpine.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -633,6 +638,63 @@ func use_dry_quays(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func cedar_spine_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	if cell.x < CedarSpine.CAMP.x or (cell == CedarSpine.CAMP and state["cedar_spine"]["trail_charted"]):
+		return true
+	return encounter_status(state, ArchiveEncounter.MARAUDER_ID) == "won"
+
+static func cedar_spine_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["dry_quays"]["manifest_reported"] or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["cedar_spine"]
+	if state["zone"] == DryQuays.ZONE:
+		if cell == DryQuays.CEDAR_GATE:
+			return CedarSpine.ENTER
+		if cell == DryQuays.FACTOR and progress["houses_found"] and not progress["reported"]:
+			return CedarSpine.REPORT
+	elif state["zone"] == CedarSpine.ZONE:
+		var won := encounter_status(state, ArchiveEncounter.MARAUDER_ID) == "won"
+		match cell:
+			CedarSpine.ENTRY:
+				return CedarSpine.LEAVE
+			CedarSpine.LOOKOUT:
+				if not progress["trail_charted"]:
+					return CedarSpine.CHART
+			CedarSpine.CAMP:
+				if progress["trail_charted"] and not won:
+					return CedarSpine.CONFRONT
+			CedarSpine.LANDING:
+				if won and not progress["houses_found"]:
+					return CedarSpine.FIND_HOUSES
+	return ""
+
+func use_cedar_spine(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != cedar_spine_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["cedar_spine_action_unavailable"]}
+	var progress: Dictionary = state["cedar_spine"]
+	match action:
+		CedarSpine.ENTER:
+			if not confirmed:
+				return {"ok": false, "errors": ["cedar_spine_requires_confirmation"]}
+			state["zone"] = CedarSpine.ZONE
+			_set_cell(state, CedarSpine.ENTRY)
+		CedarSpine.LEAVE:
+			state["zone"] = DryQuays.ZONE
+			_set_cell(state, DryQuays.CEDAR_GATE)
+		CedarSpine.CHART:
+			progress["trail_charted"] = true
+		CedarSpine.CONFRONT:
+			return _start_encounter(state, ArchiveEncounter.MARAUDER_ID)
+		CedarSpine.FIND_HOUSES:
+			progress["houses_found"] = true
+		CedarSpine.REPORT:
+			progress["reported"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -662,6 +724,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["counterseal"]["bailiff"]
 		ArchiveEncounter.QUAY_ID:
 			return state["dry_quays"]["pressure_cell"]
+		ArchiveEncounter.MARAUDER_ID:
+			return state["cedar_spine"]["marauder"]
 		ArchiveEncounter.AMBUSH_ID:
 			return state["canal"]["ambush"]
 		ArchiveEncounter.TRIAL_ID:
@@ -690,6 +754,8 @@ func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
 			state["counterseal"]["bailiff"] = record
 		ArchiveEncounter.QUAY_ID:
 			state["dry_quays"]["pressure_cell"] = record
+		ArchiveEncounter.MARAUDER_ID:
+			state["cedar_spine"]["marauder"] = record
 		ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["ambush"] = record
 		ArchiveEncounter.TRIAL_ID:
@@ -729,6 +795,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"counterseal": state["counterseal"],
 		"canal_dispatch": state["canal_dispatch"],
 		"dry_quays": state["dry_quays"],
+		"cedar_spine": state["cedar_spine"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -769,7 +836,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -851,9 +918,27 @@ func load_checkpoint() -> Dictionary:
 	state["canal_dispatch"] = dispatch
 	if not _restore_dry_quays(state, position, save.get("dry_quays", DryQuays.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["dry_quays_checkpoint_invalid"]}
+	if not _restore_cedar_spine(state, position, save.get("cedar_spine", CedarSpine.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["cedar_spine_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
+
+func _restore_cedar_spine(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := CedarSpine.read_progress(value)
+	var visiting: bool = state["zone"] == CedarSpine.ZONE
+	if progress.is_empty() or ((visiting or progress != CedarSpine.INITIAL_PROGRESS) and not state["dry_quays"]["manifest_reported"]):
+		return false
+	state["cedar_spine"] = progress
+	var record: Dictionary = progress["marauder"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.MARAUDER_ID, visiting and position == CedarSpine.CAMP)
+		if encounter == null or record["returned"]:
+			return false
+		if progress["houses_found"] and encounter.snapshot()["status"] != "won":
+			return false
+		_set_encounter(state, encounter)
+	return not visiting or cedar_spine_step_allowed(state, position)
 
 func _restore_dry_quays(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := DryQuays.read_progress(value)
@@ -1059,6 +1144,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += CanalDispatch.REPORT_XP
 	if state["dry_quays"]["manifest_reported"]:
 		award += DryQuays.REPORT_XP
+	if state["cedar_spine"]["reported"]:
+		award += CedarSpine.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1121,6 +1208,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"counterseal": Counterseal.INITIAL_PROGRESS.duplicate(true),
 		"canal_dispatch": CanalDispatch.UNISSUED,
 		"dry_quays": DryQuays.INITIAL_PROGRESS.duplicate(true),
+		"cedar_spine": CedarSpine.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1148,6 +1236,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return CanalDispatch.MAP
 		DryQuays.ZONE:
 			return DryQuays.MAP
+		CedarSpine.ZONE:
+			return CedarSpine.MAP
 		_:
 			return _map(state)
 
