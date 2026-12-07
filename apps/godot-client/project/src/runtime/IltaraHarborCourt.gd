@@ -5,6 +5,7 @@ const ARRIVAL := Vector2i(0, 2)
 const REGISTRAR := Vector2i(2, 1)
 const OVERLOOK := Vector2i(4, 2)
 const BREAKWATER_STEPS := Vector2i(5, 2)
+const AQUEDUCT_GATE := Vector2i(1, 3)
 const MAP := {
 	"area_id": ZONE,
 	"map_layout": {
@@ -18,6 +19,7 @@ const MAP := {
 		"iltara_nexus": {"x": ARRIVAL.x, "y": ARRIVAL.y},
 		"iltara_harbor_registrar": {"x": REGISTRAR.x, "y": REGISTRAR.y},
 		"iltara_harbor_overlook": {"x": OVERLOOK.x, "y": OVERLOOK.y},
-		"iltara_breakwater_steps": {"x": BREAKWATER_STEPS.x, "y": BREAKWATER_STEPS.y}
+		"iltara_breakwater_steps": {"x": BREAKWATER_STEPS.x, "y": BREAKWATER_STEPS.y},
+		"iltara_aqueduct_gate": {"x": AQUEDUCT_GATE.x, "y": AQUEDUCT_GATE.y}
 	}
 }

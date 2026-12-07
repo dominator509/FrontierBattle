@@ -224,6 +224,13 @@ steps for a retry. Disable the sentry, sample the east relay, and file the
 findings at Harbor Court for 1,300 local XP per character once. The clerk
 identifies an inland return address from the sample.
 
+The filed breakwater findings open Iltara Return Aqueduct. Read the gauge
+and align the return coil with the harbor pulse. Setting it to Rise trips
+the coil and returns the party to the intake. Ebb opens a scripted rift
+to the survey chamber. Copy the plate, use the return anchor, and file the
+survey for 2,000 local XP per character once and a lead to the upstream
+survey station.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

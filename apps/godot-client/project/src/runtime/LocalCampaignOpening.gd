@@ -28,6 +28,7 @@ const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
 const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
+const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1118,6 +1119,71 @@ func use_breakwater(action: String, accept_breakwater_risk := false) -> Dictiona
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func aqueduct_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if not state["breakwater"]["reported"] or state["encounter"].get("status") == "active":
+		return []
+	var stage: String = state["iltara_aqueduct"]
+	match state["zone"]:
+		Iltara.ZONE:
+			if cell == Iltara.AQUEDUCT_GATE:
+				return [Aqueduct.ENTER]
+			if cell == Iltara.REGISTRAR and stage == Aqueduct.RECORDED:
+				return [Aqueduct.FILE]
+		Aqueduct.ZONE:
+			match cell:
+				Aqueduct.INTAKE:
+					return [Aqueduct.LEAVE]
+				Aqueduct.GAUGE:
+					if stage == Aqueduct.UNTRACED:
+						return [Aqueduct.READ_GAUGE]
+				Aqueduct.COIL:
+					if stage in [Aqueduct.TRACED, Aqueduct.TRIPPED]:
+						return [Aqueduct.ALIGN_RISE, Aqueduct.ALIGN_EBB]
+				Aqueduct.APERTURE:
+					if stage == Aqueduct.ALIGNED or Aqueduct.has_crossed(stage):
+						return [Aqueduct.CROSS]
+				Aqueduct.RETURN_ANCHOR:
+					return [Aqueduct.RETURN]
+				Aqueduct.SURVEY_PLATE:
+					if stage == Aqueduct.CROSSED:
+						return [Aqueduct.COPY_PLATE]
+	return []
+
+func use_iltara_aqueduct(action: String, confirm_crossing := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in aqueduct_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["aqueduct_action_unavailable"]}
+	match action:
+		Aqueduct.ENTER:
+			state["zone"] = Aqueduct.ZONE
+			_set_cell(state, Aqueduct.INTAKE)
+		Aqueduct.LEAVE:
+			state["zone"] = Iltara.ZONE
+			_set_cell(state, Iltara.AQUEDUCT_GATE)
+		Aqueduct.READ_GAUGE:
+			state["iltara_aqueduct"] = Aqueduct.TRACED
+		Aqueduct.ALIGN_RISE:
+			state["iltara_aqueduct"] = Aqueduct.TRIPPED
+			_set_cell(state, Aqueduct.INTAKE)
+		Aqueduct.ALIGN_EBB:
+			state["iltara_aqueduct"] = Aqueduct.ALIGNED
+		Aqueduct.CROSS:
+			if not confirm_crossing:
+				return {"ok": false, "errors": ["aqueduct_crossing_requires_confirmation"]}
+			if state["iltara_aqueduct"] == Aqueduct.ALIGNED:
+				state["iltara_aqueduct"] = Aqueduct.CROSSED
+			_set_cell(state, Aqueduct.RETURN_ANCHOR)
+		Aqueduct.RETURN:
+			_set_cell(state, Aqueduct.APERTURE)
+		Aqueduct.COPY_PLATE:
+			state["iltara_aqueduct"] = Aqueduct.RECORDED
+		Aqueduct.FILE:
+			state["iltara_aqueduct"] = Aqueduct.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1242,6 +1308,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"archive_accord": state["archive_accord"],
 		"act_two_signal": state["act_two_signal"],
 		"breakwater": state["breakwater"],
+		"iltara_aqueduct": state["iltara_aqueduct"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1282,7 +1349,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1412,6 +1479,14 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["breakwater_checkpoint_invalid"]}
 	if zone == Breakwater.ZONE and not breakwater_step_allowed(state, position):
 		return {"ok": false, "errors": ["breakwater_sentry_blocks_relay"]}
+	var aqueduct_stage: Variant = save.get("iltara_aqueduct", Aqueduct.UNTRACED)
+	if aqueduct_stage not in Aqueduct.STAGES:
+		return {"ok": false, "errors": ["aqueduct_checkpoint_invalid"]}
+	if (zone == Aqueduct.ZONE or aqueduct_stage != Aqueduct.UNTRACED) and not state["breakwater"]["reported"]:
+		return {"ok": false, "errors": ["aqueduct_checkpoint_invalid"]}
+	if zone == Aqueduct.ZONE and position.x >= Aqueduct.RETURN_ANCHOR.x and not Aqueduct.has_crossed(aqueduct_stage):
+		return {"ok": false, "errors": ["aqueduct_checkpoint_invalid"]}
+	state["iltara_aqueduct"] = aqueduct_stage
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
@@ -1698,6 +1773,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += ActTwoSignal.REPORT_XP
 	if state["breakwater"]["reported"]:
 		award += Breakwater.REPORT_XP
+	if state["iltara_aqueduct"] == Aqueduct.FILED:
+		award += Aqueduct.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1771,6 +1848,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"archive_accord": ArchiveAccord.INITIAL_PROGRESS.duplicate(),
 		"act_two_signal": ActTwoSignal.UNSTARTED,
 		"breakwater": Breakwater.INITIAL_PROGRESS.duplicate(true),
+		"iltara_aqueduct": Aqueduct.UNTRACED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1812,6 +1890,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return ConvergenceTrial.MAP
 		Breakwater.ZONE:
 			return Breakwater.MAP
+		Aqueduct.ZONE:
+			return Aqueduct.MAP
 		_:
 			return _map(state)
 

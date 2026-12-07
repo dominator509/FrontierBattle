@@ -30,6 +30,8 @@ const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd"
 const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
 const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 const BreakwaterPanel = preload("res://src/runtime/IltaraBreakwaterPanel.gd")
+const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
+const AqueductPanel = preload("res://src/runtime/IltaraReturnAqueductPanel.gd")
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -133,6 +135,7 @@ var _convergence_trial_panel: ConvergenceTrialPanel
 var _archive_accord_panel: ArchiveAccordPanel
 var _act_two_signal: Button
 var _breakwater_panel: BreakwaterPanel
+var _aqueduct_panel: AqueductPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -295,6 +298,10 @@ func _ready() -> void:
 	_breakwater_panel.hide()
 	_breakwater_panel.action_requested.connect(_use_breakwater)
 	_layout.add_child(_breakwater_panel)
+	_aqueduct_panel = AqueductPanel.new()
+	_aqueduct_panel.hide()
+	_aqueduct_panel.action_requested.connect(_use_iltara_aqueduct)
+	_layout.add_child(_aqueduct_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -612,6 +619,13 @@ func _build_map(map: Dictionary) -> void:
 		"iltara_breakwater_return": ["R", "Harbor steps"],
 		"iltara_breakwater_sentry": ["S", "Maintenance sentry"],
 		"iltara_breakwater_relay": ["P", "Breakwater relay"],
+		"iltara_aqueduct_gate": ["A", "Aqueduct gate"],
+		"iltara_aqueduct_intake": ["I", "Aqueduct intake"],
+		"iltara_aqueduct_gauge": ["G", "Tide gauge"],
+		"iltara_aqueduct_coil": ["C", "Return coil"],
+		"iltara_aqueduct_aperture": ["R", "Aqueduct rift"],
+		"iltara_aqueduct_return": ["A", "Rift return anchor"],
+		"iltara_aqueduct_plate": ["P", "Survey plate"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -708,6 +722,7 @@ func _refresh_opening() -> void:
 		_archive_accord_panel.hide()
 		_act_two_signal.hide()
 		_breakwater_panel.hide()
+		_aqueduct_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -767,6 +782,10 @@ func _refresh_opening() -> void:
 			map = Breakwater.MAP
 			_heading.text = "Iltara Breakwater"
 			_description.text = "The seawall runs east from the harbor steps to a relay at the waterline."
+		Aqueduct.ZONE:
+			map = Aqueduct.MAP
+			_heading.text = "Iltara Return Aqueduct"
+			_description.text = "A collapsed channel cuts the intake off from the old survey chamber."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -887,6 +906,8 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
 			if position == Sink.GALLERY:
 				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.AQUEDUCT_GATE:
+			tile.tooltip_text = "Aqueduct gate" if _checkpoint["breakwater"]["reported"] else "Aqueduct gate. File the breakwater findings first."
 		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
 			if Campaign.iltara_vision_action(_checkpoint, position) == RiftVision.ENTER:
 				tile.tooltip_text = "Rift at the harbor overlook"
@@ -977,6 +998,8 @@ func _refresh_map() -> void:
 	_act_two_signal.text = SIGNAL_CAPTIONS.get(signal_action, "")
 	_breakwater_panel.refresh(_checkpoint, cell)
 	var breakwater_button := _breakwater_panel.first_action()
+	_aqueduct_panel.refresh(_checkpoint, cell)
+	var aqueduct_button := _aqueduct_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1011,6 +1034,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif aqueduct_button != null:
+		aqueduct_button.grab_focus()
 	elif breakwater_button != null:
 		breakwater_button.grab_focus()
 	elif _act_two_signal.visible:
@@ -1174,6 +1199,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_iltara_aqueduct(action: String, confirm_crossing: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_aqueduct(action, confirm_crossing))
+
 func _use_breakwater(action: String, accept_breakwater_risk: bool) -> void:
 	_apply_campaign_result(_campaign.use_breakwater(action, accept_breakwater_risk))
 
@@ -1283,9 +1311,13 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Aqueduct.ZONE:
+		return _aqueduct_journal(true)
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["breakwater"]["reported"]:
+			return _aqueduct_journal(false)
 		if _checkpoint["act_two_signal"] == ActTwoSignal.REPORTED:
 			return _breakwater_journal()
 		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
@@ -1410,6 +1442,33 @@ func _breakwater_journal() -> String:
 	if _checkpoint["zone"] == Breakwater.ZONE:
 		return "Follow the seawall to the relay. A maintenance sentry bars the crossing."
 	return _stray_signal_journal() + " Take the steps east of the overlook to reach the breakwater."
+
+func _aqueduct_journal(inside: bool) -> String:
+	var stage: String = _checkpoint["iltara_aqueduct"]
+	if stage == Aqueduct.FILED:
+		return "The harbor clerk entered the upstream survey station in the city register. Each party member earned %d XP." % Aqueduct.REPORT_XP
+	if stage == Aqueduct.RECORDED:
+		var note := "The plate names an upstream survey station paired with the harbor relay."
+		if inside and _coordinate(_checkpoint["travel"]["cell"]).x >= Aqueduct.RETURN_ANCHOR.x:
+			return note + " Use the return anchor to get back to the intake."
+		return note + " Take the copy to the harbor clerk."
+	if not inside:
+		if stage == Aqueduct.UNTRACED:
+			return _breakwater_journal() + " The inland return address points to the aqueduct gate southwest of the clerk."
+		return "Return to the aqueduct to continue tracing the harbor relay."
+	match stage:
+		Aqueduct.UNTRACED:
+			return "Read the tide gauge to find the coil setting that matches the harbor pulse."
+		Aqueduct.TRACED:
+			return "The gauge marks Rise at high water and Ebb at low water. The breakwater relay pulse repeats at low water."
+		Aqueduct.TRIPPED:
+			return "The coil discharged and the intake safety line pulled the party back. The relay pulse repeats at low water, marked Ebb on the gauge."
+		Aqueduct.ALIGNED:
+			return "The coil matches the harbor pulse. Cross the rift into the survey chamber."
+		_:
+			if _coordinate(_checkpoint["travel"]["cell"]).x < Aqueduct.RETURN_ANCHOR.x:
+				return "Cross the aligned rift to reach the survey plate in the east chamber."
+			return "Copy the survey plate in the east chamber, then come back through the return anchor."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
