@@ -306,7 +306,14 @@ from the survey post. Read the stoa ledger and watch slate. Issue a binding
 permit to reopen public passage or take the watch detour. Only the permitted
 gate opens. Stamp the permit at the shrine and report to the Oracle Keeper
 for 2,600 local XP per party member once. The permit, route, and survey survive
-return and revisit. The next local milestone is the first quest in The Veilcourt.
+return and revisit.
+At The Veilcourt, take the Unheard Petition from the Clerk of Petitions. Enter
+the Witness Gallery from the survey post, reach the far alcove through the
+paired arches, and guide the witness onto the far arch. Use the hold plate to
+cross together, then record testimony at the hearing bench. Filing the
+petition puts it on the hearing roll and awards 2,800 local XP per party member
+once. The checkpoint records both positions during the escort. The next
+local milestone is the three-destination Collider circuit.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
