@@ -21,6 +21,7 @@ const CUSTODIAN_XP_AWARD := 200
 const SEAL_BAILIFF_ID := "ekur_sealhouse_bailiff_encounter"
 const QUAY_ID := "ekur_quay_pressure_cell_anchor"
 const MARAUDER_ID := "ekur_cedar_marauder_anchor"
+const ASH_BOUND_ID := "ekur_ash_bound_house_encounter"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
 const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
@@ -35,6 +36,11 @@ const SEALHOUSE_BLOCKERS := [{"x": 0, "y": 0}, {"x": 3, "y": 1}, {"x": 2, "y": 2
 const QUAY_OPPONENT := "ekur_quay_pressure_agent"
 const QUAY_BLOCKERS := [{"x": 2, "y": 0}, {"x": 4, "y": 2}]
 const MARAUDER_OPPONENT := "ekur_camp_marauder"
+const ASH_BOUND_OPPONENT := "ekur_ash_bound_house"
+const ASH_BOUND_BLOCKERS := [
+	{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 2, "y": 2},
+	{"x": 3, "y": 2}, {"x": 4, "y": 3}, {"x": 5, "y": 0}
+]
 const MARAUDER_BLOCKERS := [{"x": 1, "y": 0}, {"x": 2, "y": 2}, {"x": 3, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
 const GANTRY_BLOCKERS := [
 	{"x": 0, "y": 0}, {"x": 1, "y": 0}, {"x": 3, "y": 2},
@@ -112,6 +118,13 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 12, "attack": 5, "defense": 2, "initiative": 1}
+		ASH_BOUND_ID:
+			_blockers = ASH_BOUND_BLOCKERS
+			_opponent = ASH_BOUND_OPPONENT
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 12, "attack": 5, "defense": 1, "initiative": 1}
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			var profile := Wilderness.board_profile(encounter_id, spawn_bucket)
 			_blockers = profile["blockers"]

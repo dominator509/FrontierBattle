@@ -168,6 +168,12 @@ interval seed each board. The committed encounter keeps its seed through
 resume, and a resolved detour stays quiet until the next interval.
 Defeat returns to the frontier gate and preserves expedition progress.
 
+The Cedar Spine report opens the stair to the Sink in the Lower Archive.
+Drain the gallery and disperse the Ash-Bound House to reach the flooded
+register. Defeat returns the party to the stair with the drain still open.
+The Canal Records Office registrar matches the recovered register to the
+households' account and awards 400 local XP per character once.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

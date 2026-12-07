@@ -19,6 +19,7 @@ const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+const Sink = preload("res://src/runtime/EkurSink.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -101,6 +102,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["dry_quays_muster_gate_closed"]}
 	if state["zone"] == CedarSpine.ZONE and not cedar_spine_step_allowed(state, cell):
 		return {"ok": false, "errors": ["cedar_spine_trail_closed"]}
+	if state["zone"] == Sink.ZONE and not sink_step_allowed(state, cell):
+		return {"ok": false, "errors": ["sink_pass_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -179,6 +182,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, DryQuays.ENTRY)
 		elif encounter_id == ArchiveEncounter.MARAUDER_ID or Wilderness.ANCHORS.has(encounter_id):
 			_set_cell(state, CedarSpine.ENTRY)
+		elif encounter_id == ArchiveEncounter.ASH_BOUND_ID:
+			_set_cell(state, Sink.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -714,6 +719,67 @@ func use_cedar_spine(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func sink_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	if cell.x < Sink.GALLERY.x:
+		return true
+	if not state["sink"]["gallery_drained"]:
+		return false
+	return cell.x <= Sink.WARD.x or encounter_status(state, ArchiveEncounter.ASH_BOUND_ID) == "won"
+
+static func sink_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["cedar_spine"]["reported"] or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["sink"]
+	match state["zone"]:
+		"origin":
+			if cell == Sink.EXTERIOR:
+				return Sink.ENTER
+		WaterWrit.ZONE:
+			if cell == WaterWrit.REGISTER and progress["register_copied"] and not progress["register_filed"]:
+				return Sink.REPORT
+		Sink.ZONE:
+			var won := encounter_status(state, ArchiveEncounter.ASH_BOUND_ID) == "won"
+			match cell:
+				Sink.ENTRY:
+					return Sink.LEAVE
+				Sink.DRAIN_WHEEL:
+					if not progress["gallery_drained"]:
+						return Sink.DRAIN
+				Sink.WARD:
+					if progress["gallery_drained"] and not won:
+						return Sink.CONFRONT
+				Sink.REGISTER:
+					if won and not progress["register_copied"]:
+						return Sink.COPY
+	return ""
+
+func use_sink(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != sink_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["sink_action_unavailable"]}
+	var progress: Dictionary = state["sink"]
+	match action:
+		Sink.ENTER:
+			if not confirmed:
+				return {"ok": false, "errors": ["sink_warning_requires_confirmation"]}
+			state["zone"] = Sink.ZONE
+			_set_cell(state, Sink.ENTRY)
+		Sink.LEAVE:
+			state["zone"] = "origin"
+			_set_cell(state, Sink.EXTERIOR)
+		Sink.DRAIN:
+			progress["gallery_drained"] = true
+		Sink.CONFRONT:
+			return _start_encounter(state, ArchiveEncounter.ASH_BOUND_ID)
+		Sink.COPY:
+			progress["register_copied"] = true
+		Sink.REPORT:
+			progress["register_filed"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -745,6 +811,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["dry_quays"]["pressure_cell"]
 		ArchiveEncounter.MARAUDER_ID:
 			return state["cedar_spine"]["marauder"]
+		ArchiveEncounter.ASH_BOUND_ID:
+			return state["sink"]["ash_bound_house"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -777,6 +845,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["dry_quays"]["pressure_cell"] = record
 		ArchiveEncounter.MARAUDER_ID:
 			state["cedar_spine"]["marauder"] = record
+		ArchiveEncounter.ASH_BOUND_ID:
+			state["sink"]["ash_bound_house"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -821,6 +891,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"dry_quays": state["dry_quays"],
 		"cedar_spine": state["cedar_spine"],
 		"cedar_wilderness": state["cedar_wilderness"],
+		"sink": state["sink"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -861,7 +932,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -947,9 +1018,27 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["cedar_spine_checkpoint_invalid"]}
 	if not _restore_cedar_wilderness(state, position, save.get("cedar_wilderness", Wilderness.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["cedar_wilderness_checkpoint_invalid"]}
+	if not _restore_sink(state, position, save.get("sink", Sink.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["sink_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
+
+func _restore_sink(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Sink.read_progress(value)
+	var visiting: bool = state["zone"] == Sink.ZONE
+	if progress.is_empty() or ((visiting or progress != Sink.INITIAL_PROGRESS) and not state["cedar_spine"]["reported"]):
+		return false
+	state["sink"] = progress
+	var record: Dictionary = progress["ash_bound_house"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.ASH_BOUND_ID, visiting and position == Sink.WARD)
+		if encounter == null or record["returned"]:
+			return false
+		if progress["register_copied"] and encounter.snapshot()["status"] != "won":
+			return false
+		_set_encounter(state, encounter, visiting)
+	return not visiting or sink_step_allowed(state, position)
 
 func _restore_cedar_wilderness(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Wilderness.read_progress(value)
@@ -1192,6 +1281,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += DryQuays.REPORT_XP
 	if state["cedar_spine"]["reported"]:
 		award += CedarSpine.REPORT_XP
+	if state["sink"]["register_filed"]:
+		award += Sink.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1256,6 +1347,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"dry_quays": DryQuays.INITIAL_PROGRESS.duplicate(true),
 		"cedar_spine": CedarSpine.INITIAL_PROGRESS.duplicate(true),
 		"cedar_wilderness": Wilderness.INITIAL_PROGRESS.duplicate(true),
+		"sink": Sink.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1285,6 +1377,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return DryQuays.MAP
 		CedarSpine.ZONE:
 			return CedarSpine.MAP
+		Sink.ZONE:
+			return Sink.MAP
 		_:
 			return _map(state)
 

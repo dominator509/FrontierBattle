@@ -15,6 +15,15 @@ const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+const Sink = preload("res://src/runtime/EkurSink.gd")
+const SINK_CAPTIONS := {
+	Sink.ENTER: "Descend into the Sink",
+	Sink.LEAVE: "Climb back to the Lower Archive",
+	Sink.DRAIN: "Open the gallery drain",
+	Sink.CONFRONT: "Confront the Ash-Bound House",
+	Sink.COPY: "Copy the flooded register",
+	Sink.REPORT: "File the flooded register"
+}
 const CEDAR_SPINE_CAPTIONS := {
 	CedarSpine.ENTER: "Enter Cedar Spine",
 	CedarSpine.LEAVE: "Return to Dry Quays",
@@ -95,6 +104,8 @@ var _dry_quays: Button
 var _quay_warning: ConfirmationDialog
 var _cedar_spine: Button
 var _cedar_warning: ConfirmationDialog
+var _sink: Button
+var _sink_warning: ConfirmationDialog
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -225,6 +236,10 @@ func _ready() -> void:
 	_cedar_spine.name = "CampaignCedarSpine"
 	_cedar_spine.hide()
 	_cedar_spine.pressed.connect(_use_cedar_spine)
+	_sink = _button("")
+	_sink.name = "CampaignSink"
+	_sink.hide()
+	_sink.pressed.connect(_use_sink)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -300,6 +315,14 @@ func _ready() -> void:
 	_cedar_warning.cancel_button_text = "Stay in Dry Quays"
 	_cedar_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_cedar_spine(CedarSpine.ENTER, true)))
 	add_child(_cedar_warning)
+	_sink_warning = ConfirmationDialog.new()
+	_sink_warning.name = "CampaignSinkWarning"
+	_sink_warning.title = "Descend into the Sink?"
+	_sink_warning.dialog_text = Sink.WARNING
+	_sink_warning.ok_button_text = "Descend the stair"
+	_sink_warning.cancel_button_text = "Stay in the Lower Archive"
+	_sink_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_sink(Sink.ENTER, true)))
+	add_child(_sink_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -520,7 +543,12 @@ func _build_map(map: Dictionary) -> void:
 		"cedar_marauder_camp": ["C", "Marauder camp"],
 		"cedar_caravan_landing": ["H", "Caravan landing"],
 		"cedar_wilderness_grove": ["M", "Cedar grove"],
-		"cedar_wilderness_patrol": ["P", "Ridge patrol trail"]
+		"cedar_wilderness_patrol": ["P", "Ridge patrol trail"],
+		"sink_ledge": ["R", "Stair to the Lower Archive"],
+		"sink_drain_wheel": ["D", "Gallery drain wheel"],
+		"sink_gallery": ["G", "Flooded gallery"],
+		"ekur_ash_bound_house_anchor": ["A", "Ash-Bound House"],
+		"sink_flooded_register": ["F", "Flooded register"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -569,6 +597,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.MARAUDER_ID:
 				_heading.text = "Cedar Marauder Camp"
 				_description.text = "Fallen timber narrows the approaches. Use the open trail to reach the camp's sentry."
+			ArchiveEncounter.ASH_BOUND_ID:
+				_heading.text = "Ash-Bound House"
+				_description.text = "Collapsed shelves cut off the side aisles near the east vault."
 			Wilderness.GROVE_ID:
 				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
@@ -591,6 +622,7 @@ func _refresh_opening() -> void:
 		_canal_dispatch.hide()
 		_dry_quays.hide()
 		_cedar_spine.hide()
+		_sink.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -638,6 +670,10 @@ func _refresh_opening() -> void:
 			map = CedarSpine.MAP
 			_heading.text = "Cedar Spine"
 			_description.text = "The trail climbs from the frontier gate to a lookout above the caravan landing."
+		Sink.ZONE:
+			map = Sink.MAP
+			_heading.text = "The Sink"
+			_description.text = "The intake ledge overlooks a flooded gallery that leads to the east vault."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -672,6 +708,9 @@ func _refresh_map() -> void:
 			elif position == Campaign.STAIR_CELL:
 				tile.text = "●" if position == cell else "S"
 				tile.tooltip_text = "Canal stair"
+			elif position == Sink.EXTERIOR:
+				tile.text = "●" if position == cell else "S"
+				tile.tooltip_text = "Stair to the Sink" if _checkpoint["cedar_spine"]["reported"] else "Stair to the Sink. Report the Cedar Spine expedition for clearance."
 		tile.disabled = delta.x + delta.y != 1 or tile.text == "×"
 		if canal and position == Campaign.BRIDGE_CELL:
 			tile.disabled = tile.disabled or not Campaign.canal_step_allowed(_checkpoint, position)
@@ -732,6 +771,10 @@ func _refresh_map() -> void:
 						tile.tooltip_text = landmark + " · Quiet"
 					_:
 						tile.tooltip_text = landmark
+		if zone == Sink.ZONE:
+			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
+			if position == Sink.GALLERY:
+				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -776,6 +819,11 @@ func _refresh_map() -> void:
 		_cedar_spine.text = "Confront the grove marauder" if cell == Wilderness.GROVE_CELL else "Confront the Pressure Front patrol"
 	elif cedar_action == CedarSpine.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID) in ["defeated", "withdrawn"]:
 		_cedar_spine.text = "Retry the marauder camp encounter"
+	var sink_action := Campaign.sink_action(_checkpoint, cell)
+	_sink.visible = not sink_action.is_empty()
+	_sink.text = SINK_CAPTIONS.get(sink_action, "")
+	if sink_action == Sink.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.ASH_BOUND_ID) in ["defeated", "withdrawn"]:
+		_sink.text = "Retry the Ash-Bound House encounter"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -808,6 +856,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _sink.visible:
+		_sink.grab_focus()
 	elif _cedar_spine.visible:
 		_cedar_spine.grab_focus()
 	elif _dry_quays.visible:
@@ -949,6 +999,14 @@ func _use_cedar_spine() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_cedar_spine(action))
 
+func _use_sink() -> void:
+	var action := Campaign.sink_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == Sink.ENTER:
+		_sink_warning.popup_centered()
+		_sink_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_sink(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -1028,6 +1086,8 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Sink.ZONE or _checkpoint["cedar_spine"]["reported"]:
+		return _sink_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -1111,6 +1171,8 @@ func _water_writ_journal() -> String:
 		var note := "The Water Writ opens a two-way passage to %s." % WaterWrit.DESTINATIONS[route]
 		var seal: Dictionary = _checkpoint["counterseal"]
 		if Counterseal.filed(seal):
+			if _checkpoint["sink"]["register_copied"]:
+				return _sink_journal(WaterWrit.ZONE)
 			if _checkpoint["canal_dispatch"] == CanalDispatch.UNISSUED:
 				return note + " The counterseal earned %d XP per character. Collect the sealed dispatch at the register." % Counterseal.REPORT_XP
 			return _canal_dispatch_journal(WaterWrit.ZONE)
@@ -1155,7 +1217,7 @@ func _dry_quays_journal() -> String:
 	if progress["manifest_reported"]:
 		var expedition: Dictionary = _checkpoint["cedar_spine"]
 		if expedition["reported"]:
-			return "The factor restored the households' names to the city record. The expedition earned %d XP per character." % CedarSpine.REPORT_XP
+			return "The factor restored the households' names to the city record. The expedition earned %d XP per character. The original register may still be in the Sink under the Lower Archive." % CedarSpine.REPORT_XP
 		if expedition["houses_found"]:
 			return "The quay factor is ready to file the households' signed account."
 		return "The manifest earned %d XP per character. Follow the frontier gate beyond the loading table to Cedar Spine." % DryQuays.REPORT_XP
@@ -1191,6 +1253,23 @@ func _cedar_spine_journal() -> String:
 	if progress["trail_charted"]:
 		return "Follow the charted trail to the marauder camp and clear the passage."
 	return "The Cedar Spine Expedition. Chart the caravan trail from the ridge lookout."
+
+func _sink_journal(zone: String) -> String:
+	var progress: Dictionary = _checkpoint["sink"]
+	if progress["register_filed"]:
+		return "The registrar matched the flooded register to the Cedar Spine account. Filing earned %d XP per character." % Sink.REPORT_XP
+	if progress["register_copied"]:
+		return "The register lists the original household names beside the freight numbers. File the copy at the Canal Records Office passage register."
+	if zone != Sink.ZONE:
+		return "The signed Cedar Spine account points to the flooded register. Take the stair to the Sink in the Lower Archive."
+	if not progress["gallery_drained"]:
+		return "The gallery is flooded. Open the drain at the wheel on the upper ledge."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.ASH_BOUND_ID)
+	if status == "won":
+		return "The east vault is clear. Copy the flooded register."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the stair. The gallery is still drained and the Ash-Bound House can be retried."
+	return "The drained gallery leads to the Ash-Bound House at the east vault."
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)

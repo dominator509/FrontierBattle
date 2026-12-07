@@ -12,6 +12,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.SEAL_BAILIFF: ["B", "Seal Bailiff", "Disable the Bailiff"],
 	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the Quay Pressure Agent"],
 	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
+	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }

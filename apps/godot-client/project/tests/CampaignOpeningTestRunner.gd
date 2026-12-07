@@ -13,6 +13,7 @@ const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+const Sink = preload("res://src/runtime/EkurSink.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -1043,6 +1044,9 @@ func _test_cedar_spine(progression: ProgressionView, campaign: Campaign, path: S
 	view = _resume_campaign(progression, path)
 	action = _button(view, "CampaignCedarSpine")
 	_expect(campaign.load_checkpoint() == at_factor and action.visible and action.text == "Report the Cedar Spine expedition", "The account and filing location survive resume")
+	var before_clearance := at_factor.duplicate()
+	before_clearance["zone"] = "origin"
+	_expect(Campaign.sink_action(before_clearance, Sink.EXTERIOR).is_empty(), "The Sink stair requires the filed Cedar Spine report")
 	var before_report := FileAccess.get_file_as_string(path)
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt expedition filing")
 	action.pressed.emit()
@@ -1134,6 +1138,104 @@ func _test_cedar_wilderness(progression: ProgressionView, campaign: Campaign, pa
 		patrol = campaign.load_checkpoint()
 	_expect(Campaign.encounter_status(patrol, Wilderness.PATROL_ID) in ["defeated", "withdrawn"] and patrol["travel"]["cell"] == {"x": CedarSpine.ENTRY.x, "y": CedarSpine.ENTRY.y}, "A lost patrol fight sends the party back to the frontier gate")
 	_expect(patrol["cedar_wilderness"]["encounters"].size() == 2 and patrol["cedar_spine"] == initial["cedar_spine"] and patrol["progression"] == initial["progression"] and not patrol["official_rewards_allowed"], "Patrol defeat preserves the grove record and the completed expedition")
+	view.free()
+	_test_sink(progression, campaign, path)
+
+func _test_sink(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("sink")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["cedar_spine"]["reported"] and initial["sink"] == Sink.INITIAL_PROGRESS, "Older expeditions open the Sink with its gallery still flooded")
+
+	var view := _resume_campaign(progression, path)
+	_button(view, "CampaignCedarSpine").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(5, 1), DryQuays.MANIFEST, Vector2i(4, 2), DryQuays.MUSTER_GATE, Vector2i(2, 2), DryQuays.FACTOR, DryQuays.ENTRY])
+	_button(view, "CampaignDryQuays").pressed.emit()
+	_walk_campaign_tiles(view, [CanalDispatch.SWING_GATE, Vector2i(2, 2), Vector2i(1, 2), CanalDispatch.LANDING])
+	_button(view, "CampaignCanalDispatch").pressed.emit()
+	if initial["water_writ"]["route"] == WaterWrit.FREIGHT:
+		_walk_campaign_tiles(view, [Campaign.BRIDGE_CELL, Campaign.BRIDGE_AUDIT_CELL, Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	_button(view, "CampaignCanalStair").pressed.emit()
+	var to_sink := [Campaign.STAIR_CELL, Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Sink.EXTERIOR]
+	_walk_campaign_tiles(view, to_sink.slice(1))
+	var action := _button(view, "CampaignSink")
+	_expect(action.visible and action.text == "Descend into the Sink", "The Lower Archive stair opens after the Cedar Spine report")
+	_expect(campaign.use_sink(Sink.ENTER).get("errors", []).has("sink_warning_requires_confirmation"), "Descending the stair requires confirmation")
+	var before_descent := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	var warning := view.find_child("CampaignSinkWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("collapsed") and warning.dialog_text.contains("regroups"), "The warning explains the gallery and retreat")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_descent, "Canceling leaves the party beside the stair")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(campaign.load_checkpoint()["zone"] == Sink.ZONE and heading.text == "The Sink" and action.text == "Climb back to the Lower Archive", "The Sink opens at its return stair")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2)])
+	_expect(_button(view, "CampaignTile2_2").disabled and campaign.move_to(Sink.GALLERY).get("errors", []).has("sink_pass_closed"), "Flooded water blocks the gallery")
+	_walk_campaign_tiles(view, [Sink.DRAIN_WHEEL])
+	_expect(action.visible and action.text == "Open the gallery drain", "The upper wheel can drain the gallery")
+	action.pressed.emit()
+	var approach := [Vector2i(1, 2), Sink.GALLERY, Sink.WARD]
+	_walk_campaign_tiles(view, approach)
+	_expect(action.visible and action.text == "Confront the Ash-Bound House" and _button(view, "CampaignTile4_2").disabled, "The drained gallery reaches the ward while the Ash-Bound House holds the vault")
+	action.pressed.emit()
+	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(battle["id"] == Encounter.ASH_BOUND_ID and battle["blocked_cells"] == Encounter.ASH_BOUND_BLOCKERS, "The encounter uses the existing Ash-Bound House and collapsed shelves")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var paused := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignSink")
+	_expect(campaign.load_checkpoint() == paused, "The drained gallery and the tactical turn survive resume")
+	battle = paused["encounter"]
+	for turn in range(48):
+		if battle["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		battle = campaign.load_checkpoint()["encounter"]
+	var retreated := campaign.load_checkpoint()
+	_expect(battle["status"] in ["defeated", "withdrawn"] and retreated["travel"]["cell"] == {"x": Sink.ENTRY.x, "y": Sink.ENTRY.y} and retreated["sink"]["gallery_drained"], "Defeat returns to the stair and retains the open drain")
+	_walk_campaign_tiles(view, approach)
+	_expect(action.visible and action.text == "Retry the Ash-Bound House encounter", "The party can retry the ward")
+	action.pressed.emit()
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.ASH_BOUND_ID) == "won" and not _button(view, "CampaignTile4_2").disabled and won["progression"] == initial["progression"], "Victory opens the vault before the filing reward")
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Sink.REGISTER])
+	_expect(action.visible and action.text == "Copy the flooded register", "The flooded register can be copied in the vault")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Sink.WARD, Sink.GALLERY, Vector2i(1, 2), Sink.ENTRY])
+	action.pressed.emit()
+	var surfaced := campaign.load_checkpoint()
+	_expect(surfaced["zone"] == "origin" and surfaced["travel"]["cell"] == {"x": Sink.EXTERIOR.x, "y": Sink.EXTERIOR.y} and surfaced["sink"]["register_copied"], "The return stair preserves the register copy")
+
+	to_sink.reverse()
+	_walk_campaign_tiles(view, to_sink.slice(1))
+	_button(view, "CampaignCanalStair").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignWaterWrit").pressed.emit()
+	var gate: Vector2i = WaterWrit.GATES[initial["water_writ"]["route"]]
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.REVIEW_DESK, Vector2i(2, gate.y), gate, Vector2i(4, gate.y), Vector2i(5, gate.y), WaterWrit.REGISTER])
+	var at_registrar := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignSink")
+	_expect(campaign.load_checkpoint() == at_registrar and action.visible and action.text == "File the flooded register", "The recovered copy is ready at the registrar after resume")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the register filing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and action.visible, "A failed filing leaves the copy and reward pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Register filing can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["sink"]["register_filed"] and filed["progression"]["xp_per_member"] == xp + Sink.REPORT_XP and filed["cedar_wilderness"] == initial["cedar_wilderness"], "Filing grants the local reward once and preserves the wilderness record")
+	_expect(not campaign.use_sink(Sink.REPORT).get("ok", true) and not filed["official_rewards_allowed"], "The register cannot grant another reward")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
