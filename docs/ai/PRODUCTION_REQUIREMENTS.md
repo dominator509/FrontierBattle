@@ -317,8 +317,21 @@ After a surveyed return from the filed arrival, the Anchorhouse outbound pad
 opens the full circuit. Choose any of the three approved arrivals and confirm
 the departure for that destination. The journal records surveyed round trips
 by destination while each quest and reward persists on the same checkpoint.
-An early return keeps the visit but leaves its survey unverified. The next
-local milestone is the Return Chord calibration quest.
+An early return keeps the visit but leaves its survey unverified.
+Three verified round trips unlock the Return Chord at the home anchor.
+Transfer from the outbound pad to the far relays, adjust the Asterion,
+Stonebriar, and Veilcourt echoes to match the three-beat reference, and test
+at the stamping plate. Recall and mismatched tests preserve the settings.
+An aligned chord returns the party to the home anchor to file the trace and
+earn 4,800 local XP per party member once.
+Filing Return Chord and reaching level 30 opens the calibrated Aurelion Gate
+route. The local campaign retains the original XP thresholds through level 20
+and requires 1,250 XP per level from 21 through 39. The three destination quests
+and calibration earn level 30 through story play. At Aurelion Gate, take The
+Returning Light from the Keeper, charge the prism to cross the light bridge,
+and relight the wayfinding beacon. Survey its bearing and return to the
+Anchorhouse to file the trace for a one-time 6,500 local XP per party member.
+The next local milestone is the calibrated route to Varrak Crucible.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

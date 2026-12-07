@@ -5,6 +5,7 @@ signal route_requested(arrival_id: String)
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
+const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 
 var _routes := OptionButton.new()
 var _control := Button.new()
@@ -78,6 +79,8 @@ func _select_action() -> void:
 	if _action == Expedition.DEPART:
 		_confirmed_arrival_id = _selected_arrival_id
 		_warning.dialog_text = "This route opens at %s. Use the marked return beacon to come home to the Meridian Anchorhouse. You can return before finishing the survey." % _arrival_name
+		if _confirmed_arrival_id == Aurelion.ARRIVAL_ID:
+			_warning.dialog_text += " Aurelion’s light bridge needs a charged prism before you can reach the survey terrace."
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	elif not _action.is_empty():
