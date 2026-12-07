@@ -6,7 +6,7 @@ const DEFAULT_PATH := "user://frontierbattle-campaign-opening.json"
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const CanonMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLoader.gd")
 const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
-const XpCurve = preload("res://src/exported_runtime/phase11_xp_level_curve_20260521.gd")
+const XpCurve = preload("res://src/runtime/EkurCampaignXp.gd")
 const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
@@ -40,6 +40,7 @@ const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
+const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
@@ -87,7 +88,10 @@ func _init(catalog: ProgressionView, save_path: String = DEFAULT_PATH) -> void:
 	for map in canon.get("starting_area_maps", []):
 		_maps[map["area_id"]] = map
 	_convergence_review_routes = Review.routes_from_package(canon)
-	for route in _convergence_review_routes.values():
+	var expeditions := _convergence_review_routes.values()
+	if Aurelion.approved_in(canon) and _maps.get(Aurelion.ARRIVAL_ID, {}).get("world_id") == Aurelion.WORLD_ID:
+		expeditions.append({"arrival_id": Aurelion.ARRIVAL_ID})
+	for route in expeditions:
 		var arrival_id: String = route["arrival_id"]
 		var site := Expedition.site_from_arrival(_maps.get(arrival_id, {}))
 		if site.is_empty():
@@ -158,6 +162,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
 	if state["zone"] == Causeway.ZONE and not fractured_causeway_step_allowed(state, cell):
 		return {"ok": false, "errors": ["fractured_causeway_span_unstable"]}
+	if at_aurelion_gate(state) and not Aurelion.step_allowed(state["aurelion_beacon"], cell):
+		return {"ok": false, "errors": ["aurelion_light_bridge_dark"]}
 	if state["zone"] == Procession.ZONE and not Procession.precinct_step_allowed(state["asterion_procession"], cell):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
 	if state["zone"] == Petition.ZONE and Petition.escorting(state["veilcourt_petition"]["stage"]):
@@ -1763,11 +1769,16 @@ func collider_destination_map(state: Dictionary) -> Dictionary:
 func collider_route_options(state: Dictionary, cell: Vector2i) -> Dictionary:
 	if collider_expedition_action(state, cell) != Expedition.DEPART or not Expedition.first_route_verified(state["convergence_review"], state["collider_expedition"]):
 		return {}
+	return collider_available_arrivals(state)
+
+func collider_available_arrivals(state: Dictionary) -> Dictionary:
 	var options := {}
 	for route in _convergence_review_routes.values():
 		var id: String = route["arrival_id"]
 		if _collider_sites.has(id):
 			options[id] = route["arrival_name"]
+	if ekur_act_iv_ready(state) and _collider_sites.has(Aurelion.ARRIVAL_ID):
+		options[Aurelion.ARRIVAL_ID] = _collider_sites[Aurelion.ARRIVAL_ID]["display_name"]
 	return options
 
 func select_collider_route(arrival_id: String) -> Dictionary:
@@ -1791,7 +1802,7 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 	if not state["convergence_review"]["filed"] or not ekur_act_iii_ready(state) or state["encounter"].get("status") == "active":
 		return ""
 	var site := collider_destination_map(state)
-	if site.is_empty():
+	if site.is_empty() or (site["area_id"] == Aurelion.ARRIVAL_ID and not ekur_act_iv_ready(state)):
 		return ""
 	var progress: Dictionary = state["collider_expedition"]
 	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.TEST_PAD and not progress["active"]:
@@ -1801,7 +1812,8 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 		if cell == _cell(anchors[Expedition.RETURN_ANCHOR]):
 			return Expedition.RETURN
 		if cell == _cell(anchors[Expedition.SURVEY_ANCHOR]) and not progress["surveyed"]:
-			return Expedition.SURVEY
+			if site["area_id"] != Aurelion.ARRIVAL_ID or Aurelion.beacon_lit(state["aurelion_beacon"]):
+				return Expedition.SURVEY
 	return ""
 
 func use_collider_expedition(action: String, accept_departure := false, confirmed_arrival_id := "") -> Dictionary:
@@ -1889,6 +1901,46 @@ func use_collider_calibration(action: String, offset := 0) -> Dictionary:
 			_set_cell(state, Anchorhouse.HOME_ANCHOR)
 		Calibration.FILE:
 			progress["stage"] = Calibration.CALIBRATED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
+static func ekur_act_iv_ready(state: Dictionary) -> bool:
+	return collider_calibration_ready(state) and state["collider_calibration"]["stage"] == Calibration.CALIBRATED and state["progression"]["level"] >= Aurelion.ACT_IV_LEVEL
+
+static func at_aurelion_gate(state: Dictionary) -> bool:
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Aurelion.ARRIVAL_ID
+
+func aurelion_action(state: Dictionary, cell: Vector2i) -> String:
+	if not ekur_act_iv_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["aurelion_beacon"]
+	if at_aurelion_gate(state):
+		if stage == Aurelion.UNSTARTED and cell == Aurelion.KEEPER:
+			return Aurelion.ACCEPT
+		if stage == Aurelion.COMMISSIONED and cell == Aurelion.LENS_CRADLE:
+			return Aurelion.CHARGE
+		if stage == Aurelion.LENS_READY and cell == _cell(collider_destination_map(state)["spawn_anchors"][Expedition.SURVEY_ANCHOR]):
+			return Aurelion.LIGHT
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and stage == Aurelion.LIT:
+		if state["collider_expedition"]["visits"].get(Aurelion.ARRIVAL_ID) == Expedition.VERIFIED:
+			return Aurelion.FILE
+	return ""
+
+func use_aurelion_action(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != aurelion_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["aurelion_action_unavailable"]}
+	match action:
+		Aurelion.ACCEPT:
+			state["aurelion_beacon"] = Aurelion.COMMISSIONED
+		Aurelion.CHARGE:
+			state["aurelion_beacon"] = Aurelion.LENS_READY
+		Aurelion.LIGHT:
+			state["aurelion_beacon"] = Aurelion.LIT
+		Aurelion.FILE:
+			state["aurelion_beacon"] = Aurelion.FILED
 			_update_progression(state)
 	return _write_checkpoint(state)
 
@@ -2218,6 +2270,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"convergence_review": state["convergence_review"],
 		"collider_expedition": state["collider_expedition"],
 		"collider_calibration": state["collider_calibration"],
+		"aurelion_beacon": state["aurelion_beacon"],
 		"stonebriar_waybill": state["stonebriar_waybill"],
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
@@ -2467,7 +2520,31 @@ func load_checkpoint() -> Dictionary:
 		_update_progression(state)
 	if not _restore_stonebriar_waybill(state, save.get("stonebriar_waybill", Waybill.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["stonebriar_waybill_checkpoint_invalid"]}
+	if not _restore_aurelion(state, position, save.get("aurelion_beacon", Aurelion.UNSTARTED)):
+		return {"ok": false, "errors": ["aurelion_checkpoint_invalid"]}
 	return state
+
+func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
+	if stage not in Aurelion.STAGES:
+		return false
+	var expedition: Dictionary = state["collider_expedition"]
+	var visit: String = expedition["visits"].get(Aurelion.ARRIVAL_ID, "")
+	if (collider_arrival_id(state) == Aurelion.ARRIVAL_ID or not visit.is_empty()) and not ekur_act_iv_ready(state):
+		return false
+	if stage != Aurelion.UNSTARTED and visit.is_empty():
+		return false
+	var visiting := at_aurelion_gate(state)
+	var surveyed: bool = visiting and expedition["surveyed"]
+	if (surveyed or visit == Expedition.VERIFIED) and not Aurelion.beacon_lit(stage):
+		return false
+	if stage == Aurelion.FILED and visit != Expedition.VERIFIED:
+		return false
+	if visiting and not Aurelion.step_allowed(stage, position):
+		return false
+	state["aurelion_beacon"] = stage
+	if stage == Aurelion.FILED:
+		_update_progression(state)
+	return true
 
 func _restore_veilcourt_petition(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Petition.read_progress(value)
@@ -2876,6 +2953,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Petition.REPORT_XP
 	if state["collider_calibration"]["stage"] == Calibration.CALIBRATED:
 		award += Calibration.REPORT_XP
+	if state["aurelion_beacon"] == Aurelion.FILED:
+		award += Aurelion.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2961,6 +3040,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
 		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(true),
 		"collider_calibration": Calibration.INITIAL_PROGRESS.duplicate(true),
+		"aurelion_beacon": Aurelion.UNSTARTED,
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),

@@ -34,6 +34,8 @@ const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
+const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
+const CampaignXp = preload("res://src/runtime/EkurCampaignXp.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
@@ -3536,6 +3538,108 @@ func _test_collider_calibration(progression: ProgressionView, campaign: Campaign
 	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == calibrated and journal.text.contains("Collider calibrated"), "The calibrated state and reward survive resume")
 	view.free()
+	_test_aurelion_route(progression, campaign, path)
+func _test_aurelion_route(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	_expect(CampaignXp.xp_required_for_level(20) == 40000 and CampaignXp.level_for_total_xp(52499) == 29 and CampaignXp.level_for_total_xp(52500) == 30, "The campaign extends the former curve to a reachable level thirty")
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("aurelion_beacon")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var qualified := campaign.load_checkpoint()
+	_expect(qualified["aurelion_beacon"] == Aurelion.UNSTARTED and Campaign.ekur_act_iv_ready(qualified) and qualified["progression"]["level"] == Aurelion.ACT_IV_LEVEL, "An older completed calibration derives Act IV eligibility from earned progression")
+	var xp: int = qualified["progression"]["xp_per_member"]
+	var unfiled := qualified.duplicate(true)
+	unfiled["collider_calibration"]["stage"] = Calibration.VERIFIED
+	_expect(not Campaign.ekur_act_iv_ready(unfiled), "Earned level thirty still requires a filed calibration")
+
+	var underleveled := legacy.duplicate(true)
+	underleveled["asterion_procession"]["reported"] = false
+	underleveled["progression"] = {"level": Aurelion.ACT_IV_LEVEL, "xp_per_member": xp}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(underleveled))
+	var early := campaign.load_checkpoint()
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_expect(early["collider_calibration"]["stage"] == Calibration.CALIBRATED and early["progression"]["level"] < Aurelion.ACT_IV_LEVEL and not campaign.select_collider_route(Aurelion.ARRIVAL_ID).get("ok", true), "Calibration and a claimed level cannot substitute for earned level thirty")
+	view.free()
+	var forged_selection := legacy.duplicate(true)
+	forged_selection.erase("collider_calibration")
+	forged_selection["collider_expedition"]["selected_arrival_id"] = Aurelion.ARRIVAL_ID
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(forged_selection))
+	_expect(campaign.load_checkpoint().get("errors", []).has("aurelion_checkpoint_invalid"), "An Aurelion selection is invalid without a filed calibration")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+
+	view = _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	_expect(options.is_visible_in_tree() and options.item_count == 4, "The calibrated level-thirty party sees Aurelion alongside the three existing routes")
+	var index := _collider_route_index(options, Aurelion.ARRIVAL_ID)
+	options.item_selected.emit(index)
+	var selected := campaign.load_checkpoint()
+	_expect(Campaign.collider_arrival_id(selected) == Aurelion.ARRIVAL_ID and selected["convergence_review"] == qualified["convergence_review"], "Selecting Aurelion preserves the Act III docket")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var departure := _button(view, "CampaignColliderExpedition")
+	departure.pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	_expect(warning.dialog_text.contains("Aurelion Gate") and warning.dialog_text.contains("light bridge"), "The calibrated departure names the destination and bridge condition")
+	warning.get_ok_button().pressed.emit()
+	var arrived := campaign.load_checkpoint()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(Campaign.at_aurelion_gate(arrived) and heading.text == "Aurelion Gate" and arrived["travel"]["cell"] == {"x": 0, "y": 2}, "The selected route resumes and lands at the packaged Aurelion arrival")
+	_expect(arrived["origin"] == qualified["origin"] and arrived["hero"] == qualified["hero"] and arrived["companion"] == qualified["companion"], "The calibrated route preserves the original party")
+	_expect(campaign.collider_expedition_action(arrived, Vector2i(0, 4)) == Expedition.RETURN, "The Aurelion return beacon is available before the quest")
+
+	_walk_campaign_tiles(view, [Aurelion.KEEPER])
+	var quest := _button(view, "CampaignAurelionReturningLight")
+	_expect(quest.is_visible_in_tree() and quest.text == "Accept The Returning Light", "The Threshold Keeper commissions the beacon repair")
+	quest.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)])
+	_expect(_button(view, "CampaignTile4_3").disabled and campaign.move_to(Aurelion.LIGHT_BRIDGE).get("errors", []).has("aurelion_light_bridge_dark"), "A dark bridge keeps the party off the survey terrace")
+	var dark_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(dark_save)
+	invalid["travel"]["cell"] = {"x": 5, "y": 3}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("aurelion_checkpoint_invalid"), "A checkpoint cannot bypass the dark bridge")
+	FileAccess.open(path, FileAccess.WRITE).store_string(dark_save)
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Aurelion.LENS_CRADLE])
+	_expect(quest.is_visible_in_tree() and quest.text == "Charge the wayfinding prism", "The lens cradle can charge the prism for the crossing")
+	quest.pressed.emit()
+	var charged := campaign.load_checkpoint()
+	_expect(charged["aurelion_beacon"] == Aurelion.LENS_READY and charged["progression"]["xp_per_member"] == xp, "Charging the prism opens the bridge before any reward")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	quest = _button(view, "CampaignAurelionReturningLight")
+	_expect(campaign.load_checkpoint() == charged, "The prism and away position survive resume")
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Vector2i(3, 3), Aurelion.LIGHT_BRIDGE, Vector2i(5, 3), Vector2i(5, 2)])
+	departure = _button(view, "CampaignColliderExpedition")
+	_expect(quest.is_visible_in_tree() and not departure.is_visible_in_tree() and not campaign.use_collider_expedition(Expedition.SURVEY).get("ok", true), "The landing survey waits for a working beacon")
+	quest.pressed.emit()
+	var lit := campaign.load_checkpoint()
+	_expect(lit["aurelion_beacon"] == Aurelion.LIT and departure.is_visible_in_tree() and departure.text == "Record the arrival survey", "Relighting the lantern opens the terrace survey")
+	departure.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(5, 3), Aurelion.LIGHT_BRIDGE, Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3), Vector2i(0, 4)])
+	departure.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Anchorhouse.ZONE and returned["collider_expedition"]["visits"][Aurelion.ARRIVAL_ID] == Expedition.VERIFIED and not returned["collider_expedition"]["active"], "The Aurelion survey returns safely and is recorded on its own route")
+	_expect(quest.is_visible_in_tree() and returned["progression"]["xp_per_member"] == xp, "The home anchor offers filing after the verified return")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt Aurelion filing")
+	quest.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and quest.is_visible_in_tree(), "An interrupted filing preserves the trace and keeps the XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Aurelion filing can be retried")
+	quest.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["convergence_review"] == qualified["convergence_review"] and filed["collider_calibration"] == qualified["collider_calibration"], "Aurelion keeps the filed itinerary and Return Chord trace intact")
+	_expect(filed["aurelion_beacon"] == Aurelion.FILED and filed["progression"]["xp_per_member"] == xp + Aurelion.REPORT_XP, "Filing grants the local XP once")
+	_expect(filed["progression"]["level"] > Aurelion.ACT_IV_LEVEL and not filed["official_rewards_allowed"] and not campaign.use_aurelion_action(Aurelion.FILE).get("ok", true), "The route advances local progression without a repeat turn-in")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("bridge stays lit"), "The completed route, bridge outcome and reward survive resume")
+	view.free()
+
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:
 	for index in range(options.item_count):
 		if options.get_item_metadata(index) == arrival_id:

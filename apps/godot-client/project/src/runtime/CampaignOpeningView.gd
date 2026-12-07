@@ -51,6 +51,8 @@ const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const ExpeditionPanel = preload("res://src/runtime/CampaignColliderExpeditionPanel.gd")
 const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const CalibrationPanel = preload("res://src/runtime/CampaignColliderCalibrationPanel.gd")
+const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
+const AurelionPanel = preload("res://src/runtime/AurelionReturningLightPanel.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
@@ -201,6 +203,7 @@ var _comparison_panel: ComparisonPanel
 var _review_panel: ReviewPanel
 var _collider_expedition_panel: ExpeditionPanel
 var _collider_calibration_panel: CalibrationPanel
+var _aurelion_panel: AurelionPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
@@ -420,6 +423,10 @@ func _ready() -> void:
 	_collider_calibration_panel.hide()
 	_collider_calibration_panel.action_requested.connect(_use_collider_calibration)
 	_layout.add_child(_collider_calibration_panel)
+	_aurelion_panel = AurelionPanel.new()
+	_aurelion_panel.hide()
+	_aurelion_panel.action_requested.connect(_use_aurelion_action)
+	_layout.add_child(_aurelion_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
@@ -695,6 +702,9 @@ func _build_map(map: Dictionary) -> void:
 		Expedition.ARRIVAL_ANCHOR: ["A", "Collider arrival"],
 		Expedition.SURVEY_ANCHOR: ["S", "Arrival survey post"],
 		Expedition.RETURN_ANCHOR: ["R", "Return beacon to the Meridian Anchorhouse"],
+		"aurelion_keeper": ["K", "Gate Keeper"],
+		"aurelion_lens_cradle": ["L", "Lens cradle"],
+		"aurelion_light_bridge": ["B", "Light bridge"],
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
@@ -935,6 +945,7 @@ func _refresh_opening() -> void:
 		_review_panel.hide()
 		_collider_expedition_panel.hide()
 		_collider_calibration_panel.hide()
+		_aurelion_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
@@ -1069,6 +1080,7 @@ func _refresh_map() -> void:
 	var cell := _coordinate(travel["cell"])
 	var zone: String = _checkpoint["zone"]
 	var witness := _coordinate(_checkpoint["veilcourt_petition"]["witness_cell"])
+	var at_aurelion := Campaign.at_aurelion_gate(_checkpoint)
 	var canal := zone == Campaign.CANAL_ZONE
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
@@ -1268,6 +1280,11 @@ func _refresh_map() -> void:
 				if position != cell:
 					tile.text = "W"
 				tile.tooltip_text = "Escorted Veilcourt witness"
+		if at_aurelion:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if tile.text != "×" and not Aurelion.step_allowed(_checkpoint["aurelion_beacon"], position):
+				tile.disabled = true
+				tile.tooltip_text = "Charge the wayfinding prism to open the light bridge"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1364,6 +1381,8 @@ func _refresh_map() -> void:
 	var expedition_control := _collider_expedition_panel.first_action()
 	_collider_calibration_panel.refresh(_checkpoint, cell)
 	var calibration_control := _collider_calibration_panel.first_action()
+	_aurelion_panel.refresh(_campaign, _checkpoint, cell)
+	var aurelion_control := _aurelion_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
@@ -1410,6 +1429,8 @@ func _refresh_map() -> void:
 		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
+	elif aurelion_control != null:
+		aurelion_control.grab_focus()
 	elif calibration_control != null:
 		calibration_control.grab_focus()
 	elif expedition_control != null:
@@ -1609,6 +1630,9 @@ func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
 
+func _use_aurelion_action(action: String) -> void:
+	_apply_campaign_result(_campaign.use_aurelion_action(action))
+
 func _use_collider_calibration(action: String, offset: int) -> void:
 	var result := _campaign.use_collider_calibration(action, offset)
 	if result.get("errors", []).has(Calibration.TRACE_MISMATCH):
@@ -1741,6 +1765,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if Campaign.at_aurelion_gate(_checkpoint) or (zone == Anchorhouse.ZONE and Aurelion.beacon_lit(_checkpoint["aurelion_beacon"])):
+		return _aurelion_journal(zone == Anchorhouse.ZONE)
 	if zone == Anchorhouse.ZONE and Campaign.collider_calibration_ready(_checkpoint):
 		return _collider_calibration_journal()
 	if zone == Petition.ZONE or Campaign.at_veilcourt_arrival(_checkpoint):
@@ -2201,6 +2227,20 @@ func _stonebriar_waybill_journal() -> String:
 		return "The Freehold Warden needs the freight waybill to release the next caravan. A toll raider has seized the cart on the quarry road."
 	return _collider_expedition_journal() + " Speak to the Freehold Warden at the wayhouse."
 
+func _aurelion_journal(at_home: bool) -> String:
+	match _checkpoint["aurelion_beacon"]:
+		Aurelion.COMMISSIONED:
+			return "Charge the wayfinding prism at the lens cradle to open the light bridge."
+		Aurelion.LENS_READY:
+			return "The prism opened the bridge. Cross to the beacon terrace and relight the lamp."
+		Aurelion.LIT:
+			if at_home and _checkpoint["collider_expedition"]["visits"].get(Aurelion.ARRIVAL_ID) == Expedition.VERIFIED:
+				return "The beacon guided the return pulse home. File the Aurelion trace at the home anchor."
+			return "The beacon keeps the bridge lit for travelers. Record its bearing at the terrace survey post, then return through the beacon at the arrival lane."
+		Aurelion.FILED:
+			return "The bridge stays lit for travelers. The filed Aurelion trace earned each party member %d XP. " % Aurelion.REPORT_XP + _collider_expedition_journal()
+	return "The Keeper is holding travelers on the near terrace. Speak with her about the dark wayfinding beacon."
+
 func _collider_calibration_journal() -> String:
 	var progress: Dictionary = _checkpoint["collider_calibration"]
 	match progress["stage"]:
@@ -2211,7 +2251,10 @@ func _collider_calibration_journal() -> String:
 		Calibration.VERIFIED:
 			return "The relays returned a single pulse to the home anchor. File the verified trace here to calibrate the Collider."
 		Calibration.CALIBRATED:
-			return "Collider calibrated. The Anchorhouse filed the Return Chord trace. Each party member earned %d XP." % Calibration.REPORT_XP
+			var note := "Collider calibrated. The Anchorhouse filed the Return Chord trace. Each party member earned %d XP." % Calibration.REPORT_XP
+			if Campaign.ekur_act_iv_ready(_checkpoint):
+				return note + " Choose Aurelion Gate at the outbound pad."
+			return note + " Reach level %d to open the calibrated route." % Aurelion.ACT_IV_LEVEL
 	var cell := _coordinate(_checkpoint["travel"]["cell"])
 	var relay_id := Calibration.relay_at(cell)
 	if not relay_id.is_empty():
@@ -2239,7 +2282,7 @@ func _collider_expedition_journal() -> String:
 		return "Survey the landing at the marked post. You can return to the Meridian Anchorhouse from the return beacon at any time."
 	if Expedition.first_route_verified(_checkpoint["convergence_review"], progress):
 		var verified: int = progress["visits"].values().count(Expedition.VERIFIED)
-		var total := _campaign.convergence_review_routes().size()
+		var total := _campaign.collider_available_arrivals(_checkpoint).size()
 		var route := "Round trip verified at %s." if progress["visits"].get(site["area_id"]) == Expedition.VERIFIED else "Next route: %s."
 		var status := "%s %d of %d approved arrivals verified." % [route % site["display_name"], verified, total]
 		return status if verified == total else status + " Choose a destination at the Anchorhouse outbound pad."

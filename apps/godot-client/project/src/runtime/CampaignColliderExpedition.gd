@@ -3,6 +3,7 @@ extends RefCounted
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
+const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
@@ -19,7 +20,8 @@ const INITIAL_PROGRESS := {"active": false, "surveyed": false, "selected_arrival
 const FIELD_NOTES := {
 	"orbus_media_stonebriar_freehold": "Trade seals mark the stone road. The arrival lane is clear up to the survey post.",
 	"earth_ancient_greece_asterion_polis": "The oracle watch marked the lane below the polis walls. The road beyond the marker is under patrol.",
-	"astral_plane_veilcourt": "A court prism repeats the home anchor's signal. The return beacon holds the same bearing."
+	"astral_plane_veilcourt": "A court prism repeats the home anchor's signal. The return beacon holds the same bearing.",
+	Aurelion.ARRIVAL_ID: "The relit lantern repeats the calibrated return pulse across the bridge."
 }
 
 static func site_from_arrival(source: Dictionary) -> Dictionary:
@@ -37,10 +39,13 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 			site_anchors.merge(Procession.ARRIVAL_ANCHORS)
 		Petition.ARRIVAL_ID:
 			site_anchors.merge(Petition.ARRIVAL_ANCHORS)
-	return {
+	var site := {
 		"area_id": source["area_id"], "display_name": source["display_name"],
 		"map_layout": source["map_layout"], "spawn_anchors": site_anchors
 	}
+	if site["area_id"] == Aurelion.ARRIVAL_ID:
+		Aurelion.configure_site(site)
+	return site
 
 static func arrival_id(review: Dictionary, progress: Dictionary) -> String:
 	var selected: String = progress["selected_arrival_id"]
