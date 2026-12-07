@@ -8,6 +8,7 @@ const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
+const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 
 var _routes := OptionButton.new()
 var _control := Button.new()
@@ -17,6 +18,7 @@ var _arrival_name := ""
 var _selected_arrival_id := ""
 var _selected_index := 0
 var _confirmed_arrival_id := ""
+var _reflection_open := false
 
 func _ready() -> void:
 	_routes.name = "CampaignColliderExpeditionRoute"
@@ -42,6 +44,7 @@ func refresh(campaign: Campaign, checkpoint: Dictionary, cell: Vector2i) -> void
 		return
 	_arrival_name = campaign.collider_destination_map(checkpoint)["display_name"]
 	_selected_arrival_id = Campaign.collider_arrival_id(checkpoint)
+	_reflection_open = Campaign.astral_route_ready(checkpoint)
 	var options := campaign.collider_route_options(checkpoint, cell)
 	_routes.visible = not options.is_empty()
 	if _routes.visible:
@@ -63,6 +66,8 @@ func _show_routes(options: Dictionary, visits: Dictionary) -> void:
 		var caption: String = options[id]
 		if visits.get(id) == Expedition.VERIFIED:
 			caption += " (round trip verified)"
+		if id == Petition.ARRIVAL_ID and _reflection_open:
+			caption += " · Reflection Court open"
 		_routes.add_item(caption)
 		var index := _routes.item_count - 1
 		_routes.set_item_metadata(index, id)
@@ -88,6 +93,9 @@ func _select_action() -> void:
 				_warning.dialog_text += " At Varrak, use the quench vent before stepping onto the hot furnace grates."
 			Calitha.ARRIVAL_ID:
 				_warning.dialog_text += " Calitha’s shutters need power. Charge the infirmary reserve before aligning the rangefinder."
+			Petition.ARRIVAL_ID:
+				if _reflection_open:
+					_warning.dialog_text += " The calibrated stair leads to Reflection Court. Use a mirror to return to the waking layer before leaving."
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	elif not _action.is_empty():

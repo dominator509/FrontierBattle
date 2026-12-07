@@ -46,6 +46,7 @@ const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
+const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -176,6 +177,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["calitha_shutter_unpowered"]}
 	if state["zone"] == Procession.ZONE and not Procession.precinct_step_allowed(state["asterion_procession"], cell):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
+	if state["zone"] == Court.ZONE and not Court.step_allowed(state["astral_reflection_court"], cell):
+		return {"ok": false, "errors": ["astral_layer_blocks_step"]}
 	if state["zone"] == Petition.ZONE and Petition.escorting(state["veilcourt_petition"]["stage"]):
 		state["veilcourt_petition"]["witness_cell"] = {"x": current.x, "y": current.y}
 	if state["zone"] == NorthRelay.ZONE:
@@ -1862,6 +1865,8 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 		Expedition.RETURN:
 			if progress["surveyed"]:
 				progress["visits"][arrival_id] = Expedition.VERIFIED
+			if arrival_id == Petition.ARRIVAL_ID and state["astral_reflection_court"]["stage"] == Court.MATCHED:
+				state["astral_reflection_court"]["stage"] = Court.RETURNED
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
@@ -2232,6 +2237,68 @@ func use_veilcourt_petition(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func astral_route_ready(state: Dictionary) -> bool:
+	return ekur_act_iv_ready(state) and state["veilcourt_petition"]["stage"] == Petition.FILED
+
+static func astral_court_action(state: Dictionary, cell: Vector2i) -> String:
+	if not astral_route_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["astral_reflection_court"]
+	var stage: String = progress["stage"]
+	if at_veilcourt_arrival(state) and cell == Court.STAIR:
+		return Court.ENTER
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and stage == Court.RETURNED:
+		return Court.FILE
+	if state["zone"] != Court.ZONE:
+		return ""
+	var waking: bool = progress["layer"] == Court.WAKING
+	if cell == Court.ENTRY and waking:
+		return Court.LEAVE
+	if stage != Court.TRACING:
+		return ""
+	match cell:
+		Court.NEAR_MIRROR, Court.FAR_MIRROR:
+			return Court.SHIFT
+		Court.COURT_SEAL:
+			if waking and Court.ORIGINAL_IMPRESSION not in progress["seals"]:
+				return Court.READ_ORIGINAL
+		Court.ECHO_SEAL:
+			if not waking and Court.ECHO_IMPRESSION not in progress["seals"]:
+				return Court.READ_ECHO
+		Court.ASSESSOR:
+			if waking and progress["seals"].size() == Court.SEALS.size():
+				return Court.MATCH
+	return ""
+
+func use_astral_court_action(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != astral_court_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["astral_court_action_unavailable"]}
+	var progress: Dictionary = state["astral_reflection_court"]
+	match action:
+		Court.ENTER:
+			state["zone"] = Court.ZONE
+			_set_cell(state, Court.ENTRY)
+			if progress["stage"] == Court.UNSTARTED:
+				progress["stage"] = Court.TRACING
+		Court.LEAVE:
+			state["zone"] = Expedition.ZONE
+			_set_cell(state, Court.STAIR)
+		Court.SHIFT:
+			progress["layer"] = Court.REFLECTED if progress["layer"] == Court.WAKING else Court.WAKING
+		Court.READ_ORIGINAL:
+			progress["seals"].append(Court.ORIGINAL_IMPRESSION)
+		Court.READ_ECHO:
+			progress["seals"].append(Court.ECHO_IMPRESSION)
+		Court.MATCH:
+			progress["stage"] = Court.MATCHED
+		Court.FILE:
+			progress["stage"] = Court.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -2386,6 +2453,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"stonebriar_waybill": state["stonebriar_waybill"],
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
+		"astral_reflection_court": state["astral_reflection_court"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2426,7 +2494,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE, Anchorhouse.ZONE, Expedition.ZONE, Procession.ZONE, Petition.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE, Anchorhouse.ZONE, Expedition.ZONE, Procession.ZONE, Petition.ZONE, Court.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var review := Review.read_progress(save.get("convergence_review", Review.INITIAL_PROGRESS), _convergence_review_routes)
@@ -2434,7 +2502,7 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
 	state["convergence_review"] = review
 	var expedition := Expedition.read_progress(save.get("collider_expedition", Expedition.INITIAL_PROGRESS), review, _collider_sites)
-	if expedition.is_empty() or expedition["active"] != (zone in [Expedition.ZONE, Procession.ZONE, Petition.ZONE]):
+	if expedition.is_empty() or expedition["active"] != (zone in [Expedition.ZONE, Procession.ZONE, Petition.ZONE, Court.ZONE]):
 		return {"ok": false, "errors": ["collider_expedition_checkpoint_invalid"]}
 	state["collider_expedition"] = expedition
 	var position := _cell(travel["cell"])
@@ -2638,6 +2706,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["varrak_checkpoint_invalid"]}
 	if not _restore_calitha(state, position, save.get("calitha_quiet_signal", Calitha.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["calitha_checkpoint_invalid"]}
+	if not _restore_astral_court(state, position, save.get("astral_reflection_court", Court.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["astral_court_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -2705,6 +2775,27 @@ func _restore_calitha(state: Dictionary, position: Vector2i, value: Variant) -> 
 		return false
 	state["calitha_quiet_signal"] = progress
 	if stage == Calitha.FILED:
+		_update_progression(state)
+	return true
+
+func _restore_astral_court(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Court.read_progress(value)
+	if progress.is_empty():
+		return false
+	var stage: String = progress["stage"]
+	var visiting: bool = state["zone"] == Court.ZONE
+	if stage != Court.UNSTARTED and not astral_route_ready(state):
+		return false
+	var veilcourt_trip: bool = state["collider_expedition"]["active"] and collider_arrival_id(state) == Petition.ARRIVAL_ID
+	if visiting:
+		if not veilcourt_trip or stage == Court.UNSTARTED or not Court.step_allowed(progress, position):
+			return false
+	elif progress["layer"] != Court.WAKING:
+		return false
+	if stage == Court.MATCHED and not veilcourt_trip:
+		return false
+	state["astral_reflection_court"] = progress
+	if stage == Court.FILED:
 		_update_progression(state)
 	return true
 
@@ -3121,6 +3212,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Varrak.REPORT_XP
 	if state["calitha_quiet_signal"]["stage"] == Calitha.FILED:
 		award += Calitha.REPORT_XP
+	if state["astral_reflection_court"]["stage"] == Court.FILED:
+		award += Court.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3212,6 +3305,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),
+		"astral_reflection_court": Court.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -3275,6 +3369,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Procession.MAP
 		Petition.ZONE:
 			return Petition.MAP
+		Court.ZONE:
+			return Court.MAP
 		_:
 			return _map(state)
 
