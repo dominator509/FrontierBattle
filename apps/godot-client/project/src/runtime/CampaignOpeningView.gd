@@ -65,6 +65,8 @@ const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const PetitionPanel = preload("res://src/runtime/VeilcourtPetitionPanel.gd")
 const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const CourtPanel = preload("res://src/runtime/AstralReflectionCourtPanel.gd")
+const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
+const AccordPanel = preload("res://src/runtime/EkurHomewardAccordPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -216,6 +218,7 @@ var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
 var _astral_court_panel: CourtPanel
+var _homeward_accord_panel: AccordPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -460,6 +463,10 @@ func _ready() -> void:
 	_astral_court_panel.hide()
 	_astral_court_panel.action_requested.connect(_use_astral_court_action)
 	_layout.add_child(_astral_court_panel)
+	_homeward_accord_panel = AccordPanel.new()
+	_homeward_accord_panel.hide()
+	_homeward_accord_panel.action_requested.connect(_use_homeward_accord)
+	_layout.add_child(_homeward_accord_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -991,6 +998,7 @@ func _refresh_opening() -> void:
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
 		_astral_court_panel.hide()
+		_homeward_accord_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1460,6 +1468,8 @@ func _refresh_map() -> void:
 	var petition_control := _veilcourt_petition_panel.first_action()
 	_astral_court_panel.refresh(_checkpoint, cell)
 	var astral_control := _astral_court_panel.first_action()
+	_homeward_accord_panel.refresh(_checkpoint, cell)
+	var accord_control := _homeward_accord_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1494,6 +1504,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif accord_control != null:
+		accord_control.grab_focus()
 	elif astral_control != null:
 		astral_control.grab_focus()
 	elif petition_control != null:
@@ -1579,6 +1591,9 @@ func _refresh_map() -> void:
 		if won:
 			var progression: Dictionary = _checkpoint["progression"]
 			var journal := _route_journal(zone) if returned else "The Pressure Agent has yielded. Walk back to the return anchor to close your first oath."
+			if zone == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR and _checkpoint["homeward_accord"]["stage"] == Accord.UNSTARTED and Campaign.ekur_act_iv_ready(_checkpoint):
+				var missing := Accord.missing_bearings(_checkpoint)
+				journal += "\nBegin the Homeward Accord at the home anchor." if missing.is_empty() else "\nThe Accord needs filed return bearings from %s." % ", ".join(missing)
 			_briefing.text = "%s\nEach party member earned %d XP · Level %d (%d/%d XP)" % [
 				journal, progression["xp_per_member"], progression["level"], progression["xp_per_member"], progression["next_level_xp"]
 			]
@@ -1694,6 +1709,13 @@ func _use_sink() -> void:
 		_sink_warning.get_cancel_button().grab_focus()
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
+
+func _use_homeward_accord(action: String, bearing: String) -> void:
+	var result := _campaign.use_homeward_accord(action, bearing)
+	if result.get("errors", []).has(Accord.INTERFERENCE):
+		_feedback.text = "The return signals overlapped. Clear the sequence and use the slot rules to try again."
+		return
+	_apply_campaign_result(result)
 
 func _use_astral_court_action(action: String) -> void:
 	_apply_campaign_result(_campaign.use_astral_court_action(action))
@@ -1851,6 +1873,9 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var accord_stage: String = _checkpoint["homeward_accord"]["stage"]
+	if (zone == Anchorhouse.ZONE and accord_stage != Accord.UNSTARTED) or (zone == Iltara.ZONE and accord_stage in [Accord.VERIFIED, Accord.FILED]):
+		return _homeward_accord_journal()
 	var court_stage: String = _checkpoint["astral_reflection_court"]["stage"]
 	var returning_from_court := zone == Anchorhouse.ZONE and court_stage == Court.RETURNED
 	var court_filed := zone == Anchorhouse.ZONE and court_stage == Court.FILED and Campaign.collider_arrival_id(_checkpoint) == Petition.ARRIVAL_ID
@@ -2273,6 +2298,19 @@ func _convergence_review_journal() -> String:
 	if not review["return_confirmed"]:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
+
+func _homeward_accord_journal() -> String:
+	var progress: Dictionary = _checkpoint["homeward_accord"]
+	match progress["stage"]:
+		Accord.VERIFIED:
+			return "All four signals reached the home anchor without interference. Take the service lift to Iltara and file the Accord with the harbor clerk."
+		Accord.FILED:
+			return "Act IV complete. The harbor clerk filed the tested order. Travelers on all four routes can use the shared return anchor. Each party member earned %d XP." % Accord.REPORT_XP
+	var bearings := PackedStringArray()
+	for id in progress["sequence"]:
+		bearings.append(Accord.BEARINGS[id])
+	var queued := " → ".join(bearings) if not bearings.is_empty() else "empty"
+	return "At the outbound pad, give each bearing its own return slot. %s\nReturn order: %s" % [Accord.SLOT_RULES, queued]
 
 func _astral_court_journal(inside: bool) -> String:
 	var progress: Dictionary = _checkpoint["astral_reflection_court"]
