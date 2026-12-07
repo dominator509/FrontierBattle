@@ -211,6 +211,12 @@ Home Order standing. Certified household copies add Pressure Front standing
 and grant peaceful passage past its Cedar Spine patrol. Either accord closes
 the local Ekur-Nibiru Act I route and persists through resume.
 
+Completing either accord brings the local party to the Act II level 10
+threshold through story progress. Accept The Stray Signal at the passage
+register, compare Iltara's nexus and overlook readings, then file both with
+the harbor clerk. Filing awards 1,100 local XP per character once and
+identifies a lead beyond the breakwater.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

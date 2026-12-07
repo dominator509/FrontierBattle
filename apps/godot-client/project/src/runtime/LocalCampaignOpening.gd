@@ -26,6 +26,7 @@ const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
+const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1024,6 +1025,45 @@ func use_archive_accord(action: String, confirm_decision := false) -> Dictionary
 			if not confirm_decision:
 				return {"ok": false, "errors": ["archive_accord_confirmation_required"]}
 			progress["decision"] = action
+			_update_progression(state)
+	return _write_checkpoint(state)
+
+static func ekur_act_ii_ready(state: Dictionary) -> bool:
+	return ekur_act_i_complete(state) and state["progression"]["level"] >= ActTwoSignal.REQUIRED_LEVEL
+
+static func act_two_signal_action(state: Dictionary, cell: Vector2i) -> String:
+	if not ekur_act_ii_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["act_two_signal"]
+	match state["zone"]:
+		WaterWrit.ZONE:
+			if stage == ActTwoSignal.UNSTARTED and cell == WaterWrit.REGISTER:
+				return ActTwoSignal.BEGIN
+		Iltara.ZONE:
+			if stage == ActTwoSignal.BRIEFED and cell == Iltara.ARRIVAL:
+				return ActTwoSignal.MEASURE_NEXUS
+			if stage == ActTwoSignal.NEXUS_MEASURED and cell == Iltara.OVERLOOK:
+				return ActTwoSignal.MEASURE_OVERLOOK
+			if stage == ActTwoSignal.OVERLOOK_MEASURED and cell == Iltara.REGISTRAR:
+				return ActTwoSignal.REPORT
+	return ""
+
+func act_on_stray_signal(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != act_two_signal_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["act_two_signal_action_unavailable"]}
+	match action:
+		ActTwoSignal.BEGIN:
+			state["act_two_signal"] = ActTwoSignal.BRIEFED
+		ActTwoSignal.MEASURE_NEXUS:
+			state["act_two_signal"] = ActTwoSignal.NEXUS_MEASURED
+		ActTwoSignal.MEASURE_OVERLOOK:
+			state["act_two_signal"] = ActTwoSignal.OVERLOOK_MEASURED
+		ActTwoSignal.REPORT:
+			state["act_two_signal"] = ActTwoSignal.REPORTED
+			_update_progression(state)
 	return _write_checkpoint(state)
 
 func use_engine_service_platform() -> Dictionary:
@@ -1144,6 +1184,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"star_engine": state["star_engine"],
 		"convergence_return": state["convergence_return"],
 		"archive_accord": state["archive_accord"],
+		"act_two_signal": state["act_two_signal"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1305,6 +1346,12 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["archive_accord_checkpoint_invalid"]}
 	state["archive_accord"] = accord
 	if return_current == ReturnCurrent.FILED:
+		_update_progression(state)
+	var signal_stage: Variant = save.get("act_two_signal", ActTwoSignal.UNSTARTED)
+	if signal_stage not in ActTwoSignal.STAGES or (signal_stage != ActTwoSignal.UNSTARTED and not ekur_act_ii_ready(state)):
+		return {"ok": false, "errors": ["act_two_signal_checkpoint_invalid"]}
+	state["act_two_signal"] = signal_stage
+	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
 
@@ -1569,6 +1616,11 @@ func _update_progression(state: Dictionary) -> void:
 		award += Sink.REPORT_XP
 	if state["star_engine"]["stage"] == StarEngine.FILED:
 		award += StarEngine.REPORT_XP
+	if ekur_act_i_complete(state):
+		# The completed local Act I route reaches the Act II threshold through story alone.
+		award = maxi(award, XpCurve.xp_required_for_level(ActTwoSignal.REQUIRED_LEVEL))
+	if state["act_two_signal"] == ActTwoSignal.REPORTED:
+		award += ActTwoSignal.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1640,6 +1692,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"star_engine": StarEngine.INITIAL_PROGRESS.duplicate(),
 		"convergence_return": ConvergenceTrial.UNBOUND,
 		"archive_accord": ArchiveAccord.INITIAL_PROGRESS.duplicate(),
+		"act_two_signal": ActTwoSignal.UNSTARTED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

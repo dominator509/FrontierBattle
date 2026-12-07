@@ -20,6 +20,7 @@ const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
+const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -1789,6 +1790,7 @@ func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path
 	confirmation.get_ok_button().pressed.emit()
 	var public_filed := campaign.load_checkpoint()
 	_expect(Campaign.ekur_act_i_complete(public_filed) and public_filed["archive_accord"]["decision"] == ArchiveAccord.PUBLIC_INDEX, "Publishing the index completes Ekur-Nibiru Act I")
+	_expect(public_filed["progression"]["level"] == ActTwoSignal.REQUIRED_LEVEL and Campaign.ekur_act_ii_ready(public_filed), "The public accord reaches Act II without an optional encounter")
 	_expect(Campaign.ekur_faction_standing(public_filed, ArchiveAccord.HOME_ORDER) == 1 and Campaign.ekur_faction_standing(public_filed, ArchiveAccord.PRESSURE_FRONT) == 0, "The public index grants Home Order standing")
 	_expect(not campaign.use_archive_accord(ArchiveAccord.HOUSE_COPIES, true).get("ok", true), "A completed accord cannot be changed")
 	view.free()
@@ -1816,7 +1818,8 @@ func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path
 	var house_filed := campaign.load_checkpoint()
 	_expect(Campaign.ekur_act_i_complete(house_filed) and house_filed["archive_accord"]["decision"] == ArchiveAccord.HOUSE_COPIES and not house_filed["official_rewards_allowed"], "Certified copies complete the local Act I route")
 	_expect(Campaign.ekur_faction_standing(house_filed, ArchiveAccord.HOME_ORDER) == 0 and Campaign.ekur_faction_standing(house_filed, ArchiveAccord.PRESSURE_FRONT) == 1, "Certified copies grant Pressure Front standing")
-	_expect(house_filed["progression"] == initial["progression"] and house_filed["convergence_return"] == initial["convergence_return"] and house_filed["cedar_wilderness"] == initial["cedar_wilderness"], "Ratification preserves the party's prior progress and patrol history")
+	_expect(house_filed["progression"] == public_filed["progression"] and Campaign.ekur_act_ii_ready(house_filed), "Both accord choices reach the same level-ten threshold")
+	_expect(house_filed["convergence_return"] == initial["convergence_return"] and house_filed["cedar_wilderness"] == initial["cedar_wilderness"], "Ratification preserves the return proof and patrol history")
 	view.free()
 
 	var house_save := FileAccess.get_file_as_string(path)
@@ -1834,6 +1837,77 @@ func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path
 	view = _resume_campaign(progression, path)
 	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == house_filed and journal.text.contains("certified copies"), "Resume restores the household accord")
+	view.free()
+	_test_ekur_act_two_signal(progression, campaign, path)
+
+func _test_ekur_act_two_signal(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("act_two_signal")
+	var invalid := legacy.duplicate(true)
+	invalid["archive_accord"]["decision"] = ""
+	invalid["act_two_signal"] = ActTwoSignal.BRIEFED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors") == ["act_two_signal_checkpoint_invalid"], "An Act II checkpoint requires the ratified accord")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var ready := campaign.load_checkpoint()
+	_expect(ready["act_two_signal"] == ActTwoSignal.UNSTARTED and ready["progression"]["xp_per_member"] == 10000 and Campaign.ekur_act_ii_ready(ready), "An older signed accord unlocks Act II at level ten")
+	var below_level := ready.duplicate(true)
+	below_level["progression"]["level"] = ActTwoSignal.REQUIRED_LEVEL - 1
+	_expect(not Campaign.ekur_act_ii_ready(below_level) and Campaign.act_two_signal_action(below_level, WaterWrit.REGISTER).is_empty(), "The briefing requires the level threshold even after the accord")
+
+	var view := _resume_campaign(progression, path)
+	var control := _button(view, "CampaignActTwoSignal")
+	_expect(control.is_visible_in_tree() and control.text == "Begin Act II · The Stray Signal", "The passage registrar offers The Stray Signal")
+	control.pressed.emit()
+	var briefed := campaign.load_checkpoint()
+	_expect(briefed["act_two_signal"] == ActTwoSignal.BRIEFED and briefed["progression"] == ready["progression"], "Accepting records the Iltara objective without awarding XP")
+	_expect(not campaign.act_on_stray_signal(ActTwoSignal.BEGIN).get("ok", true), "The briefing can be accepted once")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == briefed and journal.text.contains("record the return signal"), "Resume restores the Act II briefing")
+	_walk_campaign_tiles(view, [WaterWrit.PASSAGE])
+	_button(view, "CampaignWaterWrit").pressed.emit()
+	_button(view, "CampaignCanalDispatch").pressed.emit()
+	(view.find_child("CampaignCanalDispatchWarning", true, false) as ConfirmationDialog).get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), CanalDispatch.SWING_GATE, DryQuays.DEPOT_WALKWAY])
+	_button(view, "CampaignDryQuays").pressed.emit()
+	_walk_campaign_tiles(view, [DryQuays.FACTOR, Vector2i(2, 2), DryQuays.NEXUS_CELL])
+	_button(view, "CampaignNexusToIltara").pressed.emit()
+	control = _button(view, "CampaignActTwoSignal")
+	_expect(control.is_visible_in_tree() and control.text.contains("nexus return signal") and not campaign.act_on_stray_signal(ActTwoSignal.MEASURE_OVERLOOK).get("ok", true), "The nexus reading must come first")
+	control.pressed.emit()
+	var measured := campaign.load_checkpoint()
+	_expect(measured["act_two_signal"] == ActTwoSignal.NEXUS_MEASURED and measured["zone"] == Iltara.ZONE, "Recording the nexus signal saves the first reading")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == measured and journal.text.contains("harbor overlook"), "Resume restores the first reading at the landing")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Iltara.OVERLOOK])
+	control = _button(view, "CampaignActTwoSignal")
+	_expect(control.is_visible_in_tree() and control.text == "Record the stray signal", "The overlook offers the second reading")
+	control.pressed.emit()
+	var readings := campaign.load_checkpoint()
+	_expect(readings["act_two_signal"] == ActTwoSignal.OVERLOOK_MEASURED and readings["progression"] == ready["progression"] and not campaign.act_on_stray_signal(ActTwoSignal.REPORT).get("ok", true), "The second reading saves the evidence and the report requires the clerk")
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Vector2i(2, 2), Iltara.REGISTRAR])
+	_expect(control.is_visible_in_tree() and control.text.contains("harbor clerk"), "The harbor clerk accepts both readings")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing the signal report")
+	control.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and control.is_visible_in_tree() and campaign.load_checkpoint()["progression"] == ready["progression"], "An interrupted signal report leaves both readings and XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The report can be retried")
+	control.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["act_two_signal"] == ActTwoSignal.REPORTED and filed["progression"]["xp_per_member"] == ready["progression"]["xp_per_member"] + ActTwoSignal.REPORT_XP and not filed["official_rewards_allowed"], "Reporting saves the evidence and one-time local XP")
+	_expect(not campaign.act_on_stray_signal(ActTwoSignal.REPORT).get("ok", true), "The signal report cannot award XP twice")
+	_expect(filed["archive_accord"] == ready["archive_accord"] and filed["cedar_wilderness"] == ready["cedar_wilderness"], "The report preserves the accord and patrol history")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("charted the source"), "Resume restores the completed report, breakwater lead, and reward")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

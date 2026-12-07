@@ -27,6 +27,13 @@ const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPanel.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd")
+const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
+const SIGNAL_CAPTIONS := {
+	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
+	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
+	ActTwoSignal.MEASURE_OVERLOOK: "Record the stray signal",
+	ActTwoSignal.REPORT: "Give both readings to the harbor clerk"
+}
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -122,6 +129,7 @@ var _vision_panel: RiftVisionPanel
 var _star_engine_panel: StarEnginePanel
 var _convergence_trial_panel: ConvergenceTrialPanel
 var _archive_accord_panel: ArchiveAccordPanel
+var _act_two_signal: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -276,6 +284,10 @@ func _ready() -> void:
 	_archive_accord_panel.hide()
 	_archive_accord_panel.action_requested.connect(_use_archive_accord)
 	_layout.add_child(_archive_accord_panel)
+	_act_two_signal = _button("")
+	_act_two_signal.name = "CampaignActTwoSignal"
+	_act_two_signal.hide()
+	_act_two_signal.pressed.connect(_use_stray_signal)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -680,6 +692,7 @@ func _refresh_opening() -> void:
 		_star_engine_panel.hide()
 		_convergence_trial_panel.hide()
 		_archive_accord_panel.hide()
+		_act_two_signal.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -933,6 +946,9 @@ func _refresh_map() -> void:
 	var trial_button := _convergence_trial_panel.first_action()
 	_archive_accord_panel.refresh(_checkpoint, cell)
 	var accord_button := _archive_accord_panel.first_action()
+	var signal_action := Campaign.act_two_signal_action(_checkpoint, cell)
+	_act_two_signal.visible = not signal_action.is_empty()
+	_act_two_signal.text = SIGNAL_CAPTIONS.get(signal_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -967,6 +983,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif _act_two_signal.visible:
+		_act_two_signal.grab_focus()
 	elif accord_button != null:
 		accord_button.grab_focus()
 	elif trial_button != null:
@@ -1126,6 +1144,10 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_stray_signal() -> void:
+	var action := Campaign.act_two_signal_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.act_on_stray_signal(action))
+
 func _use_archive_accord(action: String, confirm_decision: bool) -> void:
 	_apply_campaign_result(_campaign.use_archive_accord(action, confirm_decision))
 
@@ -1223,10 +1245,14 @@ func _route_journal(zone: String) -> String:
 	if zone == CanalDispatch.ZONE:
 		return _canal_dispatch_journal(zone)
 	if zone == DryQuays.ZONE:
+		if _checkpoint["act_two_signal"] == ActTwoSignal.BRIEFED:
+			return _stray_signal_journal()
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
+			return _stray_signal_journal()
 		if _checkpoint["iltara_register_filed"]:
 			return _iltara_vision_journal(false)
 		return "Take the restored household names to the harbor clerk. The arrival nexus returns to Dry Quays."
@@ -1298,11 +1324,13 @@ func _convergence_trial_journal(zone: String) -> String:
 
 func _archive_accord_journal() -> String:
 	var progress: Dictionary = _checkpoint["archive_accord"]
-	match progress["decision"]:
-		ArchiveAccord.PUBLIC_INDEX:
-			return "Ekur-Nibiru Act I complete. Home Order auditors maintain the public index of restored names."
-		ArchiveAccord.HOUSE_COPIES:
-			return "Ekur-Nibiru Act I complete. The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+	if Campaign.ekur_act_i_complete(_checkpoint):
+		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
+			return _stray_signal_journal()
+		var outcome := "Home Order auditors maintain the public index of restored names."
+		if progress["decision"] == ArchiveAccord.HOUSE_COPIES:
+			outcome = "The households and Iltara hold certified copies. The Pressure Front patrol recognizes the accord."
+		return "Ekur-Nibiru Act I complete. %s %s" % [outcome, _stray_signal_journal()]
 	var cell := _coordinate(_checkpoint["travel"]["cell"])
 	if cell == WaterWrit.FREIGHT_TALLY and progress["heard_home_order"]:
 		return "The Home Order proposes a public index with city auditors responsible for every correction."
@@ -1315,6 +1343,21 @@ func _archive_accord_journal() -> String:
 	if progress["heard_houses"]:
 		return "Hear the Home Order at the freight tally."
 	return "The registrar recorded the tested return anchor. Hear both petitions to settle the Archive Accord."
+
+func _stray_signal_journal() -> String:
+	match _checkpoint["act_two_signal"]:
+		ActTwoSignal.UNSTARTED:
+			return "The registrar has an Act II survey request. Iltara reports a stray pulse on the return line."
+		ActTwoSignal.BRIEFED:
+			if _checkpoint["zone"] == Iltara.ZONE:
+				return "Record the return signal at the Iltara nexus landing."
+			return "Take the Dry Quays nexus to Iltara and record the return signal at the landing."
+		ActTwoSignal.NEXUS_MEASURED:
+			return "The nexus return is steady. Compare it with the pulse at the harbor overlook."
+		ActTwoSignal.OVERLOOK_MEASURED:
+			return "The overlook receives a second pulse from beyond the breakwater. Bring both readings to the harbor clerk."
+		_:
+			return "The harbor clerk charted the source beyond the breakwater and filed the readings. Each party member earned %d XP." % ActTwoSignal.REPORT_XP
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
