@@ -1753,8 +1753,38 @@ func use_convergence_review(action: String, destination_id := "", accept_danger 
 			review["filed"] = true
 	return _write_checkpoint(state)
 
+static func collider_arrival_id(state: Dictionary) -> String:
+	return Expedition.arrival_id(state["convergence_review"], state["collider_expedition"])
+
 func collider_destination_map(state: Dictionary) -> Dictionary:
-	return _collider_sites.get(state["convergence_review"]["arrival_id"], {})
+	return _collider_sites.get(collider_arrival_id(state), {})
+
+func collider_route_options(state: Dictionary, cell: Vector2i) -> Dictionary:
+	if collider_expedition_action(state, cell) != Expedition.DEPART or not Expedition.first_route_verified(state["convergence_review"], state["collider_expedition"]):
+		return {}
+	var options := {}
+	for route in _convergence_review_routes.values():
+		var id: String = route["arrival_id"]
+		if _collider_sites.has(id):
+			options[id] = route["arrival_name"]
+	return options
+
+func select_collider_route(arrival_id: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	var options := collider_route_options(state, _cell(state["travel"]["cell"]))
+	if options.is_empty():
+		return {"ok": false, "errors": ["collider_route_selection_unavailable"]}
+	if not options.has(arrival_id):
+		return {"ok": false, "errors": ["collider_destination_unapproved"]}
+	state["collider_expedition"]["selected_arrival_id"] = "" if arrival_id == state["convergence_review"]["arrival_id"] else arrival_id
+	return _write_checkpoint(state)
+
+static func _collider_quest_access(state: Dictionary, arrival_id: String) -> bool:
+	var review: Dictionary = state["convergence_review"]
+	# Legacy saves could have quest progress at the filed arrival after an unsurveyed return.
+	return review["filed"] and (review["arrival_id"] == arrival_id or state["collider_expedition"]["visits"].has(arrival_id))
 
 func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 	if not state["convergence_review"]["filed"] or not ekur_act_iii_ready(state) or state["encounter"].get("status") == "active":
@@ -1773,25 +1803,31 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 			return Expedition.SURVEY
 	return ""
 
-func use_collider_expedition(action: String, accept_departure := false) -> Dictionary:
+func use_collider_expedition(action: String, accept_departure := false, confirmed_arrival_id := "") -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
 	if action.is_empty() or action != collider_expedition_action(state, _cell(state["travel"]["cell"])):
 		return {"ok": false, "errors": ["collider_expedition_action_unavailable"]}
 	var progress: Dictionary = state["collider_expedition"]
+	var arrival_id := collider_arrival_id(state)
 	match action:
 		Expedition.DEPART:
 			if not accept_departure:
 				return {"ok": false, "errors": ["collider_departure_requires_confirmation"]}
+			if confirmed_arrival_id != arrival_id:
+				return {"ok": false, "errors": ["collider_departure_route_changed"]}
 			var anchors: Dictionary = collider_destination_map(state)["spawn_anchors"]
+			if not progress["visits"].has(arrival_id):
+				progress["visits"][arrival_id] = Expedition.ARRIVED
 			progress["active"] = true
 			state["zone"] = Expedition.ZONE
 			_set_cell(state, _cell(anchors[Expedition.ARRIVAL_ANCHOR]))
 		Expedition.SURVEY:
 			progress["surveyed"] = true
 		Expedition.RETURN:
-			progress["verified_round_trip"] = progress["verified_round_trip"] or progress["surveyed"]
+			if progress["surveyed"]:
+				progress["visits"][arrival_id] = Expedition.VERIFIED
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
@@ -1799,7 +1835,7 @@ func use_collider_expedition(action: String, accept_departure := false) -> Dicti
 	return _write_checkpoint(state)
 
 static func at_stonebriar_expedition(state: Dictionary) -> bool:
-	return state["zone"] == Expedition.ZONE and state["convergence_review"]["arrival_id"] == Waybill.ARRIVAL_ID
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Waybill.ARRIVAL_ID
 
 static func stonebriar_waybill_action(state: Dictionary, cell: Vector2i) -> String:
 	if not at_stonebriar_expedition(state) or state["encounter"].get("status") == "active":
@@ -1842,7 +1878,7 @@ func use_stonebriar_waybill(action: String, accept_danger := false) -> Dictionar
 	return _write_checkpoint(state)
 
 static func at_asterion_arrival(state: Dictionary) -> bool:
-	return state["zone"] == Expedition.ZONE and state["convergence_review"]["arrival_id"] == Procession.ARRIVAL_ID
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Procession.ARRIVAL_ID
 
 func asterion_procession_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
 	if state["encounter"].get("status") == "active":
@@ -1907,7 +1943,7 @@ func use_asterion_procession(action: String, confirm_decision := false) -> Dicti
 	return _write_checkpoint(state)
 
 static func at_veilcourt_arrival(state: Dictionary) -> bool:
-	return state["zone"] == Expedition.ZONE and state["convergence_review"]["arrival_id"] == Petition.ARRIVAL_ID
+	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Petition.ARRIVAL_ID
 
 func veilcourt_petition_action(state: Dictionary, cell: Vector2i) -> String:
 	if state["encounter"].get("status") == "active":
@@ -2173,10 +2209,8 @@ func load_checkpoint() -> Dictionary:
 	if review.is_empty():
 		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
 	state["convergence_review"] = review
-	var expedition := Expedition.read_progress(save.get("collider_expedition", Expedition.INITIAL_PROGRESS))
+	var expedition := Expedition.read_progress(save.get("collider_expedition", Expedition.INITIAL_PROGRESS), review, _collider_sites)
 	if expedition.is_empty() or expedition["active"] != (zone in [Expedition.ZONE, Procession.ZONE, Petition.ZONE]):
-		return {"ok": false, "errors": ["collider_expedition_checkpoint_invalid"]}
-	if (expedition["active"] or expedition["verified_round_trip"]) and (not review["filed"] or collider_destination_map(state).is_empty()):
 		return {"ok": false, "errors": ["collider_expedition_checkpoint_invalid"]}
 	state["collider_expedition"] = expedition
 	var position := _cell(travel["cell"])
@@ -2352,9 +2386,9 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["convergence_comparison_checkpoint_invalid"]}
 	state["convergence_comparison"] = comparison
 	var procession := Procession.read_progress(save.get("asterion_procession", Procession.INITIAL_PROGRESS))
-	if procession.is_empty() or (procession["accepted"] and (not review["filed"] or review["arrival_id"] != Procession.ARRIVAL_ID)):
+	if procession.is_empty() or (procession["accepted"] and not _collider_quest_access(state, Procession.ARRIVAL_ID)):
 		return {"ok": false, "errors": ["asterion_procession_checkpoint_invalid"]}
-	if zone == Procession.ZONE and (not procession["accepted"] or not Procession.precinct_step_allowed(procession, position)):
+	if zone == Procession.ZONE and (collider_arrival_id(state) != Procession.ARRIVAL_ID or not procession["accepted"] or not Procession.precinct_step_allowed(procession, position)):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
 	state["asterion_procession"] = procession
 	if not _restore_veilcourt_petition(state, position, save.get("veilcourt_petition", Petition.INITIAL_PROGRESS)):
@@ -2373,10 +2407,9 @@ func _restore_veilcourt_petition(state: Dictionary, position: Vector2i, value: V
 		return false
 	var stage: String = progress["stage"]
 	var visiting: bool = state["zone"] == Petition.ZONE
-	var review: Dictionary = state["convergence_review"]
-	if (visiting or stage != Petition.UNSTARTED) and (not review["filed"] or review["arrival_id"] != Petition.ARRIVAL_ID):
+	if stage != Petition.UNSTARTED and not _collider_quest_access(state, Petition.ARRIVAL_ID):
 		return false
-	if visiting and stage == Petition.UNSTARTED:
+	if visiting and (stage == Petition.UNSTARTED or collider_arrival_id(state) != Petition.ARRIVAL_ID):
 		return false
 	if Petition.escorting(stage):
 		var witness := _cell(progress["witness_cell"])
@@ -2393,8 +2426,7 @@ func _restore_veilcourt_petition(state: Dictionary, position: Vector2i, value: V
 
 func _restore_stonebriar_waybill(state: Dictionary, value: Variant) -> bool:
 	var progress := Waybill.read_progress(value)
-	var review: Dictionary = state["convergence_review"]
-	if progress.is_empty() or (progress["accepted"] and (not review["filed"] or review["arrival_id"] != Waybill.ARRIVAL_ID)):
+	if progress.is_empty() or (progress["accepted"] and not _collider_quest_access(state, Waybill.ARRIVAL_ID)):
 		return false
 	state["stonebriar_waybill"] = progress
 	var record: Dictionary = progress["toll_raider"]
@@ -2857,7 +2889,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"meridian_anchorhouse": Anchorhouse.UNBOUND,
 		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
 		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
-		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(),
+		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(true),
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),

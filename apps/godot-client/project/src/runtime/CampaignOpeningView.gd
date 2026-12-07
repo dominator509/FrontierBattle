@@ -411,6 +411,7 @@ func _ready() -> void:
 	_collider_expedition_panel = ExpeditionPanel.new()
 	_collider_expedition_panel.hide()
 	_collider_expedition_panel.action_requested.connect(_use_collider_expedition)
+	_collider_expedition_panel.route_requested.connect(_select_collider_route)
 	_layout.add_child(_collider_expedition_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
@@ -1585,8 +1586,11 @@ func _use_asterion_procession(action: String, confirm_decision: bool) -> void:
 func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_stonebriar_waybill(action, accept_danger))
 
-func _use_collider_expedition(action: String, accept_departure: bool) -> void:
-	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure))
+func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
+	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
+
+func _select_collider_route(arrival_id: String) -> void:
+	_apply_campaign_result(_campaign.select_collider_route(arrival_id))
 
 func _use_convergence_review(action: String, destination_id: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_convergence_review(action, destination_id, accept_danger))
@@ -2178,8 +2182,12 @@ func _collider_expedition_journal() -> String:
 			var note: String = Expedition.FIELD_NOTES.get(site["area_id"], "The survey confirms the reviewed arrival and return beacon.")
 			return note + " Follow the return beacon to complete the round trip."
 		return "Survey the landing at the marked post. You can return to the Meridian Anchorhouse from the return beacon at any time."
-	if progress["verified_round_trip"]:
-		return "Round trip verified at %s. The party journal records the survey and safe return." % site["display_name"]
+	if Expedition.first_route_verified(_checkpoint["convergence_review"], progress):
+		var verified: int = progress["visits"].values().count(Expedition.VERIFIED)
+		var total := _campaign.convergence_review_routes().size()
+		var route := "Round trip verified at %s." if progress["visits"].get(site["area_id"]) == Expedition.VERIFIED else "Next route: %s."
+		var status := "%s %d of %d approved arrivals verified." % [route % site["display_name"], verified, total]
+		return status if verified == total else status + " Choose a destination at the Anchorhouse outbound pad."
 	return "The filed route leads to %s. Depart from the outbound pad at the Meridian Anchorhouse." % site["display_name"]
 
 func _engine_journal() -> String:
