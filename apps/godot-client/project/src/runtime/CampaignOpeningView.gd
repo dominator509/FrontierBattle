@@ -8,6 +8,8 @@ const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
+const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
+const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
 const LOCKKEEPER_CAPTIONS := {
 	Lockkeeper.ACCEPT: "Look for the missing lockkeeper",
 	Lockkeeper.ENTER: "Enter the lower pump gallery",
@@ -49,6 +51,7 @@ var _stair: Button
 var _bridge_audit: Button
 var _return_current: Button
 var _lockkeeper: Button
+var _water_writ: WaterWritPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -159,6 +162,10 @@ func _ready() -> void:
 	_lockkeeper.name = "CampaignMissingLockkeeper"
 	_lockkeeper.hide()
 	_lockkeeper.pressed.connect(_use_missing_lockkeeper)
+	_water_writ = WaterWritPanel.new()
+	_water_writ.hide()
+	_water_writ.action_requested.connect(_use_water_writ)
+	_layout.add_child(_water_writ)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -393,7 +400,15 @@ func _build_map(map: Dictionary) -> void:
 		"pump_gallery_hatch": ["H", "Hatch to the pressure wheel"],
 		"pump_gallery_drain": ["D", "Drain bypass"],
 		"pump_gallery_aisle": ["A", "Pump gallery aisle"],
-		"pump_gallery_watch": ["W", "Lockkeeper's watch platform"]
+		"pump_gallery_watch": ["W", "Lockkeeper's watch platform"],
+		"water_writ_entry": ["H", "Door to the audit desk"],
+		"water_writ_relief_roster": ["R", "Relief roster"],
+		"water_writ_freight_tally": ["F", "Freight tally"],
+		"water_writ_review_desk": ["W", "Writ review desk"],
+		"water_writ_relief_gate": ["G", "Relief gate"],
+		"water_writ_freight_gate": ["G", "Freight gate"],
+		"water_writ_register": ["S", "Passage register"],
+		"water_writ_passage": ["P", "Authorized passage"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -444,6 +459,7 @@ func _refresh_opening() -> void:
 		_bridge_audit.hide()
 		_return_current.hide()
 		_lockkeeper.hide()
+		_water_writ.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -471,6 +487,10 @@ func _refresh_opening() -> void:
 			map = Lockkeeper.MAP
 			_heading.text = "Lower Pump Gallery"
 			_description.text = "An intake walkway leads to the drain bypass. The watch platform is beyond the pump aisle."
+		WaterWrit.ZONE:
+			map = WaterWrit.MAP
+			_heading.text = "Canal Records Office"
+			_description.text = "The relief and freight gates lead to the same register. The filed writ decides where the far passage opens."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -530,6 +550,11 @@ func _refresh_map() -> void:
 				tile.tooltip_text = "Flooded aisle. Open the drain bypass."
 			else:
 				tile.tooltip_text = "Drained aisle"
+		if zone == WaterWrit.ZONE:
+			var can_enter := WaterWrit.step_allowed(_checkpoint["water_writ"], position)
+			tile.disabled = tile.disabled or not can_enter
+			if position in WaterWrit.GATES.values():
+				tile.tooltip_text = "Authorized passage gate" if can_enter else "Passage gate. Requires the matching authorization."
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -553,6 +578,7 @@ func _refresh_map() -> void:
 	var lockkeeper_action := Campaign.missing_lockkeeper_action(_checkpoint, cell)
 	_lockkeeper.visible = not lockkeeper_action.is_empty()
 	_lockkeeper.text = LOCKKEEPER_CAPTIONS.get(lockkeeper_action, "")
+	_water_writ.show_actions(Campaign.water_writ_actions(_checkpoint, cell), _checkpoint["water_writ"])
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -585,6 +611,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _water_writ.first_action() != null:
+		_water_writ.first_action().grab_focus()
 	elif _return_current.visible:
 		_return_current.grab_focus()
 	elif _bridge_audit.visible and not _bridge_audit.disabled:
@@ -679,6 +707,9 @@ func _use_missing_lockkeeper() -> void:
 	var action := Campaign.missing_lockkeeper_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.use_missing_lockkeeper(action))
 
+func _use_water_writ(action: String, confirmed: bool) -> void:
+	_apply_campaign_result(_campaign.use_water_writ(action, confirmed))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -748,6 +779,8 @@ func _route_journal(zone: String) -> String:
 		return _canal_journal()
 	if zone == Lockkeeper.ZONE:
 		return _lockkeeper_journal(zone)
+	if zone == WaterWrit.ZONE:
+		return _water_writ_journal()
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -819,8 +852,19 @@ func _lockkeeper_journal(zone: String) -> String:
 		Lockkeeper.AT_DESK:
 			return "The lockkeeper is safe at the audit desk. Report the rescue to the Warden."
 		Lockkeeper.FILED:
-			return "The lockkeeper is back on duty. The rescue earned %d XP per character." % Lockkeeper.REPORT_XP
+			return "The lockkeeper is back on duty. The rescue earned %d XP per character. Visit the Canal Records Office from the audit desk." % Lockkeeper.REPORT_XP
 	return ""
+
+func _water_writ_journal() -> String:
+	var progress: Dictionary = _checkpoint["water_writ"]
+	var route: String = progress["route"]
+	if progress["filed"]:
+		return "The Water Writ opens a two-way passage to %s. Filing earned %d XP per character." % [WaterWrit.DESTINATIONS[route], WaterWrit.REPORT_XP]
+	if not route.is_empty():
+		return "Take the authorized gate to the register and file the writ."
+	if WaterWrit.records_read(progress):
+		return "The review desk can assign the passage to relief crews at the Lower Archive stair or freight crews at the far-bank lock."
+	return "The Water Writ. Review the relief roster and the freight tally before issuing a passage."
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)

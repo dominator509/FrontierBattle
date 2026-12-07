@@ -132,6 +132,11 @@ and bring the lockkeeper out through the hatch. The westbound carriage saves
 both arrivals at the audit desk together. Reporting the rescue awards 180
 local XP per character once.
 
+The Water Writ opens the Canal Records Office after the rescue. Read both
+claims and authorize one gate at the review desk. Filing the writ awards 220
+local XP per character once and opens the selected two-way passage, to the
+Lower Archive stair for relief or the far-bank lock for freight.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

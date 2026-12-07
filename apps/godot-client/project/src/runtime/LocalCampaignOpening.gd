@@ -13,6 +13,7 @@ const StatModel = preload("res://src/exported_runtime/phase11_stat_block_2026052
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
+const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -85,6 +86,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["summit_custodian_blocks_engine"]}
 	if state["zone"] == Lockkeeper.ZONE and not Lockkeeper.step_allowed(state["missing_lockkeeper"], cell):
 		return {"ok": false, "errors": ["pump_gallery_aisle_flooded"]}
+	if state["zone"] == WaterWrit.ZONE and not WaterWrit.step_allowed(state["water_writ"], cell):
+		return {"ok": false, "errors": ["water_writ_gate_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -412,6 +415,66 @@ func use_missing_lockkeeper(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func _water_writ_canal_stop(route: String) -> Vector2i:
+	return CANAL_ENTRY if route == WaterWrit.RELIEF else SummitRoute.LOCK_CELL
+
+static func water_writ_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if state["missing_lockkeeper"] != Lockkeeper.FILED or state["encounter"].get("status") == "active":
+		return []
+	var progress: Dictionary = state["water_writ"]
+	if state["zone"] == CANAL_ZONE:
+		if cell == BRIDGE_AUDIT_CELL:
+			return [WaterWrit.ENTER]
+		if progress["filed"] and cell == _water_writ_canal_stop(progress["route"]):
+			return [WaterWrit.REENTER]
+	elif state["zone"] == WaterWrit.ZONE:
+		match cell:
+			WaterWrit.ENTRY:
+				return [WaterWrit.LEAVE]
+			WaterWrit.RELIEF_ROSTER:
+				if not progress["relief_read"]:
+					return [WaterWrit.READ_RELIEF]
+			WaterWrit.FREIGHT_TALLY:
+				if not progress["freight_read"]:
+					return [WaterWrit.READ_FREIGHT]
+			WaterWrit.REVIEW_DESK:
+				if WaterWrit.records_read(progress) and progress["route"].is_empty():
+					return [WaterWrit.RELIEF, WaterWrit.FREIGHT]
+			WaterWrit.REGISTER:
+				if not progress["route"].is_empty() and not progress["filed"]:
+					return [WaterWrit.FILE]
+			WaterWrit.PASSAGE:
+				if progress["filed"]:
+					return [WaterWrit.DEPART]
+	return []
+
+func use_water_writ(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in water_writ_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["water_writ_action_unavailable"]}
+	var progress: Dictionary = state["water_writ"]
+	match action:
+		WaterWrit.ENTER, WaterWrit.REENTER:
+			state["zone"] = WaterWrit.ZONE
+			_set_cell(state, WaterWrit.ENTRY if action == WaterWrit.ENTER else WaterWrit.PASSAGE)
+		WaterWrit.LEAVE, WaterWrit.DEPART:
+			state["zone"] = CANAL_ZONE
+			_set_cell(state, BRIDGE_AUDIT_CELL if action == WaterWrit.LEAVE else _water_writ_canal_stop(progress["route"]))
+		WaterWrit.READ_RELIEF:
+			progress["relief_read"] = true
+		WaterWrit.READ_FREIGHT:
+			progress["freight_read"] = true
+		WaterWrit.RELIEF, WaterWrit.FREIGHT:
+			if not confirmed:
+				return {"ok": false, "errors": ["water_writ_choice_requires_confirmation"]}
+			progress["route"] = action
+		WaterWrit.FILE:
+			progress["filed"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -496,6 +559,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"summit": state["summit"],
 		"return_current": state["return_current"],
 		"missing_lockkeeper": state["missing_lockkeeper"],
+		"water_writ": state["water_writ"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -536,7 +600,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -602,6 +666,12 @@ func load_checkpoint() -> Dictionary:
 	elif lockkeeper == Lockkeeper.ESCORTING:
 		return {"ok": false, "errors": ["missing_lockkeeper_checkpoint_invalid"]}
 	state["missing_lockkeeper"] = lockkeeper
+	var writ := WaterWrit.read_progress(save.get("water_writ", WaterWrit.INITIAL_PROGRESS))
+	if writ.is_empty() or ((zone == WaterWrit.ZONE or writ != WaterWrit.INITIAL_PROGRESS) and lockkeeper != Lockkeeper.FILED):
+		return {"ok": false, "errors": ["water_writ_checkpoint_invalid"]}
+	if zone == WaterWrit.ZONE and not WaterWrit.step_allowed(writ, position):
+		return {"ok": false, "errors": ["water_writ_gate_closed"]}
+	state["water_writ"] = writ
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -770,6 +840,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += ReturnCurrent.REPORT_XP
 	if state["missing_lockkeeper"] == Lockkeeper.FILED:
 		award += Lockkeeper.REPORT_XP
+	if state["water_writ"]["filed"]:
+		award += WaterWrit.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -828,6 +900,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"summit": SummitRoute.INITIAL_ENCOUNTER_STATE.duplicate(true),
 		"return_current": ReturnCurrent.UNREAD,
 		"missing_lockkeeper": Lockkeeper.UNSTARTED,
+		"water_writ": WaterWrit.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -847,6 +920,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return SummitRoute.MAP
 		Lockkeeper.ZONE:
 			return Lockkeeper.MAP
+		WaterWrit.ZONE:
+			return WaterWrit.MAP
 		_:
 			return _map(state)
 

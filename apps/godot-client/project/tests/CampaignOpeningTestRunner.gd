@@ -7,6 +7,7 @@ const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
+const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -604,10 +605,103 @@ func _test_missing_lockkeeper(progression: ProgressionView, campaign: Campaign, 
 	view = _resume_campaign(progression, path)
 	rescue = _button(view, "CampaignMissingLockkeeper")
 	_expect(campaign.load_checkpoint() == delivered and rescue.visible and rescue.text == "Report the rescue", "The Warden's handoff survives resume at the audit desk")
+	_expect(not _button(view, "CampaignWaterWrit").is_visible_in_tree() and not campaign.use_water_writ(WaterWrit.ENTER).get("ok", true), "The records office requires the filed rescue")
 	rescue.pressed.emit()
 	var filed_rescue := campaign.load_checkpoint()
 	_expect(filed_rescue["missing_lockkeeper"] == Lockkeeper.FILED and filed_rescue["progression"]["xp_per_member"] == xp + Lockkeeper.REPORT_XP and not filed_rescue["official_rewards_allowed"], "Reporting remembers the rescue and adds local experience once")
 	_expect(not campaign.use_missing_lockkeeper(Lockkeeper.FILE).get("ok", true) and _button(view, "CampaignReturnCurrent").visible, "A repeated report is rejected and the carriage remains available")
+	view.free()
+	_test_water_writ(progression, campaign, path)
+
+func _test_water_writ(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("water_writ")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	_expect(initial["water_writ"] == WaterWrit.INITIAL_PROGRESS and initial["missing_lockkeeper"] == Lockkeeper.FILED, "A pre-writ save retains the rescue and unlocks the records office")
+
+	var view := _resume_campaign(progression, path)
+	var action := _button(view, "CampaignWaterWrit")
+	var alternate := _button(view, "CampaignWaterWritAlternate")
+	_expect(action.is_visible_in_tree() and action.text == "Enter the Canal Records Office", "The audit desk offers the records office after the rescue")
+	action.pressed.emit()
+	_expect(campaign.load_checkpoint()["zone"] == WaterWrit.ZONE, "Entering loads the Canal Records Office")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.RELIEF_ROSTER])
+	_expect(action.is_visible_in_tree() and action.text == "Read the relief roster", "The relief roster is readable from its desk")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.REVIEW_DESK])
+	_expect(not action.is_visible_in_tree() and not campaign.use_water_writ(WaterWrit.RELIEF, true).get("ok", true), "Authorization requires the freight tally as well")
+	_walk_campaign_tiles(view, [Vector2i(2, 3), WaterWrit.FREIGHT_TALLY])
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), WaterWrit.REVIEW_DESK])
+	_expect(action.is_visible_in_tree() and alternate.is_visible_in_tree(), "Both authorizations are available after reading the claims")
+	var before_choice := FileAccess.get_file_as_string(path)
+	var unissued: Dictionary = JSON.parse_string(before_choice)
+	unissued["travel"]["cell"] = {"x": 4, "y": 2}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unissued))
+	_expect(campaign.load_checkpoint().get("errors", []).has("water_writ_gate_closed"), "A saved position beyond the gates requires an authorization")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
+	view.free()
+
+	_test_water_writ_route(progression, campaign, path, WaterWrit.RELIEF)
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
+	_test_water_writ_route(progression, campaign, path, WaterWrit.FREIGHT)
+
+func _test_water_writ_route(progression: ProgressionView, campaign: Campaign, path: String, route: String) -> void:
+	var initial := campaign.load_checkpoint()
+	var before_choice := FileAccess.get_file_as_string(path)
+	var other := WaterWrit.FREIGHT if route == WaterWrit.RELIEF else WaterWrit.RELIEF
+	var view := _resume_campaign(progression, path)
+	var choice_button := _button(view, "CampaignWaterWrit" if route == WaterWrit.RELIEF else "CampaignWaterWritAlternate")
+	var warning := view.find_child("CampaignWaterWritWarning", true, false) as ConfirmationDialog
+	_expect(campaign.use_water_writ(route).get("errors", []).has("water_writ_choice_requires_confirmation"), "Issuing the writ requires explicit confirmation")
+	choice_button.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains(WaterWrit.DESTINATIONS[route]), "The confirmation names the actual passage destination")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_choice, "Declining preserves both choices and the evidence")
+	if route == WaterWrit.RELIEF:
+		_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt authorization")
+		choice_button.pressed.emit()
+		warning.get_ok_button().pressed.emit()
+		_expect(FileAccess.get_file_as_string(path) == before_choice and choice_button.is_visible_in_tree(), "An interrupted authorization preserves both choices")
+		_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The authorization can be retried")
+	choice_button.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var issued := campaign.load_checkpoint()
+	_expect(issued["water_writ"]["route"] == route and issued["progression"] == initial["progression"], "Authorizing the passage saves the route before its reward")
+	_expect(not campaign.use_water_writ(other, true).get("ok", true) and Campaign.water_writ_actions(issued, WaterWrit.PASSAGE).is_empty(), "The authorization stays fixed and the exterior passage requires filing")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == issued, "The authorization and review position survive resume")
+	var gate: Vector2i = WaterWrit.GATES[route]
+	var closed_gate: Vector2i = WaterWrit.GATES[other]
+	_walk_campaign_tiles(view, [Vector2i(2, closed_gate.y)])
+	_expect(_button(view, "CampaignTile%d_%d" % [closed_gate.x, closed_gate.y]).disabled and campaign.move_to(closed_gate).get("errors", []).has("water_writ_gate_closed"), "The other gate stays closed under the issued authorization")
+	_walk_campaign_tiles(view, [WaterWrit.REVIEW_DESK, Vector2i(2, gate.y), gate, Vector2i(4, gate.y), Vector2i(5, gate.y), WaterWrit.REGISTER])
+	var action := _button(view, "CampaignWaterWrit")
+	_expect(action.is_visible_in_tree() and action.text == "File the Water Writ", "The authorized gate leads to the passage register")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["water_writ"]["filed"] and filed["progression"]["xp_per_member"] == initial["progression"]["xp_per_member"] + WaterWrit.REPORT_XP and not filed["official_rewards_allowed"], "Filing opens the route and grants local XP once")
+	_expect(not campaign.use_water_writ(WaterWrit.FILE).get("ok", true), "The same writ cannot be filed twice")
+	_walk_campaign_tiles(view, [WaterWrit.PASSAGE])
+	_expect(action.is_visible_in_tree() and action.text.contains(WaterWrit.DESTINATIONS[route]), "The office advertises the authorized passage")
+	action.pressed.emit()
+
+	var outside := campaign.load_checkpoint()
+	var stop := Campaign.CANAL_ENTRY if route == WaterWrit.RELIEF else SummitRoute.LOCK_CELL
+	var other_stop := SummitRoute.LOCK_CELL if route == WaterWrit.RELIEF else Campaign.CANAL_ENTRY
+	_expect(outside["zone"] == Campaign.CANAL_ZONE and outside["travel"]["cell"] == {"x": stop.x, "y": stop.y}, "The chosen passage leads to its exact Canal Rings stop")
+	_expect(Campaign.water_writ_actions(outside, other_stop).is_empty(), "The unused destination has no passage back to the office")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignWaterWrit")
+	_expect(campaign.load_checkpoint() == outside and action.is_visible_in_tree(), "The selected stop can reopen the passage after resume")
+	action.pressed.emit()
+	var reentered := campaign.load_checkpoint()
+	_expect(reentered["zone"] == WaterWrit.ZONE and reentered["travel"]["cell"] == {"x": WaterWrit.PASSAGE.x, "y": WaterWrit.PASSAGE.y} and reentered["progression"] == filed["progression"], "The authorized passage works in both directions without repeating its reward")
 	view.free()
 
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:
