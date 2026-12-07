@@ -143,6 +143,12 @@ returns the party to the entrance for a retry. Defeating it opens the gate.
 Recovering the impression and filing it at the passage register awards 260
 local XP per character once.
 
+The Canal Dispatch follows counterseal filing. Collect the sealed packet at
+the passage register and take the skiff from the stop authorized by the
+Water Writ. Raise the berth signal at Outer Sluice Depot and hand the packet
+to the matching relief or freight desk for 280 local XP per character. The
+skiff remains available in both directions after delivery.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

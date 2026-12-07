@@ -9,6 +9,7 @@ const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
+const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -796,6 +797,7 @@ func _test_counterseal(progression: ProgressionView, campaign: Campaign, path: S
 	view = _resume_campaign(progression, path)
 	action = _button(view, "CampaignCounterseal")
 	_expect(campaign.load_checkpoint() == recovered and action.visible and action.text == "File the counterseal", "The recovered impression survives resume")
+	_expect(not _button(view, "CampaignCanalDispatch").visible and not campaign.use_canal_dispatch(CanalDispatch.COLLECT).get("ok", true), "The register requires the filed counterseal before issuing a dispatch")
 	var before_file := FileAccess.get_file_as_string(path)
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt counterseal filing")
 	action.pressed.emit()
@@ -805,6 +807,93 @@ func _test_counterseal(progression: ProgressionView, campaign: Campaign, path: S
 	var filed := campaign.load_checkpoint()
 	_expect(Counterseal.filed(filed["counterseal"]) and filed["progression"]["xp_per_member"] == xp + Counterseal.REPORT_XP and not filed["official_rewards_allowed"], "Filing grants the local counterseal reward once")
 	_expect(not campaign.use_counterseal(Counterseal.FILE).get("ok", true) and filed["water_writ"] == initial["water_writ"] and action.text == "Enter the Sealhouse", "The filed choice and cleared Sealhouse remain available")
+	view.free()
+	_test_canal_dispatch(progression, campaign, path)
+
+func _test_canal_dispatch(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("canal_dispatch")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	_expect(initial["canal_dispatch"] == CanalDispatch.UNISSUED and Counterseal.filed(initial["counterseal"]), "An older filed counterseal can start the dispatch")
+	_test_canal_dispatch_route(progression, campaign, path)
+
+	# Use the same completed Counterseal checkpoint with the other valid writ outcome.
+	legacy["water_writ"]["route"] = WaterWrit.RELIEF if initial["water_writ"]["route"] == WaterWrit.FREIGHT else WaterWrit.FREIGHT
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	_test_canal_dispatch_route(progression, campaign, path)
+
+func _test_canal_dispatch_route(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var initial := campaign.load_checkpoint()
+	var route: String = initial["water_writ"]["route"]
+	var stop := Campaign.CANAL_ENTRY if route == WaterWrit.RELIEF else SummitRoute.LOCK_CELL
+	var other_stop := SummitRoute.LOCK_CELL if route == WaterWrit.RELIEF else Campaign.CANAL_ENTRY
+	var stop_position := {"x": stop.x, "y": stop.y}
+	var desk: Vector2i = CanalDispatch.DESKS[route]
+	var other_desk := CanalDispatch.FREIGHT_DESK if route == WaterWrit.RELIEF else CanalDispatch.RELIEF_DESK
+	var view := _resume_campaign(progression, path)
+	var action := _button(view, "CampaignCanalDispatch")
+	_expect(action.visible and action.text == "Collect the sealed dispatch", "The passage register issues the packet")
+	action.pressed.emit()
+	var issued := campaign.load_checkpoint()
+	_expect(issued["canal_dispatch"] == CanalDispatch.ISSUED and issued["progression"] == initial["progression"], "Collecting the packet saves the objective without a delivery reward")
+
+	_walk_campaign_tiles(view, [WaterWrit.PASSAGE])
+	_button(view, "CampaignWaterWrit").pressed.emit()
+	var departure := campaign.load_checkpoint()
+	_expect(departure["travel"]["cell"] == stop_position and action.visible and Campaign.canal_dispatch_action(departure, other_stop).is_empty(), "Only the authorized Canal Rings stop offers the skiff")
+	_expect(campaign.use_canal_dispatch(CanalDispatch.DEPART).get("errors", []).has("canal_dispatch_departure_requires_confirmation"), "The skiff departure requires confirmation")
+	var before_departure := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	var warning := view.find_child("CampaignCanalDispatchWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains(WaterWrit.DESTINATIONS[route]), "The sailing warning names the return stop")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_departure, "Canceling keeps the party and packet at the stop")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var landed := campaign.load_checkpoint()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(landed["zone"] == CanalDispatch.ZONE and heading.text == CanalDispatch.TITLE and landed["canal_dispatch"] == CanalDispatch.ISSUED, "The skiff lands at the depot with the packet")
+	if route == WaterWrit.FREIGHT:
+		action.pressed.emit()
+		_expect(campaign.load_checkpoint() == departure, "Early recall returns to the exact stop with the packet intact")
+		action.pressed.emit()
+		warning.get_ok_button().pressed.emit()
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2)])
+	_expect(_button(view, "CampaignTile3_2").disabled and campaign.move_to(CanalDispatch.SWING_GATE).get("errors", []).has("outer_sluice_gate_closed"), "Receiving desks require the berth signal")
+	_walk_campaign_tiles(view, [CanalDispatch.SIGNAL_POST])
+	_expect(action.visible and action.text == "Raise the berth signal", "The berth post controls the swing gate")
+	action.pressed.emit()
+	var signalled := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignCanalDispatch")
+	_expect(campaign.load_checkpoint() == signalled and signalled["canal_dispatch"] == CanalDispatch.SIGNALLED, "The packet and open gate survive resume at the signal post")
+	_walk_campaign_tiles(view, [Vector2i(2, 2), CanalDispatch.SWING_GATE, Vector2i(4, 2), Vector2i(5, 2), other_desk])
+	_expect(not action.visible and not campaign.use_canal_dispatch(CanalDispatch.DELIVER).get("ok", true), "The other receiving desk cannot claim the packet")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), desk])
+	_expect(action.visible and action.text == "Deliver the dispatch", "The receiving clerk named by the writ accepts the packet")
+	if route == WaterWrit.RELIEF:
+		var before_delivery := FileAccess.get_file_as_string(path)
+		_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt dispatch handoff")
+		action.pressed.emit()
+		_expect(FileAccess.get_file_as_string(path) == before_delivery and action.visible, "Interrupted delivery preserves both the packet and its pending reward")
+		_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The dispatch handoff can be retried")
+	action.pressed.emit()
+
+	var delivered := campaign.load_checkpoint()
+	_expect(delivered["canal_dispatch"] == CanalDispatch.DELIVERED and delivered["progression"]["xp_per_member"] == initial["progression"]["xp_per_member"] + CanalDispatch.REPORT_XP and not delivered["official_rewards_allowed"], "Delivery saves the receipt and awards local XP once")
+	_expect(not campaign.use_canal_dispatch(CanalDispatch.DELIVER).get("ok", true), "The packet cannot earn a second reward")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(4, 2), CanalDispatch.SWING_GATE, Vector2i(2, 2), Vector2i(1, 2), CanalDispatch.LANDING])
+	action.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignCanalDispatch")
+	_expect(campaign.load_checkpoint() == returned and returned["travel"]["cell"] == stop_position and returned["progression"] == delivered["progression"] and action.visible, "The return stop and continuing skiff service survive delivery and resume")
 	view.free()
 
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:

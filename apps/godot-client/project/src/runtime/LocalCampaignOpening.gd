@@ -15,6 +15,7 @@ const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
+const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -91,6 +92,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["water_writ_gate_closed"]}
 	if state["zone"] == Counterseal.ZONE and not counterseal_step_allowed(state, cell):
 		return {"ok": false, "errors": ["sealhouse_press_gate_closed"]}
+	if state["zone"] == CanalDispatch.ZONE and not CanalDispatch.step_allowed(state["canal_dispatch"], cell):
+		return {"ok": false, "errors": ["outer_sluice_gate_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -526,6 +529,51 @@ func use_counterseal(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func canal_dispatch_action(state: Dictionary, cell: Vector2i) -> String:
+	if not Counterseal.filed(state["counterseal"]) or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["canal_dispatch"]
+	var route: String = state["water_writ"]["route"]
+	match state["zone"]:
+		WaterWrit.ZONE:
+			if cell == WaterWrit.REGISTER and stage == CanalDispatch.UNISSUED:
+				return CanalDispatch.COLLECT
+		CANAL_ZONE:
+			if cell == _water_writ_canal_stop(route) and stage != CanalDispatch.UNISSUED:
+				return CanalDispatch.DEPART
+		CanalDispatch.ZONE:
+			if cell == CanalDispatch.LANDING:
+				return CanalDispatch.RETURN
+			if cell == CanalDispatch.SIGNAL_POST and stage == CanalDispatch.ISSUED:
+				return CanalDispatch.SIGNAL
+			if stage == CanalDispatch.SIGNALLED and cell == CanalDispatch.DESKS[route]:
+				return CanalDispatch.DELIVER
+	return ""
+
+func use_canal_dispatch(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != canal_dispatch_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["canal_dispatch_action_unavailable"]}
+	match action:
+		CanalDispatch.COLLECT:
+			state["canal_dispatch"] = CanalDispatch.ISSUED
+		CanalDispatch.DEPART:
+			if not confirmed:
+				return {"ok": false, "errors": ["canal_dispatch_departure_requires_confirmation"]}
+			state["zone"] = CanalDispatch.ZONE
+			_set_cell(state, CanalDispatch.LANDING)
+		CanalDispatch.SIGNAL:
+			state["canal_dispatch"] = CanalDispatch.SIGNALLED
+		CanalDispatch.DELIVER:
+			state["canal_dispatch"] = CanalDispatch.DELIVERED
+			_update_progression(state)
+		CanalDispatch.RETURN:
+			state["zone"] = CANAL_ZONE
+			_set_cell(state, _water_writ_canal_stop(state["water_writ"]["route"]))
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -616,6 +664,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"missing_lockkeeper": state["missing_lockkeeper"],
 		"water_writ": state["water_writ"],
 		"counterseal": state["counterseal"],
+		"canal_dispatch": state["canal_dispatch"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -656,7 +705,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -730,6 +779,12 @@ func load_checkpoint() -> Dictionary:
 	state["water_writ"] = writ
 	if not _restore_counterseal(state, position, save.get("counterseal", Counterseal.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["counterseal_checkpoint_invalid"]}
+	var dispatch: Variant = save.get("canal_dispatch", CanalDispatch.UNISSUED)
+	if dispatch not in CanalDispatch.STAGES or (dispatch != CanalDispatch.UNISSUED and not Counterseal.filed(state["counterseal"])):
+		return {"ok": false, "errors": ["canal_dispatch_checkpoint_invalid"]}
+	if zone == CanalDispatch.ZONE and (dispatch == CanalDispatch.UNISSUED or not CanalDispatch.step_allowed(dispatch, position)):
+		return {"ok": false, "errors": ["canal_dispatch_checkpoint_invalid"]}
+	state["canal_dispatch"] = dispatch
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -918,6 +973,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += WaterWrit.REPORT_XP
 	if Counterseal.filed(state["counterseal"]):
 		award += Counterseal.REPORT_XP
+	if state["canal_dispatch"] == CanalDispatch.DELIVERED:
+		award += CanalDispatch.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -978,6 +1035,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"missing_lockkeeper": Lockkeeper.UNSTARTED,
 		"water_writ": WaterWrit.INITIAL_PROGRESS.duplicate(),
 		"counterseal": Counterseal.INITIAL_PROGRESS.duplicate(true),
+		"canal_dispatch": CanalDispatch.UNISSUED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1001,6 +1059,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return WaterWrit.MAP
 		Counterseal.ZONE:
 			return Counterseal.MAP
+		CanalDispatch.ZONE:
+			return CanalDispatch.MAP
 		_:
 			return _map(state)
 

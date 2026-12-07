@@ -11,6 +11,14 @@ const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
 const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
+const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
+const CANAL_DISPATCH_CAPTIONS := {
+	CanalDispatch.COLLECT: "Collect the sealed dispatch",
+	CanalDispatch.DEPART: "Take the skiff to Outer Sluice Depot",
+	CanalDispatch.SIGNAL: "Raise the berth signal",
+	CanalDispatch.DELIVER: "Deliver the dispatch",
+	CanalDispatch.RETURN: "Take the skiff back to the Canal Rings"
+}
 const COUNTERSEAL_CAPTIONS := {
 	Counterseal.ENTER: "Enter the Sealhouse",
 	Counterseal.LEAVE: "Return to the passage register",
@@ -62,6 +70,8 @@ var _lockkeeper: Button
 var _water_writ: WaterWritPanel
 var _counterseal: Button
 var _bailiff_warning: ConfirmationDialog
+var _canal_dispatch: Button
+var _dispatch_warning: ConfirmationDialog
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -180,6 +190,10 @@ func _ready() -> void:
 	_counterseal.name = "CampaignCounterseal"
 	_counterseal.hide()
 	_counterseal.pressed.connect(_use_counterseal)
+	_canal_dispatch = _button("")
+	_canal_dispatch.name = "CampaignCanalDispatch"
+	_canal_dispatch.hide()
+	_canal_dispatch.pressed.connect(_use_canal_dispatch)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -232,6 +246,13 @@ func _ready() -> void:
 	_bailiff_warning.cancel_button_text = "Stay at the post"
 	_bailiff_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_counterseal(Counterseal.CHALLENGE, true)))
 	add_child(_bailiff_warning)
+	_dispatch_warning = ConfirmationDialog.new()
+	_dispatch_warning.name = "CampaignCanalDispatchWarning"
+	_dispatch_warning.title = "Sail to Outer Sluice Depot?"
+	_dispatch_warning.ok_button_text = "Board the skiff"
+	_dispatch_warning.cancel_button_text = "Stay at this stop"
+	_dispatch_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_canal_dispatch(CanalDispatch.DEPART, true)))
+	add_child(_dispatch_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -434,7 +455,12 @@ func _build_map(map: Dictionary) -> void:
 		"sealhouse_exit": ["R", "Door to the passage register"],
 		"sealhouse_bailiff": ["B", "Seal Bailiff post"],
 		"sealhouse_press_gate": ["G", "Press gate"],
-		"sealhouse_press": ["P", "Counterseal press"]
+		"sealhouse_press": ["P", "Counterseal press"],
+		"dispatch_landing": ["S", "Skiff landing"],
+		"dispatch_signal_post": ["B", "Berth signal post"],
+		"dispatch_swing_gate": ["G", "Depot swing gate"],
+		"dispatch_relief_desk": ["R", "Relief desk"],
+		"dispatch_freight_desk": ["F", "Freight desk"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -490,6 +516,7 @@ func _refresh_opening() -> void:
 		_lockkeeper.hide()
 		_water_writ.hide()
 		_counterseal.hide()
+		_canal_dispatch.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -525,6 +552,10 @@ func _refresh_opening() -> void:
 			map = Counterseal.MAP
 			_heading.text = "Sealhouse"
 			_description.text = "The Bailiff's post guards the passage to the counterseal press."
+		CanalDispatch.ZONE:
+			map = CanalDispatch.MAP
+			_heading.text = CanalDispatch.TITLE
+			_description.text = "The berth signal controls the swing gate between the landing and the receiving desks."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -593,6 +624,10 @@ func _refresh_map() -> void:
 			var press_open := Campaign.counterseal_step_allowed(_checkpoint, position)
 			tile.disabled = tile.disabled or not press_open
 			tile.tooltip_text = "Press gate" if press_open else "The Seal Bailiff guards the press gate"
+		if zone == CanalDispatch.ZONE and position == CanalDispatch.SWING_GATE:
+			var gate_open := CanalDispatch.step_allowed(_checkpoint["canal_dispatch"], position)
+			tile.disabled = tile.disabled or not gate_open
+			tile.tooltip_text = "Depot swing gate" if gate_open else "Raise the berth signal to open the gate"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -622,6 +657,9 @@ func _refresh_map() -> void:
 	_counterseal.text = COUNTERSEAL_CAPTIONS.get(seal_action, "")
 	if seal_action == Counterseal.CHALLENGE and Campaign.encounter_status(_checkpoint, ArchiveEncounter.SEAL_BAILIFF_ID) in ["defeated", "withdrawn"]:
 		_counterseal.text = "Retry the Seal Bailiff"
+	var dispatch_action := Campaign.canal_dispatch_action(_checkpoint, cell)
+	_canal_dispatch.visible = not dispatch_action.is_empty()
+	_canal_dispatch.text = CANAL_DISPATCH_CAPTIONS.get(dispatch_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -654,6 +692,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _canal_dispatch.visible:
+		_canal_dispatch.grab_focus()
 	elif _counterseal.visible:
 		_counterseal.grab_focus()
 	elif _water_writ.first_action() != null:
@@ -763,6 +803,16 @@ func _use_counterseal() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_counterseal(action))
 
+func _use_canal_dispatch() -> void:
+	var action := Campaign.canal_dispatch_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == CanalDispatch.DEPART:
+		var route: String = _checkpoint["water_writ"]["route"]
+		_dispatch_warning.dialog_text = "The skiff lands at Outer Sluice Depot. The skiff at the landing brings you back to %s." % WaterWrit.DESTINATIONS[route]
+		_dispatch_warning.popup_centered()
+		_dispatch_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_canal_dispatch(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -836,6 +886,8 @@ func _route_journal(zone: String) -> String:
 		return _water_writ_journal()
 	if zone == Counterseal.ZONE:
 		return _counterseal_journal()
+	if zone == CanalDispatch.ZONE:
+		return _canal_dispatch_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -871,6 +923,8 @@ func _canal_journal() -> String:
 			ReturnCurrent.TESTED:
 				return "The lock responded. File the readings at the west-bank audit desk to commission the maintenance carriage."
 			ReturnCurrent.FILED:
+				if _checkpoint["canal_dispatch"] != CanalDispatch.UNISSUED:
+					return _canal_dispatch_journal(Campaign.CANAL_ZONE)
 				return _lockkeeper_journal(Campaign.CANAL_ZONE)
 	var bridge: Dictionary = _checkpoint["canal"]
 	if Campaign.ambush_status(_checkpoint) == "won":
@@ -917,7 +971,9 @@ func _water_writ_journal() -> String:
 		var note := "The Water Writ opens a two-way passage to %s." % WaterWrit.DESTINATIONS[route]
 		var seal: Dictionary = _checkpoint["counterseal"]
 		if Counterseal.filed(seal):
-			return note + " The registrar recorded the counterseal. Filing it earned %d XP per character." % Counterseal.REPORT_XP
+			if _checkpoint["canal_dispatch"] == CanalDispatch.UNISSUED:
+				return note + " The counterseal earned %d XP per character. Collect the sealed dispatch at the register." % Counterseal.REPORT_XP
+			return _canal_dispatch_journal(WaterWrit.ZONE)
 		if seal["impression"]:
 			return note + " File the recovered counterseal at the passage register."
 		return note + " The writ earned %d XP per character. Enter the Sealhouse from the register to recover the counterseal." % WaterWrit.REPORT_XP
@@ -939,6 +995,17 @@ func _counterseal_journal() -> String:
 	if status in ["defeated", "withdrawn"]:
 		return "The party regrouped at the entrance. Return to the Bailiff's post to retry."
 	return "The Counterseal. Reach the Bailiff's post and clear the way to the press."
+
+func _canal_dispatch_journal(zone: String) -> String:
+	var route: String = _checkpoint["water_writ"]["route"]
+	var stage: String = _checkpoint["canal_dispatch"]
+	if stage == CanalDispatch.DELIVERED:
+		return "The depot logged the dispatch. Delivery earned %d XP per character. The skiff still serves %s." % [CanalDispatch.REPORT_XP, WaterWrit.DESTINATIONS[route]]
+	if zone != CanalDispatch.ZONE:
+		return "The Canal Dispatch. Board the skiff at %s to deliver the packet to %s at Outer Sluice Depot." % [WaterWrit.DESTINATIONS[route], CanalDispatch.DESK_NAMES[route]]
+	if stage == CanalDispatch.ISSUED:
+		return "Raise the berth signal to open the depot swing gate."
+	return "The gate is open. Deliver the sealed dispatch to %s." % CanalDispatch.DESK_NAMES[route]
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
