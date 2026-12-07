@@ -27,6 +27,7 @@ const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
+const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -115,6 +116,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["iltara_vision_crossing_closed"]}
 	if state["zone"] == StarEngine.ZONE and not star_engine_step_allowed(state, cell):
 		return {"ok": false, "errors": ["star_engine_feed_unavailable"]}
+	if state["zone"] == Breakwater.ZONE and not breakwater_step_allowed(state, cell):
+		return {"ok": false, "errors": ["breakwater_sentry_blocks_relay"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -195,6 +198,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, CedarSpine.ENTRY)
 		elif encounter_id == ArchiveEncounter.ASH_BOUND_ID:
 			_set_cell(state, Sink.ENTRY)
+		elif encounter_id == ArchiveEncounter.BREAKWATER_ID:
+			_set_cell(state, Breakwater.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -1066,6 +1071,53 @@ func act_on_stray_signal(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func breakwater_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x <= Breakwater.SENTRY_CELL.x or encounter_status(state, ArchiveEncounter.BREAKWATER_ID) == "won"
+
+static func breakwater_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["act_two_signal"] != ActTwoSignal.REPORTED or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["breakwater"]
+	var cleared := encounter_status(state, ArchiveEncounter.BREAKWATER_ID) == "won"
+	match state["zone"]:
+		Iltara.ZONE:
+			if cell == Iltara.BREAKWATER_STEPS:
+				return Breakwater.ENTER
+			if cell == Iltara.REGISTRAR and progress["relay_sampled"] and not progress["reported"]:
+				return Breakwater.REPORT
+		Breakwater.ZONE:
+			if cell == Breakwater.ENTRY:
+				return Breakwater.RETURN
+			if cell == Breakwater.SENTRY_CELL and not cleared:
+				return Breakwater.CONFRONT
+			if cell == Breakwater.RELAY_CELL and cleared and not progress["relay_sampled"]:
+				return Breakwater.SAMPLE
+	return ""
+
+func use_breakwater(action: String, accept_breakwater_risk := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != breakwater_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["breakwater_action_unavailable"]}
+	match action:
+		Breakwater.ENTER:
+			if not accept_breakwater_risk:
+				return {"ok": false, "errors": ["breakwater_requires_confirmation"]}
+			state["zone"] = Breakwater.ZONE
+			_set_cell(state, Breakwater.ENTRY)
+		Breakwater.RETURN:
+			state["zone"] = Iltara.ZONE
+			_set_cell(state, Iltara.BREAKWATER_STEPS)
+		Breakwater.CONFRONT:
+			return _start_encounter(state, ArchiveEncounter.BREAKWATER_ID)
+		Breakwater.SAMPLE:
+			state["breakwater"]["relay_sampled"] = true
+		Breakwater.REPORT:
+			state["breakwater"]["reported"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1099,6 +1151,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["cedar_spine"]["marauder"]
 		ArchiveEncounter.ASH_BOUND_ID:
 			return state["sink"]["ash_bound_house"]
+		ArchiveEncounter.BREAKWATER_ID:
+			return state["breakwater"]["sentry"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -1133,6 +1187,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["cedar_spine"]["marauder"] = record
 		ArchiveEncounter.ASH_BOUND_ID:
 			state["sink"]["ash_bound_house"] = record
+		ArchiveEncounter.BREAKWATER_ID:
+			state["breakwater"]["sentry"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -1185,6 +1241,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"convergence_return": state["convergence_return"],
 		"archive_accord": state["archive_accord"],
 		"act_two_signal": state["act_two_signal"],
+		"breakwater": state["breakwater"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1225,7 +1282,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1351,9 +1408,27 @@ func load_checkpoint() -> Dictionary:
 	if signal_stage not in ActTwoSignal.STAGES or (signal_stage != ActTwoSignal.UNSTARTED and not ekur_act_ii_ready(state)):
 		return {"ok": false, "errors": ["act_two_signal_checkpoint_invalid"]}
 	state["act_two_signal"] = signal_stage
+	if not _restore_breakwater(state, position, save.get("breakwater", Breakwater.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["breakwater_checkpoint_invalid"]}
+	if zone == Breakwater.ZONE and not breakwater_step_allowed(state, position):
+		return {"ok": false, "errors": ["breakwater_sentry_blocks_relay"]}
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
+
+func _restore_breakwater(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Breakwater.read_progress(value)
+	var visiting: bool = state["zone"] == Breakwater.ZONE
+	if progress.is_empty() or ((visiting or progress != Breakwater.INITIAL_PROGRESS) and state["act_two_signal"] != ActTwoSignal.REPORTED):
+		return false
+	state["breakwater"] = progress
+	var record: Dictionary = progress["sentry"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.BREAKWATER_ID, visiting and position == Breakwater.SENTRY_CELL)
+		if encounter == null or record["returned"]:
+			return false
+		_set_encounter(state, encounter, visiting)
+	return not progress["relay_sampled"] or encounter_status(state, ArchiveEncounter.BREAKWATER_ID) == "won"
 
 func _restore_sink(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Sink.read_progress(value)
@@ -1621,6 +1696,8 @@ func _update_progression(state: Dictionary) -> void:
 		award = maxi(award, XpCurve.xp_required_for_level(ActTwoSignal.REQUIRED_LEVEL))
 	if state["act_two_signal"] == ActTwoSignal.REPORTED:
 		award += ActTwoSignal.REPORT_XP
+	if state["breakwater"]["reported"]:
+		award += Breakwater.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1693,6 +1770,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"convergence_return": ConvergenceTrial.UNBOUND,
 		"archive_accord": ArchiveAccord.INITIAL_PROGRESS.duplicate(),
 		"act_two_signal": ActTwoSignal.UNSTARTED,
+		"breakwater": Breakwater.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1732,6 +1810,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return StarEngine.MAP
 		ConvergenceTrial.ZONE:
 			return ConvergenceTrial.MAP
+		Breakwater.ZONE:
+			return Breakwater.MAP
 		_:
 			return _map(state)
 

@@ -4,6 +4,7 @@ const ZONE := "nibiru_iltara_harbor_court"
 const ARRIVAL := Vector2i(0, 2)
 const REGISTRAR := Vector2i(2, 1)
 const OVERLOOK := Vector2i(4, 2)
+const BREAKWATER_STEPS := Vector2i(5, 2)
 const MAP := {
 	"area_id": ZONE,
 	"map_layout": {
@@ -16,6 +17,7 @@ const MAP := {
 	"spawn_anchors": {
 		"iltara_nexus": {"x": ARRIVAL.x, "y": ARRIVAL.y},
 		"iltara_harbor_registrar": {"x": REGISTRAR.x, "y": REGISTRAR.y},
-		"iltara_harbor_overlook": {"x": OVERLOOK.x, "y": OVERLOOK.y}
+		"iltara_harbor_overlook": {"x": OVERLOOK.x, "y": OVERLOOK.y},
+		"iltara_breakwater_steps": {"x": BREAKWATER_STEPS.x, "y": BREAKWATER_STEPS.y}
 	}
 }

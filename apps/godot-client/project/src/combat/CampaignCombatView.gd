@@ -13,6 +13,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the Quay Pressure Agent"],
 	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
 	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
+	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
@@ -64,6 +65,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_turn.text = "%s’s turn. Strike or guard." % names[_actor]
 	if not state["moves"].is_empty():
 		_turn.text = "%s’s turn. Move up to %d tiles once, then strike or guard." % [names[_actor], state["units"][_actor]["movement"]]
+	var tide: Dictionary = state.get("tide", {})
+	if not tide.is_empty():
+		if tide["surges_next"]:
+			_turn.text += " Channels surge for %d damage when the sentry acts." % tide["damage"]
+		else:
+			_turn.text += " Channels recede when the sentry acts."
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -83,7 +90,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_roster.text = "\n".join(roster)
 	var events := PackedStringArray()
 	for hit in state["events"]:
-		events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
+		if hit.has("tide_target"):
+			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
+		else:
+			events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
 	_events.text = " ".join(events)
 	_events.visible = not events.is_empty()
 	if _board.columns != state["width"] or _tiles.size() != state["width"] * state["height"]:
@@ -100,6 +110,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 		tile.disabled = not state["moves"].has(coordinate)
 		tile.text = "×" if blocked else captions.get(id, "·")
 		tile.tooltip_text = names.get(id, "Crates" if blocked else "Tile %d, %d" % [cell.x + 1, cell.y + 1])
+		if tide.get("cells", []).has(coordinate):
+			var surge: bool = tide["surges_next"]
+			if id.is_empty():
+				tile.text = "!" if surge else "~"
+			tile.tooltip_text += " · Tide channel. Surge on the next sentry turn." if surge else " · Tide channel. Water recedes on the next sentry turn."
 		if first_move == null and not tile.disabled:
 			first_move = tile
 	_action = "finish" if state["can_finish"] else "strike"

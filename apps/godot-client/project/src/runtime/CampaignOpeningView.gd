@@ -28,6 +28,8 @@ const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPan
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ArchiveAccordPanel = preload("res://src/runtime/EkurArchiveAccordPanel.gd")
 const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
+const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
+const BreakwaterPanel = preload("res://src/runtime/IltaraBreakwaterPanel.gd")
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -130,6 +132,7 @@ var _star_engine_panel: StarEnginePanel
 var _convergence_trial_panel: ConvergenceTrialPanel
 var _archive_accord_panel: ArchiveAccordPanel
 var _act_two_signal: Button
+var _breakwater_panel: BreakwaterPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -288,6 +291,10 @@ func _ready() -> void:
 	_act_two_signal.name = "CampaignActTwoSignal"
 	_act_two_signal.hide()
 	_act_two_signal.pressed.connect(_use_stray_signal)
+	_breakwater_panel = BreakwaterPanel.new()
+	_breakwater_panel.hide()
+	_breakwater_panel.action_requested.connect(_use_breakwater)
+	_layout.add_child(_breakwater_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -601,6 +608,10 @@ func _build_map(map: Dictionary) -> void:
 		"iltara_nexus": ["N", "Iltara nexus"],
 		"iltara_harbor_registrar": ["R", "Harbor clerk"],
 		"iltara_harbor_overlook": ["H", "Harbor overlook"],
+		"iltara_breakwater_steps": ["B", "Breakwater steps"],
+		"iltara_breakwater_return": ["R", "Harbor steps"],
+		"iltara_breakwater_sentry": ["S", "Maintenance sentry"],
+		"iltara_breakwater_relay": ["P", "Breakwater relay"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -664,6 +675,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.ASH_BOUND_ID:
 				_heading.text = "Ash-Bound House"
 				_description.text = "Collapsed shelves cut off the side aisles near the east vault."
+			ArchiveEncounter.BREAKWATER_ID:
+				_heading.text = "Breakwater Sentry"
+				_description.text = "Move along the dry seawall to avoid the surging channels."
 			Wilderness.GROVE_ID:
 				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
@@ -693,6 +707,7 @@ func _refresh_opening() -> void:
 		_convergence_trial_panel.hide()
 		_archive_accord_panel.hide()
 		_act_two_signal.hide()
+		_breakwater_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -748,6 +763,10 @@ func _refresh_opening() -> void:
 			map = Iltara.MAP
 			_heading.text = "Iltara Harbor Court"
 			_description.text = "The harbor court overlooks a provincial capital downriver on Nibiru."
+		Breakwater.ZONE:
+			map = Breakwater.MAP
+			_heading.text = "Iltara Breakwater"
+			_description.text = "The seawall runs east from the harbor steps to a relay at the waterline."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -887,6 +906,13 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not gantry_open
 			if position == StarEngine.CROSSING:
 				tile.tooltip_text = "Diagnostics gantry" if gantry_open else "The gantry needs a stable auxiliary feed"
+		if zone == Breakwater.ZONE:
+			var passage_open := Campaign.breakwater_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not passage_open
+			if position == Breakwater.RELAY_CELL and not passage_open:
+				tile.tooltip_text = "The sentry guards the relay"
+			elif position == Breakwater.RELAY_CELL:
+				tile.tooltip_text = "Breakwater relay"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -949,6 +975,8 @@ func _refresh_map() -> void:
 	var signal_action := Campaign.act_two_signal_action(_checkpoint, cell)
 	_act_two_signal.visible = not signal_action.is_empty()
 	_act_two_signal.text = SIGNAL_CAPTIONS.get(signal_action, "")
+	_breakwater_panel.refresh(_checkpoint, cell)
+	var breakwater_button := _breakwater_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -983,6 +1011,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif breakwater_button != null:
+		breakwater_button.grab_focus()
 	elif _act_two_signal.visible:
 		_act_two_signal.grab_focus()
 	elif accord_button != null:
@@ -1144,6 +1174,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_breakwater(action: String, accept_breakwater_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_breakwater(action, accept_breakwater_risk))
+
 func _use_stray_signal() -> void:
 	var action := Campaign.act_two_signal_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.act_on_stray_signal(action))
@@ -1250,7 +1283,11 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Breakwater.ZONE:
+		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["act_two_signal"] == ActTwoSignal.REPORTED:
+			return _breakwater_journal()
 		if _checkpoint["act_two_signal"] != ActTwoSignal.UNSTARTED:
 			return _stray_signal_journal()
 		if _checkpoint["iltara_register_filed"]:
@@ -1358,6 +1395,21 @@ func _stray_signal_journal() -> String:
 			return "The overlook receives a second pulse from beyond the breakwater. Bring both readings to the harbor clerk."
 		_:
 			return "The harbor clerk charted the source beyond the breakwater and filed the readings. Each party member earned %d XP." % ActTwoSignal.REPORT_XP
+
+func _breakwater_journal() -> String:
+	var progress: Dictionary = _checkpoint["breakwater"]
+	if progress["reported"]:
+		return "The clerk filed the sample and found an inland return address. Each party member earned %d XP." % Breakwater.REPORT_XP
+	if progress["relay_sampled"]:
+		return "Two pulses share the relay's return line. Bring the sample to the harbor clerk."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.BREAKWATER_ID)
+	if status == "won":
+		return "The sentry is disabled. Sample the relay at the east end of the breakwater."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the foot of the harbor steps. The sentry still guards the relay."
+	if _checkpoint["zone"] == Breakwater.ZONE:
+		return "Follow the seawall to the relay. A maintenance sentry bars the crossing."
+	return _stray_signal_journal() + " Take the steps east of the overlook to reach the breakwater."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

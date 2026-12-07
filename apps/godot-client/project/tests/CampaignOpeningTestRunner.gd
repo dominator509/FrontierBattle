@@ -21,6 +21,7 @@ const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
+const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -1908,6 +1909,135 @@ func _test_ekur_act_two_signal(progression: ProgressionView, campaign: Campaign,
 	view = _resume_campaign(progression, path)
 	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("charted the source"), "Resume restores the completed report, breakwater lead, and reward")
+	view.free()
+	_test_iltara_breakwater(progression, campaign, path)
+
+func _test_iltara_breakwater(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(2, 2), Vector2i(3, 2), Iltara.OVERLOOK, Iltara.BREAKWATER_STEPS])
+	view.free()
+
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("breakwater")
+	var unfiled := legacy.duplicate(true)
+	unfiled["act_two_signal"] = ActTwoSignal.OVERLOOK_MEASURED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unfiled))
+	view = _resume_campaign(progression, path)
+	_expect(not _button(view, "CampaignBreakwater").is_visible_in_tree() and not campaign.use_breakwater(Breakwater.ENTER, true).get("ok", true), "The breakwater opens after filing both readings from The Stray Signal")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["breakwater"] == Breakwater.INITIAL_PROGRESS and previous["act_two_signal"] == ActTwoSignal.REPORTED, "Older Iltara saves keep their filed readings and initialize the breakwater expedition")
+	view = _resume_campaign(progression, path)
+	var control := _button(view, "CampaignBreakwater")
+	var warning := view.find_child("CampaignBreakwaterWarning", true, false) as ConfirmationDialog
+	_expect(control.is_visible_in_tree() and campaign.use_breakwater(Breakwater.ENTER).get("errors", []).has("breakwater_requires_confirmation"), "The harbor steps require breakwater risk confirmation")
+	control.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("tide") and campaign.load_checkpoint() == previous, "The harbor warning describes the tide before moving the party")
+	warning.get_cancel_button().pressed.emit()
+	_expect(campaign.load_checkpoint() == previous, "Cancelling the crossing keeps the party at the harbor steps")
+	var before_crossing := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt crossing to the breakwater")
+	control.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_crossing, "Interrupted travel keeps the original harbor checkpoint")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Breakwater travel can be saved again")
+	control.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var entered := campaign.load_checkpoint()
+	_expect(entered["zone"] == Breakwater.ZONE and (view.find_child("CampaignHeading", true, false) as Label).text == "Iltara Breakwater", "The harbor steps open the new breakwater map")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Breakwater.SENTRY_CELL])
+	_expect(_button(view, "CampaignTile4_2").disabled and campaign.move_to(Vector2i(4, 2)).get("errors", []).has("breakwater_sentry_blocks_relay"), "The sentry blocks passage to the east relay")
+	control.pressed.emit()
+	var fight := campaign.load_checkpoint()
+	_expect(fight["encounter"]["id"] == Encounter.BREAKWATER_ID and fight["encounter"]["opponent"] == Encounter.BREAKWATER_OPPONENT and fight["encounter"]["tide"]["cells"] == Encounter.BREAKWATER_TIDE_CELLS, "The sentry encounter loads the authored seawall and tide channels")
+	for turn in range(48):
+		if fight["encounter"]["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		fight = campaign.load_checkpoint()
+	_expect(fight["encounter"]["status"] == "defeated" and fight["zone"] == Breakwater.ZONE and fight["travel"]["cell"] == {"x": Breakwater.ENTRY.x, "y": Breakwater.ENTRY.y}, "A loss returns the party to the harbor steps")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Breakwater.SENTRY_CELL])
+	_expect(control.is_visible_in_tree() and control.text.begins_with("Retry"), "The party can retry the sentry after regrouping")
+	control.pressed.emit()
+
+	var fresh: Dictionary = campaign.load_checkpoint()["encounter"]
+	var tide_target: String = fresh["active_unit"]
+	var channel := _button(view, "ArchiveTile2_2")
+	_expect(not channel.disabled and channel.tooltip_text.contains("Surge"), "The tactical UI marks the channel and its impending surge")
+	channel.pressed.emit()
+	_button(view, "ArchiveGuard").pressed.emit()
+	_button(view, "ArchiveGuard").pressed.emit()
+	var wet := campaign.load_checkpoint()
+	_expect(wet["encounter"]["events"].has({"tide_target": tide_target, "damage": 2}) and not wet["encounter"]["tide"]["surges_next"], "The tide hits the unit in the flooded channel and then recedes")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	_expect(campaign.load_checkpoint() == wet and events.text.contains("The tide hit"), "Resume preserves the surge damage and phase without applying the surge twice")
+	var strike := _button(view, "ArchiveStrike")
+	for turn in range(24):
+		var combat: Dictionary = campaign.load_checkpoint()["encounter"]
+		if combat["status"] != "active":
+			break
+		var unit: Dictionary = combat["units"][combat["active_unit"]]
+		var enemy: Dictionary = combat["units"][combat["opponent"]]
+		var distance: int = absi(unit["x"] - enemy["x"]) + absi(unit["y"] - enemy["y"])
+		var channel_underfoot: bool = combat["tide"]["cells"].has({"x": unit["x"], "y": unit["y"]})
+		var move := {}
+		var best_distance := distance if not channel_underfoot else 20
+		for tile in combat["moves"]:
+			var tile_distance: int = absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
+			if tile_distance < best_distance and not combat["tide"]["cells"].has(tile):
+				move = tile
+				best_distance = tile_distance
+		if not move.is_empty():
+			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
+		if strike.disabled:
+			_button(view, "ArchiveGuard").pressed.emit()
+		else:
+			strike.pressed.emit()
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.BREAKWATER_ID) == "won" and not _button(view, "CampaignTile4_2").disabled, "Closing on dry tiles and trading strikes disables the sentry and opens the east crossing")
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Vector2i(5, 2), Breakwater.RELAY_CELL])
+	control = _button(view, "CampaignBreakwater")
+	_expect(control.is_visible_in_tree() and control.text == "Sample the relay pulse", "The cleared breakwater exposes the source of the stray signal")
+	control.pressed.emit()
+	var sampled := campaign.load_checkpoint()
+	_expect(sampled["breakwater"]["relay_sampled"] and not sampled["breakwater"]["reported"] and sampled["progression"] == previous["progression"], "Sampling the relay records the evidence before any XP award")
+	view.free()
+
+	var relay_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(relay_save)
+	invalid["breakwater"]["sentry"] = {}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors") == ["breakwater_checkpoint_invalid"], "A saved relay sample requires defeating the sentry")
+	FileAccess.open(path, FileAccess.WRITE).store_string(relay_save)
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == sampled, "The relay sample and cleared sentry survive reopen")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(4, 2), Breakwater.SENTRY_CELL, Vector2i(2, 2), Vector2i(1, 2), Breakwater.ENTRY])
+	_button(view, "CampaignBreakwater").pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Iltara.ZONE and returned["travel"]["cell"] == previous["travel"]["cell"], "Returning from the breakwater restores the exact harbor steps")
+	_walk_campaign_tiles(view, [Iltara.OVERLOOK, Vector2i(3, 2), Vector2i(2, 2), Iltara.REGISTRAR])
+	var report := _button(view, "CampaignBreakwater")
+	_expect(report.is_visible_in_tree() and report.text == "File the breakwater findings", "The harbor clerk accepts the relay sample")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing the breakwater findings")
+	report.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and report.is_visible_in_tree(), "An interrupted breakwater report leaves the sample and its XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The breakwater report can be saved again")
+	report.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["breakwater"]["reported"] and filed["progression"]["xp_per_member"] == previous["progression"]["xp_per_member"] + Breakwater.REPORT_XP and filed["progression"]["level"] == 11 and not filed["official_rewards_allowed"], "Filing the relay findings awards local XP once and reaches level eleven")
+	_expect(not campaign.use_breakwater(Breakwater.REPORT).get("ok", true), "The harbor clerk cannot award the breakwater XP twice")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("inland return address"), "The filed relay findings and next lead survive resume")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

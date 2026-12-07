@@ -217,6 +217,13 @@ register, compare Iltara's nexus and overlook readings, then file both with
 the harbor clerk. Filing awards 1,100 local XP per character once and
 identifies a lead beyond the breakwater.
 
+After filing the readings, descend from the harbor steps to Iltara Breakwater.
+The sentry guards the east crossing and the tide alternates between surging
+and receding on its turns. Defeat sends the party back to the foot of the
+steps for a retry. Disable the sentry, sample the east relay, and file the
+findings at Harbor Court for 1,300 local XP per character once. The clerk
+identifies an inland return address from the sample.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
