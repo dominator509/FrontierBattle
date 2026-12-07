@@ -23,6 +23,8 @@ const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const RiftVisionPanel = preload("res://src/runtime/IltaraRiftVisionPanel.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
 const StarEnginePanel = preload("res://src/runtime/EkurStarEngineVaultPanel.gd")
+const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
+const ConvergenceTrialPanel = preload("res://src/runtime/EkurConvergenceTrialPanel.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -116,6 +118,7 @@ var _sink_warning: ConfirmationDialog
 var _nexus_panel: NexusPanel
 var _vision_panel: RiftVisionPanel
 var _star_engine_panel: StarEnginePanel
+var _convergence_trial_panel: ConvergenceTrialPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -262,6 +265,10 @@ func _ready() -> void:
 	_star_engine_panel.hide()
 	_star_engine_panel.action_requested.connect(_use_star_engine)
 	_layout.add_child(_star_engine_panel)
+	_convergence_trial_panel = ConvergenceTrialPanel.new()
+	_convergence_trial_panel.hide()
+	_convergence_trial_panel.action_requested.connect(_use_convergence_trial)
+	_layout.add_child(_convergence_trial_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -584,7 +591,9 @@ func _build_map(map: Dictionary) -> void:
 		"star_engine_ground": ["G", "Return conduit"],
 		"star_engine_feed": ["F", "Auxiliary feed"],
 		"star_engine_crossing": ["=", "Diagnostics gantry"],
-		"star_engine_survey": ["S", "Survey station"]
+		"star_engine_survey": ["S", "Survey station"],
+		"convergence_recall": ["R", "Recall plate"],
+		"convergence_beacon": ["B", "Trial beacon"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -662,6 +671,7 @@ func _refresh_opening() -> void:
 		_nexus_panel.hide()
 		_vision_panel.hide()
 		_star_engine_panel.hide()
+		_convergence_trial_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -725,6 +735,10 @@ func _refresh_opening() -> void:
 			map = StarEngine.MAP
 			_heading.text = "Buried Star-Engine"
 			_description.text = "An auxiliary feed powers the gantry leading to the sealed engine chamber."
+		ConvergenceTrial.ZONE:
+			map = ConvergenceTrial.MAP
+			_heading.text = "Return Calibration Chamber"
+			_description.text = "A trail of signal lamps connects the recall plate to a beacon across the chamber."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -900,6 +914,8 @@ func _refresh_map() -> void:
 	var vision_button := _vision_panel.first_action()
 	_star_engine_panel.refresh(_checkpoint, cell)
 	var star_engine_button := _star_engine_panel.first_action()
+	_convergence_trial_panel.refresh(_checkpoint, cell)
+	var trial_button := _convergence_trial_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -934,6 +950,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif trial_button != null:
+		trial_button.grab_focus()
 	elif star_engine_button != null:
 		star_engine_button.grab_focus()
 	elif vision_button != null:
@@ -1089,6 +1107,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_convergence_trial(action: String, accept_trial: bool) -> void:
+	_apply_campaign_result(_campaign.use_convergence_trial(action, accept_trial))
+
 func _use_star_engine(action: String, accept_vault_risk: bool) -> void:
 	_apply_campaign_result(_campaign.use_star_engine(action, accept_vault_risk))
 
@@ -1167,6 +1188,8 @@ func _route_journal(zone: String) -> String:
 		return _canal_journal()
 	if zone == Lockkeeper.ZONE:
 		return _lockkeeper_journal(zone)
+	if zone == ConvergenceTrial.ZONE:
+		return _convergence_trial_journal(zone)
 	if zone == StarEngine.ZONE:
 		return _star_engine_journal(true)
 	if zone == WaterWrit.ZONE:
@@ -1230,7 +1253,24 @@ func _star_engine_journal(inside: bool) -> String:
 		StarEngine.SURVEYED:
 			return "The readings confirm a buried star-engine with a sealed aperture. File them at the Canal Records Office passage register."
 		_:
-			return "The registrar filed the readings under The Convergence Equation and awarded %d XP per character." % StarEngine.REPORT_XP
+			return _convergence_trial_journal(StarEngine.ZONE if inside else _checkpoint["zone"])
+
+func _convergence_trial_journal(zone: String) -> String:
+	match _checkpoint["convergence_return"]:
+		ConvergenceTrial.UNBOUND:
+			if zone == StarEngine.ZONE:
+				return "Bind the return anchor at the vault hatch. Then begin the trial at the survey station."
+			return "The registrar filed the readings under The Convergence Equation and awarded %d XP per character. Return to the star-engine vault to bind the anchor at the hatch." % StarEngine.REPORT_XP
+		ConvergenceTrial.ANCHOR_BOUND:
+			if zone == ConvergenceTrial.ZONE:
+				return "Synchronize the beacon, then recall from the arrival plate to test the return."
+			return "The vault return anchor is bound. Begin the trial at the survey station."
+		ConvergenceTrial.BEACON_SYNCED:
+			return "The beacon is synchronized. Recall from the arrival plate to prove the return."
+		ConvergenceTrial.RETURN_PROVEN:
+			return "The party returned to the bound hatch. File the proof at the Canal Records Office passage register."
+		_:
+			return "The registrar recorded the tested return anchor in The Convergence Equation."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

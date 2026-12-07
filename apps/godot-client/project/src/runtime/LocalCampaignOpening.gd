@@ -24,6 +24,7 @@ const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
 const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 const StarEngine = preload("res://src/runtime/EkurStarEngineVault.gd")
+const ConvergenceTrial = preload("res://src/runtime/EkurConvergenceTrial.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -938,6 +939,51 @@ func use_star_engine(action: String, accept_vault_risk := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func convergence_trial_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["star_engine"]["stage"] != StarEngine.FILED or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["convergence_return"]
+	match state["zone"]:
+		StarEngine.ZONE:
+			if cell == StarEngine.ENTRY and stage == ConvergenceTrial.UNBOUND:
+				return ConvergenceTrial.BIND
+			if cell == StarEngine.SURVEY_CELL and stage == ConvergenceTrial.ANCHOR_BOUND:
+				return ConvergenceTrial.ENTER
+		ConvergenceTrial.ZONE:
+			if cell == ConvergenceTrial.ENTRY:
+				return ConvergenceTrial.RECALL
+			if cell == ConvergenceTrial.BEACON and stage == ConvergenceTrial.ANCHOR_BOUND:
+				return ConvergenceTrial.SYNC
+		WaterWrit.ZONE:
+			if cell == WaterWrit.REGISTER and stage == ConvergenceTrial.RETURN_PROVEN:
+				return ConvergenceTrial.FILE
+	return ""
+
+func use_convergence_trial(action: String, accept_trial := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != convergence_trial_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["convergence_trial_action_unavailable"]}
+	match action:
+		ConvergenceTrial.BIND:
+			state["convergence_return"] = ConvergenceTrial.ANCHOR_BOUND
+		ConvergenceTrial.ENTER:
+			if not accept_trial:
+				return {"ok": false, "errors": ["convergence_trial_requires_confirmation"]}
+			state["zone"] = ConvergenceTrial.ZONE
+			_set_cell(state, ConvergenceTrial.ENTRY)
+		ConvergenceTrial.SYNC:
+			state["convergence_return"] = ConvergenceTrial.BEACON_SYNCED
+		ConvergenceTrial.RECALL:
+			state["zone"] = StarEngine.ZONE
+			_set_cell(state, StarEngine.ENTRY)
+			if state["convergence_return"] == ConvergenceTrial.BEACON_SYNCED:
+				state["convergence_return"] = ConvergenceTrial.RETURN_PROVEN
+		ConvergenceTrial.FILE:
+			state["convergence_return"] = ConvergenceTrial.FILED
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1054,6 +1100,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"iltara_register_filed": state["iltara_register_filed"],
 		"iltara_vision": state["iltara_vision"],
 		"star_engine": state["star_engine"],
+		"convergence_return": state["convergence_return"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1094,7 +1141,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1202,6 +1249,14 @@ func load_checkpoint() -> Dictionary:
 	state["star_engine"] = star_engine
 	if zone == StarEngine.ZONE and not star_engine_step_allowed(state, position):
 		return {"ok": false, "errors": ["star_engine_feed_unavailable"]}
+	var return_stage: Variant = save.get("convergence_return", ConvergenceTrial.UNBOUND)
+	if return_stage not in ConvergenceTrial.STAGES or (return_stage != ConvergenceTrial.UNBOUND and star_engine["stage"] != StarEngine.FILED):
+		return {"ok": false, "errors": ["convergence_trial_checkpoint_invalid"]}
+	if zone == ConvergenceTrial.ZONE and return_stage not in [ConvergenceTrial.ANCHOR_BOUND, ConvergenceTrial.BEACON_SYNCED]:
+		return {"ok": false, "errors": ["convergence_trial_checkpoint_invalid"]}
+	if zone != ConvergenceTrial.ZONE and return_stage == ConvergenceTrial.BEACON_SYNCED:
+		return {"ok": false, "errors": ["convergence_trial_checkpoint_invalid"]}
+	state["convergence_return"] = return_stage
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1536,6 +1591,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"iltara_register_filed": false,
 		"iltara_vision": RiftVision.UNSEEN,
 		"star_engine": StarEngine.INITIAL_PROGRESS.duplicate(),
+		"convergence_return": ConvergenceTrial.UNBOUND,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1573,6 +1629,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return RiftVision.MAP
 		StarEngine.ZONE:
 			return StarEngine.MAP
+		ConvergenceTrial.ZONE:
+			return ConvergenceTrial.MAP
 		_:
 			return _map(state)
 

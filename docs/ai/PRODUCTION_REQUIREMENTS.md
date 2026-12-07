@@ -197,6 +197,13 @@ hatch. Record the sealed aperture and file the readings at the Canal Records
 Office for 420 local XP per character once. The survey opens a story lead
 toward the Convergence Equation.
 
+After filing the survey, bind the return anchor at the vault hatch and open
+the test aperture at the survey station. Synchronize the calibration beacon
+and recall from the arrival plate to prove the return to the bound hatch.
+An early recall keeps the anchor bound for another attempt. File the tested
+return at the Canal Records Office as evidence for The Convergence Equation.
+The trial takes place beneath Ekur-Nibiru.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
