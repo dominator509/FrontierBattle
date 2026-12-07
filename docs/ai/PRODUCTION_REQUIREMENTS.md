@@ -354,8 +354,13 @@ bearings are filed. At the outbound pad, queue the bearings so the signals
 reach the anchor without interference. An unsuccessful test leaves the
 queue available to clear and retry. Carry the verified trace to Iltara by
 the service lift. Filing at the harbor desk closes the local Act IV arc and
-awards 9,000 local XP per party member once. The next local milestone is
-First Dispatch, the first live journey under the Accord.
+awards 9,000 local XP per party member once.
+Accept First Dispatch at the home anchor after the Accord is filed. Launch
+from the pad, survey Varrak, then confirm the direct transfer from its beacon
+to Aurelion. Record a fresh Aurelion survey and return to the shared anchor.
+An early recall restarts the dispatch and preserves earlier route surveys.
+Filing the linked trace awards 5,200 local XP per party member once. The next
+local milestone is Echo Dispatch.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

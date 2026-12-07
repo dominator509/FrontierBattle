@@ -48,6 +48,7 @@ const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
+const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1855,12 +1856,7 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 				return {"ok": false, "errors": ["collider_departure_requires_confirmation"]}
 			if confirmed_arrival_id != arrival_id:
 				return {"ok": false, "errors": ["collider_departure_route_changed"]}
-			var anchors: Dictionary = collider_destination_map(state)["spawn_anchors"]
-			if not progress["visits"].has(arrival_id):
-				progress["visits"][arrival_id] = Expedition.ARRIVED
-			progress["active"] = true
-			state["zone"] = Expedition.ZONE
-			_set_cell(state, _cell(anchors[Expedition.ARRIVAL_ANCHOR]))
+			_land_at_collider_arrival(state, arrival_id)
 		Expedition.SURVEY:
 			progress["surveyed"] = true
 		Expedition.RETURN:
@@ -1868,11 +1864,23 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 				progress["visits"][arrival_id] = Expedition.VERIFIED
 			if arrival_id == Petition.ARRIVAL_ID and state["astral_reflection_court"]["stage"] == Court.MATCHED:
 				state["astral_reflection_court"]["stage"] = Court.RETURNED
+			state["first_dispatch"] = Dispatch.after_return(state["first_dispatch"], progress["surveyed"])
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
 			_set_cell(state, Anchorhouse.HOME_ANCHOR)
 	return _write_checkpoint(state)
+
+func _land_at_collider_arrival(state: Dictionary, arrival_id: String) -> void:
+	var anchors: Dictionary = _collider_sites[arrival_id]["spawn_anchors"]
+	var progress: Dictionary = state["collider_expedition"]
+	progress["selected_arrival_id"] = "" if arrival_id == state["convergence_review"]["arrival_id"] else arrival_id
+	if not progress["visits"].has(arrival_id):
+		progress["visits"][arrival_id] = Expedition.ARRIVED
+	progress["active"] = true
+	progress["surveyed"] = false
+	state["zone"] = Expedition.ZONE
+	_set_cell(state, _cell(anchors[Expedition.ARRIVAL_ANCHOR]))
 
 static func collider_calibration_ready(state: Dictionary) -> bool:
 	return state["convergence_review"]["filed"] and ekur_act_iii_ready(state) and Calibration.circuit_verified(state["collider_expedition"]["visits"])
@@ -2347,6 +2355,51 @@ func use_homeward_accord(action: String, bearing := "") -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+func first_dispatch_ready(state: Dictionary) -> bool:
+	var accord: Dictionary = state["homeward_accord"]
+	if accord["stage"] != Accord.FILED or not ekur_act_iv_ready(state):
+		return false
+	var sequence: Array = accord["sequence"]
+	return sequence.slice(0, 2) == [Dispatch.FIRST_ARRIVAL, Dispatch.SECOND_ARRIVAL] and _collider_sites.has(Dispatch.FIRST_ARRIVAL) and _collider_sites.has(Dispatch.SECOND_ARRIVAL)
+
+func first_dispatch_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["encounter"].get("status") == "active" or not first_dispatch_ready(state):
+		return ""
+	var stage: String = state["first_dispatch"]
+	if state["zone"] == Anchorhouse.ZONE:
+		if cell == Anchorhouse.HOME_ANCHOR:
+			if stage == Dispatch.UNSTARTED:
+				return Dispatch.BEGIN
+			if stage == Dispatch.RETURNED:
+				return Dispatch.FILE
+		if stage == Dispatch.COMMISSIONED and cell == Anchorhouse.TEST_PAD:
+			return Dispatch.LAUNCH
+	if stage == Dispatch.FIRST_LEG and state["collider_expedition"]["surveyed"] and collider_expedition_action(state, cell) == Expedition.RETURN:
+		return Dispatch.TRANSFER
+	return ""
+
+func use_first_dispatch(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != first_dispatch_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["first_dispatch_action_unavailable"]}
+	if action in [Dispatch.LAUNCH, Dispatch.TRANSFER] and not confirmed:
+		return {"ok": false, "errors": ["first_dispatch_requires_confirmation"]}
+	match action:
+		Dispatch.BEGIN:
+			state["first_dispatch"] = Dispatch.COMMISSIONED
+		Dispatch.LAUNCH:
+			_land_at_collider_arrival(state, Dispatch.FIRST_ARRIVAL)
+			state["first_dispatch"] = Dispatch.FIRST_LEG
+		Dispatch.TRANSFER:
+			_land_at_collider_arrival(state, Dispatch.SECOND_ARRIVAL)
+			state["first_dispatch"] = Dispatch.SECOND_LEG
+		Dispatch.FILE:
+			state["first_dispatch"] = Dispatch.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -2503,6 +2556,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"veilcourt_petition": state["veilcourt_petition"],
 		"astral_reflection_court": state["astral_reflection_court"],
 		"homeward_accord": state["homeward_accord"],
+		"first_dispatch": state["first_dispatch"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2762,6 +2816,15 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["homeward_accord_checkpoint_invalid"]}
 	state["homeward_accord"] = homeward
 	if homeward["stage"] == Accord.FILED:
+		_update_progression(state)
+	var first_dispatch: Variant = save.get("first_dispatch", Dispatch.UNSTARTED)
+	if first_dispatch not in Dispatch.STAGES or (first_dispatch != Dispatch.UNSTARTED and not first_dispatch_ready(state)):
+		return {"ok": false, "errors": ["first_dispatch_checkpoint_invalid"]}
+	var dispatch_arrival := Dispatch.active_arrival(first_dispatch)
+	if not dispatch_arrival.is_empty() and (zone != Expedition.ZONE or collider_arrival_id(state) != dispatch_arrival):
+		return {"ok": false, "errors": ["first_dispatch_checkpoint_invalid"]}
+	state["first_dispatch"] = first_dispatch
+	if first_dispatch == Dispatch.FILED:
 		_update_progression(state)
 	return state
 
@@ -3271,6 +3334,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Court.REPORT_XP
 	if state["homeward_accord"]["stage"] == Accord.FILED:
 		award += Accord.REPORT_XP
+	if state["first_dispatch"] == Dispatch.FILED:
+		award += Dispatch.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3364,6 +3429,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),
 		"astral_reflection_court": Court.INITIAL_PROGRESS.duplicate(true),
 		"homeward_accord": Accord.INITIAL_PROGRESS.duplicate(true),
+		"first_dispatch": Dispatch.UNSTARTED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
