@@ -20,6 +20,7 @@ const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
+const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -780,6 +781,46 @@ func use_sink(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func _dry_quays_nexus_ready(state: Dictionary) -> bool:
+	return state["sink"]["register_filed"] and state["summit_route"]["summit_reached"] and state["summit"]["engine"]["active"]
+
+static func dry_quays_nexus_action(state: Dictionary, cell: Vector2i) -> String:
+	if not _dry_quays_nexus_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["dry_quays_nexus"]
+	if state["zone"] == SummitRoute.ZONE and cell == SummitRoute.TEMPLE_CELL:
+		if stage == Nexus.DORMANT:
+			return Nexus.RECORD_SIGNAL
+		if stage == Nexus.ATTUNED:
+			return Nexus.TO_QUAYS
+	elif state["zone"] == DryQuays.ZONE and cell == DryQuays.NEXUS_CELL:
+		if stage == Nexus.SIGNAL_RECORDED:
+			return Nexus.ATTUNE
+		if stage == Nexus.ATTUNED:
+			return Nexus.TO_SUMMIT
+	return ""
+
+func use_dry_quays_nexus(action: String, accept_hostile_zone := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != dry_quays_nexus_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["dry_quays_nexus_action_unavailable"]}
+	match action:
+		Nexus.RECORD_SIGNAL:
+			state["dry_quays_nexus"] = Nexus.SIGNAL_RECORDED
+		Nexus.ATTUNE:
+			state["dry_quays_nexus"] = Nexus.ATTUNED
+		Nexus.TO_SUMMIT:
+			if not accept_hostile_zone:
+				return {"ok": false, "errors": ["dry_quays_nexus_warning_requires_confirmation"]}
+			state["zone"] = SummitRoute.ZONE
+			_set_cell(state, SummitRoute.TEMPLE_CELL)
+		Nexus.TO_QUAYS:
+			state["zone"] = DryQuays.ZONE
+			_set_cell(state, DryQuays.NEXUS_CELL)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -892,6 +933,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"cedar_spine": state["cedar_spine"],
 		"cedar_wilderness": state["cedar_wilderness"],
 		"sink": state["sink"],
+		"dry_quays_nexus": state["dry_quays_nexus"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1020,6 +1062,10 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["cedar_wilderness_checkpoint_invalid"]}
 	if not _restore_sink(state, position, save.get("sink", Sink.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["sink_checkpoint_invalid"]}
+	var nexus_stage: Variant = save.get("dry_quays_nexus", Nexus.DORMANT)
+	if nexus_stage not in Nexus.STAGES or (nexus_stage != Nexus.DORMANT and not _dry_quays_nexus_ready(state)):
+		return {"ok": false, "errors": ["dry_quays_nexus_checkpoint_invalid"]}
+	state["dry_quays_nexus"] = nexus_stage
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1348,6 +1394,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"cedar_spine": CedarSpine.INITIAL_PROGRESS.duplicate(true),
 		"cedar_wilderness": Wilderness.INITIAL_PROGRESS.duplicate(true),
 		"sink": Sink.INITIAL_PROGRESS.duplicate(true),
+		"dry_quays_nexus": Nexus.DORMANT,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

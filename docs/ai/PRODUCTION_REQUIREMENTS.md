@@ -174,6 +174,12 @@ register. Defeat returns the party to the stair with the drain still open.
 The Canal Records Office registrar matches the recovered register to the
 households' account and awards 400 local XP per character once.
 
+After filing the flooded register, record the activated Celestial Engine's
+return signal at the Summit temple and use it to attune the Dry Quays nexus.
+The attuned pair provides two-way local travel between the relay and temple.
+Travel into the hostile Summit requires confirmation before the checkpoint
+changes. The signal, attunement, and arrival persist through resume.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

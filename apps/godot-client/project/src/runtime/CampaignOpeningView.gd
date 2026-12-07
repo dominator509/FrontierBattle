@@ -16,6 +16,8 @@ const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
+const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
+const NexusPanel = preload("res://src/runtime/EkurDryQuaysNexusPanel.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -106,6 +108,7 @@ var _cedar_spine: Button
 var _cedar_warning: ConfirmationDialog
 var _sink: Button
 var _sink_warning: ConfirmationDialog
+var _nexus_panel: NexusPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -240,6 +243,10 @@ func _ready() -> void:
 	_sink.name = "CampaignSink"
 	_sink.hide()
 	_sink.pressed.connect(_use_sink)
+	_nexus_panel = NexusPanel.new()
+	_nexus_panel.hide()
+	_nexus_panel.action_requested.connect(_use_dry_quays_nexus)
+	_layout.add_child(_nexus_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -548,7 +555,8 @@ func _build_map(map: Dictionary) -> void:
 		"sink_drain_wheel": ["D", "Gallery drain wheel"],
 		"sink_gallery": ["G", "Flooded gallery"],
 		"ekur_ash_bound_house_anchor": ["A", "Ash-Bound House"],
-		"sink_flooded_register": ["F", "Flooded register"]
+		"sink_flooded_register": ["F", "Flooded register"],
+		Nexus.EVENT_ID: ["N", "Dry Quays nexus"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -623,6 +631,7 @@ func _refresh_opening() -> void:
 		_dry_quays.hide()
 		_cedar_spine.hide()
 		_sink.hide()
+		_nexus_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -824,6 +833,8 @@ func _refresh_map() -> void:
 	_sink.text = SINK_CAPTIONS.get(sink_action, "")
 	if sink_action == Sink.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.ASH_BOUND_ID) in ["defeated", "withdrawn"]:
 		_sink.text = "Retry the Ash-Bound House encounter"
+	_nexus_panel.refresh(_checkpoint, cell)
+	var nexus_button := _nexus_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -858,6 +869,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif nexus_button != null:
+		nexus_button.grab_focus()
 	elif _cedar_spine.visible:
 		_cedar_spine.grab_focus()
 	elif _dry_quays.visible:
@@ -1007,6 +1020,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_dry_quays_nexus(action: String, accept_hostile_zone: bool) -> void:
+	_apply_campaign_result(_campaign.use_dry_quays_nexus(action, accept_hostile_zone))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -1106,6 +1122,8 @@ func _engine_journal() -> String:
 		var note := "The Celestial Engine is stable. The service platform is running. Ekur-Nibiru opening complete."
 		if _checkpoint["return_current"] == ReturnCurrent.UNREAD:
 			note += " Check the restored flow at the Canal Rings pressure wheel."
+		elif _checkpoint["sink"]["register_filed"] and _checkpoint["dry_quays_nexus"] == Nexus.DORMANT:
+			note += " Record the return signal at the Summit temple."
 		return note
 	if engine["coolant_open"]:
 		return "Coolant is circulating. Return to the engine console to bring it online."
@@ -1217,6 +1235,14 @@ func _dry_quays_journal() -> String:
 	if progress["manifest_reported"]:
 		var expedition: Dictionary = _checkpoint["cedar_spine"]
 		if expedition["reported"]:
+			if _checkpoint["sink"]["register_filed"]:
+				match _checkpoint["dry_quays_nexus"]:
+					Nexus.DORMANT:
+						return "Record the Celestial Engine's return signal at the Summit temple."
+					Nexus.SIGNAL_RECORDED:
+						return "Carry the recorded signal to the Dry Quays nexus to attune the relay."
+					Nexus.ATTUNED:
+						return "The attuned nexus links Dry Quays to the Summit temple."
 			return "The factor restored the households' names to the city record. The expedition earned %d XP per character. The original register may still be in the Sink under the Lower Archive." % CedarSpine.REPORT_XP
 		if expedition["houses_found"]:
 			return "The quay factor is ready to file the households' signed account."
@@ -1257,7 +1283,10 @@ func _cedar_spine_journal() -> String:
 func _sink_journal(zone: String) -> String:
 	var progress: Dictionary = _checkpoint["sink"]
 	if progress["register_filed"]:
-		return "The registrar matched the flooded register to the Cedar Spine account. Filing earned %d XP per character." % Sink.REPORT_XP
+		var note := "The registrar matched the flooded register to the Cedar Spine account. Filing earned %d XP per character." % Sink.REPORT_XP
+		if _checkpoint["dry_quays_nexus"] == Nexus.DORMANT:
+			note += " A relay in Dry Quays answers the Celestial Engine. Record its return signal at the Summit temple."
+		return note
 	if progress["register_copied"]:
 		return "The register lists the original household names beside the freight numbers. File the copy at the Canal Records Office passage register."
 	if zone != Sink.ZONE:

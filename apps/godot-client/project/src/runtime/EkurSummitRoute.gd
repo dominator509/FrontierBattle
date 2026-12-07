@@ -5,6 +5,7 @@ const LOCK_CELL := Vector2i(4, 2)
 const VENT_CELL := Vector2i(4, 4)
 const LIFT_CELL := Vector2i(4, 5)
 const LANDING_CELL := Vector2i(0, 2)
+const TEMPLE_CELL := Vector2i(2, 0)
 const CUSTODIAN_CELL := Vector2i(3, 2)
 const ENGINE_CELL := Vector2i(4, 2)
 const COOLANT_CELL := Vector2i(3, 3)
@@ -24,7 +25,7 @@ const MAP := {
 	]},
 	"spawn_anchors": {
 		"summit_engine_lift": {"x": 0, "y": 2},
-		"summit_temple": {"x": 2, "y": 0},
+		"summit_temple": {"x": TEMPLE_CELL.x, "y": TEMPLE_CELL.y},
 		"ekur_gantry_custodian_anchor": {"x": CUSTODIAN_CELL.x, "y": CUSTODIAN_CELL.y},
 		"coolant_return": {"x": COOLANT_CELL.x, "y": COOLANT_CELL.y},
 		ACTIVATION_EVENT_ID: {"x": ENGINE_CELL.x, "y": ENGINE_CELL.y}
