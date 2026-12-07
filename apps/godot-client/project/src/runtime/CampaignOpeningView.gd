@@ -53,6 +53,8 @@ const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const ProcessionPanel = preload("res://src/runtime/AsterionProcessionPanel.gd")
+const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
+const PetitionPanel = preload("res://src/runtime/VeilcourtPetitionPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -198,6 +200,7 @@ var _review_panel: ReviewPanel
 var _collider_expedition_panel: ExpeditionPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
+var _veilcourt_petition_panel: PetitionPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -408,6 +411,7 @@ func _ready() -> void:
 	_collider_expedition_panel = ExpeditionPanel.new()
 	_collider_expedition_panel.hide()
 	_collider_expedition_panel.action_requested.connect(_use_collider_expedition)
+	_collider_expedition_panel.route_requested.connect(_select_collider_route)
 	_layout.add_child(_collider_expedition_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
@@ -417,6 +421,10 @@ func _ready() -> void:
 	_asterion_procession_panel.hide()
 	_asterion_procession_panel.action_requested.connect(_use_asterion_procession)
 	_layout.add_child(_asterion_procession_panel)
+	_veilcourt_petition_panel = PetitionPanel.new()
+	_veilcourt_petition_panel.hide()
+	_veilcourt_petition_panel.action_requested.connect(_use_veilcourt_petition)
+	_layout.add_child(_veilcourt_petition_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -691,6 +699,13 @@ func _build_map(map: Dictionary) -> void:
 		"asterion_procession_gate": ["P", "Processional gate"],
 		"asterion_watch_gate": ["G", "Watch gate"],
 		"asterion_shrine_register": ["R", "Shrine register"],
+		"veilcourt_petitions_clerk": ["C", "Clerk of Petitions"],
+		"veilcourt_gallery_exit": ["E", "Return to the Veilcourt survey post"],
+		"veilcourt_hearing_bench": ["H", "Hearing bench"],
+		"veilcourt_near_arch": ["V", "Near veil arch"],
+		"veilcourt_far_arch": ["V", "Far veil arch"],
+		"veilcourt_hold_plate": ["P", "Arch hold plate"],
+		"veilcourt_witness_alcove": ["W", "Witness alcove"],
 		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
 		"bridge": ["B", "Canal bridge"],
 		"lock_gate": ["G", "Far-bank lock gate"],
@@ -914,6 +929,7 @@ func _refresh_opening() -> void:
 		_collider_expedition_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
+		_veilcourt_petition_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1013,6 +1029,10 @@ func _refresh_opening() -> void:
 			map = Procession.MAP
 			_heading.text = "Asterion Oracle Precinct"
 			_description.text = "The steward reviews permits between the stoa and the watch station. Two gated lanes lead east to the shrine."
+		Petition.ZONE:
+			map = Petition.MAP
+			_heading.text = "Veilcourt Witness Gallery"
+			_description.text = "The paired arches span the veil between the hearing bench and the far alcove."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1040,6 +1060,7 @@ func _refresh_map() -> void:
 	var travel: Dictionary = _checkpoint["travel"]
 	var cell := _coordinate(travel["cell"])
 	var zone: String = _checkpoint["zone"]
+	var witness := _coordinate(_checkpoint["veilcourt_petition"]["witness_cell"])
 	var canal := zone == Campaign.CANAL_ZONE
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
@@ -1225,6 +1246,12 @@ func _refresh_map() -> void:
 			if tile.text != "×" and not Procession.precinct_step_allowed(procession, position):
 				tile.disabled = true
 				tile.tooltip_text = "The steward must issue a permit" if procession["decision"].is_empty() else "This gate stayed closed under the issued permit"
+		if zone == Petition.ZONE:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if position == witness:
+				if position != cell:
+					tile.text = "W"
+				tile.tooltip_text = "Escorted Veilcourt witness"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1323,6 +1350,8 @@ func _refresh_map() -> void:
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
 	var procession_control := _asterion_procession_panel.first_action()
+	_veilcourt_petition_panel.refresh(_campaign, _checkpoint, cell)
+	var petition_control := _veilcourt_petition_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1357,6 +1386,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif petition_control != null:
+		petition_control.grab_focus()
 	elif procession_control != null:
 		procession_control.grab_focus()
 	elif waybill_control != null:
@@ -1546,14 +1577,20 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_veilcourt_petition(action: String) -> void:
+	_apply_campaign_result(_campaign.use_veilcourt_petition(action))
+
 func _use_asterion_procession(action: String, confirm_decision: bool) -> void:
 	_apply_campaign_result(_campaign.use_asterion_procession(action, confirm_decision))
 
 func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_stonebriar_waybill(action, accept_danger))
 
-func _use_collider_expedition(action: String, accept_departure: bool) -> void:
-	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure))
+func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
+	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
+
+func _select_collider_route(arrival_id: String) -> void:
+	_apply_campaign_result(_campaign.select_collider_route(arrival_id))
 
 func _use_convergence_review(action: String, destination_id: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_convergence_review(action, destination_id, accept_danger))
@@ -1677,6 +1714,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if zone == Petition.ZONE or Campaign.at_veilcourt_arrival(_checkpoint):
+		return _veilcourt_petition_journal(zone == Petition.ZONE)
 	if zone == Procession.ZONE or Campaign.at_asterion_arrival(_checkpoint):
 		return _asterion_procession_journal(zone == Procession.ZONE)
 	if Campaign.at_stonebriar_expedition(_checkpoint):
@@ -2077,6 +2116,23 @@ func _convergence_review_journal() -> String:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
 
+func _veilcourt_petition_journal(inside: bool) -> String:
+	match _checkpoint["veilcourt_petition"]["stage"]:
+		Petition.BRIEFED:
+			return "Use the paired arches to reach the witness in the far alcove." if inside else "Enter the Witness Gallery from the Veilcourt survey post."
+		Petition.ESCORTING_FAR:
+			return "The witness follows one tile behind. Walk onto the far arch, then step onto the hold plate so the witness stops on the arch. Hold it open to cross together."
+		Petition.ESCORTING_NEAR:
+			return "The witness crossed with you. Guide them to the hearing bench to record the testimony."
+		Petition.TESTIMONY_RECORDED:
+			return "The witness confirmed the petitioner's right to a hearing. Bring the testimony to the Clerk of Petitions."
+		Petition.FILED:
+			var note := "The clerk filed the testimony and moved the petition onto the hearing roll. Each party member earned %d XP." % Petition.REPORT_XP
+			return note if inside else note + " " + _collider_expedition_journal()
+	if _coordinate(_checkpoint["travel"]["cell"]) == Petition.CLERK:
+		return "The Clerk of Petitions needs testimony from a witness stranded beyond the veil arches. Bring the witness to the hearing bench."
+	return _collider_expedition_journal() + " The Clerk of Petitions is waiting for a stranded witness."
+
 func _asterion_procession_journal(inside: bool) -> String:
 	var progress: Dictionary = _checkpoint["asterion_procession"]
 	var outcome := "The processional lane is open and the witness record is posted." if progress["decision"] == Procession.REOPEN_PROCESSION else "The watch escorts the procession through its gate. The public lane stays closed."
@@ -2126,8 +2182,12 @@ func _collider_expedition_journal() -> String:
 			var note: String = Expedition.FIELD_NOTES.get(site["area_id"], "The survey confirms the reviewed arrival and return beacon.")
 			return note + " Follow the return beacon to complete the round trip."
 		return "Survey the landing at the marked post. You can return to the Meridian Anchorhouse from the return beacon at any time."
-	if progress["verified_round_trip"]:
-		return "Round trip verified at %s. The party journal records the survey and safe return." % site["display_name"]
+	if Expedition.first_route_verified(_checkpoint["convergence_review"], progress):
+		var verified: int = progress["visits"].values().count(Expedition.VERIFIED)
+		var total := _campaign.convergence_review_routes().size()
+		var route := "Round trip verified at %s." if progress["visits"].get(site["area_id"]) == Expedition.VERIFIED else "Next route: %s."
+		var status := "%s %d of %d approved arrivals verified." % [route % site["display_name"], verified, total]
+		return status if verified == total else status + " Choose a destination at the Anchorhouse outbound pad."
 	return "The filed route leads to %s. Depart from the outbound pad at the Meridian Anchorhouse." % site["display_name"]
 
 func _engine_journal() -> String:

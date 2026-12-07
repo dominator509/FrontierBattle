@@ -35,6 +35,7 @@ const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
+const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3275,6 +3276,8 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 	var action := _button(view, "CampaignColliderExpedition")
 	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
 	_expect(action.is_visible_in_tree() and action.text == "Depart for The Veilcourt", "The pad offers the exact reviewed arrival")
+	var routes := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	_expect(not routes.is_visible_in_tree() and not campaign.select_collider_route(Waybill.ARRIVAL_ID).get("ok", true), "The filed first trip is locked until a survey and return")
 	_expect(campaign.use_collider_expedition(Expedition.DEPART).get("errors", []).has("collider_departure_requires_confirmation"), "The departure requires trip-specific confirmation")
 	var before_departure := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
@@ -3301,9 +3304,10 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 	_expect(action.is_visible_in_tree() and _button(view, "CampaignTile0_4").tooltip_text.contains("Return beacon"), "The return beacon is usable before the survey")
 	action.pressed.emit()
 	var recalled := campaign.load_checkpoint()
-	_expect(recalled["zone"] == Anchorhouse.ZONE and recalled["travel"]["cell"] == {"x": Anchorhouse.HOME_ANCHOR.x, "y": Anchorhouse.HOME_ANCHOR.y} and recalled["collider_expedition"] == Expedition.INITIAL_PROGRESS, "An early return reaches the tested home anchor without recording a surveyed round trip")
+	_expect(recalled["zone"] == Anchorhouse.ZONE and recalled["travel"]["cell"] == {"x": Anchorhouse.HOME_ANCHOR.x, "y": Anchorhouse.HOME_ANCHOR.y} and recalled["collider_expedition"]["visits"] == {Petition.ARRIVAL_ID: Expedition.ARRIVED}, "An early return records the visit without verifying the survey")
 
 	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_expect(not routes.is_visible_in_tree(), "An early recall leaves other arrivals locked")
 	action.pressed.emit()
 	warning.get_ok_button().pressed.emit()
 	_walk_campaign_tiles(view, [Vector2i(1, 2)])
@@ -3312,11 +3316,19 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 	_expect(action.is_visible_in_tree() and action.text == "Record the arrival survey", "The distant survey post is reachable through the destination map")
 	action.pressed.emit()
 	var surveyed := campaign.load_checkpoint()
-	_expect(surveyed["collider_expedition"]["active"] and surveyed["collider_expedition"]["surveyed"] and not surveyed["collider_expedition"]["verified_round_trip"], "Surveying records the current excursion before returning")
+	_expect(surveyed["collider_expedition"]["active"] and surveyed["collider_expedition"]["surveyed"] and surveyed["collider_expedition"]["visits"][Petition.ARRIVAL_ID] == Expedition.ARRIVED, "Surveying records the current excursion before returning")
 	view.free()
 
 	var away_save := FileAccess.get_file_as_string(path)
+	var old_away: Dictionary = JSON.parse_string(away_save)
+	old_away["collider_expedition"] = {"active": true, "surveyed": true, "verified_round_trip": false}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(old_away))
+	_expect(campaign.load_checkpoint() == surveyed, "An older in-progress survey migrates onto the first itinerary")
 	var invalid: Dictionary = JSON.parse_string(away_save)
+	invalid["collider_expedition"]["visits"].clear()
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("collider_expedition_checkpoint_invalid"), "A new away checkpoint needs a visit for the selected route")
+	invalid = JSON.parse_string(away_save)
 	invalid["collider_expedition"]["active"] = false
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
 	_expect(campaign.load_checkpoint().get("errors", []).has("collider_expedition_checkpoint_invalid"), "An away checkpoint requires an active excursion")
@@ -3339,50 +3351,92 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 	action.pressed.emit()
 	var home := campaign.load_checkpoint()
 	_expect(home["zone"] == Anchorhouse.ZONE and home["travel"]["cell"] == {"x": Anchorhouse.HOME_ANCHOR.x, "y": Anchorhouse.HOME_ANCHOR.y}, "The surveyed return lands at the reviewed home anchor")
-	_expect(home["collider_expedition"] == {"active": false, "surveyed": false, "verified_round_trip": true} and home["convergence_review"] == previous["convergence_review"] and home["progression"] == previous["progression"] and not home["official_rewards_allowed"], "The trip records local evidence without altering the docket or campaign rewards")
+	_expect(home["collider_expedition"] == {"active": false, "surveyed": false, "selected_arrival_id": "", "visits": {Petition.ARRIVAL_ID: Expedition.VERIFIED}} and home["convergence_review"] == previous["convergence_review"] and home["progression"] == previous["progression"] and not home["official_rewards_allowed"], "The trip records local evidence without altering the docket or campaign rewards")
 	_expect(not campaign.use_collider_expedition(Expedition.RETURN).get("ok", true), "A completed return cannot be repeated from home")
 	view.free()
+	var old_home: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	old_home["collider_expedition"] = {"active": false, "surveyed": false, "verified_round_trip": true}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(old_home))
+	_expect(campaign.load_checkpoint() == home, "An older verified home checkpoint unlocks the same circuit")
 
 	view = _resume_campaign(progression, path)
 	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == home and journal.text.contains("Round trip verified at The Veilcourt"), "The first surveyed round trip survives resume")
 	view.free()
-	var verified_save := FileAccess.get_file_as_string(path)
+	_test_veilcourt_petition(progression, campaign, path)
+	_test_collider_circuit(progression, campaign, path, survey_walk, beacon_walk)
 
-	# Exercise the same first departure at the two other approved arrivals.
-	for index in [1, 2]:
-		FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(draft))
-		view = _resume_campaign(progression, path)
-		var options := view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton
-		var id: String = options.get_item_metadata(index)
-		options.item_selected.emit(index)
-		_button(view, "CampaignConvergenceReview").pressed.emit()
-		var reviewed := campaign.load_checkpoint()
-		var start_id: String = reviewed["convergence_review"]["arrival_id"]
-		_walk_from_harbor_to_collider_pad(view)
-		action = _button(view, "CampaignColliderExpedition")
-		action.pressed.emit()
-		warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-		warning.get_ok_button().pressed.emit()
-		var other := campaign.load_checkpoint()
-		var other_map := campaign.collider_destination_map(other)
-		var other_spawn: Dictionary = other_map["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
-		_expect(other["zone"] == Expedition.ZONE and other["convergence_review"]["destination_id"] == id and other_map["area_id"] == start_id, "The reviewed %s route departs to its own packaged arrival" % id)
-		_expect(other["travel"]["cell"] == {"x": int(other_spawn["x"]), "y": int(other_spawn["y"])}, "The %s party lands at the packaged spawn tile" % id)
-		if start_id == Waybill.ARRIVAL_ID:
-			view = _test_stonebriar_waybill(progression, campaign, path, view)
-		elif start_id == Procession.ARRIVAL_ID:
-			view = _test_asterion_procession(progression, campaign, path, view)
-		_walk_campaign_tiles(view, survey_walk)
-		action = _button(view, "CampaignColliderExpedition")
-		_expect(action.is_visible_in_tree() and action.text == "Record the arrival survey", "The %s arrival has a reachable survey post" % id)
-		action.pressed.emit()
-		_walk_campaign_tiles(view, beacon_walk)
-		action.pressed.emit()
-		var back := campaign.load_checkpoint()
-		_expect(back["zone"] == Anchorhouse.ZONE and back["travel"]["cell"] == home["travel"]["cell"] and back["collider_expedition"]["verified_round_trip"], "The %s survey and beacon record a verified round trip to the same tested home anchor" % id)
+func _test_collider_circuit(progression: ProgressionView, campaign: Campaign, path: String, survey_walk: Array, beacon_walk: Array) -> void:
+	var first_home := campaign.load_checkpoint()
+	var docket: Dictionary = first_home["convergence_review"]
+	var home_cell: Dictionary = first_home["travel"]["cell"]
+	var view := _resume_campaign(progression, path)
+	for arrival_id in [Waybill.ARRIVAL_ID, Procession.ARRIVAL_ID]:
+		_expect(not campaign.select_collider_route(arrival_id).get("ok", true), "Route selection is only available at the outbound pad")
+		_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+		var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+		_expect(options.is_visible_in_tree() and options.item_count == 3, "A verified first trip unlocks all three approved routes at the pad")
+		_expect(not campaign.select_collider_route("unknown_arrival").get("ok", true), "The pad rejects an arrival outside the approved circuit")
+		var next_index := _collider_route_index(options, arrival_id)
+		var before_pick := FileAccess.get_file_as_string(path)
+		var visits_before: Dictionary = campaign.load_checkpoint()["collider_expedition"]["visits"]
+		var selected_index := options.selected
+		_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt a route selection")
+		options.item_selected.emit(next_index)
+		_expect(options.selected == selected_index and FileAccess.get_file_as_string(path) == before_pick, "A failed route write preserves the checkpoint and displayed selection")
+		_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Route selection can be retried")
+		options.item_selected.emit(next_index)
+		var selected := campaign.load_checkpoint()
+		_expect(Campaign.collider_arrival_id(selected) == arrival_id and selected["convergence_review"] == docket and selected["collider_expedition"]["visits"] == visits_before, "Selecting a destination preserves the filed first itinerary")
+		_expect(campaign.use_collider_expedition(Expedition.DEPART, true, Petition.ARRIVAL_ID).get("errors", []).has("collider_departure_route_changed"), "A departure confirmed for another destination is rejected")
 		view.free()
-	FileAccess.open(path, FileAccess.WRITE).store_string(verified_save)
+
+		view = _resume_campaign(progression, path)
+		options = view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+		var action := _button(view, "CampaignColliderExpedition")
+		var site := campaign.collider_destination_map(selected)
+		_expect(campaign.load_checkpoint() == selected and options.get_item_metadata(options.selected) == arrival_id and action.text == "Depart for %s" % site["display_name"], "The selected route and its departure action survive resume")
+		action.pressed.emit()
+		var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+		_expect(warning.dialog_text.contains(site["display_name"]), "The warning names the newly selected arrival")
+		warning.get_ok_button().pressed.emit()
+		var arrived := campaign.load_checkpoint()
+		var spawn: Dictionary = site["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
+		_expect(arrived["zone"] == Expedition.ZONE and arrived["travel"]["cell"] == {"x": int(spawn["x"]), "y": int(spawn["y"])} and arrived["collider_expedition"]["visits"][arrival_id] == Expedition.ARRIVED, "Departure records the visit at the selected arrival's packaged spawn")
+		_expect(not campaign.select_collider_route(Petition.ARRIVAL_ID).get("ok", true) and arrived["veilcourt_petition"] == first_home["veilcourt_petition"], "The active leg locks the route and preserves the filed Veilcourt petition")
+		if arrival_id == Waybill.ARRIVAL_ID:
+			view = _test_stonebriar_waybill(progression, campaign, path, view)
+			_walk_campaign_tiles(view, survey_walk)
+			_button(view, "CampaignColliderExpedition").pressed.emit()
+			_walk_campaign_tiles(view, beacon_walk)
+		else:
+			view = _test_asterion_procession(progression, campaign, path, view)
+			_walk_campaign_tiles(view, [Vector2i(0, 3), Vector2i(0, 4)])
+		_button(view, "CampaignColliderExpedition").pressed.emit()
+		var returned := campaign.load_checkpoint()
+		_expect(returned["zone"] == Anchorhouse.ZONE and returned["travel"]["cell"] == home_cell and returned["collider_expedition"]["visits"][arrival_id] == Expedition.VERIFIED, "The leg verifies on return and a later early return preserves that verification")
+
+	var circuit := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == circuit and journal.text.contains("3 of 3 approved arrivals verified"), "All three verified round trips survive resume")
+	_expect(circuit["stonebriar_waybill"]["reported"] and circuit["asterion_procession"]["reported"] and circuit["veilcourt_petition"]["stage"] == Petition.FILED, "All three quest outcomes coexist on one checkpoint")
+	var total_xp: int = first_home["progression"]["xp_per_member"] + Waybill.REPORT_XP + Procession.REPORT_XP
+	_expect(circuit["progression"]["xp_per_member"] == total_xp and not circuit["official_rewards_allowed"], "The same save retains each one-time quest reward")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var routes := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	routes.item_selected.emit(_collider_route_index(routes, Petition.ARRIVAL_ID))
+	var revisiting := campaign.load_checkpoint()
+	_expect(Campaign.collider_arrival_id(revisiting) == Petition.ARRIVAL_ID and revisiting["collider_expedition"]["visits"] == circuit["collider_expedition"]["visits"], "Selecting the first arrival again preserves all three records")
+	view.free()
+
+func _collider_route_index(options: OptionButton, arrival_id: String) -> int:
+	for index in range(options.item_count):
+		if options.get_item_metadata(index) == arrival_id:
+			return index
+	_expect(false, "The pad offers the approved route to %s" % arrival_id)
+	return -1
 
 func _test_stonebriar_waybill(progression: ProgressionView, campaign: Campaign, path: String, view: OpeningView) -> OpeningView:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -3512,6 +3566,7 @@ func _test_asterion_procession(progression: ProgressionView, campaign: Campaign,
 	_expect(previous["asterion_procession"] == Procession.INITIAL_PROGRESS and Campaign.at_asterion_arrival(previous), "Older Asterion arrivals initialize the procession without changing the expedition")
 	_expect(not campaign.use_asterion_procession(Procession.ACCEPT).get("ok", true), "Only the Oracle Keeper offers the procession quest")
 	_walk_campaign_tiles(view, [Procession.KEEPER])
+	_expect(not _button(view, "CampaignVeilcourtPetition").is_visible_in_tree() and not campaign.use_veilcourt_petition(Petition.ACCEPT).get("ok", true), "The same tile at another arrival cannot start the Veilcourt petition")
 	_expect(not _button(view, "CampaignStonebriarWaybill").is_visible_in_tree() and not campaign.use_stonebriar_waybill(Waybill.ACCEPT).get("ok", true), "The Oracle Keeper cannot offer the Stonebriar quest")
 	var action := _button(view, "CampaignAsterionProcession")
 	_expect(action.is_visible_in_tree() and action.text == "Accept the Disputed Procession", "The Oracle Keeper offers the first Asterion Collider quest")
@@ -3623,7 +3678,7 @@ func _finish_asterion_permit(progression: ProgressionView, campaign: Campaign, p
 	_walk_campaign_tiles(view, [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)])
 	_button(view, "CampaignColliderExpedition").pressed.emit()
 	var home := campaign.load_checkpoint()
-	_expect(home["zone"] == Anchorhouse.ZONE and home["collider_expedition"]["verified_round_trip"] and home["asterion_procession"] == reported["asterion_procession"], "The Collider return preserves the permit and surveyed round trip")
+	_expect(home["zone"] == Anchorhouse.ZONE and home["collider_expedition"]["visits"][Procession.ARRIVAL_ID] == Expedition.VERIFIED and home["asterion_procession"] == reported["asterion_procession"], "The Collider return preserves the permit and surveyed round trip")
 	view.free()
 
 	view = _resume_campaign(progression, path)
@@ -3638,6 +3693,114 @@ func _finish_asterion_permit(progression: ProgressionView, campaign: Campaign, p
 	_expect(journal.text.contains(outcome) and not _button(view, "CampaignAsterionProcession").is_visible_in_tree(), "The Keeper remembers the chosen permit on revisit")
 	_walk_campaign_tiles(view, [Vector2i(0, 2)])
 	return view
+
+func _test_veilcourt_petition(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("veilcourt_petition")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous.get("ok", false) and previous["veilcourt_petition"] == Petition.INITIAL_PROGRESS, "Older Veilcourt round trips load with an unstarted petition")
+	var previous_xp: int = previous["progression"]["xp_per_member"]
+
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Petition.CLERK])
+	var action := _button(view, "CampaignVeilcourtPetition")
+	_expect(action.is_visible_in_tree() and action.text == "Accept the Unheard Petition", "The Clerk of Petitions offers the quest at the approved Veilcourt arrival")
+	_expect(not campaign.use_veilcourt_petition(Petition.ENTER).get("ok", true), "The gallery cannot be entered from the clerk's desk")
+	action.pressed.emit()
+	var survey_post := Vector2i(5, 2)
+	_walk_campaign_tiles(view, [Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), survey_post])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	_expect(action.is_visible_in_tree() and action.text == "Enter the Witness Gallery", "The survey post leads to the Witness Gallery")
+	action.pressed.emit()
+	var entered := campaign.load_checkpoint()
+	_expect(entered["zone"] == Petition.ZONE and entered["collider_expedition"]["active"] and entered["collider_expedition"]["surveyed"], "The gallery retains the active surveyed expedition")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Petition.NEAR_ARCH])
+	_expect(_button(view, "CampaignTile3_2").disabled and not campaign.move_to(Vector2i(3, 2)).get("ok", true), "The veil divides the gallery so the party must use the arches")
+	_expect(action.is_visible_in_tree() and action.text == "Cross the paired veil arch", "The near arch can take the party across")
+	action.pressed.emit()
+	_expect(campaign.load_checkpoint()["travel"]["cell"] == {"x": Petition.FAR_ARCH.x, "y": Petition.FAR_ARCH.y}, "The arch deposits the party on the far bank")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(5, 1), Petition.WITNESS_ALCOVE])
+	_expect(action.is_visible_in_tree() and action.text == "Guide the stranded witness", "The party can lead the witness from the alcove")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Petition.HOLD_PLATE])
+	_expect(not action.is_visible_in_tree() and not campaign.use_veilcourt_petition(Petition.GUIDE_ACROSS).get("ok", true), "The hold plate cannot guide the witness from a tile beside the far arch")
+	_walk_campaign_tiles(view, [Petition.FAR_ARCH])
+	_expect(not campaign.use_veilcourt_petition(Petition.CROSS).get("ok", true), "The solo crossing cannot leave the witness behind")
+	_walk_campaign_tiles(view, [Petition.HOLD_PLATE])
+	var at_plate := campaign.load_checkpoint()
+	_expect(at_plate["veilcourt_petition"] == {"stage": Petition.ESCORTING_FAR, "witness_cell": {"x": Petition.FAR_ARCH.x, "y": Petition.FAR_ARCH.y}}, "Walking onto the plate leaves the witness one step behind on the far arch")
+	view.free()
+
+	var before_crossing := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(before_crossing)
+	invalid["veilcourt_petition"]["witness_cell"] = {"x": Petition.WITNESS_ALCOVE.x, "y": Petition.WITNESS_ALCOVE.y}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("veilcourt_petition_checkpoint_invalid"), "An escort checkpoint rejects a witness detached from the party")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_crossing)
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignVeilcourtPetition")
+	_expect(campaign.load_checkpoint() == at_plate and _button(view, "CampaignTile4_2").text == "W", "The far-bank escort and witness marker survive resume")
+	_expect(action.is_visible_in_tree() and action.text == "Hold the veil open for the witness", "The witness on the arch makes the paired crossing available")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the paired crossing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_crossing and action.is_visible_in_tree(), "An interrupted crossing preserves both positions and the hold action")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The paired crossing can be retried")
+	action.pressed.emit()
+	var crossed := campaign.load_checkpoint()
+	_expect(crossed["veilcourt_petition"]["stage"] == Petition.ESCORTING_NEAR and crossed["travel"]["cell"] == {"x": Petition.NEAR_ARCH.x, "y": Petition.NEAR_ARCH.y} and crossed["veilcourt_petition"]["witness_cell"] == crossed["travel"]["cell"], "Holding the arch moves the party and witness together")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Petition.ENTRY])
+	_expect(not campaign.use_veilcourt_petition(Petition.LEAVE).get("ok", true), "The witness needs a hearing before the party can leave")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Petition.HEARING_BENCH])
+	_expect(action.is_visible_in_tree() and action.text == "Record the witness's testimony", "The hearing bench allows the rescued witness to testify")
+	action.pressed.emit()
+	var heard := campaign.load_checkpoint()
+	_expect(heard["veilcourt_petition"] == {"stage": Petition.TESTIMONY_RECORDED, "witness_cell": {}} and heard["progression"]["xp_per_member"] == previous_xp, "Testimony clears the escort and XP waits for filing")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignVeilcourtPetition")
+	_expect(campaign.load_checkpoint() == heard, "Recorded testimony and the hearing bench position survive resume")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Petition.ENTRY])
+	action.pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Expedition.ZONE and returned["travel"]["cell"] == {"x": survey_post.x, "y": survey_post.y} and returned["collider_expedition"] == entered["collider_expedition"], "The gallery returns to the surveyed arrival without ending the excursion")
+	_walk_campaign_tiles(view, [Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Petition.CLERK])
+	var before_filing := FileAccess.get_file_as_string(path)
+	_expect(action.is_visible_in_tree() and action.text == "File the heard petition", "The clerk can place the heard petition on the roll")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt filing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_filing and campaign.load_checkpoint()["progression"]["xp_per_member"] == previous_xp and action.is_visible_in_tree(), "A failed filing preserves testimony and leaves the XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Filing can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(filed["veilcourt_petition"]["stage"] == Petition.FILED and journal.text.contains("hearing roll"), "Filing adds the petition to the hearing roll")
+	_expect(filed["progression"]["xp_per_member"] == previous_xp + Petition.REPORT_XP and not filed["official_rewards_allowed"], "Filing awards the local XP once")
+	_expect(not action.is_visible_in_tree() and not campaign.use_veilcourt_petition(Petition.FILE).get("ok", true), "Filed testimony cannot be rewarded again")
+	_walk_campaign_tiles(view, [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var home := campaign.load_checkpoint()
+	_expect(home["zone"] == Anchorhouse.ZONE and home["travel"]["cell"] == previous["travel"]["cell"] and home["convergence_review"] == previous["convergence_review"], "The completed quest keeps the reviewed Collider return route")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var resumed := campaign.load_checkpoint()
+	_expect(resumed == home and resumed["veilcourt_petition"]["stage"] == Petition.FILED and resumed["progression"]["xp_per_member"] == previous_xp + Petition.REPORT_XP, "The petition's hearing roll and reward survive return and resume")
+	var home_save := FileAccess.get_file_as_string(path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Petition.CLERK])
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(journal.text.contains("hearing roll") and not _button(view, "CampaignVeilcourtPetition").is_visible_in_tree(), "The clerk remembers the filed petition on a later visit")
+	view.free()
+	FileAccess.open(path, FileAccess.WRITE).store_string(home_save)
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
 	var strike := _button(view, "ArchiveStrike")

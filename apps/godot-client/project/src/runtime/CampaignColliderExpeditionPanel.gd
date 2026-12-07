@@ -1,16 +1,26 @@
 extends VBoxContainer
 
-signal action_requested(action: String, accept_departure: bool)
+signal action_requested(action: String, accept_departure: bool, confirmed_arrival_id: String)
+signal route_requested(arrival_id: String)
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 
+var _routes := OptionButton.new()
 var _control := Button.new()
 var _warning := ConfirmationDialog.new()
 var _action := ""
 var _arrival_name := ""
+var _selected_arrival_id := ""
+var _selected_index := 0
+var _confirmed_arrival_id := ""
 
 func _ready() -> void:
+	_routes.name = "CampaignColliderExpeditionRoute"
+	_routes.custom_minimum_size.y = 44
+	_routes.tooltip_text = "Approved Collider destinations"
+	_routes.item_selected.connect(_select_route)
+	add_child(_routes)
 	_control.name = "CampaignColliderExpedition"
 	_control.custom_minimum_size.y = 44
 	_control.pressed.connect(_select_action)
@@ -19,7 +29,7 @@ func _ready() -> void:
 	_warning.title = "Confirm Collider departure"
 	_warning.ok_button_text = "Depart"
 	_warning.cancel_button_text = "Stay at the Anchorhouse"
-	_warning.confirmed.connect(func(): action_requested.emit(Expedition.DEPART, true))
+	_warning.confirmed.connect(func(): action_requested.emit(Expedition.DEPART, true, _confirmed_arrival_id))
 	add_child(_warning)
 
 func refresh(campaign: Campaign, checkpoint: Dictionary, cell: Vector2i) -> void:
@@ -28,6 +38,11 @@ func refresh(campaign: Campaign, checkpoint: Dictionary, cell: Vector2i) -> void
 	if not visible:
 		return
 	_arrival_name = campaign.collider_destination_map(checkpoint)["display_name"]
+	_selected_arrival_id = Campaign.collider_arrival_id(checkpoint)
+	var options := campaign.collider_route_options(checkpoint, cell)
+	_routes.visible = not options.is_empty()
+	if _routes.visible:
+		_show_routes(options, checkpoint["collider_expedition"]["visits"])
 	match _action:
 		Expedition.DEPART:
 			_control.text = "Depart for %s" % _arrival_name
@@ -39,10 +54,31 @@ func refresh(campaign: Campaign, checkpoint: Dictionary, cell: Vector2i) -> void
 func first_action() -> Button:
 	return _control if visible else null
 
+func _show_routes(options: Dictionary, visits: Dictionary) -> void:
+	_routes.clear()
+	for id in options:
+		var caption: String = options[id]
+		if visits.get(id) == Expedition.VERIFIED:
+			caption += " (round trip verified)"
+		_routes.add_item(caption)
+		var index := _routes.item_count - 1
+		_routes.set_item_metadata(index, id)
+		if id == _selected_arrival_id:
+			_selected_index = index
+	_routes.select(_selected_index)
+
+func _select_route(index: int) -> void:
+	if not visible or not _routes.visible or index < 0 or index >= _routes.item_count:
+		return
+	var id: String = _routes.get_item_metadata(index)
+	_routes.select(_selected_index)
+	route_requested.emit(id)
+
 func _select_action() -> void:
 	if _action == Expedition.DEPART:
+		_confirmed_arrival_id = _selected_arrival_id
 		_warning.dialog_text = "This route opens at %s. Use the marked return beacon to come home to the Meridian Anchorhouse. You can return before finishing the survey." % _arrival_name
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	elif not _action.is_empty():
-		action_requested.emit(_action, false)
+		action_requested.emit(_action, false, "")

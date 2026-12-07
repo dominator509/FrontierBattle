@@ -2,6 +2,7 @@ extends RefCounted
 
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
+const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
@@ -11,7 +12,9 @@ const RETURN := "return_through_collider"
 const ARRIVAL_ANCHOR := "collider_arrival"
 const SURVEY_ANCHOR := "collider_arrival_survey"
 const RETURN_ANCHOR := "collider_return_beacon"
-const INITIAL_PROGRESS := {"active": false, "surveyed": false, "verified_round_trip": false}
+const ARRIVED := "arrived"
+const VERIFIED := "verified"
+const INITIAL_PROGRESS := {"active": false, "surveyed": false, "selected_arrival_id": "", "visits": {}}
 
 const FIELD_NOTES := {
 	"orbus_media_stonebriar_freehold": "Trade seals mark the stone road. The arrival lane is clear up to the survey post.",
@@ -32,19 +35,54 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 			site_anchors.merge(Waybill.ANCHORS)
 		Procession.ARRIVAL_ID:
 			site_anchors.merge(Procession.ARRIVAL_ANCHORS)
+		Petition.ARRIVAL_ID:
+			site_anchors.merge(Petition.ARRIVAL_ANCHORS)
 	return {
 		"area_id": source["area_id"], "display_name": source["display_name"],
 		"map_layout": source["map_layout"], "spawn_anchors": site_anchors
 	}
 
-static func read_progress(value: Variant) -> Dictionary:
-	if not value is Dictionary:
+static func arrival_id(review: Dictionary, progress: Dictionary) -> String:
+	var selected: String = progress["selected_arrival_id"]
+	return review["arrival_id"] if selected.is_empty() else selected
+
+static func first_route_verified(review: Dictionary, progress: Dictionary) -> bool:
+	return progress["visits"].get(review["arrival_id"]) == VERIFIED
+
+static func read_progress(value: Variant, review: Dictionary, sites: Dictionary) -> Dictionary:
+	if not value is Dictionary or not value.get("active") is bool or not value.get("surveyed") is bool:
 		return {}
-	var progress := INITIAL_PROGRESS.duplicate()
-	for key in progress:
-		if not value.get(key) is bool:
+	if value["surveyed"] and not value["active"]:
+		return {}
+	var progress := INITIAL_PROGRESS.duplicate(true)
+	progress["active"] = value["active"]
+	progress["surveyed"] = value["surveyed"]
+	var first_id: String = review["arrival_id"]
+	if value.has("visits") or value.has("selected_arrival_id"):
+		if not value.get("visits") is Dictionary or not value.get("selected_arrival_id") is String:
 			return {}
-		progress[key] = value[key]
-	if progress["surveyed"] and not progress["active"]:
+		progress["visits"] = value["visits"]
+		progress["selected_arrival_id"] = value["selected_arrival_id"]
+	else:
+		# Earlier checkpoints only recorded a round trip for their filed arrival.
+		if not value.get("verified_round_trip") is bool:
+			return {}
+		if value["verified_round_trip"]:
+			progress["visits"][first_id] = VERIFIED
+		elif value["active"]:
+			progress["visits"][first_id] = ARRIVED
+	if progress == INITIAL_PROGRESS:
+		return progress
+	if not review["filed"] or not sites.has(first_id):
+		return {}
+	var selected: String = progress["selected_arrival_id"]
+	var first_verified := first_route_verified(review, progress)
+	if not selected.is_empty() and (not sites.has(selected) or selected == first_id or not first_verified):
+		return {}
+	var visits: Dictionary = progress["visits"]
+	for id in visits:
+		if not sites.has(id) or visits[id] not in [ARRIVED, VERIFIED] or (id != first_id and not first_verified):
+			return {}
+	if progress["active"] and not visits.has(arrival_id(review, progress)):
 		return {}
 	return progress
