@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
+
 const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
 const SURVEY := "survey_collider_arrival"
@@ -21,13 +23,14 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 	for key in ["arrival", "first_conflict", "safe_return"]:
 		if not anchors.get(key) is Dictionary:
 			return {}
+	var site_anchors := {
+		ARRIVAL_ANCHOR: anchors["arrival"], SURVEY_ANCHOR: anchors["first_conflict"], RETURN_ANCHOR: anchors["safe_return"]
+	}
+	if source["area_id"] == Waybill.ARRIVAL_ID:
+		site_anchors.merge(Waybill.ANCHORS)
 	return {
-		"area_id": source["area_id"],
-		"display_name": source["display_name"],
-		"map_layout": source["map_layout"],
-		"spawn_anchors": {
-			ARRIVAL_ANCHOR: anchors["arrival"], SURVEY_ANCHOR: anchors["first_conflict"], RETURN_ANCHOR: anchors["safe_return"]
-		}
+		"area_id": source["area_id"], "display_name": source["display_name"],
+		"map_layout": source["map_layout"], "spawn_anchors": site_anchors
 	}
 
 static func read_progress(value: Variant) -> Dictionary:

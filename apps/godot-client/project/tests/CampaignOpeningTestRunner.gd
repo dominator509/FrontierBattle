@@ -33,6 +33,7 @@ const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
+const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3367,7 +3368,14 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 		var other_spawn: Dictionary = other_map["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
 		_expect(other["zone"] == Expedition.ZONE and other["convergence_review"]["destination_id"] == id and other_map["area_id"] == start_id, "The reviewed %s route departs to its own packaged arrival" % id)
 		_expect(other["travel"]["cell"] == {"x": int(other_spawn["x"]), "y": int(other_spawn["y"])}, "The %s party lands at the packaged spawn tile" % id)
-		_walk_campaign_tiles(view, survey_walk)
+		if start_id == Waybill.ARRIVAL_ID:
+			view = _test_stonebriar_waybill(progression, campaign, path, view)
+			_walk_campaign_tiles(view, survey_walk)
+		else:
+			_walk_campaign_tiles(view, [Waybill.WARDEN])
+			_expect(not _button(view, "CampaignStonebriarWaybill").is_visible_in_tree() and not campaign.use_stonebriar_waybill(Waybill.ACCEPT).get("ok", true), "Another Collider arrival cannot start the Stonebriar quest at the same tile")
+			_walk_campaign_tiles(view, survey_walk.slice(1))
+		action = _button(view, "CampaignColliderExpedition")
 		_expect(action.is_visible_in_tree() and action.text == "Record the arrival survey", "The %s arrival has a reachable survey post" % id)
 		action.pressed.emit()
 		_walk_campaign_tiles(view, beacon_walk)
@@ -3376,6 +3384,123 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 		_expect(back["zone"] == Anchorhouse.ZONE and back["travel"]["cell"] == home["travel"]["cell"] and back["collider_expedition"]["verified_round_trip"], "The %s survey and beacon record a verified round trip to the same tested home anchor" % id)
 		view.free()
 	FileAccess.open(path, FileAccess.WRITE).store_string(verified_save)
+
+func _test_stonebriar_waybill(progression: ProgressionView, campaign: Campaign, path: String, view: OpeningView) -> OpeningView:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("stonebriar_waybill")
+	var legacy_cart := legacy.duplicate(true)
+	legacy_cart["travel"]["cell"] = {"x": Waybill.FREIGHT_CART.x, "y": Waybill.FREIGHT_CART.y}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy_cart))
+	_expect(campaign.load_checkpoint().get("ok", false) and not campaign.use_stonebriar_waybill(Waybill.RECOVER).get("ok", true), "An older save at the freight cart can resume with its cargo still guarded")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	view.free()
+	view = _resume_campaign(progression, path)
+	var previous := campaign.load_checkpoint()
+	var previous_xp: int = previous["progression"]["xp_per_member"]
+	_expect(previous["stonebriar_waybill"] == Waybill.INITIAL_PROGRESS and Campaign.at_stonebriar_expedition(previous), "Older Stonebriar arrival saves initialize the waybill without changing the expedition")
+	_expect(not campaign.use_stonebriar_waybill(Waybill.ACCEPT).get("ok", true), "Only the Freehold Warden offers the waybill")
+	var approach := [Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Waybill.ROADBLOCK]
+	var return_road := [Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Waybill.WARDEN]
+	_walk_campaign_tiles(view, [Waybill.WARDEN])
+	_walk_campaign_tiles(view, approach)
+	_expect(not _button(view, "CampaignStonebriarWaybill").is_visible_in_tree() and not campaign.use_stonebriar_waybill(Waybill.CHALLENGE, true).get("ok", true), "The toll raider encounter requires the Warden's quest")
+	_walk_campaign_tiles(view, return_road)
+	var action := _button(view, "CampaignStonebriarWaybill")
+	_expect(action.is_visible_in_tree() and action.text == "Accept the missing waybill quest", "The wayhouse offers Stonebriar's first expedition quest")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, approach)
+	_expect(campaign.use_stonebriar_waybill(Waybill.CHALLENGE).get("errors", []).has("stonebriar_road_requires_confirmation"), "The encounter discloses the risk before starting")
+	var warning := view.find_child("CampaignStonebriarWaybillWarning", true, false) as ConfirmationDialog
+	var before_warning := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("rubble") and warning.dialog_text.contains("wayhouse"), "The breach warning explains terrain and retreat")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_warning, "Cancelling keeps the accepted quest outside combat")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+
+	var clear := _button(view, "CampaignClearQuarryRubble")
+	if clear.disabled:
+		_button(view, "ArchiveGuard").pressed.emit()
+	var fight: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(fight["id"] == Encounter.STONEBRIAR_TOLL_RAIDER_ID and fight["rubble"]["present"] and not clear.disabled, "The active party member can clear the blocked lane")
+	clear.pressed.emit()
+	fight = campaign.load_checkpoint()["encounter"]
+	for turn in range(48):
+		if fight["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		fight = campaign.load_checkpoint()["encounter"]
+	var lost := campaign.load_checkpoint()
+	_expect(fight["status"] == "defeated" and lost["travel"]["cell"] == {"x": Waybill.WARDEN.x, "y": Waybill.WARDEN.y} and lost["progression"]["xp_per_member"] == previous_xp, "Defeat sends the party to the wayhouse without paying out")
+	_walk_campaign_tiles(view, approach)
+	_expect(action.is_visible_in_tree() and action.text.contains("Retry"), "The party can retry the toll raider")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	if clear.disabled:
+		_button(view, "ArchiveGuard").pressed.emit()
+	var before_clear := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt clearing the rubble")
+	clear.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_clear and clear.is_visible_in_tree(), "A failed clear preserves the tactical turn and rubble")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The rubble clear can be retried")
+	clear.pressed.emit()
+	var opened := campaign.load_checkpoint()
+	_expect(not opened["encounter"]["rubble"]["present"] and opened["encounter"]["events"].any(func(event): return event.has("cleared_rubble_by")), "Clearing the rubble opens the lane and advances the turn")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == opened and not _button(view, "CampaignClearQuarryRubble").visible, "The opened lane and tactical turn replay exactly after resume")
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.STONEBRIAR_TOLL_RAIDER_ID) == "won" and won["progression"]["xp_per_member"] == previous_xp, "Defeating the raider clears the cart without granting the report reward")
+	_walk_campaign_tiles(view, [Vector2i(5, 3), Waybill.FREIGHT_CART])
+	action = _button(view, "CampaignStonebriarWaybill")
+	_expect(action.is_visible_in_tree() and action.text == "Recover the freight waybill", "The cleared road exposes the cart's waybill")
+	action.pressed.emit()
+	var found := campaign.load_checkpoint()
+	_expect(found["stonebriar_waybill"]["waybill_found"] and found["progression"]["xp_per_member"] == previous_xp, "Recovering the document leaves the reward pending")
+	view.free()
+
+	var found_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(found_save)
+	invalid["stonebriar_waybill"]["toll_raider"] = {}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("stonebriar_waybill_checkpoint_invalid"), "The recovered waybill requires a replayed raider victory")
+	FileAccess.open(path, FileAccess.WRITE).store_string(found_save)
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == found, "The freight document and cleared lane survive resume")
+	_walk_campaign_tiles(view, [Vector2i(5, 3), Waybill.ROADBLOCK])
+	_walk_campaign_tiles(view, return_road)
+	action = _button(view, "CampaignStonebriarWaybill")
+	_expect(action.is_visible_in_tree() and action.text == "Return the waybill to the Warden", "The Warden accepts the freight receipt")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt reporting the waybill")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and action.is_visible_in_tree(), "An interrupted report pays nothing and remains available")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The waybill report can be retried")
+	action.pressed.emit()
+	var reported := campaign.load_checkpoint()
+	_expect(reported["stonebriar_waybill"]["reported"] and reported["progression"]["xp_per_member"] == previous_xp + Waybill.REPORT_XP and not reported["official_rewards_allowed"], "Returning the waybill grants the local XP once")
+	_expect(not campaign.use_stonebriar_waybill(Waybill.REPORT).get("ok", true), "The Warden cannot pay twice for the waybill")
+
+	_walk_campaign_tiles(view, [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var home := campaign.load_checkpoint()
+	_expect(home["zone"] == Anchorhouse.ZONE and home["stonebriar_waybill"] == reported["stonebriar_waybill"], "Returning through the Collider preserves the quest receipt")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == home and home["progression"]["xp_per_member"] == previous_xp + Waybill.REPORT_XP, "The completed quest and XP survive a home checkpoint")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var departure := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	departure.get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Waybill.WARDEN])
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(journal.text.contains("The Warden released the caravan") and not _button(view, "CampaignStonebriarWaybill").is_visible_in_tree(), "Revisiting Stonebriar keeps the Warden's receipt filed")
+	_walk_campaign_tiles(view, [Vector2i(0, 2)])
+	return view
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
 	var strike := _button(view, "ArchiveStrike")

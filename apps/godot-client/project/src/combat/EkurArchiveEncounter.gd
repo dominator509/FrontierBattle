@@ -26,6 +26,8 @@ const BREAKWATER_ID := "iltara_breakwater_relay_sentry"
 const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
 const CAUSEWAY_ECHO_ID := "iltara_fractured_causeway_echo"
 const RESTORE_GRID := "restore_grid"
+const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
+const CLEAR_RUBBLE := "clear_rubble"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
 const BLOCKERS := [{"x": 2, "y": 2}, {"x": 3, "y": 3}]
@@ -44,6 +46,9 @@ const ASH_BOUND_OPPONENT := "ekur_ash_bound_house"
 const BREAKWATER_OPPONENT := "iltara_breakwater_sentry"
 const MERIDIAN_SEALKEEPER := "iltara_meridian_sealkeeper"
 const CAUSEWAY_ECHO := "iltara_causeway_echo"
+const STONEBRIAR_TOLL_RAIDER := "stonebriar_toll_raider"
+const TOLL_ROAD_RUBBLE := {"x": 2, "y": 1}
+const TOLL_ROAD_BLOCKERS := [TOLL_ROAD_RUBBLE, {"x": 2, "y": 0}, {"x": 2, "y": 2}, {"x": 2, "y": 3}, {"x": 5, "y": 3}]
 const CAUSEWAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
 const CAUSEWAY_ANCHORS := [{"x": 1, "y": 0}, {"x": 2, "y": 3}]
 const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
@@ -164,6 +169,13 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 16, "attack": 5, "defense": 1, "initiative": 1}
+		STONEBRIAR_TOLL_RAIDER_ID:
+			_blockers = TOLL_ROAD_BLOCKERS
+			_opponent = STONEBRIAR_TOLL_RAIDER
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 14, "attack": 5, "defense": 1, "initiative": 1}
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			var profile := Wilderness.board_profile(encounter_id, spawn_bucket)
 			_blockers = profile["blockers"]
@@ -231,6 +243,11 @@ func snapshot() -> Dictionary:
 			"remaining": _remaining_causeway_anchors.duplicate(true),
 			"required": CAUSEWAY_ANCHORS.size()
 		}
+	if _encounter_id == STONEBRIAR_TOLL_RAIDER_ID:
+		state["rubble"] = {
+			"cell": TOLL_ROAD_RUBBLE.duplicate(), "present": _board.is_blocked(TOLL_ROAD_RUBBLE),
+			"can_clear": _can_clear_rubble(actor)
+		}
 	return state
 
 func apply(command: Dictionary) -> bool:
@@ -264,6 +281,15 @@ func apply(command: Dictionary) -> bool:
 			_grid_restored = true
 			_events.clear()
 			_events.append({"grid_restored": true})
+			_advance()
+		CLEAR_RUBBLE:
+			if command.size() != 2 or not _can_clear_rubble(actor):
+				return false
+			_blockers = _blockers.duplicate()
+			_blockers.erase(TOLL_ROAD_RUBBLE)
+			_board.remove_blocker(TOLL_ROAD_RUBBLE)
+			_events.clear()
+			_events.append({"cleared_rubble_by": actor})
 			_advance()
 		"guard":
 			if command.size() != 2:
@@ -299,6 +325,12 @@ func _move(id: String, cell: Dictionary) -> void:
 
 func _can_restore_grid(actor: String) -> bool:
 	return _encounter_id == MERIDIAN_SEALKEEPER_ID and _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == MERIDIAN_RELAY
+
+func _can_clear_rubble(actor: String) -> bool:
+	if _encounter_id != STONEBRIAR_TOLL_RAIDER_ID or _status != "active" or actor not in PARTY or not _board.is_blocked(TOLL_ROAD_RUBBLE):
+		return false
+	var position := _position(actor)
+	return absi(position["x"] - TOLL_ROAD_RUBBLE["x"]) + absi(position["y"] - TOLL_ROAD_RUBBLE["y"]) == 1
 
 func _forecast(attacker: String, defender: String) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:

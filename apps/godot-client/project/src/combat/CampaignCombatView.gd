@@ -16,6 +16,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
 	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable the Meridian Sealkeeper"],
 	Encounter.CAUSEWAY_ECHO: ["E", "Causeway Echo", "Dispel the Causeway Echo"],
+	Encounter.STONEBRIAR_TOLL_RAIDER: ["T", "Toll Raider", "Disarm the toll raider"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
@@ -26,6 +27,7 @@ var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
 var _reroute := Button.new()
+var _clear_rubble := Button.new()
 var _guard := Button.new()
 var _actor := ""
 var _action := ""
@@ -54,6 +56,12 @@ func _ready() -> void:
 	_reroute.hide()
 	_reroute.pressed.connect(func(): command_requested.emit(_actor, Encounter.RESTORE_GRID, Vector2i(-1, -1)))
 	add_child(_reroute)
+	_clear_rubble.name = "CampaignClearQuarryRubble"
+	_clear_rubble.custom_minimum_size.y = 44
+	_clear_rubble.text = "Clear the quarry rubble and end turn"
+	_clear_rubble.hide()
+	_clear_rubble.pressed.connect(func(): command_requested.emit(_actor, Encounter.CLEAR_RUBBLE, Vector2i(-1, -1)))
+	add_child(_clear_rubble)
 	_guard.name = "ArchiveGuard"
 	_guard.custom_minimum_size.y = 44
 	_guard.text = "Guard and end turn"
@@ -93,6 +101,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_turn.text += " Anchors secured %d/%d." % [required - remaining_anchors.size(), required]
 		if not remaining_anchors.is_empty():
 			_turn.text += " End a move on each marked anchor before the final strike."
+	var rubble: Dictionary = state.get("rubble", {})
+	_clear_rubble.visible = rubble.get("present", false)
+	_clear_rubble.disabled = not rubble.get("can_clear", false)
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -116,6 +127,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			events.append("Backup power drops the Sealkeeper's shield.")
 		elif hit.has("secured_anchor_by"):
 			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
+		elif hit.has("cleared_rubble_by"):
+			events.append("%s cleared the quarry rubble." % names[hit["cleared_rubble_by"]])
 		elif hit.has("tide_target"):
 			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
 		else:
@@ -149,6 +162,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 			if id.is_empty():
 				tile.text = "A"
 			tile.tooltip_text += " · Causeway anchor. End a move here to secure."
+		if _clear_rubble.visible and coordinate == rubble["cell"]:
+			tile.text = "R"
+			tile.tooltip_text = "Quarry rubble. Clear it from an adjacent tile."
 		if first_move == null and not tile.disabled:
 			first_move = tile
 	_action = "finish" if state["can_finish"] else "strike"
@@ -168,6 +184,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_strike.grab_focus()
 	elif _reroute.visible and not _reroute.disabled:
 		_reroute.grab_focus()
+	elif _clear_rubble.visible and not _clear_rubble.disabled:
+		_clear_rubble.grab_focus()
 	elif first_move != null:
 		first_move.grab_focus()
 	else:

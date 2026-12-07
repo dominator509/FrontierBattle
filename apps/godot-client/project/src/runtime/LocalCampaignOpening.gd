@@ -39,6 +39,7 @@ const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
+const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -254,6 +255,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, MeridianVault.ENTRY)
 		elif encounter_id == ArchiveEncounter.CAUSEWAY_ECHO_ID:
 			_set_cell(state, Causeway.ENTRY)
+		elif encounter_id == ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
+			_set_cell(state, Waybill.WARDEN)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -1789,6 +1792,49 @@ func use_collider_expedition(action: String, accept_departure := false) -> Dicti
 			_set_cell(state, Anchorhouse.HOME_ANCHOR)
 	return _write_checkpoint(state)
 
+static func at_stonebriar_expedition(state: Dictionary) -> bool:
+	return state["zone"] == Expedition.ZONE and state["convergence_review"]["arrival_id"] == Waybill.ARRIVAL_ID
+
+static func stonebriar_waybill_action(state: Dictionary, cell: Vector2i) -> String:
+	if not at_stonebriar_expedition(state) or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["stonebriar_waybill"]
+	var cleared := encounter_status(state, ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID) == "won"
+	match cell:
+		Waybill.WARDEN:
+			if not progress["accepted"]:
+				return Waybill.ACCEPT
+			if progress["waybill_found"] and not progress["reported"]:
+				return Waybill.REPORT
+		Waybill.ROADBLOCK:
+			if progress["accepted"] and not cleared:
+				return Waybill.CHALLENGE
+		Waybill.FREIGHT_CART:
+			if cleared and not progress["waybill_found"]:
+				return Waybill.RECOVER
+	return ""
+
+func use_stonebriar_waybill(action: String, accept_danger := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != stonebriar_waybill_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["stonebriar_waybill_action_unavailable"]}
+	var progress: Dictionary = state["stonebriar_waybill"]
+	match action:
+		Waybill.ACCEPT:
+			progress["accepted"] = true
+		Waybill.CHALLENGE:
+			if not accept_danger:
+				return {"ok": false, "errors": ["stonebriar_road_requires_confirmation"]}
+			return _start_encounter(state, ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID)
+		Waybill.RECOVER:
+			progress["waybill_found"] = true
+		Waybill.REPORT:
+			progress["reported"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1828,6 +1874,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["meridian_vault"]["sealkeeper"]
 		ArchiveEncounter.CAUSEWAY_ECHO_ID:
 			return state["fractured_causeway"]["echo"]
+		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
+			return state["stonebriar_waybill"]["toll_raider"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -1868,6 +1916,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["meridian_vault"]["sealkeeper"] = record
 		ArchiveEncounter.CAUSEWAY_ECHO_ID:
 			state["fractured_causeway"]["echo"] = record
+		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
+			state["stonebriar_waybill"]["toll_raider"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -1932,6 +1982,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"convergence_comparison": state["convergence_comparison"],
 		"convergence_review": state["convergence_review"],
 		"collider_expedition": state["collider_expedition"],
+		"stonebriar_waybill": state["stonebriar_waybill"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2161,7 +2212,25 @@ func load_checkpoint() -> Dictionary:
 		_update_progression(state)
 	if review["started"] and not ekur_act_iii_ready(state):
 		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
+	if not _restore_stonebriar_waybill(state, save.get("stonebriar_waybill", Waybill.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["stonebriar_waybill_checkpoint_invalid"]}
 	return state
+
+func _restore_stonebriar_waybill(state: Dictionary, value: Variant) -> bool:
+	var progress := Waybill.read_progress(value)
+	var review: Dictionary = state["convergence_review"]
+	if progress.is_empty() or (progress["accepted"] and (not review["filed"] or review["arrival_id"] != Waybill.ARRIVAL_ID)):
+		return false
+	state["stonebriar_waybill"] = progress
+	var record: Dictionary = progress["toll_raider"]
+	if not record.is_empty():
+		var visiting := at_stonebriar_expedition(state)
+		var at_breach := visiting and _at_zone_cell(state, Expedition.ZONE, Waybill.ROADBLOCK)
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID, at_breach)
+		if encounter == null or record["returned"]:
+			return false
+		_set_encounter(state, encounter, visiting)
+	return not progress["waybill_found"] or encounter_status(state, ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID) == "won"
 
 func _restore_fractured_causeway(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := Causeway.read_progress(value)
@@ -2524,6 +2593,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Anchorhouse.REPORT_XP
 	if state["convergence_comparison"]["stage"] == Comparison.FILED:
 		award += Comparison.REPORT_XP
+	if state["stonebriar_waybill"]["reported"]:
+		award += Waybill.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2608,6 +2679,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
 		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
 		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(),
+		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
