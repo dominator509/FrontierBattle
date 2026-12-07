@@ -30,6 +30,7 @@ const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
+const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3023,6 +3024,101 @@ func _test_meridian_anchorhouse(progression: ProgressionView, campaign: Campaign
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Convergence Equation"), "The filed calibration and comparison lead survive resume")
+	view.free()
+	_test_convergence_comparison(progression, campaign, path)
+
+func _test_convergence_comparison(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("convergence_comparison")
+	var unfiled := legacy.duplicate(true)
+	unfiled["meridian_anchorhouse"] = Anchorhouse.VERIFIED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unfiled))
+	var view := _resume_campaign(progression, path)
+	var primary := _button(view, "CampaignConvergenceComparison")
+	_expect(not primary.is_visible_in_tree() and not campaign.use_convergence_comparison(Comparison.BEGIN).get("ok", true), "The final comparison requires a filed Anchorhouse calibration")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["convergence_comparison"] == Comparison.INITIAL_PROGRESS and previous["meridian_anchorhouse"] == Anchorhouse.FILED, "An older Anchorhouse save preserves the report and initializes the comparison")
+	view = _resume_campaign(progression, path)
+	primary = _button(view, "CampaignConvergenceComparison")
+	_expect(primary.is_visible_in_tree() and primary.text == "Begin the final Convergence comparison", "The harbor clerk can begin the final comparison")
+	primary.pressed.emit()
+	_expect(not primary.is_visible_in_tree() and not campaign.use_convergence_comparison(Comparison.OUTBOUND_ONLY).get("ok", true), "The comparison requires all three records before testing a correction")
+	_walk_campaign_tiles(view, [Iltara.ANCHORHOUSE_LIFT])
+	_expect(primary.is_visible_in_tree() and primary.text == "Read the stamped Anchorhouse trace" and _button(view, "CampaignAnchorhouse").is_visible_in_tree(), "The lift office supplies the stamped trace and keeps the service lift accessible")
+	primary.pressed.emit()
+	var partial := campaign.load_checkpoint()
+	var records := view.find_child("CampaignConvergenceComparisonRecords", true, false) as Label
+	_expect(partial["convergence_comparison"]["records"] == [Comparison.READ_CALIBRATION] and records.text.contains("3 beats outward and 2 home") and records.text.contains("baseline unread"), "The record displays the actual trace and which evidence remains")
+	_expect(not campaign.use_convergence_comparison(Comparison.READ_CALIBRATION).get("ok", true), "The same record cannot count twice")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == partial, "The records reviewed so far survive resume")
+	_walk_campaign_tiles(view, [Iltara.REGISTRAR, Vector2i(2, 2), Vector2i(1, 2), Iltara.ARRIVAL])
+	primary = _button(view, "CampaignConvergenceComparison")
+	_expect(primary.is_visible_in_tree() and primary.text == "Read the harbor nexus baseline", "The nexus supplies the baseline measurement")
+	primary.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Iltara.OVERLOOK])
+	_expect(primary.is_visible_in_tree() and primary.text == "Read the Riftwatch field survey", "The overlook supplies the field measurement")
+	primary.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Vector2i(2, 2), Iltara.REGISTRAR])
+
+	var all_records := campaign.load_checkpoint()
+	var second := _button(view, "CampaignConvergenceComparisonSecond")
+	var third := _button(view, "CampaignConvergenceComparisonThird")
+	var fourth := _button(view, "CampaignConvergenceComparisonFourth")
+	_expect(all_records["convergence_comparison"]["records"].size() == 3 and primary.is_visible_in_tree() and second.is_visible_in_tree() and third.is_visible_in_tree() and fourth.is_visible_in_tree(), "All reviewed records expose the four directional hypotheses at the clerk")
+	var before_match := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(before_match)
+	invalid["convergence_comparison"]["stage"] = Comparison.MATCHED
+	invalid["convergence_comparison"]["records"] = [Comparison.READ_BASELINE, Comparison.READ_BASELINE, Comparison.READ_CALIBRATION]
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("convergence_comparison_checkpoint_invalid"), "A matched checkpoint requires three distinct records")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_match)
+
+	var feedback := view.find_child("CampaignFeedback", true, false) as Label
+	primary.pressed.emit()
+	_expect(feedback.visible and feedback.text.contains("2 beats outward and 2 home") and FileAccess.get_file_as_string(path) == before_match, "Ignoring the field correction misses the outward delay")
+	second.pressed.emit()
+	_expect(feedback.text.contains("2 beats outward and 3 home") and FileAccess.get_file_as_string(path) == before_match, "Matching only the total cannot substitute for matching both directions")
+	third.pressed.emit()
+	_expect(feedback.text.contains("3 beats outward and 3 home") and FileAccess.get_file_as_string(path) == before_match, "Applying the correction to both legs also leaves the checkpoint unchanged")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt matching the correct trace")
+	fourth.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_match and fourth.is_visible_in_tree(), "An interrupted match preserves the evidence and the hypothesis controls")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The comparison can be retried")
+	fourth.pressed.emit()
+	var matched := campaign.load_checkpoint()
+	_expect(matched["convergence_comparison"]["stage"] == Comparison.MATCHED and matched["progression"] == previous["progression"] and not Campaign.ekur_act_ii_complete(matched), "The matched trace is ready to file before story completion or XP")
+	var only_level := matched.duplicate(true)
+	only_level["progression"]["level"] = Comparison.ACT_III_LEVEL
+	_expect(not Campaign.ekur_act_iii_ready(only_level), "Reaching level twenty alone does not make the party ready for Act III")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	primary = _button(view, "CampaignConvergenceComparison")
+	_expect(campaign.load_checkpoint() == matched and primary.is_visible_in_tree() and primary.text == "File the final comparison", "The matched comparison and filing action survive resume")
+	var before_filing := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the final filing")
+	primary.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_filing and not Campaign.ekur_act_ii_complete(campaign.load_checkpoint()) and campaign.load_checkpoint()["progression"] == previous["progression"], "A failed write leaves Act II completion and XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The final comparison can be filed again")
+	primary.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["progression"]["xp_per_member"] == previous["progression"]["xp_per_member"] + Comparison.REPORT_XP and filed["progression"]["level"] == Comparison.ACT_III_LEVEL, "The final comparison awards local XP and reaches party level twenty")
+	_expect(Campaign.ekur_act_ii_complete(filed) and Campaign.ekur_act_iii_ready(filed) and not filed["official_rewards_allowed"], "Story and level meet the local Act III readiness gate")
+	var only_story := filed.duplicate(true)
+	only_story["progression"]["level"] = Comparison.ACT_III_LEVEL - 1
+	_expect(Campaign.ekur_act_ii_complete(only_story) and not Campaign.ekur_act_iii_ready(only_story), "Story completion alone does not bypass the level threshold")
+	_expect(not campaign.use_convergence_comparison(Comparison.FILE).get("ok", true), "The final comparison cannot award XP twice")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Act II complete") and journal.text.contains("Act III Convergence review"), "The Act II completion and Act III readiness survive resume")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

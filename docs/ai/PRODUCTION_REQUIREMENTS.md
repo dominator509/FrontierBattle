@@ -279,6 +279,14 @@ opens the two-way service lift to Iltara. Filing the calibration awards
 3,700 local XP per character once and prepares the final Convergence
 Equation comparison.
 
+The filed calibration opens the final comparison at Harbor Court. Review
+the nexus baseline, Riftwatch field survey, and stamped Anchorhouse trace.
+Compare the predicted outward and home readings with both stamped legs.
+The outward-only correction matches the evidence. Filing it closes Act II
+and awards 3,900 local XP per character once, bringing the party to level
+20. Act III review readiness requires both the filed comparison and level
+20. Stable Collider travel remains a later milestone.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

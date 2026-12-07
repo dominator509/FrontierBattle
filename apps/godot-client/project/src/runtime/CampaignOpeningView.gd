@@ -43,6 +43,8 @@ const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const CausewayPanel = preload("res://src/runtime/IltaraFracturedCausewayPanel.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
+const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
+const ComparisonPanel = preload("res://src/runtime/EkurConvergenceComparisonPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -183,6 +185,7 @@ var _north_relay: Button
 var _riftwatch: Button
 var _causeway_panel: CausewayPanel
 var _anchorhouse: Button
+var _comparison_panel: ComparisonPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -382,6 +385,10 @@ func _ready() -> void:
 	_anchorhouse.name = "CampaignAnchorhouse"
 	_anchorhouse.hide()
 	_anchorhouse.pressed.connect(_use_meridian_anchorhouse)
+	_comparison_panel = ComparisonPanel.new()
+	_comparison_panel.hide()
+	_comparison_panel.action_requested.connect(_use_convergence_comparison)
+	_layout.add_child(_comparison_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -857,6 +864,7 @@ func _refresh_opening() -> void:
 		_riftwatch_pulse.hide()
 		_causeway_panel.hide()
 		_anchorhouse.hide()
+		_comparison_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1242,6 +1250,8 @@ func _refresh_map() -> void:
 	_anchorhouse.text = ANCHORHOUSE_CAPTIONS.get(anchorhouse_action, "")
 	if anchorhouse_action == Anchorhouse.USE_LIFT:
 		_anchorhouse.text = "Take the service lift to Iltara" if zone == Anchorhouse.ZONE else "Take the service lift to the Anchorhouse"
+	_comparison_panel.refresh(_checkpoint, cell)
+	var comparison_button := _comparison_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1276,6 +1286,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif comparison_button != null:
+		comparison_button.grab_focus()
 	elif _anchorhouse.visible:
 		_anchorhouse.grab_focus()
 	elif causeway_button != null:
@@ -1455,6 +1467,14 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_convergence_comparison(action: String) -> void:
+	var result := _campaign.use_convergence_comparison(action)
+	if result.get("errors", []).has("convergence_comparison_trace_mismatch"):
+		var prediction := Comparison.predicted_trace(action)
+		_feedback.text = "That correction predicts %d beats outward and %d home. Compare each leg with the stamped trace." % [prediction.x, prediction.y]
+		return
+	_apply_campaign_result(result)
+
 func _use_meridian_anchorhouse() -> void:
 	var action := Campaign.meridian_anchorhouse_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.use_meridian_anchorhouse(action))
@@ -1624,6 +1644,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["meridian_anchorhouse"] == Anchorhouse.FILED:
+			return _convergence_comparison_journal()
 		if _checkpoint["fractured_causeway"]["filed"]:
 			return _anchorhouse_journal(zone)
 		if _checkpoint["fractured_causeway"]["imprint_copied"]:
@@ -1919,6 +1941,23 @@ func _anchorhouse_journal(zone: String) -> String:
 			return "The round-trip trace matches. The service lift to Iltara is open. File the calibration with the harbor clerk."
 		_:
 			return "The clerk filed the calibration for the final comparison with the Convergence Equation. Each party member earned %d XP." % Anchorhouse.REPORT_XP
+
+func _convergence_comparison_journal() -> String:
+	var progress: Dictionary = _checkpoint["convergence_comparison"]
+	match progress["stage"]:
+		Comparison.UNSTARTED:
+			return "The clerk filed the calibration. Begin the final Convergence Equation comparison at the harbor desk."
+		Comparison.REVIEWING:
+			if progress["records"].size() == Comparison.RECORD_BY_CELL.size():
+				return "Bring the records to the harbor desk and choose the correction that matches both legs of the stamped round trip."
+			return "Read the baseline at the nexus, the survey at the overlook, and the stamped trace at the service lift."
+		Comparison.MATCHED:
+			return "The outward correction matches both legs of the stamped trace. File the comparison to close Act II."
+		_:
+			var note := "Act II complete. Each party member earned %d XP." % Comparison.REPORT_XP
+			if Campaign.ekur_act_iii_ready(_checkpoint):
+				note += " The party is ready for the Act III Convergence review."
+			return note
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

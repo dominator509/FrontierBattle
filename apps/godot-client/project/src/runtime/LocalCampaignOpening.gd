@@ -36,6 +36,7 @@ const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
+const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1630,6 +1631,51 @@ func use_meridian_anchorhouse(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func ekur_act_ii_complete(state: Dictionary) -> bool:
+	return ekur_act_ii_ready(state) and state["meridian_anchorhouse"] == Anchorhouse.FILED and state["convergence_comparison"]["stage"] == Comparison.FILED
+
+static func ekur_act_iii_ready(state: Dictionary) -> bool:
+	return ekur_act_ii_complete(state) and state["progression"]["level"] >= Comparison.ACT_III_LEVEL
+
+static func convergence_comparison_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if state["zone"] != Iltara.ZONE or state["meridian_anchorhouse"] != Anchorhouse.FILED or state["encounter"].get("status") == "active":
+		return []
+	var progress: Dictionary = state["convergence_comparison"]
+	var stage: String = progress["stage"]
+	if cell == Iltara.REGISTRAR:
+		if stage == Comparison.UNSTARTED:
+			return [Comparison.BEGIN]
+		if stage == Comparison.MATCHED:
+			return [Comparison.FILE]
+		if stage == Comparison.REVIEWING and progress["records"].size() == Comparison.RECORD_BY_CELL.size():
+			return [Comparison.NO_CORRECTION, Comparison.RETURN_ONLY, Comparison.BOTH_LEGS, Comparison.OUTBOUND_ONLY]
+	elif stage == Comparison.REVIEWING:
+		var record: String = Comparison.RECORD_BY_CELL.get(cell, "")
+		if not record.is_empty() and record not in progress["records"]:
+			return [record]
+	return []
+
+func use_convergence_comparison(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in convergence_comparison_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["convergence_comparison_action_unavailable"]}
+	var progress: Dictionary = state["convergence_comparison"]
+	match action:
+		Comparison.BEGIN:
+			progress["stage"] = Comparison.REVIEWING
+		Comparison.READ_BASELINE, Comparison.READ_SURVEY, Comparison.READ_CALIBRATION:
+			progress["records"].append(action)
+		Comparison.FILE:
+			progress["stage"] = Comparison.FILED
+			_update_progression(state)
+		_:
+			if Comparison.predicted_trace(action) != Comparison.STAMPED_TRACE:
+				return {"ok": false, "errors": ["convergence_comparison_trace_mismatch"]}
+			progress["stage"] = Comparison.MATCHED
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1770,6 +1816,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"riftwatch_outpost": state["riftwatch_outpost"],
 		"fractured_causeway": state["fractured_causeway"],
 		"meridian_anchorhouse": state["meridian_anchorhouse"],
+		"convergence_comparison": state["convergence_comparison"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1981,6 +2028,10 @@ func load_checkpoint() -> Dictionary:
 	if Anchorhouse.testing_far_anchor(anchorhouse) != at_far_anchor:
 		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
 	state["meridian_anchorhouse"] = anchorhouse
+	var comparison := Comparison.read_progress(save.get("convergence_comparison", Comparison.INITIAL_PROGRESS))
+	if comparison.is_empty() or (comparison != Comparison.INITIAL_PROGRESS and anchorhouse != Anchorhouse.FILED):
+		return {"ok": false, "errors": ["convergence_comparison_checkpoint_invalid"]}
+	state["convergence_comparison"] = comparison
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
@@ -2344,6 +2395,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Causeway.REPORT_XP
 	if state["meridian_anchorhouse"] == Anchorhouse.FILED:
 		award += Anchorhouse.REPORT_XP
+	if state["convergence_comparison"]["stage"] == Comparison.FILED:
+		award += Comparison.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2425,6 +2478,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"riftwatch_outpost": Riftwatch.INITIAL_PROGRESS.duplicate(),
 		"fractured_causeway": Causeway.INITIAL_PROGRESS.duplicate(true),
 		"meridian_anchorhouse": Anchorhouse.UNBOUND,
+		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
