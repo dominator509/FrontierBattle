@@ -67,6 +67,8 @@ const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const CourtPanel = preload("res://src/runtime/AstralReflectionCourtPanel.gd")
 const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const AccordPanel = preload("res://src/runtime/EkurHomewardAccordPanel.gd")
+const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
+const DispatchPanel = preload("res://src/runtime/CalibratedFirstDispatchPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -219,6 +221,7 @@ var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
 var _astral_court_panel: CourtPanel
 var _homeward_accord_panel: AccordPanel
+var _first_dispatch_panel: DispatchPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -235,7 +238,7 @@ var _vest: OptionButton
 var _briefing: Label
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
-var _map_zone := ""
+var _active_map_key := ""
 var _hero: Dictionary = {}
 var _checkpoint: Dictionary = {}
 
@@ -467,6 +470,10 @@ func _ready() -> void:
 	_homeward_accord_panel.hide()
 	_homeward_accord_panel.action_requested.connect(_use_homeward_accord)
 	_layout.add_child(_homeward_accord_panel)
+	_first_dispatch_panel = DispatchPanel.new()
+	_first_dispatch_panel.hide()
+	_first_dispatch_panel.action_requested.connect(_use_first_dispatch)
+	_layout.add_child(_first_dispatch_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -999,6 +1006,7 @@ func _refresh_opening() -> void:
 		_veilcourt_petition_panel.hide()
 		_astral_court_panel.hide()
 		_homeward_accord_panel.hide()
+		_first_dispatch_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1121,8 +1129,9 @@ func _refresh_opening() -> void:
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
-	if _map_zone != zone:
-		_map_zone = zone
+	var map_key: String = map["area_id"] if zone == Expedition.ZONE else zone
+	if _active_map_key != map_key:
+		_active_map_key = map_key
 		_build_map(map)
 	_mentor.visible = zone == "origin"
 	_return.visible = zone == "origin"
@@ -1470,6 +1479,8 @@ func _refresh_map() -> void:
 	var astral_control := _astral_court_panel.first_action()
 	_homeward_accord_panel.refresh(_checkpoint, cell)
 	var accord_control := _homeward_accord_panel.first_action()
+	_first_dispatch_panel.refresh(_campaign, _checkpoint, cell)
+	var dispatch_control := _first_dispatch_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1504,6 +1515,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif dispatch_control != null:
+		dispatch_control.grab_focus()
 	elif accord_control != null:
 		accord_control.grab_focus()
 	elif astral_control != null:
@@ -1710,6 +1723,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_first_dispatch(action: String, confirmed: bool) -> void:
+	_apply_campaign_result(_campaign.use_first_dispatch(action, confirmed))
+
 func _use_homeward_accord(action: String, bearing: String) -> void:
 	var result := _campaign.use_homeward_accord(action, bearing)
 	if result.get("errors", []).has(Accord.INTERFERENCE):
@@ -1873,6 +1889,9 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var dispatch_stage: String = _checkpoint["first_dispatch"]
+	if not Dispatch.active_arrival(dispatch_stage).is_empty() or (zone == Anchorhouse.ZONE and dispatch_stage != Dispatch.UNSTARTED):
+		return _first_dispatch_journal(dispatch_stage)
 	var accord_stage: String = _checkpoint["homeward_accord"]["stage"]
 	if (zone == Anchorhouse.ZONE and accord_stage != Accord.UNSTARTED) or (zone == Iltara.ZONE and accord_stage in [Accord.VERIFIED, Accord.FILED]):
 		return _homeward_accord_journal()
@@ -2299,13 +2318,31 @@ func _convergence_review_journal() -> String:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
 
+func _first_dispatch_journal(stage: String) -> String:
+	var surveyed: bool = _checkpoint["collider_expedition"]["surveyed"]
+	match stage:
+		Dispatch.COMMISSIONED:
+			return "Launch from the outbound pad. Survey Varrak, transfer from its beacon to Aurelion, then survey Aurelion and return home."
+		Dispatch.FIRST_LEG:
+			return "Varrak’s survey is recorded. Transfer to Aurelion at the beacon, or return home to restart the dispatch." if surveyed else "Record a fresh Varrak survey. The return beacon can recall the party to the Anchorhouse."
+		Dispatch.SECOND_LEG:
+			return "Aurelion’s bearing is recorded. Return through the beacon to verify the linked dispatch." if surveyed else "Record a fresh Aurelion survey. Returning early recalls the party safely and restarts the dispatch."
+		Dispatch.RETURNED:
+			return "Both bearings held and the party returned to the shared anchor. File the linked trace at the home anchor."
+		Dispatch.FILED:
+			return "The first linked dispatch is verified. Each party member earned %d XP." % Dispatch.REPORT_XP
+	return ""
+
 func _homeward_accord_journal() -> String:
 	var progress: Dictionary = _checkpoint["homeward_accord"]
 	match progress["stage"]:
 		Accord.VERIFIED:
 			return "All four signals reached the home anchor without interference. Take the service lift to Iltara and file the Accord with the harbor clerk."
 		Accord.FILED:
-			return "Act IV complete. The harbor clerk filed the tested order. Travelers on all four routes can use the shared return anchor. Each party member earned %d XP." % Accord.REPORT_XP
+			var note := "Act IV complete. The harbor clerk filed the tested order. Travelers on all four routes can use the shared return anchor. Each party member earned %d XP." % Accord.REPORT_XP
+			if _checkpoint["first_dispatch"] == Dispatch.UNSTARTED and _campaign.first_dispatch_ready(_checkpoint):
+				note += " Accept First Dispatch at the home anchor."
+			return note
 	var bearings := PackedStringArray()
 	for id in progress["sequence"]:
 		bearings.append(Accord.BEARINGS[id])

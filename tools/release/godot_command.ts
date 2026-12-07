@@ -9,13 +9,13 @@ export function godotExitCode(result: { exitCode: number; stdout: string; stderr
 
 export function runCheckedGodot(
   args: string[],
-  options: { cwd?: string; successMarker?: string } = {},
+  options: { cwd?: string; successMarker?: string; timeoutMs?: number } = {},
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.env.GODOT_BIN || "godot", args, {
       cwd: options.cwd,
       windowsHide: true,
-      timeout: 180_000,
+      timeout: options.timeoutMs ?? 180_000,
     });
     let stdout = "";
     let stderr = "";
