@@ -30,6 +30,7 @@ const ActTwoSignal = preload("res://src/runtime/EkurActTwoSignal.gd")
 const Breakwater = preload("res://src/runtime/IltaraBreakwater.gd")
 const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
+const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -122,6 +123,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["breakwater_sentry_blocks_relay"]}
 	if state["zone"] == SurveyStation.ZONE and not SurveyStation.step_allowed(state["iltara_survey_station"], cell):
 		return {"ok": false, "errors": ["survey_station_passage_closed"]}
+	if state["zone"] == Observatory.ZONE and not Observatory.step_allowed(state["iltara_observatory"], cell):
+		return {"ok": false, "errors": ["observatory_dome_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -1244,6 +1247,64 @@ func use_iltara_survey_station(action: String, confirm_route := false) -> Dictio
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func observatory_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
+	if not state["iltara_survey_station"]["filed"] or state["encounter"].get("status") == "active":
+		return []
+	var progress: Dictionary = state["iltara_observatory"]
+	match state["zone"]:
+		SurveyStation.ZONE:
+			if cell == SurveyStation.RECORDS:
+				return [Observatory.ENTER]
+		Iltara.ZONE:
+			if cell == Iltara.REGISTRAR and progress["echo_recorded"] and not progress["filed"]:
+				return [Observatory.FILE]
+		Observatory.ZONE:
+			match cell:
+				Observatory.ENTRY:
+					return [Observatory.RETURN]
+				Observatory.BAND_SCOPE:
+					if not progress["band_read"]:
+						return [Observatory.READ_BAND]
+				Observatory.RING_SCOPE:
+					if not progress["ring_read"]:
+						return [Observatory.READ_RING]
+				Observatory.CHART_DESK:
+					if progress["band_read"] and progress["ring_read"] and not progress["chart_plotted"]:
+						return [Observatory.PLOT_A, Observatory.PLOT_B, Observatory.PLOT_C]
+				Observatory.DOME_LENS:
+					if progress["chart_plotted"] and not progress["echo_recorded"]:
+						return [Observatory.RECORD_ECHO]
+	return []
+
+func use_iltara_observatory(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action not in observatory_actions(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["observatory_action_unavailable"]}
+	var progress: Dictionary = state["iltara_observatory"]
+	match action:
+		Observatory.ENTER:
+			state["zone"] = Observatory.ZONE
+			_set_cell(state, Observatory.ENTRY)
+		Observatory.RETURN:
+			state["zone"] = SurveyStation.ZONE
+			_set_cell(state, SurveyStation.RECORDS)
+		Observatory.READ_BAND:
+			progress["band_read"] = true
+		Observatory.READ_RING:
+			progress["ring_read"] = true
+		Observatory.PLOT_A, Observatory.PLOT_B, Observatory.PLOT_C:
+			if not Observatory.plot_matches(action):
+				return {"ok": false, "errors": ["observatory_plot_mismatch"]}
+			progress["chart_plotted"] = true
+		Observatory.RECORD_ECHO:
+			progress["echo_recorded"] = true
+		Observatory.FILE:
+			progress["filed"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1370,6 +1431,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"breakwater": state["breakwater"],
 		"iltara_aqueduct": state["iltara_aqueduct"],
 		"iltara_survey_station": state["iltara_survey_station"],
+		"iltara_observatory": state["iltara_observatory"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1410,7 +1472,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1554,6 +1616,12 @@ func load_checkpoint() -> Dictionary:
 	if zone == SurveyStation.ZONE and not SurveyStation.step_allowed(station, position):
 		return {"ok": false, "errors": ["survey_station_passage_closed"]}
 	state["iltara_survey_station"] = station
+	var observatory := Observatory.read_progress(save.get("iltara_observatory", Observatory.INITIAL_PROGRESS))
+	if observatory.is_empty() or ((zone == Observatory.ZONE or observatory != Observatory.INITIAL_PROGRESS) and not station["filed"]):
+		return {"ok": false, "errors": ["observatory_checkpoint_invalid"]}
+	if zone == Observatory.ZONE and not Observatory.step_allowed(observatory, position):
+		return {"ok": false, "errors": ["observatory_dome_closed"]}
+	state["iltara_observatory"] = observatory
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
@@ -1844,6 +1912,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Aqueduct.REPORT_XP
 	if state["iltara_survey_station"]["filed"]:
 		award += SurveyStation.REPORT_XP
+	if state["iltara_observatory"]["filed"]:
+		award += Observatory.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -1919,6 +1989,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"breakwater": Breakwater.INITIAL_PROGRESS.duplicate(true),
 		"iltara_aqueduct": Aqueduct.UNTRACED,
 		"iltara_survey_station": SurveyStation.INITIAL_PROGRESS.duplicate(),
+		"iltara_observatory": Observatory.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1964,6 +2035,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Aqueduct.MAP
 		SurveyStation.ZONE:
 			return SurveyStation.MAP
+		Observatory.ZONE:
+			return Observatory.MAP
 		_:
 			return _map(state)
 

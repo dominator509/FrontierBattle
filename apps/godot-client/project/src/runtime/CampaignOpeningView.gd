@@ -34,6 +34,8 @@ const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 const AqueductPanel = preload("res://src/runtime/IltaraReturnAqueductPanel.gd")
 const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
 const SurveyStationPanel = preload("res://src/runtime/IltaraSurveyStationPanel.gd")
+const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
+const ObservatoryPanel = preload("res://src/runtime/IltaraUplandObservatoryPanel.gd")
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -139,6 +141,7 @@ var _act_two_signal: Button
 var _breakwater_panel: BreakwaterPanel
 var _aqueduct_panel: AqueductPanel
 var _survey_station_panel: SurveyStationPanel
+var _observatory_panel: ObservatoryPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -203,6 +206,7 @@ func _ready() -> void:
 	_body_input = _selector()
 	_origin_input = _selector()
 	_feedback = _label("", 14)
+	_feedback.name = "CampaignFeedback"
 	_confirm = _button("Continue")
 	_confirm.name = "CampaignContinue"
 	_confirm.pressed.connect(_advance)
@@ -309,6 +313,10 @@ func _ready() -> void:
 	_survey_station_panel.hide()
 	_survey_station_panel.action_requested.connect(_use_iltara_survey_station)
 	_layout.add_child(_survey_station_panel)
+	_observatory_panel = ObservatoryPanel.new()
+	_observatory_panel.hide()
+	_observatory_panel.action_requested.connect(_use_iltara_observatory)
+	_layout.add_child(_observatory_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -641,6 +649,12 @@ func _build_map(map: Dictionary) -> void:
 		"survey_station_bridge": ["B", "Service bridge"],
 		"survey_station_stair": ["S", "Maintenance stair"],
 		"survey_station_records": ["R", "Records room"],
+		"upland_observatory_entry": ["R", "Ridge path to the survey station"],
+		"upland_observatory_band_scope": ["B", "Band scope"],
+		"upland_observatory_ring_scope": ["S", "Ring scope"],
+		"upland_observatory_chart": ["C", "Chart desk"],
+		"upland_observatory_door": ["D", "Dome shutter"],
+		"upland_observatory_lens": ["L", "Dome lens"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -739,6 +753,7 @@ func _refresh_opening() -> void:
 		_breakwater_panel.hide()
 		_aqueduct_panel.hide()
 		_survey_station_panel.hide()
+		_observatory_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -806,6 +821,10 @@ func _refresh_opening() -> void:
 			map = SurveyStation.MAP
 			_heading.text = "Upstream Survey Station"
 			_description.text = "Two receivers overlook the weir. The station records lie across the channel."
+		Observatory.ZONE:
+			map = Observatory.MAP
+			_heading.text = "Iltara Upland Observatory"
+			_description.text = "The scopes flank an old chart desk. The dome stands on the far side of its shutter."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -965,7 +984,15 @@ func _refresh_map() -> void:
 			elif position == SurveyStation.MAINTENANCE_STAIR:
 				tile.tooltip_text = "Maintenance stair · Raised" if passage_open else "Maintenance stair · Submerged"
 			elif position == SurveyStation.RECORDS:
-				tile.tooltip_text = "Records room" if passage_open else "Records room · Route the station battery to cross"
+				if survey["filed"]:
+					tile.tooltip_text = "Records room · Ridge path to the upland observatory"
+				else:
+					tile.tooltip_text = "Records room" if passage_open else "Records room · Route the station battery to cross"
+		if zone == Observatory.ZONE:
+			var dome_open := Observatory.step_allowed(_checkpoint["iltara_observatory"], position)
+			tile.disabled = tile.disabled or not dome_open
+			if position == Observatory.DOME_DOOR:
+				tile.tooltip_text = "Dome shutter · Open" if dome_open else "Dome shutter · Match both scope readings at the chart desk"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1034,6 +1061,8 @@ func _refresh_map() -> void:
 	var aqueduct_button := _aqueduct_panel.first_action()
 	_survey_station_panel.refresh(_checkpoint, cell)
 	var station_button := _survey_station_panel.first_action()
+	_observatory_panel.refresh(_checkpoint, cell)
+	var observatory_button := _observatory_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1068,6 +1097,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif observatory_button != null:
+		observatory_button.grab_focus()
 	elif station_button != null:
 		station_button.grab_focus()
 	elif aqueduct_button != null:
@@ -1235,6 +1266,13 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_iltara_observatory(action: String) -> void:
+	var result := _campaign.use_iltara_observatory(action)
+	if result.get("errors", []).has("observatory_plot_mismatch"):
+		_feedback.text = "That sector disagrees with a scope reading. Choose the sector that matches both."
+		return
+	_apply_campaign_result(result)
+
 func _use_iltara_survey_station(action: String, confirm_route: bool) -> void:
 	_apply_campaign_result(_campaign.use_iltara_survey_station(action, confirm_route))
 
@@ -1350,13 +1388,19 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Observatory.ZONE:
+		return _observatory_journal()
 	if zone == SurveyStation.ZONE:
+		if _checkpoint["iltara_observatory"]["echo_recorded"]:
+			return _observatory_journal()
 		return _survey_station_journal(true)
 	if zone == Aqueduct.ZONE:
 		return _aqueduct_journal(true)
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["iltara_observatory"]["echo_recorded"]:
+			return _observatory_journal()
 		if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED:
 			return _survey_station_journal(false)
 		if _checkpoint["breakwater"]["reported"]:
@@ -1516,7 +1560,9 @@ func _aqueduct_journal(inside: bool) -> String:
 func _survey_station_journal(inside: bool) -> String:
 	var progress: Dictionary = _checkpoint["iltara_survey_station"]
 	if progress["filed"]:
-		return "The clerk filed the log and traced the returning call to the old upland observatory. Each party member earned %d XP." % SurveyStation.REPORT_XP
+		if inside:
+			return "The filed survey log charts a ridge path from the records room to the upland observatory."
+		return "The clerk traced the call to the old upland observatory. Each party member earned %d XP. Take the survey boat back to the station and follow the ridge path from the records room." % SurveyStation.REPORT_XP
 	if progress["log_copied"]:
 		return "The log links the call to the old upland observatory. Bring the copy to the harbor clerk."
 	if not inside:
@@ -1532,6 +1578,22 @@ func _survey_station_journal(inside: bool) -> String:
 	if progress["upland_reading"]:
 		return "A second call arrives between pulses. Check the harbor receiver to confirm the interval."
 	return "Record both receivers to identify the returning call and release the power switch."
+
+func _observatory_journal() -> String:
+	var progress: Dictionary = _checkpoint["iltara_observatory"]
+	if progress["filed"]:
+		return "The clerk marked the sealed Meridian Vault beneath the ridge. Each party member earned %d XP." % Observatory.REPORT_XP
+	if progress["echo_recorded"]:
+		return "The echo was sent into the sealed Meridian Vault. Bring the chart to the harbor clerk."
+	if progress["chart_plotted"]:
+		return "The plotted bearing opened the dome. Use its lens to capture the echo."
+	if progress["band_read"] and progress["ring_read"]:
+		return "The pulse crosses the %s band and the %s ring. Choose the sector matching both readings at the chart desk." % [Observatory.BAND_READING, Observatory.RING_READING]
+	if progress["band_read"]:
+		return "The pulse crosses the %s band. Read the ring scope to narrow the bearing." % Observatory.BAND_READING
+	if progress["ring_read"]:
+		return "The pulse crosses the %s ring. Read the band scope to narrow the bearing." % Observatory.RING_READING
+	return "The dome is sealed. Read both scopes to locate the returning pulse on the chart."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

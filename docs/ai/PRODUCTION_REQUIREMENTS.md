@@ -238,6 +238,12 @@ The selected passage remains open for return trips and after resume.
 Copy the station log and file it for 2,500 local XP per character once.
 The log identifies the old upland observatory as the source.
 
+After filing the station log, follow the ridge path from the records room.
+Read the observatory's band and ring scopes and plot the sector that matches
+both readings. The correct bearing opens the dome. Record the echo through
+its lens, then return to the harbor clerk to file the chart for 2,700 local
+XP per character once and a lead to the sealed Meridian Vault.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
