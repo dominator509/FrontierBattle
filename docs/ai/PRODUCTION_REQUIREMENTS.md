@@ -264,6 +264,13 @@ with movement, and a surge on the exposed walkway recoils to the far pad.
 Sample the receiver, return through the rift, and file the survey for 3,300
 local XP per character once. The receiver points to the Fractured Causeway.
 
+The filed Riftwatch survey opens the trail from its far-bank receiver.
+In the Causeway Echo encounter, finish a move on each marked anchor before
+the finishing strike. Defeat returns the party to the survey cairn for a
+retry. Victory opens the eastern span. Copy the imprint and file it with the
+harbor clerk for 3,500 local XP per character once and a lead to Meridian
+Anchorhouse.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

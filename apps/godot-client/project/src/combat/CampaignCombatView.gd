@@ -15,6 +15,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
 	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
 	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable the Meridian Sealkeeper"],
+	Encounter.CAUSEWAY_ECHO: ["E", "Causeway Echo", "Dispel the Causeway Echo"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
@@ -85,6 +86,13 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_reroute.disabled = not grid.get("can_restore", false)
 	if shielded:
 		_turn.text += " The Sealkeeper is shielded. Reroute backup power from the relay tile."
+	var anchors: Dictionary = state.get("causeway_anchors", {})
+	var remaining_anchors: Array = anchors.get("remaining", [])
+	if not anchors.is_empty():
+		var required: int = anchors["required"]
+		_turn.text += " Anchors secured %d/%d." % [required - remaining_anchors.size(), required]
+		if not remaining_anchors.is_empty():
+			_turn.text += " End a move on each marked anchor before the final strike."
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -106,6 +114,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	for hit in state["events"]:
 		if hit.has("grid_restored"):
 			events.append("Backup power drops the Sealkeeper's shield.")
+		elif hit.has("secured_anchor_by"):
+			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
 		elif hit.has("tide_target"):
 			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
 		else:
@@ -135,6 +145,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 			if id.is_empty():
 				tile.text = "R"
 			tile.tooltip_text = "Backup relay · Shield active" if shielded else "Backup relay · Power rerouted"
+		if remaining_anchors.has(coordinate):
+			if id.is_empty():
+				tile.text = "A"
+			tile.tooltip_text += " · Causeway anchor. End a move here to secure."
 		if first_move == null and not tile.disabled:
 			first_move = tile
 	_action = "finish" if state["can_finish"] else "strike"
@@ -143,6 +157,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_strike.text = display[2]
 	elif shielded:
 		_strike.text = "Strike (Sealkeeper shielded)"
+	elif not remaining_anchors.is_empty() and state["units"][opponent]["hp"] == 1:
+		_strike.text = "Strike (secure both anchors)"
 	elif _strike.disabled:
 		_strike.text = "Strike (move adjacent first)"
 	else:

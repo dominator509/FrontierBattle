@@ -40,6 +40,8 @@ const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const MeridianVaultPanel = preload("res://src/runtime/IltaraMeridianVaultPanel.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
+const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
+const CausewayPanel = preload("res://src/runtime/IltaraFracturedCausewayPanel.gd")
 const RIFTWATCH_CAPTIONS := {
 	Riftwatch.ENTER: "Follow the survey trail to Riftwatch",
 	Riftwatch.LEAVE: "Return to the North Meridian relay",
@@ -167,6 +169,7 @@ var _observatory_panel: ObservatoryPanel
 var _meridian_vault_panel: MeridianVaultPanel
 var _north_relay: Button
 var _riftwatch: Button
+var _causeway_panel: CausewayPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -358,6 +361,10 @@ func _ready() -> void:
 	_riftwatch.name = "CampaignRiftwatch"
 	_riftwatch.hide()
 	_riftwatch.pressed.connect(_use_riftwatch_outpost)
+	_causeway_panel = CausewayPanel.new()
+	_causeway_panel.hide()
+	_causeway_panel.action_requested.connect(_use_fractured_causeway)
+	_layout.add_child(_causeway_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -711,6 +718,9 @@ func _build_map(map: Dictionary) -> void:
 		"riftwatch_far_pad": ["F", "Far rift pad"],
 		"riftwatch_exposed": ["!", "Exposed walkway"],
 		"riftwatch_receiver": ["R", "Far-bank receiver"],
+		"fractured_causeway_cairn": ["C", "Survey cairn"],
+		"fractured_causeway_break": ["B", "Fractured span"],
+		"fractured_causeway_imprint": ["I", "Eastern imprint marker"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -781,6 +791,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 				_heading.text = "Meridian Sealkeeper"
 				_description.text = "Reach the marked relay to reroute backup power and drop the shield."
+			ArchiveEncounter.CAUSEWAY_ECHO_ID:
+				_heading.text = "Causeway Echo"
+				_description.text = "Secure both anchors on the board before dispelling the Echo."
 			Wilderness.GROVE_ID:
 				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
@@ -818,6 +831,7 @@ func _refresh_opening() -> void:
 		_north_relay.hide()
 		_riftwatch.hide()
 		_riftwatch_pulse.hide()
+		_causeway_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -901,6 +915,10 @@ func _refresh_opening() -> void:
 			map = Riftwatch.MAP
 			_heading.text = "Riftwatch Outpost"
 			_description.text = "An unstable rift divides the outpost. The far-bank receiver overlooks the exposed walkway."
+		Causeway.ZONE:
+			map = Causeway.MAP
+			_heading.text = "Fractured Causeway"
+			_description.text = "A broken span separates the survey cairn from the eastern imprint marker."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1094,6 +1112,13 @@ func _refresh_map() -> void:
 				tile.tooltip_text = "Survey shelter · Trail to Riftwatch Outpost"
 		if zone == Riftwatch.ZONE and position == Riftwatch.EXPOSED_TILE:
 			tile.tooltip_text = "Exposed walkway. The tether will pull you back during a surge." if riftwatch_progress["surging"] else "Exposed walkway. Quiet enough to cross."
+		if zone == Riftwatch.ZONE and position == Riftwatch.RECEIVER and riftwatch_progress["stage"] == Riftwatch.FILED:
+			tile.tooltip_text = "Far-bank receiver · Trail to the Fractured Causeway"
+		if zone == Causeway.ZONE:
+			var span_open := Campaign.fractured_causeway_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not span_open
+			if position == Causeway.IMPRINT_CELL:
+				tile.tooltip_text = "Eastern imprint marker" if span_open else "The Echo holds the eastern span"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1175,6 +1200,8 @@ func _refresh_map() -> void:
 	_riftwatch_pulse.visible = zone == Riftwatch.ZONE and riftwatch_progress["stage"] != Riftwatch.UNANCHORED
 	if _riftwatch_pulse.visible:
 		_riftwatch_pulse.text = _riftwatch_pulse_text(riftwatch_progress)
+	_causeway_panel.refresh(_checkpoint, cell)
+	var causeway_button := _causeway_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1209,6 +1236,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif causeway_button != null:
+		causeway_button.grab_focus()
 	elif _riftwatch.visible:
 		_riftwatch.grab_focus()
 	elif _north_relay.visible:
@@ -1384,6 +1413,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_fractured_causeway(action: String, accept_risk: bool) -> void:
+	_apply_campaign_result(_campaign.use_fractured_causeway(action, accept_risk))
+
 func _use_riftwatch_outpost() -> void:
 	var action := Campaign.riftwatch_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.use_riftwatch_outpost(action))
@@ -1517,7 +1549,11 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == Causeway.ZONE:
+		return _causeway_journal()
 	if zone == Riftwatch.ZONE:
+		if _checkpoint["fractured_causeway"]["imprint_copied"]:
+			return _causeway_journal()
 		return _riftwatch_journal()
 	if zone == NorthRelay.ZONE:
 		if _checkpoint["riftwatch_outpost"]["stage"] in [Riftwatch.SAMPLED, Riftwatch.FILED]:
@@ -1538,6 +1574,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["fractured_causeway"]["imprint_copied"]:
+			return _causeway_journal()
 		if _checkpoint["riftwatch_outpost"]["stage"] in [Riftwatch.SAMPLED, Riftwatch.FILED]:
 			return _riftwatch_journal()
 		if _checkpoint["meridian_vault"]["filed"]:
@@ -1784,7 +1822,9 @@ func _riftwatch_pulse_text(progress: Dictionary) -> String:
 func _riftwatch_journal() -> String:
 	match _checkpoint["riftwatch_outpost"]["stage"]:
 		Riftwatch.FILED:
-			return "The clerk marked the Fractured Causeway on the survey chart. Each party member earned %d XP." % Riftwatch.REPORT_XP
+			if _checkpoint["zone"] == Riftwatch.ZONE:
+				return "The filed survey marks a trail from the far-bank receiver to the Fractured Causeway."
+			return "The clerk marked the Fractured Causeway. Each party member earned %d XP. Return to Riftwatch and take the trail from its far-bank receiver." % Riftwatch.REPORT_XP
 		Riftwatch.SAMPLED:
 			return "The receiver traces the pulse to the Fractured Causeway. File the survey with the harbor clerk."
 		Riftwatch.CROSSED:
@@ -1793,6 +1833,19 @@ func _riftwatch_journal() -> String:
 			return "The tether is set. Use the near pad to cross during a quiet phase."
 		_:
 			return "The outpost is split by an unstable rift. Set the safety tether before crossing."
+
+func _causeway_journal() -> String:
+	var progress: Dictionary = _checkpoint["fractured_causeway"]
+	if progress["filed"]:
+		return "The clerk charted the Meridian Anchorhouse from the imprint. Each party member earned %d XP." % Causeway.REPORT_XP
+	if progress["imprint_copied"]:
+		return "The imprint traces the fractured span to the Meridian Anchorhouse. Bring the copy to the harbor clerk."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CAUSEWAY_ECHO_ID)
+	if status == "won":
+		return "Both anchors are secure and the span is quiet. Cross to the eastern imprint marker."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the survey cairn. The Echo still holds the span."
+	return "The Echo holds the span. Land on both marked anchors during the fight to make the finishing strike hold."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

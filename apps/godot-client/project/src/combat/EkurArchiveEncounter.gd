@@ -24,6 +24,7 @@ const MARAUDER_ID := "ekur_cedar_marauder_anchor"
 const ASH_BOUND_ID := "ekur_ash_bound_house_encounter"
 const BREAKWATER_ID := "iltara_breakwater_relay_sentry"
 const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
+const CAUSEWAY_ECHO_ID := "iltara_fractured_causeway_echo"
 const RESTORE_GRID := "restore_grid"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
@@ -42,6 +43,9 @@ const MARAUDER_OPPONENT := "ekur_camp_marauder"
 const ASH_BOUND_OPPONENT := "ekur_ash_bound_house"
 const BREAKWATER_OPPONENT := "iltara_breakwater_sentry"
 const MERIDIAN_SEALKEEPER := "iltara_meridian_sealkeeper"
+const CAUSEWAY_ECHO := "iltara_causeway_echo"
+const CAUSEWAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
+const CAUSEWAY_ANCHORS := [{"x": 1, "y": 0}, {"x": 2, "y": 3}]
 const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
 const MERIDIAN_RELAY := {"x": 2, "y": 1}
 const BREAKWATER_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 3}, {"x": 5, "y": 1}]
@@ -76,6 +80,7 @@ var _moved := false
 var _command_count := 0
 var _tide_surges_next := true
 var _grid_restored := false
+var _remaining_causeway_anchors: Array = []
 var _events: Array[Dictionary] = []
 
 func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1) -> void:
@@ -151,6 +156,14 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 14, "attack": 5, "defense": 1, "initiative": 1}
+		CAUSEWAY_ECHO_ID:
+			_blockers = CAUSEWAY_BLOCKERS
+			_remaining_causeway_anchors = CAUSEWAY_ANCHORS.duplicate(true)
+			_opponent = CAUSEWAY_ECHO
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 16, "attack": 5, "defense": 1, "initiative": 1}
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			var profile := Wilderness.board_profile(encounter_id, spawn_bucket)
 			_blockers = profile["blockers"]
@@ -212,6 +225,11 @@ func snapshot() -> Dictionary:
 			"relay": MERIDIAN_RELAY.duplicate(),
 			"restored": _grid_restored,
 			"can_restore": _can_restore_grid(actor)
+		}
+	if _encounter_id == CAUSEWAY_ECHO_ID:
+		state["causeway_anchors"] = {
+			"remaining": _remaining_causeway_anchors.duplicate(true),
+			"required": CAUSEWAY_ANCHORS.size()
 		}
 	return state
 
@@ -275,6 +293,9 @@ func _move(id: String, cell: Dictionary) -> void:
 	_board.move_unit(id, cell)
 	_units[id]["x"] = int(cell["x"])
 	_units[id]["y"] = int(cell["y"])
+	if id in PARTY and _remaining_causeway_anchors.has(cell):
+		_remaining_causeway_anchors.erase(cell)
+		_events.append({"secured_anchor_by": id})
 
 func _can_restore_grid(actor: String) -> bool:
 	return _encounter_id == MERIDIAN_SEALKEEPER_ID and _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == MERIDIAN_RELAY
@@ -290,7 +311,14 @@ func _forecast(attacker: String, defender: String) -> Dictionary:
 	var target: Dictionary = _units[defender].duplicate()
 	if target["guarding"]:
 		target["defense"] += target.get("guard_bonus", 2)
-	return Resolver.resolve_basic_attack(_units[attacker], target)
+	var forecast := Resolver.resolve_basic_attack(_units[attacker], target)
+	if defender == _opponent and not _remaining_causeway_anchors.is_empty() and forecast["defender_hp_after"] == 0:
+		if forecast["defender_hp_before"] == 1:
+			return {}
+		forecast["defender_hp_after"] = 1
+		forecast["defender_state"] = "ALIVE"
+		forecast["damage"] = forecast["defender_hp_before"] - 1
+	return forecast
 
 func _set_health(unit: String, hp: int) -> void:
 	_units[unit]["hp"] = hp

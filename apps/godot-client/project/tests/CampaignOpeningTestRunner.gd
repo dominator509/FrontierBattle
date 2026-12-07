@@ -28,6 +28,7 @@ const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
+const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -2734,6 +2735,154 @@ func _test_riftwatch_outpost(progression: ProgressionView, campaign: Campaign, p
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Fractured Causeway"), "The filed survey and causeway lead survive resuming")
+	view.free()
+	_test_fractured_causeway(progression, campaign, path)
+
+func _test_causeway_echo_lethal_gate() -> void:
+	var stats := {"health": 25, "physical_power": 50, "special_power": 1, "defense": 2, "initiative": 7, "movement_capacity": 3, "focus": 1}
+	var encounter := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", {"hero": stats})
+	_expect(encounter.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The Echo can be attacked while its anchors are loose")
+	var shielded := encounter.snapshot()
+	_expect(shielded["strike_damage"] == shielded["units"][Encounter.CAUSEWAY_ECHO]["hp"] - 1 and not shielded["can_finish"] and not encounter.apply({"actor": "hero", "action": "finish"}), "The loose anchors cap forecast damage and reject a finishing strike")
+	_expect(encounter.apply({"actor": "hero", "action": "strike"}) and encounter.snapshot()["units"][Encounter.CAUSEWAY_ECHO]["hp"] == 1, "A potentially lethal strike leaves the Echo at one HP until both anchors are secured")
+
+func _test_fractured_causeway(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	_test_causeway_echo_lethal_gate()
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("fractured_causeway")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["fractured_causeway"] == Causeway.INITIAL_PROGRESS and previous["riftwatch_outpost"]["stage"] == Riftwatch.FILED, "An older Riftwatch save keeps its filed survey and initializes the causeway")
+
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Iltara.NORTH_ROAD])
+	_button(view, "CampaignNorthRelay").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), NorthRelay.GALLERY, Vector2i(4, 2), Vector2i(5, 2), NorthRelay.SHELTER])
+	_button(view, "CampaignRiftwatch").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Riftwatch.NEAR_PAD])
+	var crossing := _button(view, "CampaignRiftwatch")
+	if campaign.load_checkpoint()["riftwatch_outpost"]["surging"]:
+		crossing.pressed.emit()
+	crossing.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1), Riftwatch.RECEIVER])
+	var trail_save := FileAccess.get_file_as_string(path)
+	view.free()
+
+	var unfiled: Dictionary = JSON.parse_string(trail_save)
+	unfiled["riftwatch_outpost"]["stage"] = Riftwatch.SAMPLED
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(unfiled))
+	view = _resume_campaign(progression, path)
+	_expect(not _button(view, "CampaignCauseway").is_visible_in_tree() and not campaign.use_fractured_causeway(Causeway.ENTER, true).get("ok", true), "The far-bank trail requires the filed Riftwatch survey")
+	view.free()
+	FileAccess.open(path, FileAccess.WRITE).store_string(trail_save)
+
+	view = _resume_campaign(progression, path)
+	var action := _button(view, "CampaignCauseway")
+	var warning := view.find_child("CampaignCausewayWarning", true, false) as ConfirmationDialog
+	_expect(action.is_visible_in_tree() and campaign.use_fractured_causeway(Causeway.ENTER).get("errors", []).has("fractured_causeway_requires_confirmation"), "The survey opens the trail and entering the unstable causeway requires consent")
+	action.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("each marked anchor") and warning.dialog_text.contains("lost battle"), "The warning describes the encounter objective and retreat")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == trail_save, "Cancelling the trail warning preserves the Riftwatch checkpoint")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_expect(campaign.load_checkpoint()["zone"] == Causeway.ZONE, "The trail leads to the Fractured Causeway")
+
+	var approach := [Vector2i(1, 2), Vector2i(2, 2), Causeway.BREAK_CELL]
+	_walk_campaign_tiles(view, approach)
+	_expect(_button(view, "CampaignTile4_2").disabled and campaign.move_to(Vector2i(4, 2)).get("errors", []).has("fractured_causeway_span_unstable"), "The Echo keeps the eastern span closed")
+	action.pressed.emit()
+	var fight: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(fight["id"] == Encounter.CAUSEWAY_ECHO_ID and fight["causeway_anchors"]["remaining"] == Encounter.CAUSEWAY_ANCHORS, "The tactical board starts with both anchors loose")
+	for turn in range(48):
+		if fight["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		fight = campaign.load_checkpoint()["encounter"]
+	var lost := campaign.load_checkpoint()
+	_expect(fight["status"] == "defeated" and lost["travel"]["cell"] == {"x": Causeway.ENTRY.x, "y": Causeway.ENTRY.y} and lost["progression"] == previous["progression"], "A lost fight returns to the survey cairn with the span still unstable")
+	_walk_campaign_tiles(view, approach)
+	_expect(action.is_visible_in_tree() and action.text.contains("Retry"), "The causeway encounter can be retried")
+	action.pressed.emit()
+	fight = campaign.load_checkpoint()["encounter"]
+	var marker := {}
+	for anchor in fight["causeway_anchors"]["remaining"]:
+		if fight["moves"].has(anchor):
+			marker = anchor
+			break
+	_expect(not marker.is_empty(), "The active party member can reach one marked anchor")
+	var tile := _button(view, "ArchiveTile%d_%d" % [marker["x"], marker["y"]])
+	_expect(tile.text == "A" and tile.tooltip_text.contains("Causeway anchor"), "The tactical board marks and explains anchors")
+	var before_anchor := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt an anchor move")
+	tile.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_anchor and tile.text == "A", "An interrupted anchor move preserves the position and objective")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The anchor move can be retried")
+	tile.pressed.emit()
+	var halfway := campaign.load_checkpoint()
+	_expect(halfway["encounter"]["causeway_anchors"]["remaining"].size() == 1, "Landing on an anchor secures it once")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var turn_label := view.find_child("ArchiveTurn", true, false) as Label
+	_expect(campaign.load_checkpoint() == halfway and turn_label.text.contains("Anchors secured 1/2"), "Resume preserves the first anchor and the exact tactical turn")
+	_button(view, "ArchiveGuard").pressed.emit()
+	fight = campaign.load_checkpoint()["encounter"]
+	var remaining: Dictionary = fight["causeway_anchors"]["remaining"][0]
+	_expect(fight["moves"].has(remaining), "The other party member can reach the second anchor")
+	_button(view, "ArchiveTile%d_%d" % [remaining["x"], remaining["y"]]).pressed.emit()
+	_expect(campaign.load_checkpoint()["encounter"]["causeway_anchors"]["remaining"].is_empty(), "Securing the second anchor frees the final strike")
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.CAUSEWAY_ECHO_ID) == "won" and not _button(view, "CampaignTile4_2").disabled, "Dispelling the anchored Echo opens the eastern span")
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Vector2i(5, 2), Causeway.IMPRINT_CELL])
+	action = _button(view, "CampaignCauseway")
+	_expect(action.is_visible_in_tree() and action.text == "Copy the causeway imprint", "The stabilized span exposes the imprint")
+	action.pressed.emit()
+	var copied := campaign.load_checkpoint()
+	_expect(copied["fractured_causeway"]["imprint_copied"] and copied["progression"] == previous["progression"], "The imprint is recorded before the report awards XP")
+	view.free()
+
+	var imprint_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(imprint_save)
+	invalid["fractured_causeway"]["echo"] = {}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("fractured_causeway_checkpoint_invalid"), "A copied imprint requires an Echo victory proved by the command log")
+	FileAccess.open(path, FileAccess.WRITE).store_string(imprint_save)
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == copied, "The imprint and cleared span survive resume")
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(4, 2), Causeway.BREAK_CELL, Vector2i(2, 2), Vector2i(1, 2), Causeway.ENTRY])
+	_button(view, "CampaignCauseway").pressed.emit()
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Riftwatch.ZONE and returned["travel"]["cell"] == {"x": Riftwatch.RECEIVER.x, "y": Riftwatch.RECEIVER.y}, "The causeway trail returns to the far-bank receiver")
+
+	_walk_campaign_tiles(view, [Vector2i(6, 1), Vector2i(5, 1), Vector2i(4, 1), Riftwatch.FAR_PAD])
+	crossing = _button(view, "CampaignRiftwatch")
+	if campaign.load_checkpoint()["riftwatch_outpost"]["surging"]:
+		crossing.pressed.emit()
+	crossing.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Riftwatch.ENTRY])
+	crossing.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(5, 2), Vector2i(4, 2), NorthRelay.GALLERY, Vector2i(2, 2), Vector2i(1, 2), NorthRelay.LANDING])
+	_button(view, "CampaignNorthRelay").pressed.emit()
+	_walk_campaign_tiles(view, [Iltara.REGISTRAR])
+	action = _button(view, "CampaignCauseway")
+	_expect(action.is_visible_in_tree() and action.text == "File the causeway imprint", "Iltara accepts the stabilized causeway's imprint")
+	var before_report := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the causeway report")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_report and action.is_visible_in_tree() and campaign.load_checkpoint()["progression"] == previous["progression"], "An interrupted report leaves the imprint and XP pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The causeway report can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["fractured_causeway"]["filed"] and filed["progression"]["xp_per_member"] == previous["progression"]["xp_per_member"] + Causeway.REPORT_XP and filed["progression"]["level"] == 18 and not filed["official_rewards_allowed"], "The filed imprint awards local XP and reaches level eighteen")
+	_expect(not campaign.use_fractured_causeway(Causeway.FILE).get("ok", true), "The imprint cannot award XP twice")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Meridian Anchorhouse"), "The filed imprint and Anchorhouse lead survive resume")
 	view.free()
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:

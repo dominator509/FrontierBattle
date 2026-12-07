@@ -34,6 +34,7 @@ const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 const Riftwatch = preload("res://src/runtime/IltaraRiftwatchOutpost.gd")
+const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -130,6 +131,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["observatory_dome_closed"]}
 	if state["zone"] == MeridianVault.ZONE and not meridian_vault_step_allowed(state, cell):
 		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
+	if state["zone"] == Causeway.ZONE and not fractured_causeway_step_allowed(state, cell):
+		return {"ok": false, "errors": ["fractured_causeway_span_unstable"]}
 	if state["zone"] == NorthRelay.ZONE:
 		var relay: Dictionary = state["north_meridian_relay"]
 		if not NorthRelay.step_allowed(relay["stage"], cell):
@@ -228,6 +231,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, Breakwater.ENTRY)
 		elif encounter_id == ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 			_set_cell(state, MeridianVault.ENTRY)
+		elif encounter_id == ArchiveEncounter.CAUSEWAY_ECHO_ID:
+			_set_cell(state, Causeway.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -1495,6 +1500,57 @@ func use_riftwatch_outpost(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func fractured_causeway_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x <= Causeway.BREAK_CELL.x or encounter_status(state, ArchiveEncounter.CAUSEWAY_ECHO_ID) == "won"
+
+static func fractured_causeway_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["riftwatch_outpost"]["stage"] != Riftwatch.FILED or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["fractured_causeway"]
+	var cleared := encounter_status(state, ArchiveEncounter.CAUSEWAY_ECHO_ID) == "won"
+	match state["zone"]:
+		Riftwatch.ZONE:
+			if cell == Riftwatch.RECEIVER:
+				return Causeway.ENTER
+		Iltara.ZONE:
+			if cell == Iltara.REGISTRAR and progress["imprint_copied"] and not progress["filed"]:
+				return Causeway.FILE
+		Causeway.ZONE:
+			match cell:
+				Causeway.ENTRY:
+					return Causeway.LEAVE
+				Causeway.BREAK_CELL:
+					if not cleared:
+						return Causeway.CONFRONT
+				Causeway.IMPRINT_CELL:
+					if cleared and not progress["imprint_copied"]:
+						return Causeway.COPY_IMPRINT
+	return ""
+
+func use_fractured_causeway(action: String, accept_risk := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != fractured_causeway_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["fractured_causeway_action_unavailable"]}
+	match action:
+		Causeway.ENTER:
+			if encounter_status(state, ArchiveEncounter.CAUSEWAY_ECHO_ID) != "won" and not accept_risk:
+				return {"ok": false, "errors": ["fractured_causeway_requires_confirmation"]}
+			state["zone"] = Causeway.ZONE
+			_set_cell(state, Causeway.ENTRY)
+		Causeway.LEAVE:
+			state["zone"] = Riftwatch.ZONE
+			_set_cell(state, Riftwatch.RECEIVER)
+		Causeway.CONFRONT:
+			return _start_encounter(state, ArchiveEncounter.CAUSEWAY_ECHO_ID)
+		Causeway.COPY_IMPRINT:
+			state["fractured_causeway"]["imprint_copied"] = true
+		Causeway.FILE:
+			state["fractured_causeway"]["filed"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1532,6 +1588,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["breakwater"]["sentry"]
 		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 			return state["meridian_vault"]["sealkeeper"]
+		ArchiveEncounter.CAUSEWAY_ECHO_ID:
+			return state["fractured_causeway"]["echo"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -1570,6 +1628,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["breakwater"]["sentry"] = record
 		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 			state["meridian_vault"]["sealkeeper"] = record
+		ArchiveEncounter.CAUSEWAY_ECHO_ID:
+			state["fractured_causeway"]["echo"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -1629,6 +1689,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"meridian_vault": state["meridian_vault"],
 		"north_meridian_relay": state["north_meridian_relay"],
 		"riftwatch_outpost": state["riftwatch_outpost"],
+		"fractured_causeway": state["fractured_causeway"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1669,7 +1730,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1827,9 +1888,27 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["north_meridian_checkpoint_invalid"]}
 	if not _restore_riftwatch_outpost(state, position, save.get("riftwatch_outpost", Riftwatch.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["riftwatch_checkpoint_invalid"]}
+	if not _restore_fractured_causeway(state, position, save.get("fractured_causeway", Causeway.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["fractured_causeway_checkpoint_invalid"]}
+	if zone == Causeway.ZONE and not fractured_causeway_step_allowed(state, position):
+		return {"ok": false, "errors": ["fractured_causeway_span_unstable"]}
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
+
+func _restore_fractured_causeway(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Causeway.read_progress(value)
+	var visiting: bool = state["zone"] == Causeway.ZONE
+	if progress.is_empty() or ((visiting or progress != Causeway.INITIAL_PROGRESS) and state["riftwatch_outpost"]["stage"] != Riftwatch.FILED):
+		return false
+	state["fractured_causeway"] = progress
+	var record: Dictionary = progress["echo"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.CAUSEWAY_ECHO_ID, visiting and position == Causeway.BREAK_CELL)
+		if encounter == null or record["returned"]:
+			return false
+		_set_encounter(state, encounter, visiting)
+	return not progress["imprint_copied"] or encounter_status(state, ArchiveEncounter.CAUSEWAY_ECHO_ID) == "won"
 
 func _restore_riftwatch_outpost(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var outpost := Riftwatch.read_progress(value)
@@ -2172,6 +2251,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += NorthRelay.REPORT_XP
 	if state["riftwatch_outpost"]["stage"] == Riftwatch.FILED:
 		award += Riftwatch.REPORT_XP
+	if state["fractured_causeway"]["filed"]:
+		award += Causeway.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2251,6 +2332,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"meridian_vault": MeridianVault.INITIAL_PROGRESS.duplicate(true),
 		"north_meridian_relay": NorthRelay.INITIAL_PROGRESS.duplicate(true),
 		"riftwatch_outpost": Riftwatch.INITIAL_PROGRESS.duplicate(),
+		"fractured_causeway": Causeway.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2304,6 +2386,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return NorthRelay.MAP
 		Riftwatch.ZONE:
 			return Riftwatch.MAP
+		Causeway.ZONE:
+			return Causeway.MAP
 		_:
 			return _map(state)
 
