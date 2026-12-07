@@ -342,7 +342,13 @@ power to the infirmary and charge its reserve, then send the main feed to
 the rangefinder. Align it on the observation deck, survey the bearing, and
 return to the home anchor. Filing the trace grants 6,600 local XP per party
 member once. The reserve and rangefinder stay active on later visits.
-The next local milestone is the calibrated Astral route beyond The Veilcourt.
+The calibrated Astral route uses the existing Veilcourt arrival. After the
+Unheard Petition is filed, take the stair north of the survey post into
+Reflection Court. Copy the original seal in the waking court, shift through
+a mirror to reach the echo seal, and show both impressions to the waking
+assessor. Reconciliation keeps the span open. Carry the bearing through the
+Veilcourt return beacon and file it at the home anchor for a one-time 6,700
+local XP per party member. The next local milestone is the Homeward Accord.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

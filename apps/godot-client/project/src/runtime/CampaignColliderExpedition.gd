@@ -3,6 +3,7 @@ extends RefCounted
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
+const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
 const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
@@ -59,6 +60,7 @@ static func site_from_arrival(source: Dictionary) -> Dictionary:
 			site_anchors.merge(Procession.ARRIVAL_ANCHORS)
 		Petition.ARRIVAL_ID:
 			site_anchors.merge(Petition.ARRIVAL_ANCHORS)
+			site_anchors.merge(Court.ARRIVAL_ANCHORS)
 	var site := {
 		"area_id": source["area_id"], "display_name": source["display_name"],
 		"map_layout": source["map_layout"], "spawn_anchors": site_anchors

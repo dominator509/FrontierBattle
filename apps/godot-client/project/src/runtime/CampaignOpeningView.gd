@@ -63,6 +63,8 @@ const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const ProcessionPanel = preload("res://src/runtime/AsterionProcessionPanel.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const PetitionPanel = preload("res://src/runtime/VeilcourtPetitionPanel.gd")
+const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
+const CourtPanel = preload("res://src/runtime/AstralReflectionCourtPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -213,6 +215,7 @@ var _calitha_panel: CalithaPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
+var _astral_court_panel: CourtPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -453,6 +456,10 @@ func _ready() -> void:
 	_veilcourt_petition_panel.hide()
 	_veilcourt_petition_panel.action_requested.connect(_use_veilcourt_petition)
 	_layout.add_child(_veilcourt_petition_panel)
+	_astral_court_panel = CourtPanel.new()
+	_astral_court_panel.hide()
+	_astral_court_panel.action_requested.connect(_use_astral_court_action)
+	_layout.add_child(_astral_court_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -747,6 +754,14 @@ func _build_map(map: Dictionary) -> void:
 		"veilcourt_far_arch": ["V", "Far veil arch"],
 		"veilcourt_hold_plate": ["P", "Arch hold plate"],
 		"veilcourt_witness_alcove": ["W", "Witness alcove"],
+		"astral_reflection_stair": ["C", "Reflection Court stair"],
+		"astral_reflection_exit": ["E", "Veilcourt stair"],
+		"astral_near_mirror": ["M", "Near court mirror"],
+		"astral_far_mirror": ["M", "Far court mirror"],
+		"astral_court_seal": ["S", "Original court seal"],
+		"astral_echo_seal": ["S", "Echo seal"],
+		"astral_reflected_span": ["B", "Reflected span"],
+		"astral_assessor": ["A", "Assessor’s table"],
 		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
 		"bridge": ["B", "Canal bridge"],
 		"lock_gate": ["G", "Far-bank lock gate"],
@@ -975,6 +990,7 @@ func _refresh_opening() -> void:
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
+		_astral_court_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1078,6 +1094,10 @@ func _refresh_opening() -> void:
 			map = Petition.MAP
 			_heading.text = "Veilcourt Witness Gallery"
 			_description.text = "The paired arches span the veil between the hearing bench and the far alcove."
+		Court.ZONE:
+			map = Court.MAP
+			_heading.text = "Reflection Court"
+			_description.text = "Court mirrors reveal a second layer of the chamber. Each layer holds part of the docket."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1323,6 +1343,13 @@ func _refresh_map() -> void:
 			if not Calitha.step_allowed(_checkpoint["calitha_quiet_signal"], position):
 				tile.disabled = true
 				tile.tooltip_text += " · Power required"
+		if zone == Court.ZONE and tile.text != "×":
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if not Court.step_allowed(_checkpoint["astral_reflection_court"], position):
+				tile.disabled = true
+				tile.tooltip_text += " · Hidden in this layer"
+		if position == Court.STAIR and Campaign.at_veilcourt_arrival(_checkpoint) and not Campaign.astral_route_ready(_checkpoint):
+			tile.tooltip_text = "Reflection Court stair · Requires the filed petition, calibration, and level %d" % Expedition.ACT_IV_LEVEL
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1431,6 +1458,8 @@ func _refresh_map() -> void:
 	var procession_control := _asterion_procession_panel.first_action()
 	_veilcourt_petition_panel.refresh(_campaign, _checkpoint, cell)
 	var petition_control := _veilcourt_petition_panel.first_action()
+	_astral_court_panel.refresh(_checkpoint, cell)
+	var astral_control := _astral_court_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1465,6 +1494,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif astral_control != null:
+		astral_control.grab_focus()
 	elif petition_control != null:
 		petition_control.grab_focus()
 	elif procession_control != null:
@@ -1664,6 +1695,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_astral_court_action(action: String) -> void:
+	_apply_campaign_result(_campaign.use_astral_court_action(action))
+
 func _use_veilcourt_petition(action: String) -> void:
 	_apply_campaign_result(_campaign.use_veilcourt_petition(action))
 
@@ -1817,6 +1851,12 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var court_stage: String = _checkpoint["astral_reflection_court"]["stage"]
+	var returning_from_court := zone == Anchorhouse.ZONE and court_stage == Court.RETURNED
+	var court_filed := zone == Anchorhouse.ZONE and court_stage == Court.FILED and Campaign.collider_arrival_id(_checkpoint) == Petition.ARRIVAL_ID
+	var court_available := Campaign.at_veilcourt_arrival(_checkpoint) and Campaign.astral_route_ready(_checkpoint)
+	if zone == Court.ZONE or court_available or returning_from_court or court_filed:
+		return _astral_court_journal(zone == Court.ZONE)
 	var signal_stage: String = _checkpoint["calitha_quiet_signal"]["stage"]
 	var selected_calitha := Campaign.collider_arrival_id(_checkpoint) == Calitha.ARRIVAL_ID
 	var at_calitha_return := zone == Anchorhouse.ZONE and (signal_stage == Calitha.ALIGNED or (selected_calitha and signal_stage == Calitha.FILED))
@@ -2233,6 +2273,27 @@ func _convergence_review_journal() -> String:
 	if not review["return_confirmed"]:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
+
+func _astral_court_journal(inside: bool) -> String:
+	var progress: Dictionary = _checkpoint["astral_reflection_court"]
+	match progress["stage"]:
+		Court.TRACING:
+			if not inside:
+				return "Take the stair back to Reflection Court to finish comparing the seal impressions."
+			if progress["layer"] == Court.REFLECTED:
+				return "Reflection. The span and echo seal are visible. Once you have both impressions, use the far mirror to reach the waking assessor."
+			if progress["seals"].size() == Court.SEALS.size():
+				return "Waking court. Take both impressions to the assessor on the far bank."
+			if Court.ORIGINAL_IMPRESSION in progress["seals"]:
+				return "Waking court. Use a mirror to reach the reflected span and echo seal."
+			return "Waking court. Copy the original seal, then use a mirror to reach the echo seal."
+		Court.MATCHED:
+			return "The assessor matched both impressions. The waking span is solid. Return through The Veilcourt to bring the bearing home."
+		Court.RETURNED:
+			return "The reconciled bearing reached the home anchor. File it there to close the reflected docket."
+		Court.FILED:
+			return "The hearing can proceed under the reconciled docket. The span stays open. Filing earned each party member %d XP." % Court.REPORT_XP
+	return "The filed petition needs a matching seal from Reflection Court. Take the stair just north of the Veilcourt survey post."
 
 func _veilcourt_petition_journal(inside: bool) -> String:
 	match _checkpoint["veilcourt_petition"]["stage"]:
