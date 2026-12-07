@@ -2,7 +2,6 @@ extends RefCounted
 
 const WORLD_ID := "alpha_primus"
 const ARRIVAL_ID := "alpha_primus_aurelion_gate"
-const ACT_IV_LEVEL := 30
 const KEEPER := Vector2i(1, 2)
 const LENS_CRADLE := Vector2i(3, 1)
 const LIGHT_BRIDGE := Vector2i(4, 3)
@@ -25,14 +24,6 @@ const ANCHORS := {
 	"aurelion_lens_cradle": {"x": LENS_CRADLE.x, "y": LENS_CRADLE.y},
 	"aurelion_light_bridge": {"x": LIGHT_BRIDGE.x, "y": LIGHT_BRIDGE.y}
 }
-
-static func approved_in(canon: Dictionary) -> bool:
-	if WORLD_ID not in canon.get("parallax_collider", {}).get("approved_destination_ids", []):
-		return false
-	for area in canon.get("starting_areas", []):
-		if area["id"] == ARRIVAL_ID and area["world_id"] == WORLD_ID:
-			return true
-	return false
 
 static func configure_site(site: Dictionary) -> void:
 	site["map_layout"] = site["map_layout"].duplicate(true)

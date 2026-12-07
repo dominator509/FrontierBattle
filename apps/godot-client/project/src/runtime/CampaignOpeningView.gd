@@ -53,6 +53,8 @@ const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const CalibrationPanel = preload("res://src/runtime/CampaignColliderCalibrationPanel.gd")
 const Aurelion = preload("res://src/runtime/AurelionReturningLight.gd")
 const AurelionPanel = preload("res://src/runtime/AurelionReturningLightPanel.gd")
+const Varrak = preload("res://src/runtime/VarrakFurnaceWatch.gd")
+const VarrakPanel = preload("res://src/runtime/VarrakFurnaceWatchPanel.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
@@ -204,6 +206,7 @@ var _review_panel: ReviewPanel
 var _collider_expedition_panel: ExpeditionPanel
 var _collider_calibration_panel: CalibrationPanel
 var _aurelion_panel: AurelionPanel
+var _varrak_panel: VarrakPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
@@ -427,6 +430,10 @@ func _ready() -> void:
 	_aurelion_panel.hide()
 	_aurelion_panel.action_requested.connect(_use_aurelion_action)
 	_layout.add_child(_aurelion_panel)
+	_varrak_panel = VarrakPanel.new()
+	_varrak_panel.hide()
+	_varrak_panel.action_requested.connect(_use_varrak_action)
+	_layout.add_child(_varrak_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
@@ -705,6 +712,11 @@ func _build_map(map: Dictionary) -> void:
 		"aurelion_keeper": ["K", "Gate Keeper"],
 		"aurelion_lens_cradle": ["L", "Lens cradle"],
 		"aurelion_light_bridge": ["B", "Light bridge"],
+		"varrak_furnace_foreman": ["F", "Furnace foreman"],
+		"varrak_quench_vent": ["Q", "Quench vent"],
+		"varrak_near_grate": ["!", "Near furnace grate"],
+		"varrak_far_grate": ["!", "Far furnace grate"],
+		"varrak_bypass_damper": ["D", "Bypass damper"],
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
@@ -946,6 +958,7 @@ func _refresh_opening() -> void:
 		_collider_expedition_panel.hide()
 		_collider_calibration_panel.hide()
 		_aurelion_panel.hide()
+		_varrak_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
@@ -1081,6 +1094,7 @@ func _refresh_map() -> void:
 	var zone: String = _checkpoint["zone"]
 	var witness := _coordinate(_checkpoint["veilcourt_petition"]["witness_cell"])
 	var at_aurelion := Campaign.at_aurelion_gate(_checkpoint)
+	var at_varrak := Campaign.at_varrak_crucible(_checkpoint)
 	var canal := zone == Campaign.CANAL_ZONE
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
@@ -1285,6 +1299,11 @@ func _refresh_map() -> void:
 			if tile.text != "×" and not Aurelion.step_allowed(_checkpoint["aurelion_beacon"], position):
 				tile.disabled = true
 				tile.tooltip_text = "Charge the wayfinding prism to open the light bridge"
+		if at_varrak and Varrak.is_grate(position):
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if not Varrak.step_allowed(_checkpoint["varrak_furnace_watch"], position):
+				tile.disabled = true
+				tile.tooltip_text = "Hot furnace grate. Open the quench vent to cross."
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1383,6 +1402,8 @@ func _refresh_map() -> void:
 	var calibration_control := _collider_calibration_panel.first_action()
 	_aurelion_panel.refresh(_campaign, _checkpoint, cell)
 	var aurelion_control := _aurelion_panel.first_action()
+	_varrak_panel.refresh(_campaign, _checkpoint, cell)
+	var varrak_control := _varrak_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
@@ -1429,6 +1450,8 @@ func _refresh_map() -> void:
 		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
+	elif varrak_control != null:
+		varrak_control.grab_focus()
 	elif aurelion_control != null:
 		aurelion_control.grab_focus()
 	elif calibration_control != null:
@@ -1630,6 +1653,9 @@ func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
 
+func _use_varrak_action(action: String) -> void:
+	_apply_campaign_result(_campaign.use_varrak_action(action))
+
 func _use_aurelion_action(action: String) -> void:
 	_apply_campaign_result(_campaign.use_aurelion_action(action))
 
@@ -1765,6 +1791,12 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var furnace_stage: String = _checkpoint["varrak_furnace_watch"]["stage"]
+	var varrak_trace_pending := furnace_stage == Varrak.STABILIZED
+	var selected_varrak := Campaign.collider_arrival_id(_checkpoint) == Varrak.ARRIVAL_ID
+	var at_varrak_return := zone == Anchorhouse.ZONE and (varrak_trace_pending or (selected_varrak and furnace_stage == Varrak.FILED))
+	if Campaign.at_varrak_crucible(_checkpoint) or at_varrak_return:
+		return _varrak_journal(zone == Anchorhouse.ZONE)
 	if Campaign.at_aurelion_gate(_checkpoint) or (zone == Anchorhouse.ZONE and Aurelion.beacon_lit(_checkpoint["aurelion_beacon"])):
 		return _aurelion_journal(zone == Anchorhouse.ZONE)
 	if zone == Anchorhouse.ZONE and Campaign.collider_calibration_ready(_checkpoint):
@@ -2227,6 +2259,23 @@ func _stonebriar_waybill_journal() -> String:
 		return "The Freehold Warden needs the freight waybill to release the next caravan. A toll raider has seized the cart on the quarry road."
 	return _collider_expedition_journal() + " Speak to the Freehold Warden at the wayhouse."
 
+func _varrak_journal(at_home: bool) -> String:
+	var progress: Dictionary = _checkpoint["varrak_furnace_watch"]
+	match progress["stage"]:
+		Varrak.BRIEFED:
+			if progress["moves_left"] > 0:
+				return "Cooling steps left: %d. Cross directly toward the bypass damper." % progress["moves_left"]
+			if _coordinate(_checkpoint["travel"]["cell"]).x >= Varrak.FAR_GRATE.x:
+				return "Step to the bypass damper and secure it. The bypass will keep the grates cool after the vent closes."
+			return "Open the quench vent and cross both grates directly. The vent cools them for two moves. Each move uses one, even away from the grates."
+		Varrak.STABILIZED:
+			if at_home and _checkpoint["collider_expedition"]["visits"].get(Varrak.ARRIVAL_ID) == Expedition.VERIFIED:
+				return "The bypass held during the return. File the verified Varrak trace at the home anchor."
+			return "The damper keeps the crossing cool. Record the bearing at the survey post and return through the marked beacon."
+		Varrak.FILED:
+			return "Crews can cross under the secured bypass. The filed Varrak trace earned each party member %d XP. " % Varrak.REPORT_XP + _collider_expedition_journal()
+	return "The furnace foreman has stopped traffic across the hot grates. Ask how to reopen the crossing."
+
 func _aurelion_journal(at_home: bool) -> String:
 	match _checkpoint["aurelion_beacon"]:
 		Aurelion.COMMISSIONED:
@@ -2253,8 +2302,8 @@ func _collider_calibration_journal() -> String:
 		Calibration.CALIBRATED:
 			var note := "Collider calibrated. The Anchorhouse filed the Return Chord trace. Each party member earned %d XP." % Calibration.REPORT_XP
 			if Campaign.ekur_act_iv_ready(_checkpoint):
-				return note + " Choose Aurelion Gate at the outbound pad."
-			return note + " Reach level %d to open the calibrated route." % Aurelion.ACT_IV_LEVEL
+				return note + " Choose a calibrated destination at the outbound pad."
+			return note + " Reach level %d to open the calibrated routes." % Expedition.ACT_IV_LEVEL
 	var cell := _coordinate(_checkpoint["travel"]["cell"])
 	var relay_id := Calibration.relay_at(cell)
 	if not relay_id.is_empty():
