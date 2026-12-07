@@ -39,6 +39,7 @@ const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
+const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
 const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
@@ -1834,6 +1835,63 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 			_set_cell(state, Anchorhouse.HOME_ANCHOR)
 	return _write_checkpoint(state)
 
+static func collider_calibration_ready(state: Dictionary) -> bool:
+	return state["convergence_review"]["filed"] and ekur_act_iii_ready(state) and Calibration.circuit_verified(state["collider_expedition"]["visits"])
+
+static func collider_calibration_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["zone"] != Anchorhouse.ZONE or not collider_calibration_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["collider_calibration"]
+	match progress["stage"]:
+		Calibration.UNSTARTED:
+			if cell == Anchorhouse.HOME_ANCHOR:
+				return Calibration.BEGIN
+		Calibration.BRIEFED:
+			if cell == Anchorhouse.TEST_PAD:
+				return Calibration.TRANSFER
+		Calibration.TUNING:
+			if cell == Anchorhouse.CRADLE:
+				return Calibration.RECALL
+			if not Calibration.relay_at(cell).is_empty():
+				return Calibration.TUNE
+			if cell == Anchorhouse.STAMPING_PLATE and progress["offsets"].size() == Calibration.RELAYS.size():
+				return Calibration.TEST
+		Calibration.VERIFIED:
+			if cell == Anchorhouse.HOME_ANCHOR:
+				return Calibration.FILE
+	return ""
+
+func use_collider_calibration(action: String, offset := 0) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	var cell := _cell(state["travel"]["cell"])
+	if action.is_empty() or action != collider_calibration_action(state, cell):
+		return {"ok": false, "errors": ["collider_calibration_action_unavailable"]}
+	var progress: Dictionary = state["collider_calibration"]
+	match action:
+		Calibration.BEGIN:
+			progress["stage"] = Calibration.BRIEFED
+		Calibration.TRANSFER:
+			progress["stage"] = Calibration.TUNING
+			_set_cell(state, Anchorhouse.CRADLE)
+		Calibration.TUNE:
+			if offset not in Calibration.OFFSETS:
+				return {"ok": false, "errors": ["collider_calibration_offset_invalid"]}
+			progress["offsets"][Calibration.relay_at(cell)] = offset
+		Calibration.RECALL:
+			progress["stage"] = Calibration.BRIEFED
+			_set_cell(state, Anchorhouse.HOME_ANCHOR)
+		Calibration.TEST:
+			if not Calibration.aligned(progress["offsets"]):
+				return {"ok": false, "errors": [Calibration.TRACE_MISMATCH]}
+			progress["stage"] = Calibration.VERIFIED
+			_set_cell(state, Anchorhouse.HOME_ANCHOR)
+		Calibration.FILE:
+			progress["stage"] = Calibration.CALIBRATED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 static func at_stonebriar_expedition(state: Dictionary) -> bool:
 	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Waybill.ARRIVAL_ID
 
@@ -2159,6 +2217,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"convergence_comparison": state["convergence_comparison"],
 		"convergence_review": state["convergence_review"],
 		"collider_expedition": state["collider_expedition"],
+		"collider_calibration": state["collider_calibration"],
 		"stonebriar_waybill": state["stonebriar_waybill"],
 		"asterion_procession": state["asterion_procession"],
 		"veilcourt_petition": state["veilcourt_petition"],
@@ -2378,8 +2437,6 @@ func load_checkpoint() -> Dictionary:
 	if (zone == Anchorhouse.ZONE or anchorhouse != Anchorhouse.UNBOUND) and not state["fractured_causeway"]["filed"]:
 		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
 	var at_far_anchor: bool = zone == Anchorhouse.ZONE and position.x >= Anchorhouse.CRADLE.x
-	if Anchorhouse.testing_far_anchor(anchorhouse) != at_far_anchor:
-		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
 	state["meridian_anchorhouse"] = anchorhouse
 	var comparison := Comparison.read_progress(save.get("convergence_comparison", Comparison.INITIAL_PROGRESS))
 	if comparison.is_empty() or (comparison != Comparison.INITIAL_PROGRESS and anchorhouse != Anchorhouse.FILED):
@@ -2397,6 +2454,17 @@ func load_checkpoint() -> Dictionary:
 		_update_progression(state)
 	if review["started"] and not ekur_act_iii_ready(state):
 		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
+	var calibration := Calibration.read_progress(save.get("collider_calibration", Calibration.INITIAL_PROGRESS))
+	if calibration.is_empty() or (calibration["stage"] != Calibration.UNSTARTED and not collider_calibration_ready(state)):
+		return {"ok": false, "errors": ["collider_calibration_checkpoint_invalid"]}
+	if calibration["stage"] == Calibration.TUNING:
+		if not at_far_anchor:
+			return {"ok": false, "errors": ["collider_calibration_checkpoint_invalid"]}
+	elif Anchorhouse.testing_far_anchor(anchorhouse) != at_far_anchor:
+		return {"ok": false, "errors": ["meridian_anchorhouse_checkpoint_invalid"]}
+	state["collider_calibration"] = calibration
+	if calibration["stage"] == Calibration.CALIBRATED:
+		_update_progression(state)
 	if not _restore_stonebriar_waybill(state, save.get("stonebriar_waybill", Waybill.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["stonebriar_waybill_checkpoint_invalid"]}
 	return state
@@ -2806,6 +2874,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Procession.REPORT_XP
 	if state["veilcourt_petition"]["stage"] == Petition.FILED:
 		award += Petition.REPORT_XP
+	if state["collider_calibration"]["stage"] == Calibration.CALIBRATED:
+		award += Calibration.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2890,6 +2960,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
 		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
 		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(true),
+		"collider_calibration": Calibration.INITIAL_PROGRESS.duplicate(true),
 		"stonebriar_waybill": Waybill.INITIAL_PROGRESS.duplicate(true),
 		"asterion_procession": Procession.INITIAL_PROGRESS.duplicate(),
 		"veilcourt_petition": Petition.INITIAL_PROGRESS.duplicate(true),

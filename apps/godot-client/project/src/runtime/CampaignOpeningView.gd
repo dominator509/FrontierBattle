@@ -49,6 +49,8 @@ const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const ReviewPanel = preload("res://src/runtime/EkurConvergenceReviewPanel.gd")
 const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const ExpeditionPanel = preload("res://src/runtime/CampaignColliderExpeditionPanel.gd")
+const Calibration = preload("res://src/runtime/CampaignColliderCalibration.gd")
+const CalibrationPanel = preload("res://src/runtime/CampaignColliderCalibrationPanel.gd")
 const Waybill = preload("res://src/runtime/StonebriarWaybill.gd")
 const WaybillPanel = preload("res://src/runtime/StonebriarWaybillPanel.gd")
 const Procession = preload("res://src/runtime/AsterionProcession.gd")
@@ -198,6 +200,7 @@ var _anchorhouse: Button
 var _comparison_panel: ComparisonPanel
 var _review_panel: ReviewPanel
 var _collider_expedition_panel: ExpeditionPanel
+var _collider_calibration_panel: CalibrationPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
@@ -413,6 +416,10 @@ func _ready() -> void:
 	_collider_expedition_panel.action_requested.connect(_use_collider_expedition)
 	_collider_expedition_panel.route_requested.connect(_select_collider_route)
 	_layout.add_child(_collider_expedition_panel)
+	_collider_calibration_panel = CalibrationPanel.new()
+	_collider_calibration_panel.hide()
+	_collider_calibration_panel.action_requested.connect(_use_collider_calibration)
+	_layout.add_child(_collider_calibration_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
@@ -927,6 +934,7 @@ func _refresh_opening() -> void:
 		_comparison_panel.hide()
 		_review_panel.hide()
 		_collider_expedition_panel.hide()
+		_collider_calibration_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
@@ -1238,6 +1246,14 @@ func _refresh_map() -> void:
 					tile.tooltip_text = "Eastern imprint marker · Trail to Meridian Anchorhouse"
 				else:
 					tile.tooltip_text = "Eastern imprint marker" if span_open else "The Echo holds the eastern span"
+		if zone == Anchorhouse.ZONE:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if _checkpoint["collider_calibration"]["stage"] == Calibration.TUNING:
+				var relay_id := Calibration.relay_at(position)
+				if not relay_id.is_empty():
+					var relay_name: String = Calibration.RELAYS[relay_id]["name"]
+					tile.text = "●" if position == cell else relay_name.left(2)
+					tile.tooltip_text = "%s calibration relay" % relay_name
 		if (zone == Iltara.ZONE and position == Iltara.ANCHORHOUSE_LIFT) or (zone == Anchorhouse.ZONE and position == Anchorhouse.LIFT):
 			tile.tooltip_text = "Anchorhouse service lift" if lift_open else "Service lift · Requires a verified return trace"
 		if zone == Procession.ZONE:
@@ -1346,6 +1362,8 @@ func _refresh_map() -> void:
 	var review_control := _review_panel.first_action()
 	_collider_expedition_panel.refresh(_campaign, _checkpoint, cell)
 	var expedition_control := _collider_expedition_panel.first_action()
+	_collider_calibration_panel.refresh(_checkpoint, cell)
+	var calibration_control := _collider_calibration_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
@@ -1392,6 +1410,8 @@ func _refresh_map() -> void:
 		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
+	elif calibration_control != null:
+		calibration_control.grab_focus()
 	elif expedition_control != null:
 		expedition_control.grab_focus()
 	elif review_control != null:
@@ -1589,6 +1609,13 @@ func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
 
+func _use_collider_calibration(action: String, offset: int) -> void:
+	var result := _campaign.use_collider_calibration(action, offset)
+	if result.get("errors", []).has(Calibration.TRACE_MISMATCH):
+		_feedback.text = "The return pulses arrived apart. Adjust the early or late relays and test again."
+		return
+	_apply_campaign_result(result)
+
 func _select_collider_route(arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.select_collider_route(arrival_id))
 
@@ -1714,6 +1741,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if zone == Anchorhouse.ZONE and Campaign.collider_calibration_ready(_checkpoint):
+		return _collider_calibration_journal()
 	if zone == Petition.ZONE or Campaign.at_veilcourt_arrival(_checkpoint):
 		return _veilcourt_petition_journal(zone == Petition.ZONE)
 	if zone == Procession.ZONE or Campaign.at_asterion_arrival(_checkpoint):
@@ -2171,6 +2200,32 @@ func _stonebriar_waybill_journal() -> String:
 	if _coordinate(_checkpoint["travel"]["cell"]) == Waybill.WARDEN:
 		return "The Freehold Warden needs the freight waybill to release the next caravan. A toll raider has seized the cart on the quarry road."
 	return _collider_expedition_journal() + " Speak to the Freehold Warden at the wayhouse."
+
+func _collider_calibration_journal() -> String:
+	var progress: Dictionary = _checkpoint["collider_calibration"]
+	match progress["stage"]:
+		Calibration.UNSTARTED:
+			return _collider_expedition_journal() + " Begin the Return Chord at the home anchor."
+		Calibration.BRIEFED:
+			return "Transfer from the outbound test pad to the far relays. Set all three echoes to %d beats, then test the chord at the stamping plate." % Calibration.TARGET_BEATS
+		Calibration.VERIFIED:
+			return "The relays returned a single pulse to the home anchor. File the verified trace here to calibrate the Collider."
+		Calibration.CALIBRATED:
+			return "Collider calibrated. The Anchorhouse filed the Return Chord trace. Each party member earned %d XP." % Calibration.REPORT_XP
+	var cell := _coordinate(_checkpoint["travel"]["cell"])
+	var relay_id := Calibration.relay_at(cell)
+	if not relay_id.is_empty():
+		var relay: Dictionary = Calibration.RELAYS[relay_id]
+		return "%s echo: %d beats before adjustment. Match the %d-beat reference pulse." % [relay["name"], relay["beats"], Calibration.TARGET_BEATS]
+	if cell == Anchorhouse.STAMPING_PLATE:
+		var readings := PackedStringArray(["Reference pulse: %d beats." % Calibration.TARGET_BEATS])
+		var offsets: Dictionary = progress["offsets"]
+		for id in Calibration.RELAYS:
+			var relay: Dictionary = Calibration.RELAYS[id]
+			var reading := "%d beats" % (relay["beats"] + offsets[id]) if offsets.has(id) else "Awaiting a setting"
+			readings.append("%s: %s" % [relay["name"], reading])
+		return "\n".join(readings)
+	return "Set each relay against the %d-beat reference pulse. Use the far cradle to recall safely and keep your settings." % Calibration.TARGET_BEATS
 
 func _collider_expedition_journal() -> String:
 	var site := _campaign.collider_destination_map(_checkpoint)
