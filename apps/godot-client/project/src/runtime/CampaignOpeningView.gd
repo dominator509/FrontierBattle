@@ -14,6 +14,7 @@ const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const CEDAR_SPINE_CAPTIONS := {
 	CedarSpine.ENTER: "Enter Cedar Spine",
 	CedarSpine.LEAVE: "Return to Dry Quays",
@@ -517,7 +518,9 @@ func _build_map(map: Dictionary) -> void:
 		"cedar_boundary_marker": ["!", "War zone boundary"],
 		"cedar_ridge_lookout": ["L", "Ridge lookout"],
 		"cedar_marauder_camp": ["C", "Marauder camp"],
-		"cedar_caravan_landing": ["H", "Caravan landing"]
+		"cedar_caravan_landing": ["H", "Caravan landing"],
+		"cedar_wilderness_grove": ["M", "Cedar grove"],
+		"cedar_wilderness_patrol": ["P", "Ridge patrol trail"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -566,6 +569,12 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.MARAUDER_ID:
 				_heading.text = "Cedar Marauder Camp"
 				_description.text = "Fallen timber narrows the approaches. Use the open trail to reach the camp's sentry."
+			Wilderness.GROVE_ID:
+				_heading.text = "Cedar Grove Marauder"
+				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
+			Wilderness.PATROL_ID:
+				_heading.text = "Pressure Front Patrol"
+				_description.text = "Use the timber and rubble to cover the approach along the ridge."
 			_:
 				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
@@ -712,6 +721,17 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not trail_open
 			if position == CedarSpine.CAMP:
 				tile.tooltip_text = "Marauder camp" if trail_open else "Chart the caravan trail from the ridge lookout"
+			var wilderness_id := Wilderness.anchor_at(position)
+			if not wilderness_id.is_empty():
+				var landmark := "Cedar grove" if wilderness_id == Wilderness.GROVE_ID else "Ridge patrol trail"
+				var wilderness_status := Campaign.cedar_wilderness_status(_checkpoint, wilderness_id)
+				match wilderness_status:
+					Wilderness.READY:
+						tile.tooltip_text = landmark + " · Encounter available"
+					Wilderness.QUIET:
+						tile.tooltip_text = landmark + " · Quiet"
+					_:
+						tile.tooltip_text = landmark
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -752,7 +772,9 @@ func _refresh_map() -> void:
 	var cedar_action := Campaign.cedar_spine_action(_checkpoint, cell)
 	_cedar_spine.visible = not cedar_action.is_empty()
 	_cedar_spine.text = CEDAR_SPINE_CAPTIONS.get(cedar_action, "")
-	if cedar_action == CedarSpine.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID) in ["defeated", "withdrawn"]:
+	if cedar_action == Wilderness.CONFRONT:
+		_cedar_spine.text = "Confront the grove marauder" if cell == Wilderness.GROVE_CELL else "Confront the Pressure Front patrol"
+	elif cedar_action == CedarSpine.CONFRONT and Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID) in ["defeated", "withdrawn"]:
 		_cedar_spine.text = "Retry the marauder camp encounter"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
@@ -1151,7 +1173,14 @@ func _dry_quays_journal() -> String:
 func _cedar_spine_journal() -> String:
 	var progress: Dictionary = _checkpoint["cedar_spine"]
 	if progress["reported"]:
-		return "The households' names are back in the city record. The frontier gate still leads to Dry Quays."
+		var cell := _coordinate(_checkpoint["travel"]["cell"])
+		var anchor := Wilderness.anchor_at(cell)
+		match Campaign.cedar_wilderness_status(_checkpoint, anchor):
+			Wilderness.READY:
+				return "Tracks lead into the grove. The marauder is nearby." if anchor == Wilderness.GROVE_ID else "A Pressure Front patrol has stopped along the ridge."
+			Wilderness.QUIET:
+				return "This trail is quiet. Explore Cedar Spine before checking it again."
+		return "The households' names are back in the city record. Optional encounters lie in the grove and on the ridge trail."
 	if progress["houses_found"]:
 		return "The camp rolls replaced the households' names with freight numbers. Take their signed account to the quay factor."
 	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.MARAUDER_ID)

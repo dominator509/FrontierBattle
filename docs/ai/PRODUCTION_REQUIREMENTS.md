@@ -162,6 +162,12 @@ chart. The relocated households at the caravan landing provide a signed
 account. Reporting it in Dry Quays restores their names to the city record
 and awards 360 local XP per character once.
 
+After the expedition is reported, the grove and ridge trail offer optional
+wilderness fights. The region, detour, and eight-step Cedar Spine travel
+interval seed each board. The committed encounter keeps its seed through
+resume, and a resolved detour stays quiet until the next interval.
+Defeat returns to the frontier gate and preserves expedition progress.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

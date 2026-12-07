@@ -5,6 +5,7 @@ const Pathfinder = preload("res://src/exported_runtime/phase10_pathfinder_202605
 const Targeting = preload("res://src/exported_runtime/phase10_targeting_model_20260521.gd")
 const Initiative = preload("res://src/exported_runtime/phase10_initiative_tracker_20260521.gd")
 const Resolver = preload("res://src/exported_runtime/phase10_combat_resolver_20260521.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 
 const AREA_ID := "nibiru_ekur_nibiru"
 const ID := "tutorial_conflict_nibiru_ekur_nibiru"
@@ -59,7 +60,7 @@ var _moved := false
 var _command_count := 0
 var _events: Array[Dictionary] = []
 
-func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}) -> void:
+func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1) -> void:
 	_encounter_id = encounter_id
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
 	_blockers = BLOCKERS
@@ -111,6 +112,17 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 12, "attack": 5, "defense": 2, "initiative": 1}
+		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
+			var profile := Wilderness.board_profile(encounter_id, spawn_bucket)
+			_blockers = profile["blockers"]
+			_opponent = profile["opponent"]
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {
+				"unit_id": _opponent, "x": profile["x"], "y": 1, "hp": profile["hp"],
+				"attack": profile["attack"], "defense": 1, "initiative": 1
+			}
 	for id in PARTY:
 		var unit: Dictionary = _units[id]
 		unit["movement"] = 2

@@ -3,6 +3,7 @@ extends VBoxContainer
 signal command_requested(actor: String, action: String, destination: Vector2i)
 
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const OPPONENT_DISPLAY := {
 	Encounter.OPPONENT: ["P", "Pressure Agent", "Disarm the agent"],
 	Encounter.TRIAL_OPPONENT: ["L", "Ledger Warden", "Disable the Ledger Warden"],
@@ -10,7 +11,9 @@ const OPPONENT_DISPLAY := {
 	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"],
 	Encounter.SEAL_BAILIFF: ["B", "Seal Bailiff", "Disable the Bailiff"],
 	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the Quay Pressure Agent"],
-	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"]
+	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
+	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
+	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
 
 var _board := GridContainer.new()

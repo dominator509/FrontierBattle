@@ -18,6 +18,7 @@ const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const CanalDispatch = preload("res://src/runtime/EkurCanalDispatch.gd")
 const DryQuays = preload("res://src/runtime/EkurDryQuays.gd")
 const CedarSpine = preload("res://src/runtime/EkurCedarSpine.gd")
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -113,6 +114,9 @@ func move_to(cell: Vector2i) -> Dictionary:
 			route["steam_incidents"] = mini(route["steam_incidents"] + 1, SummitRoute.MAX_STEAM_INCIDENTS)
 			_set_cell(state, SummitRoute.LOCK_CELL)
 			return _write_checkpoint(state)
+	if state["zone"] == CedarSpine.ZONE and state["cedar_spine"]["reported"]:
+		var wilderness: Dictionary = state["cedar_wilderness"]
+		wilderness["travel_ticks"] = mini(wilderness["travel_ticks"] + 1, Wilderness.MAX_TRAVEL_TICKS)
 	_set_cell(state, cell)
 	return _write_checkpoint(state)
 
@@ -173,7 +177,7 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, Counterseal.ENTRY)
 		elif encounter_id == ArchiveEncounter.QUAY_ID:
 			_set_cell(state, DryQuays.ENTRY)
-		elif encounter_id == ArchiveEncounter.MARAUDER_ID:
+		elif encounter_id == ArchiveEncounter.MARAUDER_ID or Wilderness.ANCHORS.has(encounter_id):
 			_set_cell(state, CedarSpine.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
@@ -666,7 +670,18 @@ static func cedar_spine_action(state: Dictionary, cell: Vector2i) -> String:
 			CedarSpine.LANDING:
 				if won and not progress["houses_found"]:
 					return CedarSpine.FIND_HOUSES
+		if cedar_wilderness_status(state, Wilderness.anchor_at(cell)) == Wilderness.READY:
+			return Wilderness.CONFRONT
 	return ""
+
+static func cedar_wilderness_status(state: Dictionary, encounter_id: String) -> String:
+	if state["zone"] != CedarSpine.ZONE or not state["cedar_spine"]["reported"] or not Wilderness.ANCHORS.has(encounter_id):
+		return ""
+	var progress: Dictionary = state["cedar_wilderness"]
+	var record: Dictionary = progress["encounters"].get(encounter_id, {})
+	if not record.is_empty() and record["spawn_bucket"] == Wilderness.bucket(progress["travel_ticks"]):
+		return Wilderness.QUIET
+	return Wilderness.READY
 
 func use_cedar_spine(action: String, confirmed := false) -> Dictionary:
 	var state := load_checkpoint()
@@ -688,6 +703,10 @@ func use_cedar_spine(action: String, confirmed := false) -> Dictionary:
 			progress["trail_charted"] = true
 		CedarSpine.CONFRONT:
 			return _start_encounter(state, ArchiveEncounter.MARAUDER_ID)
+		Wilderness.CONFRONT:
+			var encounter_id := Wilderness.anchor_at(_cell(state["travel"]["cell"]))
+			var spawn_bucket := Wilderness.bucket(state["cedar_wilderness"]["travel_ticks"])
+			return _start_encounter(state, encounter_id, spawn_bucket)
 		CedarSpine.FIND_HOUSES:
 			progress["houses_found"] = true
 		CedarSpine.REPORT:
@@ -726,6 +745,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["dry_quays"]["pressure_cell"]
 		ArchiveEncounter.MARAUDER_ID:
 			return state["cedar_spine"]["marauder"]
+		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
+			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
 			return state["canal"]["ambush"]
 		ArchiveEncounter.TRIAL_ID:
@@ -733,7 +754,7 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 		_:
 			return state["conflict"]
 
-func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
+func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -1) -> Dictionary:
 	var party_stats := {}
 	for id in ArchiveEncounter.PARTY:
 		var character: Dictionary = state[id]
@@ -756,13 +777,16 @@ func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
 			state["dry_quays"]["pressure_cell"] = record
 		ArchiveEncounter.MARAUDER_ID:
 			state["cedar_spine"]["marauder"] = record
+		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
+			record["spawn_bucket"] = spawn_bucket
+			state["cedar_wilderness"]["encounters"][encounter_id] = record
 		ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["ambush"] = record
 		ArchiveEncounter.TRIAL_ID:
 			state["warden"]["trial"] = record
 		_:
 			state["conflict"] = record
-	_set_encounter(state, ArchiveEncounter.new(encounter_id, state["vest_wearer"], party_stats))
+	_set_encounter(state, ArchiveEncounter.new(encounter_id, state["vest_wearer"], party_stats, spawn_bucket))
 	return _write_checkpoint(state)
 
 func assign_practice_vest(wearer: String) -> Dictionary:
@@ -796,6 +820,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"canal_dispatch": state["canal_dispatch"],
 		"dry_quays": state["dry_quays"],
 		"cedar_spine": state["cedar_spine"],
+		"cedar_wilderness": state["cedar_wilderness"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -920,9 +945,28 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["dry_quays_checkpoint_invalid"]}
 	if not _restore_cedar_spine(state, position, save.get("cedar_spine", CedarSpine.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["cedar_spine_checkpoint_invalid"]}
+	if not _restore_cedar_wilderness(state, position, save.get("cedar_wilderness", Wilderness.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["cedar_wilderness_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
+
+func _restore_cedar_wilderness(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Wilderness.read_progress(value)
+	if progress.is_empty() or (progress != Wilderness.INITIAL_PROGRESS and not state["cedar_spine"]["reported"]):
+		return false
+	state["cedar_wilderness"] = progress
+	var bucket := Wilderness.bucket(progress["travel_ticks"])
+	for id in progress["encounters"]:
+		var record: Dictionary = progress["encounters"][id]
+		var at_anchor: bool = state["zone"] == CedarSpine.ZONE and position == Wilderness.ANCHORS[id]["cell"]
+		var encounter := _restore_encounter(state, record, id, at_anchor)
+		if encounter == null or record["returned"]:
+			return false
+		if encounter.snapshot()["status"] == "active" and record["spawn_bucket"] != bucket:
+			return false
+		_set_encounter(state, encounter, at_anchor)
+	return true
 
 func _restore_cedar_spine(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := CedarSpine.read_progress(value)
@@ -1079,7 +1123,8 @@ func _replay_conflict(conflict: Dictionary) -> ArchiveEncounter:
 			return null
 	else:
 		return null
-	var encounter := ArchiveEncounter.new(conflict["id"], conflict.get("vest_wearer", ""), party_stats)
+	var spawn_bucket := int(conflict["spawn_bucket"]) if Wilderness.ANCHORS.has(conflict["id"]) else -1
+	var encounter := ArchiveEncounter.new(conflict["id"], conflict.get("vest_wearer", ""), party_stats, spawn_bucket)
 	for entry in commands:
 		if not entry is Dictionary:
 			return null
@@ -1113,9 +1158,10 @@ func _restore_party_stats(value: Variant) -> Dictionary:
 		result[id] = normalized
 	return result
 
-func _set_encounter(state: Dictionary, encounter: ArchiveEncounter) -> void:
+func _set_encounter(state: Dictionary, encounter: ArchiveEncounter, select := true) -> void:
 	var snapshot := encounter.snapshot()
-	state["encounter"] = snapshot
+	if select:
+		state["encounter"] = snapshot
 	state["encounter_statuses"][snapshot["id"]] = snapshot["status"]
 	_update_progression(state)
 
@@ -1209,6 +1255,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"canal_dispatch": CanalDispatch.UNISSUED,
 		"dry_quays": DryQuays.INITIAL_PROGRESS.duplicate(true),
 		"cedar_spine": CedarSpine.INITIAL_PROGRESS.duplicate(true),
+		"cedar_wilderness": Wilderness.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

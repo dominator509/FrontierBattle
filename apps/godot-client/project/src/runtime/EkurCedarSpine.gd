@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
+
 const ZONE := "ekur_cedar_spine"
 const ENTRY := Vector2i(0, 2)
 const LOOKOUT := Vector2i(2, 1)
@@ -27,7 +29,9 @@ const MAP := {
 		"cedar_boundary_marker": {"x": 1, "y": 3},
 		"cedar_ridge_lookout": {"x": LOOKOUT.x, "y": LOOKOUT.y},
 		"cedar_marauder_camp": {"x": CAMP.x, "y": CAMP.y},
-		"cedar_caravan_landing": {"x": LANDING.x, "y": LANDING.y}
+		"cedar_caravan_landing": {"x": LANDING.x, "y": LANDING.y},
+		"cedar_wilderness_grove": {"x": Wilderness.GROVE_CELL.x, "y": Wilderness.GROVE_CELL.y},
+		"cedar_wilderness_patrol": {"x": Wilderness.PATROL_CELL.x, "y": Wilderness.PATROL_CELL.y}
 	}
 }
 
