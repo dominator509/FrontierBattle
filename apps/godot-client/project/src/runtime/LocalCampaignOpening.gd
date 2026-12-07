@@ -11,6 +11,7 @@ const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slo
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -316,6 +317,46 @@ func activate_celestial_engine(accept_surge := false) -> Dictionary:
 		return {"ok": false, "errors": ["engine_surge_requires_confirmation"]}
 	return _write_checkpoint(state)
 
+static func return_current_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["zone"] != CANAL_ZONE or not state["summit"]["engine"]["active"] or state["encounter"].get("status") == "active":
+		return ""
+	match state["return_current"]:
+		ReturnCurrent.UNREAD:
+			if cell == SummitRoute.VENT_CELL:
+				return ReturnCurrent.READ_PRESSURE
+		ReturnCurrent.MEASURED:
+			if cell == SummitRoute.LOCK_CELL:
+				return ReturnCurrent.TEST_LOCK
+		ReturnCurrent.TESTED:
+			if cell == BRIDGE_AUDIT_CELL:
+				return ReturnCurrent.FILE
+		ReturnCurrent.FILED:
+			if cell == BRIDGE_AUDIT_CELL:
+				return ReturnCurrent.RIDE_TO_WHEEL
+			if cell == SummitRoute.VENT_CELL:
+				return ReturnCurrent.RIDE_TO_DESK
+	return ""
+
+func use_return_current(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != return_current_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["return_current_action_unavailable"]}
+	match action:
+		ReturnCurrent.READ_PRESSURE:
+			state["return_current"] = ReturnCurrent.MEASURED
+		ReturnCurrent.TEST_LOCK:
+			state["return_current"] = ReturnCurrent.TESTED
+		ReturnCurrent.FILE:
+			state["return_current"] = ReturnCurrent.FILED
+			_update_progression(state)
+		ReturnCurrent.RIDE_TO_WHEEL:
+			_set_cell(state, SummitRoute.VENT_CELL)
+		ReturnCurrent.RIDE_TO_DESK:
+			_set_cell(state, BRIDGE_AUDIT_CELL)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -398,6 +439,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"canal": state["canal"],
 		"summit_route": state["summit_route"],
 		"summit": state["summit"],
+		"return_current": state["return_current"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -491,6 +533,12 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["summit_checkpoint_invalid"]}
 	if zone == SummitRoute.ZONE and not summit_step_allowed(state, position):
 		return {"ok": false, "errors": ["summit_custodian_blocks_engine"]}
+	var return_current: Variant = save.get("return_current", ReturnCurrent.UNREAD)
+	if return_current not in ReturnCurrent.STAGES or (return_current != ReturnCurrent.UNREAD and not state["summit"]["engine"]["active"]):
+		return {"ok": false, "errors": ["return_current_checkpoint_invalid"]}
+	state["return_current"] = return_current
+	if return_current == ReturnCurrent.FILED:
+		_update_progression(state)
 	return state
 
 func _restore_summit(state: Dictionary, summit: Variant) -> bool:
@@ -653,6 +701,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += ArchiveEncounter.CUSTODIAN_XP_AWARD
 	if state["summit"]["engine"]["active"]:
 		award += SummitRoute.ACTIVATION_XP
+	if state["return_current"] == ReturnCurrent.FILED:
+		award += ReturnCurrent.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -709,6 +759,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"canal": {"audited": false, "clearance": false, "failed_crossings": 0, "ambush": {}},
 		"summit_route": SummitRoute.INITIAL_STATE.duplicate(),
 		"summit": SummitRoute.INITIAL_ENCOUNTER_STATE.duplicate(true),
+		"return_current": ReturnCurrent.UNREAD,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

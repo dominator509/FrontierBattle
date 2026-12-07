@@ -6,6 +6,14 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
+const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
+const RETURN_CURRENT_CAPTIONS := {
+	ReturnCurrent.READ_PRESSURE: "Read the return pressure",
+	ReturnCurrent.TEST_LOCK: "Test the powered lock",
+	ReturnCurrent.FILE: "File the return-current report",
+	ReturnCurrent.RIDE_TO_WHEEL: "Ride the carriage to the pressure wheel",
+	ReturnCurrent.RIDE_TO_DESK: "Ride the carriage to the audit desk"
+}
 const SUMMIT_WARNING := "The Summit is hostile and the engine gantry is unstable. The lift is your return route."
 
 var _catalog: ProgressionView
@@ -30,6 +38,7 @@ var _warden: Button
 var _trial: Button
 var _stair: Button
 var _bridge_audit: Button
+var _return_current: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -132,6 +141,10 @@ func _ready() -> void:
 	_bridge_audit.name = "CampaignBridgeAudit"
 	_bridge_audit.hide()
 	_bridge_audit.pressed.connect(_present_bridge_permit)
+	_return_current = _button("")
+	_return_current.name = "CampaignReturnCurrent"
+	_return_current.hide()
+	_return_current.pressed.connect(_use_return_current)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -411,6 +424,7 @@ func _refresh_opening() -> void:
 		_trial.hide()
 		_stair.hide()
 		_bridge_audit.hide()
+		_return_current.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -503,6 +517,9 @@ func _refresh_map() -> void:
 	_bridge_audit.visible = canal and not bridge["clearance"]
 	_bridge_audit.disabled = cell != Campaign.BRIDGE_AUDIT_CELL
 	_bridge_audit.text = "Present the permit again" if bridge["audited"] else "Present the Warden permit"
+	var current_action := Campaign.return_current_action(_checkpoint, cell)
+	_return_current.visible = not current_action.is_empty()
+	_return_current.text = RETURN_CURRENT_CAPTIONS.get(current_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -533,6 +550,8 @@ func _refresh_map() -> void:
 		_activation.grab_focus()
 	elif _service_platform.visible:
 		_service_platform.grab_focus()
+	elif _return_current.visible:
+		_return_current.grab_focus()
 	elif _bridge_audit.visible and not _bridge_audit.disabled:
 		_bridge_audit.grab_focus()
 	elif _warden.visible and not _warden.disabled:
@@ -617,6 +636,10 @@ func _use_canal_stair() -> void:
 func _present_bridge_permit() -> void:
 	_apply_campaign_result(_campaign.present_bridge_permit())
 
+func _use_return_current() -> void:
+	var action := Campaign.return_current_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_return_current(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -699,7 +722,10 @@ func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]
 	var cell := _coordinate(_checkpoint["travel"]["cell"])
 	if engine["active"]:
-		return "The Celestial Engine is stable. Power is back at the canal locks and the service platform is running. Ekur-Nibiru opening complete."
+		var note := "The Celestial Engine is stable. The service platform is running. Ekur-Nibiru opening complete."
+		if _checkpoint["return_current"] == ReturnCurrent.UNREAD:
+			note += " Check the restored flow at the Canal Rings pressure wheel."
+		return note
 	if engine["coolant_open"]:
 		return "Coolant is circulating. Return to the engine console to bring it online."
 	if engine["surges"] > 0 and cell == SummitRoute.LANDING_CELL:
@@ -707,6 +733,16 @@ func _engine_journal() -> String:
 	return "The Custodian is disabled. Open the coolant return south of the checkpoint before starting the engine. Starting it dry will force a retreat."
 
 func _canal_journal() -> String:
+	if _checkpoint["summit"]["engine"]["active"]:
+		match _checkpoint["return_current"]:
+			ReturnCurrent.UNREAD:
+				return "The Return Current. Take a pressure reading at the wheel below the far-bank lock."
+			ReturnCurrent.MEASURED:
+				return "The return pressure is steady. Test the powered lock at the far bank."
+			ReturnCurrent.TESTED:
+				return "The lock responded. File the readings at the west-bank audit desk to commission the maintenance carriage."
+			ReturnCurrent.FILED:
+				return "The maintenance carriage runs between the audit desk and the pressure wheel. The report earned %d XP per character." % ReturnCurrent.REPORT_XP
 	var bridge: Dictionary = _checkpoint["canal"]
 	if Campaign.ambush_status(_checkpoint) == "won":
 		var route: Dictionary = _checkpoint["summit_route"]

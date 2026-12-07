@@ -120,6 +120,12 @@ Ekur-Nibiru opening, awards 300 local XP per character once, and powers the
 service platform back to the landing. Saves with a completed Custodian fight
 from before activation preserve their engine-approach position and reward.
 
+After activation, The Return Current tests flow at the pressure wheel and
+power at the far-bank lock. Filing the results at the west-bank audit desk
+awards 150 local XP per character and commissions the maintenance carriage.
+Both stations persist as usable stops, and existing saves with an active
+Engine can start the inspection at the wheel.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
