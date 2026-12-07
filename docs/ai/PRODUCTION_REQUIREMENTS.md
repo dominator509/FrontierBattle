@@ -126,6 +126,12 @@ awards 150 local XP per character and commissions the maintenance carriage.
 Both stations persist as usable stops, and existing saves with an active
 Engine can start the inspection at the wheel.
 
+The Missing Lockkeeper follows the carriage commissioning. The party can
+enter the lower pump gallery at the pressure wheel, drain the flooded aisle,
+and bring the lockkeeper out through the hatch. The westbound carriage saves
+both arrivals at the audit desk together. Reporting the rescue awards 180
+local XP per character once.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

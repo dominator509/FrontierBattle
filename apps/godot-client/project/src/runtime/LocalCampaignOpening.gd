@@ -12,6 +12,7 @@ const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_m
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
+const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -82,6 +83,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["campaign_move_not_allowed"]}
 	if state["zone"] == SummitRoute.ZONE and not summit_step_allowed(state, cell):
 		return {"ok": false, "errors": ["summit_custodian_blocks_engine"]}
+	if state["zone"] == Lockkeeper.ZONE and not Lockkeeper.step_allowed(state["missing_lockkeeper"], cell):
+		return {"ok": false, "errors": ["pump_gallery_aisle_flooded"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -355,6 +358,58 @@ func use_return_current(action: String) -> Dictionary:
 			_set_cell(state, SummitRoute.VENT_CELL)
 		ReturnCurrent.RIDE_TO_DESK:
 			_set_cell(state, BRIDGE_AUDIT_CELL)
+			if state["missing_lockkeeper"] == Lockkeeper.AT_CARRIAGE:
+				state["missing_lockkeeper"] = Lockkeeper.AT_DESK
+	return _write_checkpoint(state)
+
+static func missing_lockkeeper_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["return_current"] != ReturnCurrent.FILED or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["missing_lockkeeper"]
+	if state["zone"] == CANAL_ZONE:
+		if cell == BRIDGE_AUDIT_CELL:
+			if stage == Lockkeeper.UNSTARTED:
+				return Lockkeeper.ACCEPT
+			if stage == Lockkeeper.AT_DESK:
+				return Lockkeeper.FILE
+		if cell == SummitRoute.VENT_CELL and stage in [Lockkeeper.ASSIGNED, Lockkeeper.DRAINED]:
+			return Lockkeeper.ENTER
+	elif state["zone"] == Lockkeeper.ZONE:
+		match cell:
+			Lockkeeper.ENTRY:
+				return Lockkeeper.EXIT
+			Lockkeeper.DRAIN_CONTROL:
+				if stage == Lockkeeper.ASSIGNED:
+					return Lockkeeper.DRAIN
+			Lockkeeper.WATCH_PLATFORM:
+				if stage == Lockkeeper.DRAINED:
+					return Lockkeeper.RESCUE
+	return ""
+
+func use_missing_lockkeeper(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != missing_lockkeeper_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["missing_lockkeeper_action_unavailable"]}
+	match action:
+		Lockkeeper.ACCEPT:
+			state["missing_lockkeeper"] = Lockkeeper.ASSIGNED
+		Lockkeeper.ENTER:
+			state["zone"] = Lockkeeper.ZONE
+			_set_cell(state, Lockkeeper.ENTRY)
+		Lockkeeper.DRAIN:
+			state["missing_lockkeeper"] = Lockkeeper.DRAINED
+		Lockkeeper.RESCUE:
+			state["missing_lockkeeper"] = Lockkeeper.ESCORTING
+		Lockkeeper.EXIT:
+			if state["missing_lockkeeper"] == Lockkeeper.ESCORTING:
+				state["missing_lockkeeper"] = Lockkeeper.AT_CARRIAGE
+			state["zone"] = CANAL_ZONE
+			_set_cell(state, SummitRoute.VENT_CELL)
+		Lockkeeper.FILE:
+			state["missing_lockkeeper"] = Lockkeeper.FILED
+			_update_progression(state)
 	return _write_checkpoint(state)
 
 func use_engine_service_platform() -> Dictionary:
@@ -440,6 +495,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"summit_route": state["summit_route"],
 		"summit": state["summit"],
 		"return_current": state["return_current"],
+		"missing_lockkeeper": state["missing_lockkeeper"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -480,7 +536,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -537,6 +593,15 @@ func load_checkpoint() -> Dictionary:
 	if return_current not in ReturnCurrent.STAGES or (return_current != ReturnCurrent.UNREAD and not state["summit"]["engine"]["active"]):
 		return {"ok": false, "errors": ["return_current_checkpoint_invalid"]}
 	state["return_current"] = return_current
+	var lockkeeper: Variant = save.get("missing_lockkeeper", Lockkeeper.UNSTARTED)
+	if lockkeeper not in Lockkeeper.STAGES or (lockkeeper != Lockkeeper.UNSTARTED and return_current != ReturnCurrent.FILED):
+		return {"ok": false, "errors": ["missing_lockkeeper_checkpoint_invalid"]}
+	if zone == Lockkeeper.ZONE:
+		if lockkeeper not in Lockkeeper.GALLERY_STAGES or not Lockkeeper.step_allowed(lockkeeper, position):
+			return {"ok": false, "errors": ["pump_gallery_checkpoint_invalid"]}
+	elif lockkeeper == Lockkeeper.ESCORTING:
+		return {"ok": false, "errors": ["missing_lockkeeper_checkpoint_invalid"]}
+	state["missing_lockkeeper"] = lockkeeper
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -703,6 +768,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += SummitRoute.ACTIVATION_XP
 	if state["return_current"] == ReturnCurrent.FILED:
 		award += ReturnCurrent.REPORT_XP
+	if state["missing_lockkeeper"] == Lockkeeper.FILED:
+		award += Lockkeeper.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -760,6 +827,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"summit_route": SummitRoute.INITIAL_STATE.duplicate(),
 		"summit": SummitRoute.INITIAL_ENCOUNTER_STATE.duplicate(true),
 		"return_current": ReturnCurrent.UNREAD,
+		"missing_lockkeeper": Lockkeeper.UNSTARTED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -777,6 +845,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return CANAL_MAP
 		SummitRoute.ZONE:
 			return SummitRoute.MAP
+		Lockkeeper.ZONE:
+			return Lockkeeper.MAP
 		_:
 			return _map(state)
 

@@ -6,6 +6,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
+const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -508,6 +509,7 @@ func _test_return_current(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.load_checkpoint()["return_current"] == ReturnCurrent.TESTED, "The lock test saves the completed inspection")
 	_walk_campaign_tiles(view, [Campaign.BRIDGE_CELL, Campaign.BRIDGE_AUDIT_CELL])
 	_expect(current.visible and current.text == "File the return-current report" and not campaign.use_return_current(ReturnCurrent.RIDE_TO_WHEEL).get("ok", true), "The audit desk can file the inspection before the carriage starts")
+	_expect(not _button(view, "CampaignMissingLockkeeper").visible and not campaign.use_missing_lockkeeper(Lockkeeper.ACCEPT).get("ok", true), "The rescue requires the commissioned carriage")
 
 	var before_file := FileAccess.get_file_as_string(path)
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt reporting")
@@ -535,6 +537,77 @@ func _test_return_current(progression: ProgressionView, campaign: Campaign, path
 	current.pressed.emit()
 	var west := campaign.load_checkpoint()
 	_expect(west["travel"]["cell"] == filed["travel"]["cell"] and west["progression"] == filed["progression"] and west["summit"] == initial["summit"], "The westbound trip preserves the reward and Engine history")
+	view.free()
+	_test_missing_lockkeeper(progression, campaign, path)
+
+func _test_missing_lockkeeper(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("missing_lockkeeper")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["missing_lockkeeper"] == Lockkeeper.UNSTARTED and initial["return_current"] == ReturnCurrent.FILED, "A pre-rescue save retains the active carriage and opens the new job")
+
+	var view := _resume_campaign(progression, path)
+	var rescue := _button(view, "CampaignMissingLockkeeper")
+	var carriage := _button(view, "CampaignReturnCurrent")
+	_expect(rescue.visible and rescue.text == "Look for the missing lockkeeper", "The Warden offers the rescue at the audit desk")
+	rescue.pressed.emit()
+	carriage.pressed.emit()
+	_expect(rescue.visible and rescue.text == "Enter the lower pump gallery", "The pressure wheel offers the commissioned hatch")
+	rescue.pressed.emit()
+	var gallery := campaign.load_checkpoint()
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(gallery["zone"] == Lockkeeper.ZONE and heading.text == "Lower Pump Gallery", "Entering switches to the pump gallery map")
+	_walk_campaign_tiles(view, [Vector2i(1, 2)])
+	_expect(_button(view, "CampaignTile2_2").disabled and campaign.move_to(Lockkeeper.FLOODED_AISLE).get("errors", []).has("pump_gallery_aisle_flooded"), "The flooded aisle blocks crossing in the map and campaign command")
+	var before_drain := FileAccess.get_file_as_string(path)
+	var flooded_save: Dictionary = JSON.parse_string(before_drain)
+	flooded_save["travel"]["cell"] = {"x": 3, "y": 2}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(flooded_save))
+	_expect(campaign.load_checkpoint().get("errors", []).has("pump_gallery_checkpoint_invalid"), "A saved position beyond the flooded aisle requires draining it")
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_drain)
+
+	_walk_campaign_tiles(view, [Lockkeeper.DRAIN_CONTROL])
+	_expect(rescue.visible and rescue.text == "Open the drain bypass", "The intake control drains the blocked aisle")
+	rescue.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Lockkeeper.FLOODED_AISLE, Vector2i(3, 2), Lockkeeper.WATCH_PLATFORM])
+	_expect(rescue.visible and rescue.text == "Escort the lockkeeper", "Draining the aisle gives access to the stranded lockkeeper")
+	rescue.pressed.emit()
+	var escorting := campaign.load_checkpoint()
+	_expect(escorting["missing_lockkeeper"] == Lockkeeper.ESCORTING and escorting["progression"] == initial["progression"], "Reaching the lockkeeper records the escort before the report reward")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	rescue = _button(view, "CampaignMissingLockkeeper")
+	carriage = _button(view, "CampaignReturnCurrent")
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == escorting and journal.text.contains("The lockkeeper is with you"), "The escort and drained gallery survive resume")
+	_walk_campaign_tiles(view, [Vector2i(3, 2), Lockkeeper.FLOODED_AISLE, Vector2i(1, 2), Lockkeeper.ENTRY])
+	rescue.pressed.emit()
+	var waiting := campaign.load_checkpoint()
+	_expect(waiting["zone"] == Campaign.CANAL_ZONE and waiting["missing_lockkeeper"] == Lockkeeper.AT_CARRIAGE and waiting["travel"]["cell"] == {"x": 4, "y": 4}, "Leaving the gallery brings the lockkeeper to the pressure wheel")
+
+	_walk_campaign_tiles(view, [Vector2i(4, 3), SummitRoute.LOCK_CELL, Campaign.BRIDGE_CELL, Campaign.BRIDGE_AUDIT_CELL])
+	_expect(not rescue.visible and not campaign.use_missing_lockkeeper(Lockkeeper.FILE).get("ok", true), "Walking to the Warden alone cannot count as a safe handoff")
+	carriage.pressed.emit()
+	var before_ride := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the escorted carriage ride")
+	carriage.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_ride and campaign.load_checkpoint() == waiting, "An interrupted carriage ride leaves both the party and lockkeeper at the wheel")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The escorted ride can be retried")
+	carriage.pressed.emit()
+	var delivered := campaign.load_checkpoint()
+	_expect(delivered["missing_lockkeeper"] == Lockkeeper.AT_DESK and delivered["travel"]["cell"] == initial["travel"]["cell"] and delivered["progression"] == initial["progression"], "The westbound carriage saves both arrivals before paying the report reward")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	rescue = _button(view, "CampaignMissingLockkeeper")
+	_expect(campaign.load_checkpoint() == delivered and rescue.visible and rescue.text == "Report the rescue", "The Warden's handoff survives resume at the audit desk")
+	rescue.pressed.emit()
+	var filed_rescue := campaign.load_checkpoint()
+	_expect(filed_rescue["missing_lockkeeper"] == Lockkeeper.FILED and filed_rescue["progression"]["xp_per_member"] == xp + Lockkeeper.REPORT_XP and not filed_rescue["official_rewards_allowed"], "Reporting remembers the rescue and adds local experience once")
+	_expect(not campaign.use_missing_lockkeeper(Lockkeeper.FILE).get("ok", true) and _button(view, "CampaignReturnCurrent").visible, "A repeated report is rejected and the carriage remains available")
 	view.free()
 
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:

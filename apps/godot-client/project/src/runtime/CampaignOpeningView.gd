@@ -7,6 +7,15 @@ const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
+const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
+const LOCKKEEPER_CAPTIONS := {
+	Lockkeeper.ACCEPT: "Look for the missing lockkeeper",
+	Lockkeeper.ENTER: "Enter the lower pump gallery",
+	Lockkeeper.DRAIN: "Open the drain bypass",
+	Lockkeeper.RESCUE: "Escort the lockkeeper",
+	Lockkeeper.EXIT: "Return to the pressure wheel",
+	Lockkeeper.FILE: "Report the rescue"
+}
 const RETURN_CURRENT_CAPTIONS := {
 	ReturnCurrent.READ_PRESSURE: "Read the return pressure",
 	ReturnCurrent.TEST_LOCK: "Test the powered lock",
@@ -39,6 +48,7 @@ var _trial: Button
 var _stair: Button
 var _bridge_audit: Button
 var _return_current: Button
+var _lockkeeper: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -145,6 +155,10 @@ func _ready() -> void:
 	_return_current.name = "CampaignReturnCurrent"
 	_return_current.hide()
 	_return_current.pressed.connect(_use_return_current)
+	_lockkeeper = _button("")
+	_lockkeeper.name = "CampaignMissingLockkeeper"
+	_lockkeeper.hide()
+	_lockkeeper.pressed.connect(_use_missing_lockkeeper)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -375,7 +389,11 @@ func _build_map(map: Dictionary) -> void:
 		"summit_temple": ["T", "Summit temple"],
 		"ekur_gantry_custodian_anchor": ["C", "Gantry Custodian checkpoint"],
 		"coolant_return": ["V", "Engine coolant return"],
-		SummitRoute.ACTIVATION_EVENT_ID: ["E", "Celestial Engine controls"]
+		SummitRoute.ACTIVATION_EVENT_ID: ["E", "Celestial Engine controls"],
+		"pump_gallery_hatch": ["H", "Hatch to the pressure wheel"],
+		"pump_gallery_drain": ["D", "Drain bypass"],
+		"pump_gallery_aisle": ["A", "Pump gallery aisle"],
+		"pump_gallery_watch": ["W", "Lockkeeper's watch platform"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -425,6 +443,7 @@ func _refresh_opening() -> void:
 		_stair.hide()
 		_bridge_audit.hide()
 		_return_current.hide()
+		_lockkeeper.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -448,6 +467,10 @@ func _refresh_opening() -> void:
 			map = SummitRoute.MAP
 			_heading.text = "Summit & Celestial Engine"
 			_description.text = SUMMIT_WARNING
+		Lockkeeper.ZONE:
+			map = Lockkeeper.MAP
+			_heading.text = "Lower Pump Gallery"
+			_description.text = "An intake walkway leads to the drain bypass. The watch platform is beyond the pump aisle."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -500,6 +523,13 @@ func _refresh_map() -> void:
 		elif zone == SummitRoute.ZONE and position == SummitRoute.ENGINE_CELL and not Campaign.summit_step_allowed(_checkpoint, position):
 			tile.disabled = true
 			tile.tooltip_text = "The Custodian guards the engine approach"
+		if zone == Lockkeeper.ZONE and position == Lockkeeper.FLOODED_AISLE:
+			if not Lockkeeper.step_allowed(_checkpoint["missing_lockkeeper"], position):
+				tile.disabled = true
+				tile.text = "~"
+				tile.tooltip_text = "Flooded aisle. Open the drain bypass."
+			else:
+				tile.tooltip_text = "Drained aisle"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -520,6 +550,9 @@ func _refresh_map() -> void:
 	var current_action := Campaign.return_current_action(_checkpoint, cell)
 	_return_current.visible = not current_action.is_empty()
 	_return_current.text = RETURN_CURRENT_CAPTIONS.get(current_action, "")
+	var lockkeeper_action := Campaign.missing_lockkeeper_action(_checkpoint, cell)
+	_lockkeeper.visible = not lockkeeper_action.is_empty()
+	_lockkeeper.text = LOCKKEEPER_CAPTIONS.get(lockkeeper_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -550,6 +583,8 @@ func _refresh_map() -> void:
 		_activation.grab_focus()
 	elif _service_platform.visible:
 		_service_platform.grab_focus()
+	elif _lockkeeper.visible:
+		_lockkeeper.grab_focus()
 	elif _return_current.visible:
 		_return_current.grab_focus()
 	elif _bridge_audit.visible and not _bridge_audit.disabled:
@@ -640,6 +675,10 @@ func _use_return_current() -> void:
 	var action := Campaign.return_current_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	_apply_campaign_result(_campaign.use_return_current(action))
 
+func _use_missing_lockkeeper() -> void:
+	var action := Campaign.missing_lockkeeper_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_missing_lockkeeper(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -707,6 +746,8 @@ func _route_journal(zone: String) -> String:
 		return "The Gantry Custodian guards the Celestial Engine. Follow the terrace to the checkpoint."
 	if zone == Campaign.CANAL_ZONE:
 		return _canal_journal()
+	if zone == Lockkeeper.ZONE:
+		return _lockkeeper_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -742,7 +783,7 @@ func _canal_journal() -> String:
 			ReturnCurrent.TESTED:
 				return "The lock responded. File the readings at the west-bank audit desk to commission the maintenance carriage."
 			ReturnCurrent.FILED:
-				return "The maintenance carriage runs between the audit desk and the pressure wheel. The report earned %d XP per character." % ReturnCurrent.REPORT_XP
+				return _lockkeeper_journal(Campaign.CANAL_ZONE)
 	var bridge: Dictionary = _checkpoint["canal"]
 	if Campaign.ambush_status(_checkpoint) == "won":
 		var route: Dictionary = _checkpoint["summit_route"]
@@ -758,6 +799,28 @@ func _canal_journal() -> String:
 	if bridge["failed_crossings"] > 0:
 		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
 	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
+
+func _lockkeeper_journal(zone: String) -> String:
+	match _checkpoint["missing_lockkeeper"]:
+		Lockkeeper.UNSTARTED:
+			return "The carriage is running. The report earned %d XP per character. Ask the Warden at the audit desk about The Missing Lockkeeper." % ReturnCurrent.REPORT_XP
+		Lockkeeper.ASSIGNED:
+			if zone == Lockkeeper.ZONE:
+				return "The aisle is flooded. Open the drain bypass on the intake side."
+			return "Take the carriage to the pressure wheel and enter the lower pump gallery."
+		Lockkeeper.DRAINED:
+			if zone == Lockkeeper.ZONE:
+				return "The aisle is drained. Reach the stranded lockkeeper on the far watch platform."
+			return "Return to the drained pump gallery through the hatch at the pressure wheel."
+		Lockkeeper.ESCORTING:
+			return "The lockkeeper is with you. Return across the drained aisle to the hatch."
+		Lockkeeper.AT_CARRIAGE:
+			return "The lockkeeper is waiting at the wheel. Take the westbound carriage together."
+		Lockkeeper.AT_DESK:
+			return "The lockkeeper is safe at the audit desk. Report the rescue to the Warden."
+		Lockkeeper.FILED:
+			return "The lockkeeper is back on duty. The rescue earned %d XP per character." % Lockkeeper.REPORT_XP
+	return ""
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
