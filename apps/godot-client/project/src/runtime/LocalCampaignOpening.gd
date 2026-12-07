@@ -14,6 +14,7 @@ const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
+const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -88,6 +89,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["pump_gallery_aisle_flooded"]}
 	if state["zone"] == WaterWrit.ZONE and not WaterWrit.step_allowed(state["water_writ"], cell):
 		return {"ok": false, "errors": ["water_writ_gate_closed"]}
+	if state["zone"] == Counterseal.ZONE and not counterseal_step_allowed(state, cell):
+		return {"ok": false, "errors": ["sealhouse_press_gate_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -157,6 +160,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			var summit: Dictionary = state["summit"]
 			summit["retreats"] = mini(summit["retreats"] + 1, SummitRoute.MAX_RETREATS)
 			_set_cell(state, SummitRoute.LANDING_CELL)
+		elif encounter_id == ArchiveEncounter.SEAL_BAILIFF_ID:
+			_set_cell(state, Counterseal.ENTRY)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -475,6 +480,52 @@ func use_water_writ(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func counterseal_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x < Counterseal.PRESS_GATE.x or encounter_status(state, ArchiveEncounter.SEAL_BAILIFF_ID) == "won"
+
+static func counterseal_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["water_writ"]["filed"] or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["counterseal"]
+	if state["zone"] == WaterWrit.ZONE and cell == WaterWrit.REGISTER:
+		return Counterseal.FILE if progress["impression"] and not Counterseal.filed(progress) else Counterseal.ENTER
+	if state["zone"] == Counterseal.ZONE:
+		var won := encounter_status(state, ArchiveEncounter.SEAL_BAILIFF_ID) == "won"
+		match cell:
+			Counterseal.ENTRY:
+				return Counterseal.LEAVE
+			Counterseal.BAILIFF_POST:
+				if not won:
+					return Counterseal.CHALLENGE
+			Counterseal.PRESS:
+				if won and not progress["impression"]:
+					return Counterseal.TAKE_IMPRESSION
+	return ""
+
+func use_counterseal(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != counterseal_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["counterseal_action_unavailable"]}
+	match action:
+		Counterseal.ENTER:
+			state["zone"] = Counterseal.ZONE
+			_set_cell(state, Counterseal.ENTRY)
+		Counterseal.LEAVE:
+			state["zone"] = WaterWrit.ZONE
+			_set_cell(state, WaterWrit.REGISTER)
+		Counterseal.CHALLENGE:
+			if not confirmed:
+				return {"ok": false, "errors": ["counterseal_challenge_requires_confirmation"]}
+			return _start_encounter(state, ArchiveEncounter.SEAL_BAILIFF_ID)
+		Counterseal.TAKE_IMPRESSION:
+			state["counterseal"]["impression"] = true
+		Counterseal.FILE:
+			state["counterseal"]["bailiff"]["returned"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -500,6 +551,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
 			return state["summit"]["custodian"]
+		ArchiveEncounter.SEAL_BAILIFF_ID:
+			return state["counterseal"]["bailiff"]
 		ArchiveEncounter.AMBUSH_ID:
 			return state["canal"]["ambush"]
 		ArchiveEncounter.TRIAL_ID:
@@ -524,6 +577,8 @@ func _start_encounter(state: Dictionary, encounter_id: String) -> Dictionary:
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
 			state["summit"]["custodian"] = record
+		ArchiveEncounter.SEAL_BAILIFF_ID:
+			state["counterseal"]["bailiff"] = record
 		ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["ambush"] = record
 		ArchiveEncounter.TRIAL_ID:
@@ -560,6 +615,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"return_current": state["return_current"],
 		"missing_lockkeeper": state["missing_lockkeeper"],
 		"water_writ": state["water_writ"],
+		"counterseal": state["counterseal"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -600,7 +656,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -672,9 +728,27 @@ func load_checkpoint() -> Dictionary:
 	if zone == WaterWrit.ZONE and not WaterWrit.step_allowed(writ, position):
 		return {"ok": false, "errors": ["water_writ_gate_closed"]}
 	state["water_writ"] = writ
+	if not _restore_counterseal(state, position, save.get("counterseal", Counterseal.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["counterseal_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
+
+func _restore_counterseal(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := Counterseal.read_progress(value)
+	var visiting: bool = state["zone"] == Counterseal.ZONE
+	if progress.is_empty() or ((visiting or progress != Counterseal.INITIAL_PROGRESS) and not state["water_writ"]["filed"]):
+		return false
+	state["counterseal"] = progress
+	var record: Dictionary = progress["bailiff"]
+	if not record.is_empty():
+		var encounter := _restore_encounter(state, record, ArchiveEncounter.SEAL_BAILIFF_ID, visiting and position == Counterseal.BAILIFF_POST)
+		if encounter == null or (record["returned"] and not progress["impression"]):
+			return false
+		if progress["impression"] and encounter.snapshot()["status"] != "won":
+			return false
+		_set_encounter(state, encounter)
+	return not visiting or counterseal_step_allowed(state, position)
 
 func _restore_summit(state: Dictionary, summit: Variant) -> bool:
 	if not summit is Dictionary or not summit.get("custodian") is Dictionary:
@@ -842,6 +916,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Lockkeeper.REPORT_XP
 	if state["water_writ"]["filed"]:
 		award += WaterWrit.REPORT_XP
+	if Counterseal.filed(state["counterseal"]):
+		award += Counterseal.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -901,6 +977,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"return_current": ReturnCurrent.UNREAD,
 		"missing_lockkeeper": Lockkeeper.UNSTARTED,
 		"water_writ": WaterWrit.INITIAL_PROGRESS.duplicate(),
+		"counterseal": Counterseal.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -922,6 +999,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Lockkeeper.MAP
 		WaterWrit.ZONE:
 			return WaterWrit.MAP
+		Counterseal.ZONE:
+			return Counterseal.MAP
 		_:
 			return _map(state)
 

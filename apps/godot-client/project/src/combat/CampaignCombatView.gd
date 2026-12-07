@@ -7,7 +7,8 @@ const OPPONENT_DISPLAY := {
 	Encounter.OPPONENT: ["P", "Pressure Agent", "Disarm the agent"],
 	Encounter.TRIAL_OPPONENT: ["L", "Ledger Warden", "Disable the Ledger Warden"],
 	Encounter.AMBUSH_OPPONENT: ["A", "Bridge ambusher", "Subdue the ambusher"],
-	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"]
+	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"],
+	Encounter.SEAL_BAILIFF: ["B", "Seal Bailiff", "Disable the Bailiff"]
 }
 
 var _board := GridContainer.new()

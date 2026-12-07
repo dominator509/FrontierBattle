@@ -8,6 +8,7 @@ const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
+const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -646,6 +647,7 @@ func _test_water_writ(progression: ProgressionView, campaign: Campaign, path: St
 	_test_water_writ_route(progression, campaign, path, WaterWrit.RELIEF)
 	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
 	_test_water_writ_route(progression, campaign, path, WaterWrit.FREIGHT)
+	_test_counterseal(progression, campaign, path)
 
 func _test_water_writ_route(progression: ProgressionView, campaign: Campaign, path: String, route: String) -> void:
 	var initial := campaign.load_checkpoint()
@@ -681,6 +683,7 @@ func _test_water_writ_route(progression: ProgressionView, campaign: Campaign, pa
 	_walk_campaign_tiles(view, [WaterWrit.REVIEW_DESK, Vector2i(2, gate.y), gate, Vector2i(4, gate.y), Vector2i(5, gate.y), WaterWrit.REGISTER])
 	var action := _button(view, "CampaignWaterWrit")
 	_expect(action.is_visible_in_tree() and action.text == "File the Water Writ", "The authorized gate leads to the passage register")
+	_expect(not _button(view, "CampaignCounterseal").visible and not campaign.use_counterseal(Counterseal.ENTER).get("ok", true), "The Sealhouse requires a filed writ")
 	action.pressed.emit()
 	var filed := campaign.load_checkpoint()
 	_expect(filed["water_writ"]["filed"] and filed["progression"]["xp_per_member"] == initial["progression"]["xp_per_member"] + WaterWrit.REPORT_XP and not filed["official_rewards_allowed"], "Filing opens the route and grants local XP once")
@@ -702,6 +705,106 @@ func _test_water_writ_route(progression: ProgressionView, campaign: Campaign, pa
 	action.pressed.emit()
 	var reentered := campaign.load_checkpoint()
 	_expect(reentered["zone"] == WaterWrit.ZONE and reentered["travel"]["cell"] == {"x": WaterWrit.PASSAGE.x, "y": WaterWrit.PASSAGE.y} and reentered["progression"] == filed["progression"], "The authorized passage works in both directions without repeating its reward")
+	view.free()
+
+func _test_counterseal(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("counterseal")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["counterseal"] == Counterseal.INITIAL_PROGRESS and initial["water_writ"]["filed"], "An older filed writ opens the Sealhouse")
+
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [WaterWrit.REGISTER])
+	var action := _button(view, "CampaignCounterseal")
+	_expect(action.visible and action.text == "Enter the Sealhouse", "The passage register offers Sealhouse access")
+	action.pressed.emit()
+	var approach := [Vector2i(1, 2), Counterseal.BAILIFF_POST]
+	_expect(campaign.load_checkpoint()["zone"] == Counterseal.ZONE, "Entering loads the Sealhouse")
+	_walk_campaign_tiles(view, approach)
+	_expect(_button(view, "CampaignTile3_2").disabled and campaign.move_to(Counterseal.PRESS_GATE).get("errors", []).has("sealhouse_press_gate_closed"), "The Bailiff blocks the press gate")
+	var before_battle := FileAccess.get_file_as_string(path)
+	_expect(campaign.use_counterseal(Counterseal.CHALLENGE).get("errors", []).has("counterseal_challenge_requires_confirmation"), "Challenging the Bailiff requires consent")
+	action.pressed.emit()
+	var warning := view.find_child("CampaignSealBailiffWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("three tiles") and warning.dialog_text.contains("entrance"), "The warning explains the attack range and retreat consequence")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_battle, "Declining leaves the party at the post")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(battle["id"] == Encounter.SEAL_BAILIFF_ID and battle["units"][battle["opponent"]]["reach"] == 3 and battle["blocked_cells"] == Encounter.SEALHOUSE_BLOCKERS, "The Sealhouse board loads its Bailiff and cover")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var mid_fight := campaign.load_checkpoint()
+	var fight_save := FileAccess.get_file_as_string(path)
+	var misplaced: Dictionary = JSON.parse_string(fight_save)
+	misplaced["travel"]["cell"] = {"x": 1, "y": 2}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(misplaced))
+	_expect(campaign.load_checkpoint().get("errors", []).has("counterseal_checkpoint_invalid"), "An active Bailiff fight must resume at the post")
+	FileAccess.open(path, FileAccess.WRITE).store_string(fight_save)
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == mid_fight, "The Bailiff's active tactical turn and party stats survive resume")
+	battle = mid_fight["encounter"]
+	for turn in range(48):
+		if battle["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		battle = campaign.load_checkpoint()["encounter"]
+	var defeated := campaign.load_checkpoint()
+	_expect(battle["status"] in ["defeated", "withdrawn"] and defeated["travel"]["cell"] == {"x": Counterseal.ENTRY.x, "y": Counterseal.ENTRY.y} and defeated["progression"] == initial["progression"], "Losing returns the party to the entrance without a reward")
+	_walk_campaign_tiles(view, approach)
+	action = _button(view, "CampaignCounterseal")
+	warning = view.find_child("CampaignSealBailiffWarning", true, false) as ConfirmationDialog
+	_expect(action.visible and action.text == "Retry the Seal Bailiff", "The Bailiff can be retried")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+
+	var strike := _button(view, "ArchiveStrike")
+	for turn in range(24):
+		battle = campaign.load_checkpoint()["encounter"]
+		if battle["status"] != "active":
+			break
+		var ally: Dictionary = battle["units"][battle["active_unit"]]
+		var enemy: Dictionary = battle["units"][battle["opponent"]]
+		var distance := absi(ally["x"] - enemy["x"]) + absi(ally["y"] - enemy["y"])
+		var move := {}
+		for tile in battle["moves"]:
+			var candidate := absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
+			if candidate < distance:
+				move = tile
+				distance = candidate
+		if not move.is_empty():
+			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
+		if strike.disabled:
+			_button(view, "ArchiveGuard").pressed.emit()
+		else:
+			strike.pressed.emit()
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.SEAL_BAILIFF_ID) == "won" and not _button(view, "CampaignTile3_2").disabled and won["progression"] == initial["progression"], "Victory opens the press gate while the report reward stays pending")
+	_walk_campaign_tiles(view, [Counterseal.PRESS_GATE, Vector2i(4, 2), Counterseal.PRESS])
+	_expect(action.visible and action.text == "Take the counterseal impression", "The recovered press can make the impression")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(4, 2), Counterseal.PRESS_GATE, Counterseal.BAILIFF_POST, Vector2i(1, 2), Counterseal.ENTRY])
+	action.pressed.emit()
+	var recovered := campaign.load_checkpoint()
+	_expect(recovered["zone"] == WaterWrit.ZONE and recovered["counterseal"]["impression"] and recovered["progression"] == initial["progression"], "Returning to the passage register preserves the impression before filing")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignCounterseal")
+	_expect(campaign.load_checkpoint() == recovered and action.visible and action.text == "File the counterseal", "The recovered impression survives resume")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt counterseal filing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and action.text == "File the counterseal", "An interrupted filing preserves the impression and pending reward")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Counterseal filing can be retried")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(Counterseal.filed(filed["counterseal"]) and filed["progression"]["xp_per_member"] == xp + Counterseal.REPORT_XP and not filed["official_rewards_allowed"], "Filing grants the local counterseal reward once")
+	_expect(not campaign.use_counterseal(Counterseal.FILE).get("ok", true) and filed["water_writ"] == initial["water_writ"] and action.text == "Enter the Sealhouse", "The filed choice and cleared Sealhouse remain available")
 	view.free()
 
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:

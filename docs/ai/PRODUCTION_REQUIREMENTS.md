@@ -137,6 +137,12 @@ claims and authorize one gate at the review desk. Filing the writ awards 220
 local XP per character once and opens the selected two-way passage, to the
 Lower Archive stair for relief or the far-bank lock for freight.
 
+The filed writ admits the party to the Sealhouse. The Bailiff controls the
+press gate and threatens three tiles along clear rows and columns. A defeat
+returns the party to the entrance for a retry. Defeating it opens the gate.
+Recovering the impression and filing it at the passage register awards 260
+local XP per character once.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and

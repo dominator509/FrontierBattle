@@ -10,6 +10,14 @@ const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
 const WaterWrit = preload("res://src/runtime/EkurWaterWrit.gd")
 const WaterWritPanel = preload("res://src/runtime/EkurWaterWritPanel.gd")
+const Counterseal = preload("res://src/runtime/EkurCounterseal.gd")
+const COUNTERSEAL_CAPTIONS := {
+	Counterseal.ENTER: "Enter the Sealhouse",
+	Counterseal.LEAVE: "Return to the passage register",
+	Counterseal.CHALLENGE: "Confront the Seal Bailiff",
+	Counterseal.TAKE_IMPRESSION: "Take the counterseal impression",
+	Counterseal.FILE: "File the counterseal"
+}
 const LOCKKEEPER_CAPTIONS := {
 	Lockkeeper.ACCEPT: "Look for the missing lockkeeper",
 	Lockkeeper.ENTER: "Enter the lower pump gallery",
@@ -52,6 +60,8 @@ var _bridge_audit: Button
 var _return_current: Button
 var _lockkeeper: Button
 var _water_writ: WaterWritPanel
+var _counterseal: Button
+var _bailiff_warning: ConfirmationDialog
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -166,6 +176,10 @@ func _ready() -> void:
 	_water_writ.hide()
 	_water_writ.action_requested.connect(_use_water_writ)
 	_layout.add_child(_water_writ)
+	_counterseal = _button("")
+	_counterseal.name = "CampaignCounterseal"
+	_counterseal.hide()
+	_counterseal.pressed.connect(_use_counterseal)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -210,6 +224,14 @@ func _ready() -> void:
 	_surge_warning.cancel_button_text = "Stay at the console"
 	_surge_warning.confirmed.connect(_confirm_dry_start)
 	add_child(_surge_warning)
+	_bailiff_warning = ConfirmationDialog.new()
+	_bailiff_warning.name = "CampaignSealBailiffWarning"
+	_bailiff_warning.title = "Confront the Seal Bailiff?"
+	_bailiff_warning.dialog_text = Counterseal.WARNING
+	_bailiff_warning.ok_button_text = "Confront the Bailiff"
+	_bailiff_warning.cancel_button_text = "Stay at the post"
+	_bailiff_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_counterseal(Counterseal.CHALLENGE, true)))
+	add_child(_bailiff_warning)
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
@@ -408,7 +430,11 @@ func _build_map(map: Dictionary) -> void:
 		"water_writ_relief_gate": ["G", "Relief gate"],
 		"water_writ_freight_gate": ["G", "Freight gate"],
 		"water_writ_register": ["S", "Passage register"],
-		"water_writ_passage": ["P", "Authorized passage"]
+		"water_writ_passage": ["P", "Authorized passage"],
+		"sealhouse_exit": ["R", "Door to the passage register"],
+		"sealhouse_bailiff": ["B", "Seal Bailiff post"],
+		"sealhouse_press_gate": ["G", "Press gate"],
+		"sealhouse_press": ["P", "Counterseal press"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -448,6 +474,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.CUSTODIAN_ID:
 				_heading.text = "Gantry Custodian"
 				_description.text = "The maintenance construct sweeps two tiles along a clear row or column. Use the gantry braces to break its line of sight."
+			ArchiveEncounter.SEAL_BAILIFF_ID:
+				_heading.text = "Seal Bailiff"
+				_description.text = "The Bailiff threatens three tiles along a clear row or column. Close in behind the file racks."
 			_:
 				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
@@ -460,6 +489,7 @@ func _refresh_opening() -> void:
 		_return_current.hide()
 		_lockkeeper.hide()
 		_water_writ.hide()
+		_counterseal.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -491,6 +521,10 @@ func _refresh_opening() -> void:
 			map = WaterWrit.MAP
 			_heading.text = "Canal Records Office"
 			_description.text = "The relief and freight gates lead to the same register. The filed writ decides where the far passage opens."
+		Counterseal.ZONE:
+			map = Counterseal.MAP
+			_heading.text = "Sealhouse"
+			_description.text = "The Bailiff's post guards the passage to the counterseal press."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -555,6 +589,10 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not can_enter
 			if position in WaterWrit.GATES.values():
 				tile.tooltip_text = "Authorized passage gate" if can_enter else "Passage gate. Requires the matching authorization."
+		if zone == Counterseal.ZONE and position == Counterseal.PRESS_GATE:
+			var press_open := Campaign.counterseal_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not press_open
+			tile.tooltip_text = "Press gate" if press_open else "The Seal Bailiff guards the press gate"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -579,6 +617,11 @@ func _refresh_map() -> void:
 	_lockkeeper.visible = not lockkeeper_action.is_empty()
 	_lockkeeper.text = LOCKKEEPER_CAPTIONS.get(lockkeeper_action, "")
 	_water_writ.show_actions(Campaign.water_writ_actions(_checkpoint, cell), _checkpoint["water_writ"])
+	var seal_action := Campaign.counterseal_action(_checkpoint, cell)
+	_counterseal.visible = not seal_action.is_empty()
+	_counterseal.text = COUNTERSEAL_CAPTIONS.get(seal_action, "")
+	if seal_action == Counterseal.CHALLENGE and Campaign.encounter_status(_checkpoint, ArchiveEncounter.SEAL_BAILIFF_ID) in ["defeated", "withdrawn"]:
+		_counterseal.text = "Retry the Seal Bailiff"
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -611,6 +654,8 @@ func _refresh_map() -> void:
 		_service_platform.grab_focus()
 	elif _lockkeeper.visible:
 		_lockkeeper.grab_focus()
+	elif _counterseal.visible:
+		_counterseal.grab_focus()
 	elif _water_writ.first_action() != null:
 		_water_writ.first_action().grab_focus()
 	elif _return_current.visible:
@@ -710,6 +755,14 @@ func _use_missing_lockkeeper() -> void:
 func _use_water_writ(action: String, confirmed: bool) -> void:
 	_apply_campaign_result(_campaign.use_water_writ(action, confirmed))
 
+func _use_counterseal() -> void:
+	var action := Campaign.counterseal_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	if action == Counterseal.CHALLENGE:
+		_bailiff_warning.popup_centered()
+		_bailiff_warning.get_cancel_button().grab_focus()
+	else:
+		_apply_campaign_result(_campaign.use_counterseal(action))
+
 func _open_far_bank_lock() -> void:
 	_apply_campaign_result(_campaign.open_far_bank_lock())
 
@@ -781,6 +834,8 @@ func _route_journal(zone: String) -> String:
 		return _lockkeeper_journal(zone)
 	if zone == WaterWrit.ZONE:
 		return _water_writ_journal()
+	if zone == Counterseal.ZONE:
+		return _counterseal_journal()
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
 		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
@@ -859,12 +914,31 @@ func _water_writ_journal() -> String:
 	var progress: Dictionary = _checkpoint["water_writ"]
 	var route: String = progress["route"]
 	if progress["filed"]:
-		return "The Water Writ opens a two-way passage to %s. Filing earned %d XP per character." % [WaterWrit.DESTINATIONS[route], WaterWrit.REPORT_XP]
+		var note := "The Water Writ opens a two-way passage to %s." % WaterWrit.DESTINATIONS[route]
+		var seal: Dictionary = _checkpoint["counterseal"]
+		if Counterseal.filed(seal):
+			return note + " The registrar recorded the counterseal. Filing it earned %d XP per character." % Counterseal.REPORT_XP
+		if seal["impression"]:
+			return note + " File the recovered counterseal at the passage register."
+		return note + " The writ earned %d XP per character. Enter the Sealhouse from the register to recover the counterseal." % WaterWrit.REPORT_XP
 	if not route.is_empty():
 		return "Take the authorized gate to the register and file the writ."
 	if WaterWrit.records_read(progress):
 		return "The review desk can assign the passage to relief crews at the Lower Archive stair or freight crews at the far-bank lock."
 	return "The Water Writ. Review the relief roster and the freight tally before issuing a passage."
+
+func _counterseal_journal() -> String:
+	var progress: Dictionary = _checkpoint["counterseal"]
+	if Counterseal.filed(progress):
+		return "The registrar recorded the counterseal and the way to the press remains clear."
+	if progress["impression"]:
+		return "Bring the impression back to the passage register."
+	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.SEAL_BAILIFF_ID)
+	if status == "won":
+		return "The press gate is open. Continue to the counterseal press."
+	if status in ["defeated", "withdrawn"]:
+		return "The party regrouped at the entrance. Return to the Bailiff's post to retry."
+	return "The Counterseal. Reach the Bailiff's post and clear the way to the press."
 
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
