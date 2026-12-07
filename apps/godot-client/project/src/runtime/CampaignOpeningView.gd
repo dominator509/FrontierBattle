@@ -19,6 +19,8 @@ const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 const NexusPanel = preload("res://src/runtime/EkurDryQuaysNexusPanel.gd")
 const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
+const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
+const RiftVisionPanel = preload("res://src/runtime/IltaraRiftVisionPanel.gd")
 const SINK_CAPTIONS := {
 	Sink.ENTER: "Descend into the Sink",
 	Sink.LEAVE: "Climb back to the Lower Archive",
@@ -110,6 +112,7 @@ var _cedar_warning: ConfirmationDialog
 var _sink: Button
 var _sink_warning: ConfirmationDialog
 var _nexus_panel: NexusPanel
+var _vision_panel: RiftVisionPanel
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -248,6 +251,10 @@ func _ready() -> void:
 	_nexus_panel.hide()
 	_nexus_panel.action_requested.connect(_use_dry_quays_nexus)
 	_layout.add_child(_nexus_panel)
+	_vision_panel = RiftVisionPanel.new()
+	_vision_panel.hide()
+	_vision_panel.action_requested.connect(_use_iltara_vision)
+	_layout.add_child(_vision_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -560,7 +567,11 @@ func _build_map(map: Dictionary) -> void:
 		Nexus.EVENT_ID: ["N", "Dry Quays nexus"],
 		"iltara_nexus": ["N", "Iltara nexus"],
 		"iltara_harbor_registrar": ["R", "Harbor clerk"],
-		"iltara_harbor_overlook": ["H", "Harbor overlook"]
+		"iltara_harbor_overlook": ["H", "Harbor overlook"],
+		"iltara_vision_return": ["R", "Return anchor"],
+		"iltara_vision_signal": ["S", "Return signal"],
+		"iltara_vision_crossing": ["=", "Vision crossing"],
+		"iltara_vision_engine": ["E", "Star-engine imprint"]
 	}
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
@@ -636,6 +647,7 @@ func _refresh_opening() -> void:
 		_cedar_spine.hide()
 		_sink.hide()
 		_nexus_panel.hide()
+		_vision_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -691,6 +703,10 @@ func _refresh_opening() -> void:
 			map = Iltara.MAP
 			_heading.text = "Iltara Harbor Court"
 			_description.text = "The harbor court overlooks a provincial capital downriver on Nibiru."
+		RiftVision.ZONE:
+			map = RiftVision.MAP
+			_heading.text = "Vision of the Buried Engine"
+			_description.text = "Across a broken causeway, a star-engine is set into the rock."
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
@@ -792,6 +808,18 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
 			if position == Sink.GALLERY:
 				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
+			if Campaign.iltara_vision_action(_checkpoint, position) == RiftVision.ENTER:
+				tile.tooltip_text = "Rift at the harbor overlook"
+				if tile.text != "●":
+					tile.text = "!"
+			else:
+				tile.tooltip_text = "Harbor overlook"
+		if zone == RiftVision.ZONE:
+			var crossing_open := Campaign.iltara_vision_step_allowed(_checkpoint, position)
+			tile.disabled = tile.disabled or not crossing_open
+			if position == RiftVision.CROSSING:
+				tile.tooltip_text = "Vision crossing" if crossing_open else "Trace the return signal to steady the crossing"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -843,6 +871,8 @@ func _refresh_map() -> void:
 		_sink.text = "Retry the Ash-Bound House encounter"
 	_nexus_panel.refresh(_checkpoint, cell)
 	var nexus_button := _nexus_panel.first_action()
+	_vision_panel.refresh(_checkpoint, cell)
+	var vision_button := _vision_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -877,6 +907,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif vision_button != null:
+		vision_button.grab_focus()
 	elif nexus_button != null:
 		nexus_button.grab_focus()
 	elif _cedar_spine.visible:
@@ -1028,6 +1060,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_iltara_vision(action: String, accept_vision: bool) -> void:
+	_apply_campaign_result(_campaign.use_iltara_vision(action, accept_vision))
+
 func _use_dry_quays_nexus(action: String, accept_hostile_zone: bool) -> void:
 	_apply_campaign_result(_campaign.use_dry_quays_nexus(action, accept_hostile_zone))
 
@@ -1112,8 +1147,10 @@ func _route_journal(zone: String) -> String:
 		return _cedar_spine_journal()
 	if zone == Iltara.ZONE:
 		if _checkpoint["iltara_register_filed"]:
-			return "The harbor clerk entered the restored household names in Iltara's shipping register. The arrival nexus returns to Dry Quays."
+			return _iltara_vision_journal(false)
 		return "Take the restored household names to the harbor clerk. The arrival nexus returns to Dry Quays."
+	if zone == RiftVision.ZONE:
+		return _iltara_vision_journal(true)
 	if zone == Sink.ZONE or _checkpoint["cedar_spine"]["reported"]:
 		return _sink_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
@@ -1126,6 +1163,17 @@ func _route_journal(zone: String) -> String:
 	if quest["briefed"]:
 		return "The Warden needs proof that the party can hold a bridge. Enter the practice court to the north and disable the Ledger Warden."
 	return "The court is safe. Find the Warden at the archive gate to earn passage into the Canal Rings."
+
+func _iltara_vision_journal(inside: bool) -> String:
+	match _checkpoint["iltara_vision"]:
+		RiftVision.UNSEEN:
+			return "Trace the return signal to steady the broken crossing." if inside else "The harbor clerk entered the household names in Iltara's shipping register. A rift flickers above the harbor overlook."
+		RiftVision.SIGNAL_TRACED:
+			return "The crossing is steady. Read the imprint in the east chamber." if inside else "The return signal is traced. Reenter the vision at the overlook to read the imprint."
+		RiftVision.WITNESSED:
+			return "The imprint showed a star-engine beneath Ekur-Nibiru. Wake at the return anchor." if inside else "Tell the harbor clerk about the star-engine beneath Ekur-Nibiru."
+		_:
+			return "The harbor clerk filed your account of the star-engine beneath Ekur-Nibiru."
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

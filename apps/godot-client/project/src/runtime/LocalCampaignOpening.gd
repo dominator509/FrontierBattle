@@ -22,6 +22,7 @@ const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const Sink = preload("res://src/runtime/EkurSink.gd")
 const Nexus = preload("res://src/runtime/EkurDryQuaysNexus.gd")
 const Iltara = preload("res://src/runtime/IltaraHarborCourt.gd")
+const RiftVision = preload("res://src/runtime/IltaraRiftVision.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -106,6 +107,8 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["cedar_spine_trail_closed"]}
 	if state["zone"] == Sink.ZONE and not sink_step_allowed(state, cell):
 		return {"ok": false, "errors": ["sink_pass_closed"]}
+	if state["zone"] == RiftVision.ZONE and not iltara_vision_step_allowed(state, cell):
+		return {"ok": false, "errors": ["iltara_vision_crossing_closed"]}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -832,6 +835,50 @@ func use_dry_quays_nexus(action: String, accept_hostile_zone := false) -> Dictio
 			state["iltara_register_filed"] = true
 	return _write_checkpoint(state)
 
+static func iltara_vision_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell.x < RiftVision.CROSSING.x or state["iltara_vision"] != RiftVision.UNSEEN
+
+static func iltara_vision_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["iltara_register_filed"] or state["encounter"].get("status") == "active":
+		return ""
+	var stage: String = state["iltara_vision"]
+	if state["zone"] == Iltara.ZONE:
+		if cell == Iltara.OVERLOOK and stage in [RiftVision.UNSEEN, RiftVision.SIGNAL_TRACED]:
+			return RiftVision.ENTER
+		if cell == Iltara.REGISTRAR and stage == RiftVision.WITNESSED:
+			return RiftVision.REPORT
+	elif state["zone"] == RiftVision.ZONE:
+		if cell == RiftVision.ENTRY:
+			return RiftVision.RETURN
+		if cell == RiftVision.TRACE_CELL and stage == RiftVision.UNSEEN:
+			return RiftVision.TRACE
+		if cell == RiftVision.ENGINE_IMPRINT and stage == RiftVision.SIGNAL_TRACED:
+			return RiftVision.OBSERVE
+	return ""
+
+func use_iltara_vision(action: String, accept_vision := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != iltara_vision_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["iltara_vision_action_unavailable"]}
+	match action:
+		RiftVision.ENTER:
+			if not accept_vision:
+				return {"ok": false, "errors": ["iltara_vision_requires_confirmation"]}
+			state["zone"] = RiftVision.ZONE
+			_set_cell(state, RiftVision.ENTRY)
+		RiftVision.RETURN:
+			state["zone"] = Iltara.ZONE
+			_set_cell(state, Iltara.OVERLOOK)
+		RiftVision.TRACE:
+			state["iltara_vision"] = RiftVision.SIGNAL_TRACED
+		RiftVision.OBSERVE:
+			state["iltara_vision"] = RiftVision.WITNESSED
+		RiftVision.REPORT:
+			state["iltara_vision"] = RiftVision.REPORTED
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -946,6 +993,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"sink": state["sink"],
 		"dry_quays_nexus": state["dry_quays_nexus"],
 		"iltara_register_filed": state["iltara_register_filed"],
+		"iltara_vision": state["iltara_vision"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -986,7 +1034,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1082,6 +1130,12 @@ func load_checkpoint() -> Dictionary:
 	if not iltara_filed is bool or ((zone == Iltara.ZONE or iltara_filed) and nexus_stage != Nexus.ATTUNED):
 		return {"ok": false, "errors": ["iltara_checkpoint_invalid"]}
 	state["iltara_register_filed"] = iltara_filed
+	var vision_stage: Variant = save.get("iltara_vision", RiftVision.UNSEEN)
+	if vision_stage not in RiftVision.STAGES or ((zone == RiftVision.ZONE or vision_stage != RiftVision.UNSEEN) and not iltara_filed):
+		return {"ok": false, "errors": ["iltara_vision_checkpoint_invalid"]}
+	state["iltara_vision"] = vision_stage
+	if zone == RiftVision.ZONE and (vision_stage == RiftVision.REPORTED or not iltara_vision_step_allowed(state, position)):
+		return {"ok": false, "errors": ["iltara_vision_checkpoint_invalid"]}
 	if return_current == ReturnCurrent.FILED:
 		_update_progression(state)
 	return state
@@ -1412,6 +1466,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"sink": Sink.INITIAL_PROGRESS.duplicate(true),
 		"dry_quays_nexus": Nexus.DORMANT,
 		"iltara_register_filed": false,
+		"iltara_vision": RiftVision.UNSEEN,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -1445,6 +1500,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Sink.MAP
 		Iltara.ZONE:
 			return Iltara.MAP
+		RiftVision.ZONE:
+			return RiftVision.MAP
 		_:
 			return _map(state)
 

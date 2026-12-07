@@ -185,6 +185,11 @@ The harbor clerk enters the recovered household names in Iltara's shipping
 register. The arrival nexus can return the party to Dry Quays before or
 after filing. Both arrival location and the filed register persist in saves.
 
+The filed register opens a scripted rift vision at the harbor overlook. Trace
+the return signal to cross and read the buried star-engine imprint. Waking at
+the return anchor restores the overlook. The harbor clerk records the account
+after the party wakes. Older saves and partially completed visions can resume.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
