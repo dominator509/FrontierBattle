@@ -38,6 +38,7 @@ const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
+const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -73,6 +74,7 @@ var _catalog: ProgressionView
 var _save_path: String
 var _maps: Dictionary = {}
 var _convergence_review_routes: Dictionary
+var _collider_sites: Dictionary = {}
 
 func _init(catalog: ProgressionView, save_path: String = DEFAULT_PATH) -> void:
 	_catalog = catalog
@@ -81,6 +83,19 @@ func _init(catalog: ProgressionView, save_path: String = DEFAULT_PATH) -> void:
 	for map in canon.get("starting_area_maps", []):
 		_maps[map["area_id"]] = map
 	_convergence_review_routes = Review.routes_from_package(canon)
+	for route in _convergence_review_routes.values():
+		var arrival_id: String = route["arrival_id"]
+		var site := Expedition.site_from_arrival(_maps.get(arrival_id, {}))
+		if site.is_empty():
+			continue
+		var anchors: Dictionary = site["spawn_anchors"]
+		var walkable := true
+		for anchor in anchors.values():
+			if not _is_walkable(_cell(anchor), site):
+				walkable = false
+				break
+		if walkable:
+			_collider_sites[arrival_id] = site
 
 func resolve_hero(hero: Dictionary) -> Dictionary:
 	if not _character_is_valid(hero):
@@ -1729,6 +1744,51 @@ func use_convergence_review(action: String, destination_id := "", accept_danger 
 			review["filed"] = true
 	return _write_checkpoint(state)
 
+func collider_destination_map(state: Dictionary) -> Dictionary:
+	return _collider_sites.get(state["convergence_review"]["arrival_id"], {})
+
+func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["convergence_review"]["filed"] or not ekur_act_iii_ready(state) or state["encounter"].get("status") == "active":
+		return ""
+	var site := collider_destination_map(state)
+	if site.is_empty():
+		return ""
+	var progress: Dictionary = state["collider_expedition"]
+	if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.TEST_PAD and not progress["active"]:
+		return Expedition.DEPART
+	if state["zone"] == Expedition.ZONE and progress["active"]:
+		var anchors: Dictionary = site["spawn_anchors"]
+		if cell == _cell(anchors[Expedition.RETURN_ANCHOR]):
+			return Expedition.RETURN
+		if cell == _cell(anchors[Expedition.SURVEY_ANCHOR]) and not progress["surveyed"]:
+			return Expedition.SURVEY
+	return ""
+
+func use_collider_expedition(action: String, accept_departure := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != collider_expedition_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["collider_expedition_action_unavailable"]}
+	var progress: Dictionary = state["collider_expedition"]
+	match action:
+		Expedition.DEPART:
+			if not accept_departure:
+				return {"ok": false, "errors": ["collider_departure_requires_confirmation"]}
+			var anchors: Dictionary = collider_destination_map(state)["spawn_anchors"]
+			progress["active"] = true
+			state["zone"] = Expedition.ZONE
+			_set_cell(state, _cell(anchors[Expedition.ARRIVAL_ANCHOR]))
+		Expedition.SURVEY:
+			progress["surveyed"] = true
+		Expedition.RETURN:
+			progress["verified_round_trip"] = progress["verified_round_trip"] or progress["surveyed"]
+			progress["active"] = false
+			progress["surveyed"] = false
+			state["zone"] = Anchorhouse.ZONE
+			_set_cell(state, Anchorhouse.HOME_ANCHOR)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1871,6 +1931,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"meridian_anchorhouse": state["meridian_anchorhouse"],
 		"convergence_comparison": state["convergence_comparison"],
 		"convergence_review": state["convergence_review"],
+		"collider_expedition": state["collider_expedition"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1911,9 +1972,19 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE, Anchorhouse.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE, Riftwatch.ZONE, Causeway.ZONE, Anchorhouse.ZONE, Expedition.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
+	var review := Review.read_progress(save.get("convergence_review", Review.INITIAL_PROGRESS), _convergence_review_routes)
+	if review.is_empty():
+		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
+	state["convergence_review"] = review
+	var expedition := Expedition.read_progress(save.get("collider_expedition", Expedition.INITIAL_PROGRESS))
+	if expedition.is_empty() or expedition["active"] != (zone == Expedition.ZONE):
+		return {"ok": false, "errors": ["collider_expedition_checkpoint_invalid"]}
+	if (expedition["active"] or expedition["verified_round_trip"]) and (not review["filed"] or collider_destination_map(state).is_empty()):
+		return {"ok": false, "errors": ["collider_expedition_checkpoint_invalid"]}
+	state["collider_expedition"] = expedition
 	var position := _cell(travel["cell"])
 	# Earlier builds let the party explore the east bank before the audit existed.
 	if zone == CANAL_ZONE and not save.has("canal") and position.x >= BRIDGE_CELL.x and position.x < PRE_AUDIT_CANAL_SIZE.x and position.y < PRE_AUDIT_CANAL_SIZE.y:
@@ -2088,10 +2159,8 @@ func load_checkpoint() -> Dictionary:
 	state["convergence_comparison"] = comparison
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
-	var review := Review.read_progress(save.get("convergence_review", Review.INITIAL_PROGRESS), _convergence_review_routes)
-	if review.is_empty() or (review["started"] and not ekur_act_iii_ready(state)):
+	if review["started"] and not ekur_act_iii_ready(state):
 		return {"ok": false, "errors": ["convergence_review_checkpoint_invalid"]}
-	state["convergence_review"] = review
 	return state
 
 func _restore_fractured_causeway(state: Dictionary, position: Vector2i, value: Variant) -> bool:
@@ -2538,6 +2607,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"meridian_anchorhouse": Anchorhouse.UNBOUND,
 		"convergence_comparison": Comparison.INITIAL_PROGRESS.duplicate(true),
 		"convergence_review": Review.INITIAL_PROGRESS.duplicate(),
+		"collider_expedition": Expedition.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2595,6 +2665,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Causeway.MAP
 		Anchorhouse.ZONE:
 			return Anchorhouse.MAP
+		Expedition.ZONE:
+			return collider_destination_map(state)
 		_:
 			return _map(state)
 

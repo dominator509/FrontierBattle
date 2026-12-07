@@ -47,6 +47,8 @@ const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const ComparisonPanel = preload("res://src/runtime/EkurConvergenceComparisonPanel.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const ReviewPanel = preload("res://src/runtime/EkurConvergenceReviewPanel.gd")
+const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
+const ExpeditionPanel = preload("res://src/runtime/CampaignColliderExpeditionPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -189,6 +191,7 @@ var _causeway_panel: CausewayPanel
 var _anchorhouse: Button
 var _comparison_panel: ComparisonPanel
 var _review_panel: ReviewPanel
+var _collider_expedition_panel: ExpeditionPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -396,6 +399,10 @@ func _ready() -> void:
 	_review_panel.hide()
 	_review_panel.action_requested.connect(_use_convergence_review)
 	_layout.add_child(_review_panel)
+	_collider_expedition_panel = ExpeditionPanel.new()
+	_collider_expedition_panel.hide()
+	_collider_expedition_panel.action_requested.connect(_use_collider_expedition)
+	_layout.add_child(_collider_expedition_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -656,6 +663,9 @@ func _build_map(map: Dictionary) -> void:
 		"mentor": ["M", "Mentor"],
 		"safe_return": ["R", "Safe return"],
 		"first_conflict": ["!", "Conflict edge"],
+		Expedition.ARRIVAL_ANCHOR: ["A", "Collider arrival"],
+		Expedition.SURVEY_ANCHOR: ["S", "Arrival survey post"],
+		Expedition.RETURN_ANCHOR: ["R", "Return beacon to the Meridian Anchorhouse"],
 		Campaign.BRIDGE_AUDIT_ID: ["C", "Ledger Warden audit"],
 		"bridge": ["B", "Canal bridge"],
 		"lock_gate": ["G", "Far-bank lock gate"],
@@ -873,6 +883,7 @@ func _refresh_opening() -> void:
 		_anchorhouse.hide()
 		_comparison_panel.hide()
 		_review_panel.hide()
+		_collider_expedition_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -964,6 +975,10 @@ func _refresh_opening() -> void:
 			map = Anchorhouse.MAP
 			_heading.text = "Meridian Anchorhouse"
 			_description.text = "A sealed partition separates the home test pad from the far cradle."
+		Expedition.ZONE:
+			map = _campaign.collider_destination_map(_checkpoint)
+			_heading.text = map["display_name"]
+			_description.text = "The Collider opens onto a marked arrival lane. The return beacon leads back to the Meridian Anchorhouse."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1262,6 +1277,8 @@ func _refresh_map() -> void:
 	var comparison_button := _comparison_panel.first_action()
 	_review_panel.refresh(_campaign, _checkpoint, cell)
 	var review_control := _review_panel.first_action()
+	_collider_expedition_panel.refresh(_campaign, _checkpoint, cell)
+	var expedition_control := _collider_expedition_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1296,6 +1313,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif expedition_control != null:
+		expedition_control.grab_focus()
 	elif review_control != null:
 		review_control.grab_focus()
 	elif comparison_button != null:
@@ -1479,6 +1498,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_collider_expedition(action: String, accept_departure: bool) -> void:
+	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure))
+
 func _use_convergence_review(action: String, destination_id: String, accept_danger: bool) -> void:
 	_apply_campaign_result(_campaign.use_convergence_review(action, destination_id, accept_danger))
 
@@ -1601,6 +1623,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if zone == Expedition.ZONE or (zone == Anchorhouse.ZONE and _checkpoint["convergence_review"]["filed"]):
+		return _collider_expedition_journal()
 	if zone == SummitRoute.ZONE:
 		var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.CUSTODIAN_ID)
 		if status == "won":
@@ -1985,7 +2009,7 @@ func _convergence_comparison_journal() -> String:
 func _convergence_review_journal() -> String:
 	var review: Dictionary = _checkpoint["convergence_review"]
 	if review["filed"]:
-		return "The clerk filed the Act III Convergence review. The expedition docket records the chosen arrival and tested return anchor."
+		return "The clerk filed the Act III Convergence review. " + _collider_expedition_journal()
 	if Review.prerequisites_confirmed(review):
 		return "Choose an approved arrival at the harbor desk and file the expedition review."
 	var pending := PackedStringArray()
@@ -1994,6 +2018,20 @@ func _convergence_review_journal() -> String:
 	if not review["return_confirmed"]:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
+
+func _collider_expedition_journal() -> String:
+	var site := _campaign.collider_destination_map(_checkpoint)
+	if site.is_empty():
+		return "The reviewed arrival map is unavailable."
+	var progress: Dictionary = _checkpoint["collider_expedition"]
+	if progress["active"]:
+		if progress["surveyed"]:
+			var note: String = Expedition.FIELD_NOTES.get(site["area_id"], "The survey confirms the reviewed arrival and return beacon.")
+			return note + " Follow the return beacon to complete the round trip."
+		return "Survey the landing at the marked post. You can return to the Meridian Anchorhouse from the return beacon at any time."
+	if progress["verified_round_trip"]:
+		return "Round trip verified at %s. The party journal records the survey and safe return." % site["display_name"]
+	return "The filed route leads to %s. Depart from the outbound pad at the Meridian Anchorhouse." % site["display_name"]
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

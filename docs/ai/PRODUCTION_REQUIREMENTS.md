@@ -291,7 +291,12 @@ The Act III review begins at the harbor desk after both gates pass. Acknowledge
 the departure risk at the overlook and confirm the tested home anchor in
 Meridian Anchorhouse. Choose from the packaged approvals for Nibiru, each
 paired with its exact arrival. Filing locks the local expedition docket.
-Departure and return through the Collider are the next milestone.
+The filed expedition can depart from the Meridian Anchorhouse test pad after
+confirming the exact destination and way home. Explore the packaged arrival at
+The Veilcourt, Stonebriar Freehold, or Asterion Polis. The return beacon leads
+to the tested home anchor, even before the survey. Surveying the arrival and
+returning records a verified round trip in the local checkpoint and journal.
+The next local milestone is the first quest at a Collider destination.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

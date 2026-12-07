@@ -32,6 +32,7 @@ const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 const Anchorhouse = preload("res://src/runtime/IltaraMeridianAnchorhouse.gd")
 const Comparison = preload("res://src/runtime/EkurConvergenceComparison.gd")
 const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
+const Expedition = preload("res://src/runtime/CampaignColliderExpedition.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -3122,6 +3123,7 @@ func _test_convergence_comparison(progression: ProgressionView, campaign: Campai
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Act II complete") and journal.text.contains("Act III Convergence review"), "The Act II completion and Act III readiness survive resume")
 	view.free()
 	_test_act_iii_convergence_review(progression, campaign, path)
+	_test_collider_expedition(progression, campaign, path)
 
 func _test_act_iii_convergence_review(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -3243,6 +3245,137 @@ func _test_act_iii_convergence_review(progression: ProgressionView, campaign: Ca
 	var arrival := view.find_child("CampaignConvergenceReviewArrival", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("filed the Act III") and arrival.text.contains("The Veilcourt"), "The filed review and exact arrival survive resume")
 	view.free()
+
+func _walk_from_harbor_to_collider_pad(view: OpeningView) -> void:
+	_walk_campaign_tiles(view, [Iltara.ANCHORHOUSE_LIFT])
+	_button(view, "CampaignAnchorhouse").pressed.emit()
+	_walk_campaign_tiles(view, [Anchorhouse.ENTRY, Vector2i(1, 2), Anchorhouse.TEST_PAD])
+
+func _test_collider_expedition(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var survey_walk := [Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
+	var beacon_walk := [Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3), Vector2i(0, 4)]
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("collider_expedition")
+	var draft := legacy.duplicate(true)
+	draft["convergence_review"]["filed"] = false
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(draft))
+	var view := _resume_campaign(progression, path)
+	_walk_from_harbor_to_collider_pad(view)
+	_expect(not _button(view, "CampaignColliderExpedition").is_visible_in_tree() and not campaign.use_collider_expedition(Expedition.DEPART, true).get("ok", true), "A draft review cannot authorize local departure")
+	view.free()
+
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["collider_expedition"] == Expedition.INITIAL_PROGRESS and previous["convergence_review"]["filed"], "An older filed review initializes the first trip without losing its docket")
+	view = _resume_campaign(progression, path)
+	_expect(not campaign.use_collider_expedition(Expedition.DEPART, true).get("ok", true), "The filed docket can only be used at the Anchorhouse pad")
+	_walk_from_harbor_to_collider_pad(view)
+	var action := _button(view, "CampaignColliderExpedition")
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	_expect(action.is_visible_in_tree() and action.text == "Depart for The Veilcourt", "The pad offers the exact reviewed arrival")
+	_expect(campaign.use_collider_expedition(Expedition.DEPART).get("errors", []).has("collider_departure_requires_confirmation"), "The departure requires trip-specific confirmation")
+	var before_departure := FileAccess.get_file_as_string(path)
+	action.pressed.emit()
+	_expect(warning.visible and warning.dialog_text.contains("The Veilcourt") and warning.dialog_text.contains("return beacon"), "The departure warning names the arrival and the way home")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_departure, "Cancelling leaves the party on the outbound pad")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt departure")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_departure and action.is_visible_in_tree(), "An interrupted departure keeps the pad position and filed docket")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Departure can be retried")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var arrived := campaign.load_checkpoint()
+	var site := campaign.collider_destination_map(arrived)
+	var heading := view.find_child("CampaignHeading", true, false) as Label
+	_expect(arrived["zone"] == Expedition.ZONE and arrived["collider_expedition"]["active"] and site["area_id"] == "astral_plane_veilcourt" and heading.text == "The Veilcourt", "Departure loads the packaged Veilcourt map as a playable zone")
+	var spawn: Dictionary = site["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
+	_expect(arrived["travel"]["cell"] == {"x": int(spawn["x"]), "y": int(spawn["y"])}, "The party lands at the reviewed spawn tile")
+	_expect(arrived["origin"] == previous["origin"] and arrived["hero"] == previous["hero"] and arrived["companion"] == previous["companion"], "Arrival keeps the original party and its home origin")
+	_expect(not campaign.use_collider_expedition(Expedition.RETURN).get("ok", true), "The return action is tied to the marked destination beacon")
+
+	_walk_campaign_tiles(view, [Vector2i(0, 3), Vector2i(0, 4)])
+	_expect(action.is_visible_in_tree() and _button(view, "CampaignTile0_4").tooltip_text.contains("Return beacon"), "The return beacon is usable before the survey")
+	action.pressed.emit()
+	var recalled := campaign.load_checkpoint()
+	_expect(recalled["zone"] == Anchorhouse.ZONE and recalled["travel"]["cell"] == {"x": Anchorhouse.HOME_ANCHOR.x, "y": Anchorhouse.HOME_ANCHOR.y} and recalled["collider_expedition"] == Expedition.INITIAL_PROGRESS, "An early return reaches the tested home anchor without recording a surveyed round trip")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2)])
+	_expect(_button(view, "CampaignTile2_2").disabled and not campaign.move_to(Vector2i(2, 2)).get("ok", true), "Exploration uses the destination's packaged blocked cells")
+	_walk_campaign_tiles(view, survey_walk.slice(1))
+	_expect(action.is_visible_in_tree() and action.text == "Record the arrival survey", "The distant survey post is reachable through the destination map")
+	action.pressed.emit()
+	var surveyed := campaign.load_checkpoint()
+	_expect(surveyed["collider_expedition"]["active"] and surveyed["collider_expedition"]["surveyed"] and not surveyed["collider_expedition"]["verified_round_trip"], "Surveying records the current excursion before returning")
+	view.free()
+
+	var away_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(away_save)
+	invalid["collider_expedition"]["active"] = false
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("collider_expedition_checkpoint_invalid"), "An away checkpoint requires an active excursion")
+	invalid = JSON.parse_string(away_save)
+	invalid["convergence_review"]["filed"] = false
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("collider_expedition_checkpoint_invalid"), "An away checkpoint requires its filed itinerary")
+	FileAccess.open(path, FileAccess.WRITE).store_string(away_save)
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == surveyed and journal.text.contains("court prism"), "The surveyed arrival, position, and destination map survive resume")
+	_walk_campaign_tiles(view, beacon_walk)
+	action = _button(view, "CampaignColliderExpedition")
+	var before_return := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt returning")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_return and action.is_visible_in_tree(), "A failed return keeps the survey, location, and return action available")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The return can be retried")
+	action.pressed.emit()
+	var home := campaign.load_checkpoint()
+	_expect(home["zone"] == Anchorhouse.ZONE and home["travel"]["cell"] == {"x": Anchorhouse.HOME_ANCHOR.x, "y": Anchorhouse.HOME_ANCHOR.y}, "The surveyed return lands at the reviewed home anchor")
+	_expect(home["collider_expedition"] == {"active": false, "surveyed": false, "verified_round_trip": true} and home["convergence_review"] == previous["convergence_review"] and home["progression"] == previous["progression"] and not home["official_rewards_allowed"], "The trip records local evidence without altering the docket or campaign rewards")
+	_expect(not campaign.use_collider_expedition(Expedition.RETURN).get("ok", true), "A completed return cannot be repeated from home")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == home and journal.text.contains("Round trip verified at The Veilcourt"), "The first surveyed round trip survives resume")
+	view.free()
+	var verified_save := FileAccess.get_file_as_string(path)
+
+	# Exercise the same first departure at the two other approved arrivals.
+	for index in [1, 2]:
+		FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(draft))
+		view = _resume_campaign(progression, path)
+		var options := view.find_child("CampaignConvergenceReviewRoute", true, false) as OptionButton
+		var id: String = options.get_item_metadata(index)
+		options.item_selected.emit(index)
+		_button(view, "CampaignConvergenceReview").pressed.emit()
+		var reviewed := campaign.load_checkpoint()
+		var start_id: String = reviewed["convergence_review"]["arrival_id"]
+		_walk_from_harbor_to_collider_pad(view)
+		action = _button(view, "CampaignColliderExpedition")
+		action.pressed.emit()
+		warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+		warning.get_ok_button().pressed.emit()
+		var other := campaign.load_checkpoint()
+		var other_map := campaign.collider_destination_map(other)
+		var other_spawn: Dictionary = other_map["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
+		_expect(other["zone"] == Expedition.ZONE and other["convergence_review"]["destination_id"] == id and other_map["area_id"] == start_id, "The reviewed %s route departs to its own packaged arrival" % id)
+		_expect(other["travel"]["cell"] == {"x": int(other_spawn["x"]), "y": int(other_spawn["y"])}, "The %s party lands at the packaged spawn tile" % id)
+		_walk_campaign_tiles(view, survey_walk)
+		_expect(action.is_visible_in_tree() and action.text == "Record the arrival survey", "The %s arrival has a reachable survey post" % id)
+		action.pressed.emit()
+		_walk_campaign_tiles(view, beacon_walk)
+		action.pressed.emit()
+		var back := campaign.load_checkpoint()
+		_expect(back["zone"] == Anchorhouse.ZONE and back["travel"]["cell"] == home["travel"]["cell"] and back["collider_expedition"]["verified_round_trip"], "The %s survey and beacon record a verified round trip to the same tested home anchor" % id)
+		view.free()
+	FileAccess.open(path, FileAccess.WRITE).store_string(verified_save)
 
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
 	var strike := _button(view, "ArchiveStrike")
