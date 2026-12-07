@@ -32,6 +32,7 @@ const Aqueduct = preload("res://src/runtime/IltaraReturnAqueduct.gd")
 const SurveyStation = preload("res://src/runtime/IltaraSurveyStation.gd")
 const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
+const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -128,6 +129,12 @@ func move_to(cell: Vector2i) -> Dictionary:
 		return {"ok": false, "errors": ["observatory_dome_closed"]}
 	if state["zone"] == MeridianVault.ZONE and not meridian_vault_step_allowed(state, cell):
 		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
+	if state["zone"] == NorthRelay.ZONE:
+		var relay: Dictionary = state["north_meridian_relay"]
+		if not NorthRelay.step_allowed(relay["stage"], cell):
+			return {"ok": false, "errors": ["north_meridian_gallery_live"]}
+		if relay["stage"] == NorthRelay.ESCORTING:
+			relay["crew_cell"] = {"x": current.x, "y": current.y}
 	if state["zone"] == CANAL_ZONE:
 		if not canal_step_allowed(state, cell):
 			return {"ok": false, "errors": ["bridge_audit_required"]}
@@ -1361,6 +1368,64 @@ func use_meridian_vault(action: String, accept_risk := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func north_meridian_action(state: Dictionary, cell: Vector2i) -> String:
+	if not state["meridian_vault"]["filed"] or state["encounter"].get("status") == "active":
+		return ""
+	var relay: Dictionary = state["north_meridian_relay"]
+	var stage: String = relay["stage"]
+	match state["zone"]:
+		Iltara.ZONE:
+			if cell == Iltara.NORTH_ROAD:
+				return NorthRelay.ENTER
+			if cell == Iltara.REGISTRAR and stage == NorthRelay.RESTORED:
+				return NorthRelay.FILE
+		NorthRelay.ZONE:
+			match cell:
+				NorthRelay.LANDING:
+					if stage != NorthRelay.ESCORTING:
+						return NorthRelay.RETURN
+				NorthRelay.SWITCHBOARD:
+					if stage == NorthRelay.LIVE:
+						return NorthRelay.ISOLATE
+					if stage == NorthRelay.EVACUATED:
+						return NorthRelay.RESTORE
+				NorthRelay.SHELTER:
+					if stage == NorthRelay.ISOLATED:
+						return NorthRelay.ESCORT
+				NorthRelay.LOADING_RAMP:
+					if stage == NorthRelay.ESCORTING and relay["crew_cell"] == {"x": NorthRelay.LANDING.x, "y": NorthRelay.LANDING.y}:
+						return NorthRelay.EXTRACT
+	return ""
+
+func use_north_meridian_relay(action: String) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != north_meridian_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["north_meridian_action_unavailable"]}
+	var relay: Dictionary = state["north_meridian_relay"]
+	match action:
+		NorthRelay.ENTER:
+			state["zone"] = NorthRelay.ZONE
+			_set_cell(state, NorthRelay.LANDING)
+		NorthRelay.RETURN:
+			state["zone"] = Iltara.ZONE
+			_set_cell(state, Iltara.NORTH_ROAD)
+		NorthRelay.ISOLATE:
+			relay["stage"] = NorthRelay.ISOLATED
+		NorthRelay.ESCORT:
+			relay["stage"] = NorthRelay.ESCORTING
+			relay["crew_cell"] = {"x": NorthRelay.SHELTER.x, "y": NorthRelay.SHELTER.y}
+		NorthRelay.EXTRACT:
+			relay["stage"] = NorthRelay.EVACUATED
+			relay["crew_cell"] = {}
+		NorthRelay.RESTORE:
+			relay["stage"] = NorthRelay.RESTORED
+		NorthRelay.FILE:
+			relay["stage"] = NorthRelay.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -1493,6 +1558,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"iltara_survey_station": state["iltara_survey_station"],
 		"iltara_observatory": state["iltara_observatory"],
 		"meridian_vault": state["meridian_vault"],
+		"north_meridian_relay": state["north_meridian_relay"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -1533,7 +1599,7 @@ func load_checkpoint() -> Dictionary:
 	if not safe_return is bool or (safe_return and not travel["mentor_met"]):
 		return {"ok": false, "errors": ["campaign_journal_invalid"]}
 	var zone: Variant = save.get("zone", "origin")
-	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE]:
+	if zone not in ["origin", CANAL_ZONE, SummitRoute.ZONE, Lockkeeper.ZONE, WaterWrit.ZONE, Counterseal.ZONE, CanalDispatch.ZONE, DryQuays.ZONE, CedarSpine.ZONE, Sink.ZONE, Iltara.ZONE, RiftVision.ZONE, StarEngine.ZONE, ConvergenceTrial.ZONE, Breakwater.ZONE, Aqueduct.ZONE, SurveyStation.ZONE, Observatory.ZONE, MeridianVault.ZONE, NorthRelay.ZONE]:
 		return {"ok": false, "errors": ["campaign_zone_invalid"]}
 	state["zone"] = zone
 	var position := _cell(travel["cell"])
@@ -1687,9 +1753,30 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["meridian_vault_checkpoint_invalid"]}
 	if zone == MeridianVault.ZONE and not meridian_vault_step_allowed(state, position):
 		return {"ok": false, "errors": ["meridian_vault_seal_closed"]}
+	if not _restore_north_meridian_relay(state, position, save.get("north_meridian_relay", NorthRelay.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["north_meridian_checkpoint_invalid"]}
 	if signal_stage == ActTwoSignal.REPORTED:
 		_update_progression(state)
 	return state
+
+func _restore_north_meridian_relay(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var relay := NorthRelay.read_progress(value)
+	if relay.is_empty():
+		return false
+	var visiting: bool = state["zone"] == NorthRelay.ZONE
+	if (visiting or relay != NorthRelay.INITIAL_PROGRESS) and not state["meridian_vault"]["filed"]:
+		return false
+	if visiting and not NorthRelay.step_allowed(relay["stage"], position):
+		return false
+	if relay["stage"] == NorthRelay.ESCORTING:
+		var crew := _cell(relay["crew_cell"])
+		var distance := (position - crew).abs()
+		var starting_escort := position == NorthRelay.SHELTER and crew == position
+		if not visiting or not _is_walkable(crew, NorthRelay.MAP) or (not starting_escort and distance.x + distance.y != 1):
+			return false
+		relay["crew_cell"] = {"x": crew.x, "y": crew.y}
+	state["north_meridian_relay"] = relay
+	return true
 
 func _restore_meridian_vault(state: Dictionary, position: Vector2i, value: Variant) -> bool:
 	var progress := MeridianVault.read_progress(value)
@@ -1995,6 +2082,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Observatory.REPORT_XP
 	if state["meridian_vault"]["filed"]:
 		award += MeridianVault.REPORT_XP
+	if state["north_meridian_relay"]["stage"] == NorthRelay.FILED:
+		award += NorthRelay.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -2072,6 +2161,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"iltara_survey_station": SurveyStation.INITIAL_PROGRESS.duplicate(),
 		"iltara_observatory": Observatory.INITIAL_PROGRESS.duplicate(),
 		"meridian_vault": MeridianVault.INITIAL_PROGRESS.duplicate(true),
+		"north_meridian_relay": NorthRelay.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
@@ -2121,6 +2211,8 @@ func _travel_map(state: Dictionary) -> Dictionary:
 			return Observatory.MAP
 		MeridianVault.ZONE:
 			return MeridianVault.MAP
+		NorthRelay.ZONE:
+			return NorthRelay.MAP
 		_:
 			return _map(state)
 

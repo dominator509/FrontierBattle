@@ -38,6 +38,16 @@ const Observatory = preload("res://src/runtime/IltaraUplandObservatory.gd")
 const ObservatoryPanel = preload("res://src/runtime/IltaraUplandObservatoryPanel.gd")
 const MeridianVault = preload("res://src/runtime/IltaraMeridianVault.gd")
 const MeridianVaultPanel = preload("res://src/runtime/IltaraMeridianVaultPanel.gd")
+const NorthRelay = preload("res://src/runtime/IltaraNorthMeridianRelay.gd")
+const NORTH_RELAY_CAPTIONS := {
+	NorthRelay.ENTER: "Follow the North Road to the relay",
+	NorthRelay.RETURN: "Return to Iltara Harbor Court",
+	NorthRelay.ISOLATE: "Isolate the damaged relay feed",
+	NorthRelay.ESCORT: "Escort the survey crew",
+	NorthRelay.EXTRACT: "Evacuate the crew from the landing",
+	NorthRelay.RESTORE: "Start the emergency circuit",
+	NorthRelay.FILE: "File the rescue report"
+}
 const SIGNAL_CAPTIONS := {
 	ActTwoSignal.BEGIN: "Begin Act II · The Stray Signal",
 	ActTwoSignal.MEASURE_NEXUS: "Record the nexus return signal",
@@ -145,6 +155,7 @@ var _aqueduct_panel: AqueductPanel
 var _survey_station_panel: SurveyStationPanel
 var _observatory_panel: ObservatoryPanel
 var _meridian_vault_panel: MeridianVaultPanel
+var _north_relay: Button
 var _lock_gate: Button
 var _steam_control: Button
 var _engine_lift: Button
@@ -324,6 +335,10 @@ func _ready() -> void:
 	_meridian_vault_panel.hide()
 	_meridian_vault_panel.action_requested.connect(_use_meridian_vault)
 	_layout.add_child(_meridian_vault_panel)
+	_north_relay = _button("")
+	_north_relay.name = "CampaignNorthRelay"
+	_north_relay.hide()
+	_north_relay.pressed.connect(_use_north_meridian_relay)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -665,6 +680,12 @@ func _build_map(map: Dictionary) -> void:
 		"meridian_vault_hatch": ["H", "Hatch to the observatory"],
 		"meridian_vault_seal": ["S", "Dispatch room seal"],
 		"meridian_vault_dispatch": ["D", "Dispatch terminal"],
+		"iltara_north_road": ["N", "North Road"],
+		"north_meridian_landing": ["L", "Relay landing"],
+		"north_meridian_ramp": ["R", "Loading ramp"],
+		"north_meridian_switchboard": ["S", "Switchboard"],
+		"north_meridian_gallery": ["G", "Relay gallery"],
+		"north_meridian_shelter": ["H", "Survey shelter"],
 		"iltara_vision_return": ["R", "Return anchor"],
 		"iltara_vision_signal": ["S", "Return signal"],
 		"iltara_vision_crossing": ["=", "Vision crossing"],
@@ -695,6 +716,7 @@ func _build_map(map: Dictionary) -> void:
 					tile.text = "×"
 					tile.tooltip_text = "Blocked"
 			tile.set_meta("caption", tile.text)
+			tile.set_meta("base_tooltip", tile.tooltip_text)
 			tile.pressed.connect(_move_party.bind(cell))
 			_tiles[cell] = tile
 			_map_grid.add_child(tile)
@@ -768,6 +790,7 @@ func _refresh_opening() -> void:
 		_survey_station_panel.hide()
 		_observatory_panel.hide()
 		_meridian_vault_panel.hide()
+		_north_relay.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -843,6 +866,10 @@ func _refresh_opening() -> void:
 			map = MeridianVault.MAP
 			_heading.text = "Meridian Vault"
 			_description.text = "The sealed dispatch room lies beyond a guarded bulkhead."
+		NorthRelay.ZONE:
+			map = NorthRelay.MAP
+			_heading.text = "North Meridian Relay"
+			_description.text = "A gallery links the relay landing to the survey shelter across the channel."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -874,6 +901,8 @@ func _refresh_map() -> void:
 	var route: Dictionary = _checkpoint["summit_route"]
 	var returned: bool = _checkpoint["conflict"].get("returned", false)
 	var conflict_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("first_conflict", {}))
+	var relay_progress: Dictionary = _checkpoint["north_meridian_relay"]
+	var crew_cell := _coordinate(relay_progress["crew_cell"])
 	var first_choice: Button
 	for position in _tiles:
 		var tile: Button = _tiles[position]
@@ -963,6 +992,8 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not Campaign.sink_step_allowed(_checkpoint, position)
 			if position == Sink.GALLERY:
 				tile.tooltip_text = "Drained gallery" if _checkpoint["sink"]["gallery_drained"] else "Flooded gallery. Open the drain before crossing."
+		if zone == Iltara.ZONE and position == Iltara.NORTH_ROAD:
+			tile.tooltip_text = "North Road to the relay" if _checkpoint["meridian_vault"]["filed"] else "North Road. File the Meridian dispatch first."
 		if zone == Iltara.ZONE and position == Iltara.SURVEY_JETTY:
 			tile.tooltip_text = "Survey jetty" if _checkpoint["iltara_aqueduct"] == Aqueduct.FILED else "Survey jetty. File the aqueduct survey first."
 		if zone == Iltara.ZONE and position == Iltara.AQUEDUCT_GATE:
@@ -1018,6 +1049,15 @@ func _refresh_map() -> void:
 			tile.disabled = tile.disabled or not seal_open
 			if position == MeridianVault.DISPATCH_CELL:
 				tile.tooltip_text = "Dispatch terminal" if seal_open else "The Sealkeeper guards the dispatch terminal"
+		if zone == NorthRelay.ZONE:
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if tile.text != "×" and not NorthRelay.step_allowed(relay_progress["stage"], position):
+				tile.disabled = true
+				tile.tooltip_text = "Isolate the damaged feed at the switchboard"
+			if relay_progress["stage"] == NorthRelay.ESCORTING and position == crew_cell:
+				if position != cell:
+					tile.text = "C"
+				tile.tooltip_text = "Escorted survey crew"
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
@@ -1090,6 +1130,9 @@ func _refresh_map() -> void:
 	var observatory_button := _observatory_panel.first_action()
 	_meridian_vault_panel.refresh(_checkpoint, cell)
 	var vault_button := _meridian_vault_panel.first_action()
+	var relay_action := Campaign.north_meridian_action(_checkpoint, cell)
+	_north_relay.visible = not relay_action.is_empty()
+	_north_relay.text = NORTH_RELAY_CAPTIONS.get(relay_action, "")
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1124,6 +1167,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif _north_relay.visible:
+		_north_relay.grab_focus()
 	elif vault_button != null:
 		vault_button.grab_focus()
 	elif observatory_button != null:
@@ -1295,6 +1340,10 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_north_meridian_relay() -> void:
+	var action := Campaign.north_meridian_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
+	_apply_campaign_result(_campaign.use_north_meridian_relay(action))
+
 func _use_meridian_vault(action: String, accept_risk: bool) -> void:
 	_apply_campaign_result(_campaign.use_meridian_vault(action, accept_risk))
 
@@ -1420,6 +1469,8 @@ func _route_journal(zone: String) -> String:
 		return _dry_quays_journal()
 	if zone == CedarSpine.ZONE:
 		return _cedar_spine_journal()
+	if zone == NorthRelay.ZONE:
+		return _north_meridian_journal(true)
 	if zone == MeridianVault.ZONE:
 		return _meridian_vault_journal()
 	if zone == Observatory.ZONE:
@@ -1435,6 +1486,8 @@ func _route_journal(zone: String) -> String:
 	if zone == Breakwater.ZONE:
 		return _breakwater_journal()
 	if zone == Iltara.ZONE:
+		if _checkpoint["meridian_vault"]["filed"]:
+			return _north_meridian_journal(false)
 		if _checkpoint["meridian_vault"]["dispatch_read"]:
 			return _meridian_vault_journal()
 		if _checkpoint["iltara_observatory"]["echo_recorded"]:
@@ -1647,6 +1700,23 @@ func _meridian_vault_journal() -> String:
 	if status in ["defeated", "withdrawn"]:
 		return "The party regrouped at the vault hatch. The Sealkeeper still guards the dispatch room."
 	return "The Sealkeeper guards the dispatch room. In combat, reroute backup power at the relay to drop its shield."
+
+func _north_meridian_journal(inside: bool) -> String:
+	match _checkpoint["north_meridian_relay"]["stage"]:
+		NorthRelay.LIVE:
+			if inside:
+				return "The distress call comes from the shelter beyond the live gallery. Isolate the damaged feed at the switchboard."
+			return _meridian_vault_journal() + " Follow the North Road from Harbor Court to reach the stranded crew."
+		NorthRelay.ISOLATED:
+			return "The gallery is safe to cross. Find the crew at the far shelter." if inside else "The feed is isolated. Follow the North Road back to the relay and reach the survey crew."
+		NorthRelay.ESCORTING:
+			return "The crew follows one tile behind. Step onto the landing, then onto the loading ramp so the crew can reach the landing."
+		NorthRelay.EVACUATED:
+			return "The crew is safe. Start the emergency circuit at the switchboard." if inside else "The crew is safe. Return to the relay switchboard to restore communications before filing."
+		NorthRelay.RESTORED:
+			return "The relay can transmit again. File the rescue report with the harbor clerk."
+		_:
+			return "The crew is back in Iltara. Their report traces the disturbance to Riftwatch Outpost. Each party member earned %d XP." % NorthRelay.REPORT_XP
 
 func _engine_journal() -> String:
 	var engine: Dictionary = _checkpoint["summit"]["engine"]

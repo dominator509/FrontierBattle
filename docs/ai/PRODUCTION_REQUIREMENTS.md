@@ -251,6 +251,13 @@ so the party can read the dispatch. Filing it with the harbor clerk awards
 2,900 local XP per character once and identifies the distress call at the
 North Meridian relay.
 
+The filed dispatch opens the North Road from Iltara Harbor Court. Isolate
+the live feed at the relay switchboard, reach the survey shelter, and escort
+the crew to the landing. The crew follows one tile behind, and each saved
+step records both positions. Evacuate the crew from the loading ramp, start
+the emergency circuit, and file the rescue for 3,100 local XP per character
+once. The crew traces the disturbance to Riftwatch Outpost.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
