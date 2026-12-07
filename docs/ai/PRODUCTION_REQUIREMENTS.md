@@ -258,6 +258,46 @@ step records both positions. Evacuate the crew from the loading ramp, start
 the emergency circuit, and file the rescue for 3,100 local XP per character
 once. The crew traces the disturbance to Riftwatch Outpost.
 
+The filed rescue opens the survey trail at the relay shelter. Set the safety
+tether and cross Riftwatch's rift during a quiet phase. The pulse alternates
+with movement, and a surge on the exposed walkway recoils to the far pad.
+Sample the receiver, return through the rift, and file the survey for 3,300
+local XP per character once. The receiver points to the Fractured Causeway.
+
+The filed Riftwatch survey opens the trail from its far-bank receiver.
+In the Causeway Echo encounter, finish a move on each marked anchor before
+the finishing strike. Defeat returns the party to the survey cairn for a
+retry. Victory opens the eastern span. Copy the imprint and file it with the
+harbor clerk for 3,500 local XP per character once and a lead to Meridian
+Anchorhouse.
+
+The filed imprint opens the trail from the eastern marker to Meridian
+Anchorhouse. Bind the home anchor, transfer to the far cradle, stamp the
+test token, and verify the return trace. Emergency recall returns the party
+to the home anchor before stamping and allows a retry. A verified trace
+opens the two-way service lift to Iltara. Filing the calibration awards
+3,700 local XP per character once and prepares the final Convergence
+Equation comparison.
+
+The filed calibration opens the final comparison at Harbor Court. Review
+the nexus baseline, Riftwatch field survey, and stamped Anchorhouse trace.
+Compare the predicted outward and home readings with both stamped legs.
+The outward-only correction matches the evidence. Filing it closes Act II
+and awards 3,900 local XP per character once, bringing the party to level
+20. Act III review readiness requires both the filed comparison and level
+20.
+
+The Act III review begins at the harbor desk after both gates pass. Acknowledge
+the departure risk at the overlook and confirm the tested home anchor in
+Meridian Anchorhouse. Choose from the packaged approvals for Nibiru, each
+paired with its exact arrival. Filing locks the local expedition docket.
+The filed expedition can depart from the Meridian Anchorhouse test pad after
+confirming the exact destination and way home. Explore the packaged arrival at
+The Veilcourt, Stonebriar Freehold, or Asterion Polis. The return beacon leads
+to the tested home anchor, even before the survey. Surveying the arrival and
+returning records a verified round trip in the local checkpoint and journal.
+The next local milestone is the first quest at a Collider destination.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
