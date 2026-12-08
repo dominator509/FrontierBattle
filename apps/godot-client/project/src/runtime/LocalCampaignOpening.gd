@@ -52,6 +52,7 @@ const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
+const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -178,8 +179,11 @@ func move_to(cell: Vector2i) -> Dictionary:
 		if not Varrak.step_allowed(furnace, cell):
 			return {"ok": false, "errors": ["varrak_grates_hot"]}
 		furnace["moves_left"] = maxi(0, furnace["moves_left"] - 1)
-	if at_calitha_station(state) and not Calitha.step_allowed(state["calitha_quiet_signal"], cell):
-		return {"ok": false, "errors": ["calitha_shutter_unpowered"]}
+	if at_calitha_station(state):
+		if not Calitha.step_allowed(state["calitha_quiet_signal"], cell):
+			return {"ok": false, "errors": ["calitha_shutter_unpowered"]}
+		if not calitha_shortcut_step_allowed(state, cell):
+			return {"ok": false, "errors": ["calitha_service_hatch_closed"]}
 	if state["zone"] == Procession.ZONE and not Procession.precinct_step_allowed(state["asterion_procession"], cell):
 		return {"ok": false, "errors": ["asterion_precinct_gate_closed"]}
 	if state["zone"] == Court.ZONE and not Court.step_allowed(state["astral_reflection_court"], cell):
@@ -288,6 +292,8 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 			_set_cell(state, Causeway.ENTRY)
 		elif encounter_id == ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 			_set_cell(state, Waybill.WARDEN)
+		elif encounter_id == ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
+			_set_cell(state, Calitha.TECHNICIAN)
 		elif encounter_id == ArchiveEncounter.AMBUSH_ID:
 			state["canal"]["clearance"] = false
 			state["canal"]["failed_crossings"] = mini(state["canal"]["failed_crossings"] + 1, MAX_FAILED_CROSSINGS)
@@ -2124,6 +2130,41 @@ func use_calitha_action(action: String) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func calitha_shortcut_step_allowed(state: Dictionary, cell: Vector2i) -> bool:
+	return cell not in SpareArray.SHORTCUT or SpareArray.certified(state["calitha_spare_array"])
+
+static func calitha_spare_array_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["calitha_relief"] != Relief.DELIVERED or not at_calitha_station(state) or state["encounter"].get("status") == "active":
+		return ""
+	var progress: Dictionary = state["calitha_spare_array"]
+	var won := encounter_status(state, ArchiveEncounter.CALITHA_ARRAY_GUARD_ID) == "won"
+	if cell == Calitha.TECHNICIAN:
+		if not progress["briefed"]:
+			return SpareArray.ACCEPT
+		if won and not SpareArray.certified(progress):
+			return SpareArray.FILE
+	if cell == SpareArray.DECK and progress["briefed"] and not won:
+		return SpareArray.START
+	return ""
+
+func use_calitha_spare_array(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != calitha_spare_array_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["calitha_spare_array_action_unavailable"]}
+	match action:
+		SpareArray.ACCEPT:
+			state["calitha_spare_array"]["briefed"] = true
+		SpareArray.START:
+			if not confirmed:
+				return {"ok": false, "errors": ["calitha_spare_array_requires_confirmation"]}
+			return _start_encounter(state, ArchiveEncounter.CALITHA_ARRAY_GUARD_ID)
+		SpareArray.FILE:
+			state["calitha_spare_array"]["guard"]["returned"] = true
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 static func at_stonebriar_expedition(state: Dictionary) -> bool:
 	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Waybill.ARRIVAL_ID
 
@@ -2605,6 +2646,8 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 			return state["fractured_causeway"]["echo"]
 		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 			return state["stonebriar_waybill"]["toll_raider"]
+		ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
+			return state["calitha_spare_array"]["guard"]
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			return state["cedar_wilderness"]["encounters"][encounter_id]
 		ArchiveEncounter.AMBUSH_ID:
@@ -2647,6 +2690,8 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["fractured_causeway"]["echo"] = record
 		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 			state["stonebriar_waybill"]["toll_raider"] = record
+		ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
+			state["calitha_spare_array"]["guard"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
 			state["cedar_wilderness"]["encounters"][encounter_id] = record
@@ -2724,6 +2769,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"echo_dispatch": state["echo_dispatch"],
 		"accord_circuit": state["accord_circuit"],
 		"calitha_relief": state["calitha_relief"],
+		"calitha_spare_array": state["calitha_spare_array"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2999,6 +3045,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["accord_circuit_checkpoint_invalid"]}
 	if not _restore_calitha_relief(state, save.get("calitha_relief", Relief.AT_DEPOT)):
 		return {"ok": false, "errors": ["calitha_relief_checkpoint_invalid"]}
+	if not _restore_calitha_spare_array(state, position, save.get("calitha_spare_array", SpareArray.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["calitha_spare_array_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -3134,6 +3182,25 @@ func _restore_calitha_relief(state: Dictionary, value: Variant) -> bool:
 	if state["zone"] not in [Expedition.ZONE, Petition.ZONE, Court.ZONE]:
 		return false
 	state["calitha_relief"] = value
+	return true
+
+func _restore_calitha_spare_array(state: Dictionary, position: Vector2i, value: Variant) -> bool:
+	var progress := SpareArray.read_progress(value)
+	if progress.is_empty() or (progress["briefed"] and state["calitha_relief"] != Relief.DELIVERED):
+		return false
+	state["calitha_spare_array"] = progress
+	var visiting := at_calitha_station(state)
+	if visiting and not calitha_shortcut_step_allowed(state, position):
+		return false
+	var record: Dictionary = progress["guard"]
+	if record.is_empty():
+		return true
+	var encounter := _restore_encounter(state, record, ArchiveEncounter.CALITHA_ARRAY_GUARD_ID, visiting and position == SpareArray.DECK)
+	if encounter == null:
+		return false
+	_set_encounter(state, encounter, visiting)
+	if SpareArray.certified(progress):
+		_update_progression(state)
 	return true
 
 func _restore_veilcourt_petition(state: Dictionary, position: Vector2i, value: Variant) -> bool:
@@ -3561,6 +3628,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Circuit.REPORT_XP
 	if state["calitha_relief"] == Relief.DELIVERED:
 		award += Relief.REPORT_XP
+	if SpareArray.certified(state["calitha_spare_array"]):
+		award += SpareArray.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3658,6 +3727,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"echo_dispatch": Dispatch.UNSTARTED,
 		"accord_circuit": Circuit.INITIAL_PROGRESS.duplicate(),
 		"calitha_relief": Relief.AT_DEPOT,
+		"calitha_spare_array": SpareArray.INITIAL_PROGRESS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

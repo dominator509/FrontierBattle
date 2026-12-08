@@ -72,6 +72,8 @@ const DispatchPanel = preload("res://src/runtime/CalibratedFirstDispatchPanel.gd
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
+const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
+const SpareArrayPanel = preload("res://src/runtime/CalithaSpareArrayPanel.gd")
 const CircuitPanel = preload("res://src/runtime/CalibratedAccordCircuitPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
@@ -220,6 +222,7 @@ var _collider_calibration_panel: CalibrationPanel
 var _aurelion_panel: AurelionPanel
 var _varrak_panel: VarrakPanel
 var _calitha_panel: CalithaPanel
+var _spare_array_panel: SpareArrayPanel
 var _stonebriar_waybill_panel: WaybillPanel
 var _asterion_procession_panel: ProcessionPanel
 var _veilcourt_petition_panel: PetitionPanel
@@ -456,6 +459,10 @@ func _ready() -> void:
 	_calitha_panel.hide()
 	_calitha_panel.action_requested.connect(_use_calitha_action)
 	_layout.add_child(_calitha_panel)
+	_spare_array_panel = SpareArrayPanel.new()
+	_spare_array_panel.hide()
+	_spare_array_panel.action_requested.connect(_use_calitha_spare_array)
+	_layout.add_child(_spare_array_panel)
 	_stonebriar_waybill_panel = WaybillPanel.new()
 	_stonebriar_waybill_panel.hide()
 	_stonebriar_waybill_panel.action_requested.connect(_use_stonebriar_waybill)
@@ -765,6 +772,9 @@ func _build_map(map: Dictionary) -> void:
 		"calitha_infirmary_shutter": ["I", "Infirmary shutter"],
 		"calitha_reserve_rack": ["R", "Infirmary reserve rack"],
 		"calitha_array_shutter": ["A", "Observation deck shutter"],
+		"calitha_spare_array": ["S", "Spare array"],
+		"calitha_service_hatch": ["H", "Service hatch"],
+		"calitha_service_catwalk": ["H", "Service catwalk"],
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
@@ -967,6 +977,9 @@ func _refresh_opening() -> void:
 			ArchiveEncounter.CAUSEWAY_ECHO_ID:
 				_heading.text = "Causeway Echo"
 				_description.text = "Secure both anchors on the board before dispelling the Echo."
+			ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
+				_heading.text = "Calitha Array Guard"
+				_description.text = "Reroute backup power from the marked relay to drop the guard’s shield."
 			ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 				_heading.text = "Stonebriar Toll Raider"
 				_description.text = "Clear the rubble marked R from an adjacent tile to reach the raider."
@@ -1016,6 +1029,7 @@ func _refresh_opening() -> void:
 		_aurelion_panel.hide()
 		_varrak_panel.hide()
 		_calitha_panel.hide()
+		_spare_array_panel.hide()
 		_stonebriar_waybill_panel.hide()
 		_asterion_procession_panel.hide()
 		_veilcourt_petition_panel.hide()
@@ -1377,6 +1391,9 @@ func _refresh_map() -> void:
 			if not Calitha.step_allowed(_checkpoint["calitha_quiet_signal"], position):
 				tile.disabled = true
 				tile.tooltip_text += " · Power required"
+			elif not Campaign.calitha_shortcut_step_allowed(_checkpoint, position):
+				tile.disabled = true
+				tile.tooltip_text += " · Spare array certification required"
 			elif position == Calitha.RESERVE_RACK and Campaign.calitha_relief_ready(_checkpoint):
 				tile.tooltip_text += " · Crew berths powered" if _checkpoint["calitha_relief"] == Relief.DELIVERED else " · Crew berths awaiting relief"
 		if zone == Court.ZONE and tile.text != "×":
@@ -1488,6 +1505,8 @@ func _refresh_map() -> void:
 	var varrak_control := _varrak_panel.first_action()
 	_calitha_panel.refresh(_campaign, _checkpoint, cell)
 	var calitha_control := _calitha_panel.first_action()
+	_spare_array_panel.refresh(_checkpoint, cell)
+	var spare_array_control := _spare_array_panel.first_action()
 	_stonebriar_waybill_panel.refresh(_checkpoint, cell)
 	var waybill_control := _stonebriar_waybill_panel.first_action()
 	_asterion_procession_panel.refresh(_campaign, _checkpoint, cell)
@@ -1554,6 +1573,8 @@ func _refresh_map() -> void:
 		procession_control.grab_focus()
 	elif waybill_control != null:
 		waybill_control.grab_focus()
+	elif spare_array_control != null:
+		spare_array_control.grab_focus()
 	elif calitha_control != null:
 		calitha_control.grab_focus()
 	elif varrak_control != null:
@@ -1780,6 +1801,9 @@ func _use_stonebriar_waybill(action: String, accept_danger: bool) -> void:
 
 func _use_collider_expedition(action: String, accept_departure: bool, confirmed_arrival_id: String) -> void:
 	_apply_campaign_result(_campaign.use_collider_expedition(action, accept_departure, confirmed_arrival_id))
+
+func _use_calitha_spare_array(action: String, confirmed: bool) -> void:
+	_apply_campaign_result(_campaign.use_calitha_spare_array(action, confirmed))
 
 func _use_calitha_action(action: String) -> void:
 	_apply_campaign_result(_campaign.use_calitha_action(action))
@@ -2520,12 +2544,26 @@ func _calitha_relief_journal(shipment: String) -> String:
 		Relief.AT_DEPOT:
 			return "Calitha Relief Run. Collect a spare reserve cell from the foreman at Varrak Crucible to power Calitha’s crew berths."
 		Relief.DELIVERED:
-			return "The reserve cell is installed and Calitha’s crew berths are powered. Each party member earned %d XP." % Relief.REPORT_XP
+			var report := "The reserve cell is installed and Calitha’s crew berths are powered. Each party member earned %d XP." % Relief.REPORT_XP
+			return report + " " + _calitha_spare_array_journal()
 		Calitha.ARRIVAL_ID:
 			return "Install the cell at Calitha’s infirmary reserve rack. Recalling to the Anchorhouse sends the cell back to Varrak."
 	var next: String = Circuit.ARRIVALS[Circuit.ARRIVALS.find(shipment) + 1]
 	var name_value: String = _campaign.collider_available_arrivals(_checkpoint)[next]
 	return "Take the marked relay to %s with the reserve cell. Recalling to the Anchorhouse sends the cell back to Varrak." % name_value
+
+func _calitha_spare_array_journal() -> String:
+	var progress: Dictionary = _checkpoint["calitha_spare_array"]
+	if SpareArray.certified(progress):
+		return "The service hatch now connects the observation deck to the infirmary. Each party member earned %d XP for the repair." % SpareArray.REPORT_XP
+	match Campaign.encounter_status(_checkpoint, ArchiveEncounter.CALITHA_ARRAY_GUARD_ID):
+		"won":
+			return "Return to the technician to certify the spare array and open the service hatch."
+		"defeated", "withdrawn":
+			return "The party regrouped at the technician. Return to the observation deck to retry the Array Guard."
+	if progress["briefed"]:
+		return "Reach the spare array on the observation deck and reroute the guard’s shield relay."
+	return "Talk to the technician to accept The Spare Array."
 
 func _calitha_journal(at_home: bool) -> String:
 	var progress: Dictionary = _checkpoint["calitha_quiet_signal"]

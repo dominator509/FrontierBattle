@@ -1,5 +1,7 @@
 extends RefCounted
 
+const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
+
 const WORLD_ID := "arcturus"
 const ARRIVAL_ID := "arcturus_calitha_light_station"
 const TECHNICIAN := Vector2i(1, 2)
@@ -38,10 +40,12 @@ const ANCHORS := {
 static func configure_site(site: Dictionary) -> void:
 	site["map_layout"] = site["map_layout"].duplicate(true)
 	# The infirmary and observation deck each open onto the common console corridor.
-	site["map_layout"]["blocked_cells"].append_array([
-		{"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 3, "y": 4}, {"x": 4, "y": 2}, {"x": 5, "y": 1}
-	])
+	var blocked: Array = site["map_layout"]["blocked_cells"]
+	blocked = blocked.filter(func(cell): return Vector2i(int(cell["x"]), int(cell["y"])) != SpareArray.SERVICE_CATWALK)
+	blocked.append_array([{"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 3, "y": 4}, {"x": 5, "y": 1}])
+	site["map_layout"]["blocked_cells"] = blocked
 	site["spawn_anchors"].merge(ANCHORS)
+	site["spawn_anchors"].merge(SpareArray.ANCHORS)
 
 static func ward_on_reserve(stage: String) -> bool:
 	return stage in [WARD_RESERVED, ALIGNED, FILED]

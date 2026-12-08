@@ -27,6 +27,7 @@ const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
 const CAUSEWAY_ECHO_ID := "iltara_fractured_causeway_echo"
 const RESTORE_GRID := "restore_grid"
 const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
+const CALITHA_ARRAY_GUARD_ID := "calitha_spare_array_guard"
 const CLEAR_RUBBLE := "clear_rubble"
 const MAX_COMMANDS := 96
 const PRACTICE_VEST_DEFENSE := 1
@@ -53,6 +54,13 @@ const CAUSEWAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}
 const CAUSEWAY_ANCHORS := [{"x": 1, "y": 0}, {"x": 2, "y": 3}]
 const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
 const MERIDIAN_RELAY := {"x": 2, "y": 1}
+const CALITHA_ARRAY_GUARD := "calitha_array_guard"
+const CALITHA_ARRAY_RELAY := {"x": 2, "y": 0}
+const CALITHA_ARRAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 3, "y": 0}, {"x": 3, "y": 2}, {"x": 4, "y": 2}, {"x": 5, "y": 3}]
+const GRID_RELAYS := {
+	MERIDIAN_SEALKEEPER_ID: MERIDIAN_RELAY,
+	CALITHA_ARRAY_GUARD_ID: CALITHA_ARRAY_RELAY
+}
 const BREAKWATER_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 3}, {"x": 5, "y": 1}]
 const BREAKWATER_TIDE_CELLS := [{"x": 2, "y": 2}, {"x": 4, "y": 2}]
 const BREAKWATER_TIDE_DAMAGE := 2
@@ -169,6 +177,13 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			_units["hero"]["x"] = 1
 			_units["companion"]["x"] = 1
 			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 16, "attack": 5, "defense": 1, "initiative": 1}
+		CALITHA_ARRAY_GUARD_ID:
+			_blockers = CALITHA_ARRAY_BLOCKERS
+			_opponent = CALITHA_ARRAY_GUARD
+			_units.erase(OPPONENT)
+			_units["hero"]["x"] = 1
+			_units["companion"]["x"] = 1
+			_units[_opponent] = {"unit_id": _opponent, "x": 4, "y": 1, "hp": 18, "attack": 5, "defense": 1, "initiative": 1}
 		STONEBRIAR_TOLL_RAIDER_ID:
 			_blockers = TOLL_ROAD_BLOCKERS
 			_opponent = STONEBRIAR_TOLL_RAIDER
@@ -232,9 +247,9 @@ func snapshot() -> Dictionary:
 			"surges_next": _tide_surges_next,
 			"damage": BREAKWATER_TIDE_DAMAGE
 		}
-	if _encounter_id == MERIDIAN_SEALKEEPER_ID:
+	if GRID_RELAYS.has(_encounter_id):
 		state["grid"] = {
-			"relay": MERIDIAN_RELAY.duplicate(),
+			"relay": GRID_RELAYS[_encounter_id].duplicate(),
 			"restored": _grid_restored,
 			"can_restore": _can_restore_grid(actor)
 		}
@@ -324,7 +339,7 @@ func _move(id: String, cell: Dictionary) -> void:
 		_events.append({"secured_anchor_by": id})
 
 func _can_restore_grid(actor: String) -> bool:
-	return _encounter_id == MERIDIAN_SEALKEEPER_ID and _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == MERIDIAN_RELAY
+	return _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == GRID_RELAYS.get(_encounter_id)
 
 func _can_clear_rubble(actor: String) -> bool:
 	if _encounter_id != STONEBRIAR_TOLL_RAIDER_ID or _status != "active" or actor not in PARTY or not _board.is_blocked(TOLL_ROAD_RUBBLE):
@@ -335,7 +350,7 @@ func _can_clear_rubble(actor: String) -> bool:
 func _forecast(attacker: String, defender: String) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
 		return {}
-	if defender == _opponent and _encounter_id == MERIDIAN_SEALKEEPER_ID and not _grid_restored:
+	if defender == _opponent and GRID_RELAYS.has(_encounter_id) and not _grid_restored:
 		return {}
 	var reach: int = _units[attacker].get("reach", 1)
 	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), reach, _board):

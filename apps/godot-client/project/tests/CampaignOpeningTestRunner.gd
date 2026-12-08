@@ -47,6 +47,7 @@ const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
+const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -4184,6 +4185,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	_test_accord_circuit(progression, campaign, path)
 	_test_calibrated_relays(progression, campaign, path)
 	_test_calitha_relief(progression, campaign, path)
+	_test_calitha_spare_array(progression, campaign, path)
 
 func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -4473,6 +4475,7 @@ func _test_calitha_relief(progression: ProgressionView, campaign: Campaign, path
 	var to_beacon: Array[Vector2i] = [Vector2i(0, 3), Vector2i(0, 4)]
 	_depart_collider_route(view, Calitha.ARRIVAL_ID)
 	_walk_campaign_tiles(view, infirmary)
+	_expect(not _button(view, "CampaignCalithaSpareArray").is_visible_in_tree() and not campaign.use_calitha_spare_array(SpareArray.ACCEPT).get("ok", true), "The repair requires the completed relief delivery")
 	var relief := _button(view, "CampaignCalithaQuietSignal")
 	_expect(not relief.is_visible_in_tree() and not campaign.use_calitha_action(Relief.DELIVER).get("ok", true), "A normal departure to Calitha cannot deliver the cell")
 	_expect(_button(view, "CampaignTile4_0").tooltip_text.contains("Crew berths awaiting relief"), "Calitha shows that the crew berths still need the reserve cell")
@@ -4544,6 +4547,104 @@ func _test_calitha_relief(progression: ProgressionView, campaign: Campaign, path
 	view.free()
 	view = _resume_campaign(progression, path)
 	_expect(campaign.load_checkpoint() == returned and returned["zone"] == Anchorhouse.ZONE and returned["calitha_relief"] == Relief.DELIVERED, "Returning home and resuming preserves delivery")
+	view.free()
+
+func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("calitha_spare_array")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	_expect(initial["calitha_spare_array"] == SpareArray.INITIAL_PROGRESS and initial["calitha_relief"] == Relief.DELIVERED, "A pre-repair save retains the relief delivery and opens the repair")
+
+	var view := _resume_campaign(progression, path)
+	_depart_collider_route(view, Calitha.ARRIVAL_ID)
+	_walk_campaign_tiles(view, [Calitha.TECHNICIAN])
+	var action := _button(view, "CampaignCalithaSpareArray")
+	_expect(action.is_visible_in_tree() and action.text == "Accept The Spare Array", "The technician commissions the spare array repair after relief")
+	action.pressed.emit()
+	var approach := [Vector2i(1, 3), Calitha.CONSOLE, Calitha.ARRAY_SHUTTER, Vector2i(4, 3)]
+	_walk_campaign_tiles(view, approach)
+	_expect(_button(view, "CampaignTile4_2").disabled and campaign.move_to(SpareArray.SERVICE_HATCH).get("errors", []).has("calitha_service_hatch_closed"), "The parallel route to the infirmary stays closed")
+	_walk_campaign_tiles(view, [SpareArray.DECK])
+	var before_battle := FileAccess.get_file_as_string(path)
+	_expect(action.is_visible_in_tree() and campaign.use_calitha_spare_array(SpareArray.START).get("errors", []).has("calitha_spare_array_requires_confirmation"), "The Array Guard requires fight confirmation")
+	action.pressed.emit()
+	var warning := view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("marked relay") and warning.dialog_text.contains("regroups"), "The warning explains the tactical relay and defeat consequence")
+	warning.get_cancel_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_battle, "Canceling leaves the party on the observation deck")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the battle checkpoint")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_battle and action.is_visible_in_tree(), "A failed battle start preserves the observation deck checkpoint")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The fight can be retried")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var deployed := campaign.load_checkpoint()
+	var battle: Dictionary = deployed["encounter"]
+	var hero_hp: int = deployed["calitha_spare_array"]["guard"]["party_stats"]["hero"]["health"]
+	_expect(battle["id"] == Encounter.CALITHA_ARRAY_GUARD_ID and battle["units"]["hero"]["max_hp"] == hero_hp, "The new fight uses the locked party build")
+	_expect(not battle["grid"]["restored"] and battle["grid"]["relay"] == Encounter.CALITHA_ARRAY_RELAY and _button(view, "ArchiveStrike").disabled, "The guard starts protected by the deck relay")
+	_expect(campaign.combat_command(battle["active_unit"], Encounter.RESTORE_GRID).get("errors", []).has("archive_command_illegal"), "Backup power cannot be routed from the starting tile")
+	var active_save := FileAccess.get_file_as_string(path)
+	var invalid: Dictionary = JSON.parse_string(active_save)
+	invalid["calitha_spare_array"]["guard"]["returned"] = true
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid))
+	_expect(campaign.load_checkpoint().get("errors", []).has("calitha_spare_array_checkpoint_invalid"), "Certification requires a replayed victory")
+	FileAccess.open(path, FileAccess.WRITE).store_string(active_save)
+
+	for turn in range(48):
+		if battle["status"] != "active":
+			break
+		_button(view, "ArchiveGuard").pressed.emit()
+		battle = campaign.load_checkpoint()["encounter"]
+	var defeated := campaign.load_checkpoint()
+	_expect(battle["status"] in ["defeated", "withdrawn"] and defeated["travel"]["cell"] == {"x": Calitha.TECHNICIAN.x, "y": Calitha.TECHNICIAN.y} and defeated["progression"]["xp_per_member"] == xp, "An unsuccessful fight regroups at the technician without paying out")
+
+	_walk_campaign_tiles(view, approach)
+	_walk_campaign_tiles(view, [SpareArray.DECK])
+	_expect(action.text == "Retry the Array Guard", "The deck offers a retry")
+	action.pressed.emit()
+	warning.get_ok_button().pressed.emit()
+	var retry := campaign.load_checkpoint()
+	_expect(retry["encounter"]["units"]["hero"]["max_hp"] == hero_hp and not retry["encounter"]["grid"]["restored"], "A retry deploys the party against a freshly shielded guard")
+	var relay_tile := _button(view, "ArchiveTile2_0")
+	if relay_tile.disabled:
+		_button(view, "ArchiveGuard").pressed.emit()
+	_expect(not relay_tile.disabled and relay_tile.tooltip_text.contains("relay"), "The tactical board marks the reachable backup relay")
+	relay_tile.pressed.emit()
+	_button(view, "ArchiveReroutePower").pressed.emit()
+	var exposed := campaign.load_checkpoint()
+	_expect(exposed["encounter"]["grid"]["restored"], "Routing backup power drops the Array Guard shield")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == exposed, "The unshielded guard and exact tactical turn survive resume")
+
+	_fight_toward_opponent(view, campaign)
+	var won := campaign.load_checkpoint()
+	_expect(Campaign.encounter_status(won, Encounter.CALITHA_ARRAY_GUARD_ID) == "won" and _button(view, "CampaignTile4_2").disabled and won["progression"]["xp_per_member"] == xp, "Victory needs technician certification before opening the hatch or paying out")
+
+	_walk_campaign_tiles(view, [Vector2i(4, 3), Calitha.ARRAY_SHUTTER, Calitha.CONSOLE, Vector2i(1, 3), Calitha.TECHNICIAN])
+	action = _button(view, "CampaignCalithaSpareArray")
+	_expect(action.is_visible_in_tree() and action.text == "Certify the spare array", "The technician can certify the replayed victory")
+	var before_certification := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt certification")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_certification and action.is_visible_in_tree(), "Interrupted certification leaves the reward and shortcut pending")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Certification can be retried")
+	action.pressed.emit()
+	var certified := campaign.load_checkpoint()
+	_expect(SpareArray.certified(certified["calitha_spare_array"]) and certified["progression"]["xp_per_member"] == xp + SpareArray.REPORT_XP, "Certification grants the local XP once")
+	_expect(not certified["official_rewards_allowed"] and not campaign.use_calitha_spare_array(SpareArray.FILE).get("ok", true), "Certification cannot duplicate rewards")
+	_walk_campaign_tiles(view, approach)
+	_walk_campaign_tiles(view, [SpareArray.SERVICE_HATCH, SpareArray.SERVICE_CATWALK])
+	var on_catwalk := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == on_catwalk, "The certified shortcut supports saving and resuming on the catwalk")
+	_walk_campaign_tiles(view, [Calitha.RESERVE_RACK])
+	_expect(campaign.load_checkpoint()["travel"]["cell"] == {"x": Calitha.RESERVE_RACK.x, "y": Calitha.RESERVE_RACK.y} and _button(view, "CampaignTile4_0").tooltip_text.contains("Crew berths powered"), "The shortcut connects directly to the powered crew berths")
 	view.free()
 
 func _depart_collider_route(view: OpeningView, arrival_id: String) -> void:
