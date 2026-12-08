@@ -6233,6 +6233,27 @@ func _fight_toward_opponent(view: OpeningView, campaign: Campaign, stop_at_finis
 		else:
 			strike.pressed.emit()
 
+func _test_interception_resume(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".interception"
+	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	save["hero"]["starter_allocation"] = {"initiative": 8}
+	save["companion"]["starter_allocation"] = {"initiative": 7, "health": 1}
+	_write_test_save(test_path, save)
+	var campaign := Campaign.new(progression, test_path)
+	_expect(campaign.challenge_gantry_custodian().get("ok", false), "The isolated party can start the Custodian encounter")
+	_expect(campaign.combat_command("hero", "move", Vector2i(3, 1)).get("ok", false), "The hero approaches the Custodian")
+	_expect(campaign.combat_command("hero", Encounter.END_TURN).get("ok", false), "The hero ends their turn")
+	_expect(campaign.combat_command("companion", "move", Vector2i(2, 1)).get("ok", false), "The companion moves beside the hero")
+	var intercepted := campaign.combat_command("companion", "guard")
+	var battle: Dictionary = intercepted.get("encounter", {})
+	_expect(battle.get("events", []).any(func(event): return event.get("intercepted_for") == "hero" and event.get("defender") == "companion"), "The guarding companion intercepts the Custodian’s attack")
+	var resumed := Campaign.new(progression, test_path).load_checkpoint()
+	_expect(resumed == intercepted and resumed["encounter"]["active_unit"] == "hero" and not resumed["encounter"]["units"]["companion"]["guarding"], "A fresh campaign replays the intercept, damage, turn, and spent guard exactly")
+	var view := _resume_campaign(progression, test_path)
+	_expect((view.find_child("ArchiveEvents", true, false) as Label).text.contains("intercepted the attack"), "The resumed combat screen explains the interception")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
 func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, campaign: Campaign, path: String) -> OpeningView:
 	var current := FileAccess.get_file_as_string(path)
 	var older: Dictionary = JSON.parse_string(current)
@@ -6248,6 +6269,7 @@ func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, cam
 	var challenge := _button(view, "CampaignChallengeCustodian")
 	_expect(challenge.visible and _button(view, "CampaignTile4_2").disabled, "The Custodian blocks access to the engine")
 	_expect(campaign.move_to(SummitRoute.ENGINE_CELL).get("errors", []).has("summit_custodian_blocks_engine"), "Movement cannot bypass the guardian")
+	_test_interception_resume(progression, path)
 	challenge.pressed.emit()
 	var lost := campaign.load_checkpoint()
 	_expect(lost["encounter"]["id"] == Encounter.CUSTODIAN_ID and lost["progression"]["xp_per_member"] == 700, "The new encounter preserves rewards from the bridge and earlier quests")
