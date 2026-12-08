@@ -396,6 +396,13 @@ technician so it can retry. After victory, certify the repair with the
 technician to earn 7,600 local XP per party member once and open the
 service hatch and catwalk between the observation deck and infirmary.
 
+Enter the Therapy Wards through the certified hatch. Route backup power
+to the therapy cell and the records ward in either order and log a reading
+in each. Return to the switchboard to balance both feeds. The isolation
+gate then opens to the monitor, where recommissioning awards 7,800 local
+XP per party member once. The return hatch preserves partial readings and
+restores the party to the Calitha service hatch.
+
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
 the species contribution. Health, power, defense, movement, initiative, and
