@@ -1847,11 +1847,35 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 			return Expedition.SURVEY
 	return ""
 
+func collider_relay_destination(state: Dictionary, cell: Vector2i) -> String:
+	if state["accord_circuit"]["stage"] != Circuit.FILED or collider_expedition_action(state, cell) != Expedition.RETURN:
+		return ""
+	var arrival_id := collider_arrival_id(state)
+	var leg := Circuit.ARRIVALS.find(arrival_id)
+	if leg < 0 or leg >= Circuit.ARRIVALS.size() - 1:
+		return ""
+	var next_id: String = Circuit.ARRIVALS[leg + 1]
+	var visits: Dictionary = state["collider_expedition"]["visits"]
+	if visits.get(arrival_id) == Expedition.VERIFIED and visits.get(next_id) == Expedition.VERIFIED and collider_available_arrivals(state).has(next_id):
+		return next_id
+	return ""
+
 func use_collider_expedition(action: String, accept_departure := false, confirmed_arrival_id := "") -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	if action.is_empty() or action != collider_expedition_action(state, _cell(state["travel"]["cell"])):
+	var cell := _cell(state["travel"]["cell"])
+	if action == Expedition.RELAY:
+		var next_id := collider_relay_destination(state, cell)
+		if next_id.is_empty():
+			return {"ok": false, "errors": ["collider_relay_unavailable"]}
+		if not accept_departure or confirmed_arrival_id.is_empty():
+			return {"ok": false, "errors": ["collider_relay_requires_confirmation"]}
+		if confirmed_arrival_id != next_id:
+			return {"ok": false, "errors": ["collider_relay_destination_changed"]}
+		_land_at_collider_arrival(state, next_id)
+		return _write_checkpoint(state)
+	if action.is_empty() or action != collider_expedition_action(state, cell):
 		return {"ok": false, "errors": ["collider_expedition_action_unavailable"]}
 	var progress: Dictionary = state["collider_expedition"]
 	var arrival_id := collider_arrival_id(state)

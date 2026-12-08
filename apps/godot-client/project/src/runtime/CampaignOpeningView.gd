@@ -2390,7 +2390,7 @@ func _accord_circuit_journal(progress: Dictionary) -> String:
 		Circuit.RETURNED:
 			return "All four bearings held through the same expedition. File the circuit trace at the home anchor."
 		Circuit.FILED:
-			return "The full Accord Circuit is verified. Each party member earned %d XP." % Circuit.REPORT_XP
+			return "The full Accord Circuit is verified. Each party member earned %d XP. The marked beacons now offer onward relays." % Circuit.REPORT_XP
 	return ""
 
 func _first_dispatch_journal(stage: String) -> String:

@@ -12,6 +12,7 @@ const ZONE := "local_collider_expedition"
 const DEPART := "depart_through_collider"
 const SURVEY := "survey_collider_arrival"
 const RETURN := "return_through_collider"
+const RELAY := "relay_through_collider"
 
 const ARRIVAL_ANCHOR := "collider_arrival"
 const SURVEY_ANCHOR := "collider_arrival_survey"

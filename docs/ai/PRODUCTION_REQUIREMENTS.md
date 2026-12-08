@@ -373,8 +373,15 @@ table, and Calitha Light Station in a single expedition. Each surveyed leg
 opens a confirmed transfer at its beacon. Recall from any beacon safely.
 Recall before the final reading restarts the circuit and preserves the
 earlier route records. Return with all four readings and file at the home
-anchor for 7,100 local XP per party member once. The next local milestone
-is opening the Calibrated Relays.
+anchor for 7,100 local XP per party member once.
+
+Filing the circuit opens the Calibrated Relays. Depart from the outbound
+pad for any approved arrival. At the marked beacons, relay from Varrak to
+Aurelion, from Aurelion to The Veilcourt, or from The Veilcourt to Calitha.
+Both stops need a verified round trip. Confirm each destination before
+travel. Every beacon still offers a return to the Anchorhouse. Relays
+preserve earlier readings and grant no additional XP. The next local
+milestone is the Calitha Relief run.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

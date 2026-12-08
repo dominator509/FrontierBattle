@@ -4181,6 +4181,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	view.free()
 	_test_echo_dispatch(progression, campaign, path)
 	_test_accord_circuit(progression, campaign, path)
+	_test_calibrated_relays(progression, campaign, path)
 
 func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -4341,6 +4342,8 @@ func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path
 		else:
 			_button(view, "CampaignColliderExpedition").pressed.emit()
 		_walk_campaign_tiles(view, beacon_route)
+		if leg == 0:
+			_expect(not _button(view, "CampaignColliderRelay").is_visible_in_tree() and campaign.use_collider_expedition(Expedition.RELAY, true, Circuit.ARRIVALS[1]).get("errors", []).has("collider_relay_unavailable"), "The trial transfers cannot unlock regular relays before filing")
 		if leg == Circuit.ARRIVALS.size() - 1:
 			_expect(not action.is_visible_in_tree(), "The fourth leg ends through the shared home return")
 			_button(view, "CampaignColliderExpedition").pressed.emit()
@@ -4386,6 +4389,71 @@ func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("full Accord Circuit is verified"), "The filed circuit and reward survive resume")
+	view.free()
+
+func _test_calibrated_relays(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var filed := campaign.load_checkpoint()
+	var arrivals := campaign.collider_available_arrivals(filed)
+	var view := _resume_campaign(progression, path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(journal.text.contains("onward relays"), "A previously filed circuit advertises the permanent links without a new checkpoint field")
+	var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	options.item_selected.emit(_collider_route_index(options, Circuit.ARRIVALS[0]))
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
+
+	for leg in range(Circuit.ARRIVALS.size()):
+		var arrival: String = Circuit.ARRIVALS[leg]
+		var landed := campaign.load_checkpoint()
+		var heading := view.find_child("CampaignHeading", true, false) as Label
+		var relay := _button(view, "CampaignColliderRelay")
+		var home := _button(view, "CampaignColliderExpedition")
+		_expect(Campaign.collider_arrival_id(landed) == arrival and heading.text == arrivals[arrival] and landed["travel"]["cell"] == {"x": 0, "y": 2} and not landed["collider_expedition"]["surveyed"], "Each relay lands on the selected map without recording a new survey")
+		_expect(not relay.is_visible_in_tree() and campaign.use_collider_expedition(Expedition.RELAY, true, arrival).get("errors", []).has("collider_relay_unavailable"), "Relays are unavailable away from the marked beacon")
+		_walk_campaign_tiles(view, [Vector2i(0, 3), Vector2i(0, 4)])
+		_expect(home.is_visible_in_tree() and home.text == "Return to the Meridian Anchorhouse", "Every relay stop keeps the ordinary return available")
+		if leg == Circuit.ARRIVALS.size() - 1:
+			_expect(not relay.is_visible_in_tree() and campaign.use_collider_expedition(Expedition.RELAY, true, Circuit.ARRIVALS[0]).get("errors", []).has("collider_relay_unavailable"), "The last beacon does not loop the party back to the first arrival")
+			home.pressed.emit()
+			break
+
+		var next: String = Circuit.ARRIVALS[leg + 1]
+		var before_transfer := FileAccess.get_file_as_string(path)
+		_expect(relay.is_visible_in_tree() and relay.text == "Relay to %s" % arrivals[next], "A filed beacon offers its exact onward destination")
+		_expect(campaign.use_collider_expedition(Expedition.RELAY, true, arrival).get("errors", []).has("collider_relay_destination_changed"), "A confirmation for a different destination cannot move the party")
+		if leg == 0:
+			_expect(campaign.use_collider_expedition(Expedition.RELAY, false, next).get("errors", []).has("collider_relay_requires_confirmation"), "Knowing the destination does not replace consent")
+			_expect(campaign.use_collider_expedition(Expedition.RELAY, true).get("errors", []).has("collider_relay_requires_confirmation"), "Consent must name the next arrival")
+			relay.pressed.emit()
+			warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+			warning.get_cancel_button().pressed.emit()
+			_expect(FileAccess.get_file_as_string(path) == before_transfer, "Canceling the relay leaves the party at the beacon")
+			_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the relay checkpoint")
+			relay.pressed.emit()
+			warning.get_ok_button().pressed.emit()
+			_expect(FileAccess.get_file_as_string(path) == before_transfer and relay.is_visible_in_tree(), "A failed relay checkpoint preserves both the saved location and the available action")
+			_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The relay can be retried")
+
+		relay.pressed.emit()
+		warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+		_expect(warning.visible and warning.dialog_text.contains(arrivals[next]), "The relay dialog confirms the named arrival")
+		warning.get_ok_button().pressed.emit()
+		if leg == 0:
+			_expect(_button(view, "CampaignTile4_3").tooltip_text == "Light bridge", "An onward relay redraws the map even though the expedition stays active")
+			var transferred := campaign.load_checkpoint()
+			view.free()
+			view = _resume_campaign(progression, path)
+			_expect(campaign.load_checkpoint() == transferred, "A saved relay transfer resumes at its new arrival")
+
+	var returned := campaign.load_checkpoint()
+	_expect(returned["zone"] == Anchorhouse.ZONE and not returned["collider_expedition"]["active"], "The final beacon returns the party to the Anchorhouse")
+	_expect(returned["collider_expedition"]["visits"] == filed["collider_expedition"]["visits"] and returned["accord_circuit"] == filed["accord_circuit"] and returned["progression"] == filed["progression"], "Regular transfers leave verified visits, the filed circuit, and experience intact")
+	_expect(not returned["official_rewards_allowed"], "Relays preserve the local-only campaign authority")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == returned and not _button(view, "CampaignColliderRelay").is_visible_in_tree(), "The normal home return survives resume")
 	view.free()
 
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:
