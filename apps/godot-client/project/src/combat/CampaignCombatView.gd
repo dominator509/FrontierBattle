@@ -124,6 +124,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var short_on_points := not budget.is_empty() and int(budget["remaining"]) < cost
 	_end_action = Encounter.END_TURN if short_on_points else "guard"
 	_guard.text = "End turn" if short_on_points else "Guard and end turn"
+	if short_on_points:
+		_guard.tooltip_text = "End this turn without guarding."
+	elif state.get("guard_interception", false):
+		_guard.tooltip_text = "Guard increases Defense until your next turn. Intercept one legal enemy attack aimed at an adjacent ally, spending guard even if the attack misses."
+	else:
+		_guard.tooltip_text = "Guard increases Defense until your next turn."
 	if not budget.is_empty():
 		_turn.text = "%s’s turn · %d/%d AP. First move is free. Extra moves cost %d AP." % [
 			names[_actor], budget["remaining"], state["units"][_actor]["action_capacity"], Encounter.EXTRA_MOVE_COST

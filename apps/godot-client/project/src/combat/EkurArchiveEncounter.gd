@@ -335,6 +335,8 @@ func snapshot() -> Dictionary:
 		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
 		"events": _events.duplicate(true)
 	}
+	if _guard_interception:
+		state["guard_interception"] = true
 	if _uses_action_capacity:
 		state["action_budget"] = {
 			"remaining": _action_points,

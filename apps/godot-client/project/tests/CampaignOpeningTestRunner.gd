@@ -753,6 +753,7 @@ func _test_special_attack_campaign() -> void:
 
 func _without_hit_chances(snapshot: Dictionary) -> Dictionary:
 	var legacy := snapshot.duplicate(true)
+	legacy.erase("guard_interception")
 	if legacy.get("action_budget", {}).get("move_cost", 0) > 0:
 		legacy["moves"] = []
 	legacy.erase("action_budget")
@@ -6258,6 +6259,17 @@ func _test_interception_resume(progression: ProgressionView, path: String) -> vo
 	_write_test_save(test_path, save)
 	var campaign := Campaign.new(progression, test_path)
 	_expect(campaign.challenge_gantry_custodian().get("ok", false), "The isolated party can start the Custodian encounter")
+	var active_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var legacy := active_save.duplicate(true)
+	legacy["summit"]["custodian"]["rules_version"] = Encounter.SCOUT_MARK_RULES_VERSION
+	_write_test_save(test_path, legacy)
+	var legacy_view := _resume_campaign(progression, test_path)
+	_expect(not _button(legacy_view, "ArchiveGuard").tooltip_text.contains("Intercept"), "An older fight describes only its original Guard behavior")
+	legacy_view.free()
+	_write_test_save(test_path, active_save)
+	var instructions := _resume_campaign(progression, test_path)
+	_expect(_button(instructions, "ArchiveGuard").tooltip_text.contains("adjacent ally") and _button(instructions, "ArchiveGuard").tooltip_text.contains("even if the attack misses"), "Guard explains interception before the player commits")
+	instructions.free()
 	_expect(campaign.combat_command("hero", "move", Vector2i(3, 1)).get("ok", false), "The hero approaches the Custodian")
 	_expect(campaign.combat_command("hero", Encounter.END_TURN).get("ok", false), "The hero ends their turn")
 	_expect(campaign.combat_command("companion", "move", Vector2i(2, 1)).get("ok", false), "The companion moves beside the hero")
