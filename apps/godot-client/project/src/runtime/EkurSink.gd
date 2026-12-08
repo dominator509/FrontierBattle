@@ -16,7 +16,7 @@ const CONFRONT := "confront_ash_bound_house"
 const COPY := "copy_flooded_register"
 const REPORT := "file_flooded_register"
 const REPORT_XP := 400
-const WARNING := "The Lower Archive has partially collapsed. Drain the gallery before crossing. If the Ash-Bound House defeats the party, it regroups at the stair."
+const WARNING := "The Lower Archive has partially collapsed. Drain the gallery before crossing. The Ash-Bound House can shake nearby party members unless they have Focus 4 or fear pressure resistance. If it defeats the party, it regroups at the stair."
 
 const INITIAL_PROGRESS := {"gallery_drained": false, "ash_bound_house": {}, "register_copied": false, "register_filed": false}
 const MAP := {

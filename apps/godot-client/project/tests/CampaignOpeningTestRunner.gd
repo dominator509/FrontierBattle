@@ -64,6 +64,7 @@ func _run() -> void:
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
 	_test_radiant_overload_rules()
+	_test_fear_pressure_rules()
 	_test_action_capacity_rules()
 	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
@@ -294,6 +295,24 @@ func _test_radiant_overload_rules() -> void:
 		_expect(dazzled["active_unit"] == "companion" and dazzled["overload"]["active"] and dazzled["special_attack"]["hit_chance"] == 80, "The special forecast loses ten percentage points on the affected turn")
 		_expect(guard.apply({"actor": "companion", "action": "move", "to": {"x": 3, "y": 1}}) and guard.snapshot()["strike_hit_chance"] == 80, "Movement within the affected turn preserves the penalty for strikes")
 		_expect(guard.apply({"actor": "companion", "action": Encounter.END_TURN}) and guard.snapshot()["overload"]["target"].is_empty(), "Ending the affected turn clears the status")
+
+func _test_fear_pressure_rules() -> void:
+	var hero := Campaign.STARTER_STATS.duplicate()
+	hero["initiative"] = 8
+	hero["movement_capacity"] = 1
+	var battle := Encounter.new(
+		Encounter.ASH_BOUND_ID, "", {"hero": hero}, -1, Encounter.RULES_VERSION,
+		{"hero": false, "companion": false}
+	)
+	_expect(battle.apply({"actor": "hero", "action": "guard"}) and battle.apply({"actor": "companion", "action": "guard"}), "The House gets an opening turn with the party out of range")
+	_expect(battle.snapshot()["fear"]["ready"] and battle.snapshot()["fear"]["shaken"].is_empty(), "The pulse waits until the House starts a turn in range")
+	_expect(battle.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}) and battle.apply({"actor": "hero", "action": "guard"}), "The hero approaches the House")
+	_expect(battle.apply({"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}) and battle.apply({"actor": "companion", "action": "guard"}), "The companion enters the edge of the pulse")
+	var exposed := battle.snapshot()
+	_expect(not exposed["fear"]["ready"] and exposed["fear"]["shaken"] == {"hero": "active", "companion": "pending"}, "The pulse applies once and tracks each target’s own next turn")
+	_expect(exposed["fear"]["movement"] == 1, "Shaken cannot reduce the movement budget below one, even when adjacent tiles are occupied")
+	_expect(battle.apply({"actor": "hero", "action": Encounter.END_TURN}) and battle.snapshot()["fear"]["shaken"] == {"companion": "active"}, "Ending a turn clears only that actor’s status")
+	_expect(battle.apply({"actor": "companion", "action": Encounter.END_TURN}) and battle.snapshot()["fear"]["shaken"].is_empty(), "The House cannot repeat the pulse after both statuses expire")
 
 func _test_action_capacity_rules() -> void:
 	var build := Campaign.STARTER_STATS.duplicate()
@@ -1768,6 +1787,62 @@ func _test_cedar_wilderness(progression: ProgressionView, campaign: Campaign, pa
 	view.free()
 	_test_sink(progression, campaign, path)
 
+func _test_sink_species_fear(progression: ProgressionView, path: String) -> void:
+	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var test_path := path + ".fear"
+	for profile in [
+		["human_terran", "", 0, ""], ["human_terran", "", 4, "focus"],
+		["pleiadian", "", 0, "species"], ["starseed", "mantid", 0, "species"]
+	]:
+		var draft := before_fight.duplicate(true)
+		draft["hero"]["starter_allocation"] = {"initiative": 6, "health": 2}
+		var companion: Dictionary = draft["companion"]
+		var focus: int = profile[2]
+		var protection: String = profile[3]
+		companion["species_id"] = profile[0]
+		companion["origin_selection"] = {} if profile[1].is_empty() else {"physical_species_id": profile[1]}
+		companion["starter_allocation"] = {"initiative": 2, "focus": focus, "health": 6 - focus}
+		_write_test_save(test_path, draft)
+		var campaign := Campaign.new(progression, test_path)
+		var view := _resume_campaign(progression, test_path)
+		_button(view, "CampaignSink").pressed.emit()
+		var started := campaign.load_checkpoint()
+		var battle: Dictionary = started.get("encounter", {})
+		_expect(battle.get("id") == Encounter.ASH_BOUND_ID and battle.get("active_unit") == "hero", "The alternate build starts a new Sink encounter")
+		if battle.get("id") != Encounter.ASH_BOUND_ID:
+			view.free()
+			continue
+		_expect(started["sink"]["ash_bound_house"].get("fear_resistance") == {"hero": false, "companion": protection == "species"}, "The record locks species resistance separately from Focus")
+		var leading := _button(view, "ArchiveTile3_1")
+		_expect(not leading.disabled and leading.tooltip_text.contains("Within fear pulse range"), "The board identifies movement into the pulse’s reach")
+		leading.pressed.emit()
+		_button(view, "ArchiveGuard").pressed.emit()
+		_button(view, "ArchiveTile2_1").pressed.emit()
+		_button(view, "ArchiveGuard").pressed.emit()
+
+		var exposed := campaign.load_checkpoint()
+		var after: Dictionary = exposed["encounter"]
+		_expect(after["fear"]["movement"] == 1 and after["fear"]["shaken"].get("hero") == "active" and not after["fear"]["ready"], "The unprotected hero loses one tile of movement for one turn")
+		_expect(after["moves"].has({"x": 3, "y": 0}) and not after["moves"].has({"x": 4, "y": 0}), "Shaken keeps a clear adjacent tile legal and removes a clear tile two steps away")
+		_expect(after["events"].has({"fear_target": "companion", "protection": protection}) and after["fear"]["shaken"].has("companion") == protection.is_empty(), "Focus and catalogued species resistance independently prevent Shaken")
+		view.free()
+		view = _resume_campaign(progression, test_path)
+		var roster := view.find_child("ArchiveRoster", true, false) as Label
+		_expect(campaign.load_checkpoint() == exposed and roster.text.contains("Shaken · Move 1 this turn"), "Resume restores the pulse, status, and movement forecast")
+		_button(view, "ArchiveGuard").pressed.emit()
+		var next: Dictionary = campaign.load_checkpoint()["encounter"]
+		_expect(next["active_unit"] == "companion" and next["fear"]["movement"] == (1 if protection.is_empty() else 2), "The companion’s own turn uses the correct protected or reduced movement")
+		view.free()
+		if focus == 0 and protection.is_empty():
+			var older: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			older["sink"]["ash_bound_house"]["rules_version"] = Encounter.RADIANT_OVERLOAD_RULES_VERSION
+			older["sink"]["ash_bound_house"].erase("fear_resistance")
+			_write_test_save(test_path, older)
+			var previous: Dictionary = campaign.load_checkpoint()["encounter"]
+			_expect(not previous.has("fear") and previous["units"]["companion"]["movement"] == 2 and previous["action_budget"] == next["action_budget"], "An older fight keeps its original movement and action budget")
+
+	DirAccess.remove_absolute(test_path)
+
 func _test_sink(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	legacy.erase("sink")
@@ -1809,6 +1884,7 @@ func _test_sink(progression: ProgressionView, campaign: Campaign, path: String) 
 	var approach := [Vector2i(1, 2), Sink.GALLERY, Sink.WARD]
 	_walk_campaign_tiles(view, approach)
 	_expect(action.visible and action.text == "Confront the Ash-Bound House" and _button(view, "CampaignTile4_2").disabled, "The drained gallery reaches the ward while the Ash-Bound House holds the vault")
+	_test_sink_species_fear(progression, path)
 	action.pressed.emit()
 	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
 	_expect(battle["id"] == Encounter.ASH_BOUND_ID and battle["blocked_cells"] == Encounter.ASH_BOUND_BLOCKERS, "The encounter uses the existing Ash-Bound House and collapsed shelves")

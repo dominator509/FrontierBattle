@@ -170,7 +170,14 @@ Defeat returns to the frontier gate and preserves expedition progress.
 
 The Cedar Spine report opens the stair to the Sink in the Lower Archive.
 Drain the gallery and disperse the Ash-Bound House to reach the flooded
-register. Defeat returns the party to the stair with the drain still open.
+register. In version-ten fights, the House emits one fear pulse on its
+first turn with a living party member within two tiles. Nearby members lose
+one tile of movement per move on their next turn, down to a minimum of one.
+Focus of at least four or the species catalog’s fear-pressure resistance
+prevents Shaken. That resistance applies to Pleiadians, Mantids, and
+Starseeds with either physical body. The command log restores the pulse and
+each affected turn. Earlier fights retain their original movement rules.
+Defeat returns the party to the stair with the drain still open.
 The Canal Records Office registrar matches the recovered register to the
 households' account and awards 400 local XP per character once.
 
