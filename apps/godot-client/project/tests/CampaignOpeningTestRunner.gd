@@ -45,6 +45,7 @@ const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
+const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -4179,6 +4180,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("first linked dispatch is verified"), "The verified dispatch and reward survive resume")
 	view.free()
 	_test_echo_dispatch(progression, campaign, path)
+	_test_accord_circuit(progression, campaign, path)
 
 func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -4186,6 +4188,7 @@ func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path:
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 	var previous := campaign.load_checkpoint()
 	_expect(previous["echo_dispatch"] == Dispatch.UNSTARTED and campaign.echo_dispatch_ready(previous), "Older First Dispatch saves open the remaining pair without earning its reward")
+	_expect(not campaign.accord_circuit_ready(previous), "The complete circuit still requires the Echo Dispatch")
 	var xp: int = previous["progression"]["xp_per_member"]
 
 	var view := _resume_campaign(progression, path)
@@ -4280,6 +4283,109 @@ func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path:
 	view = _resume_campaign(progression, path)
 	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
 	_expect(campaign.load_checkpoint() == filed and journal.text.contains("Echo Dispatch is verified"), "The verified pair and its reward survive resume")
+	view.free()
+
+func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("accord_circuit")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var previous := campaign.load_checkpoint()
+	_expect(previous["accord_circuit"] == Circuit.INITIAL_PROGRESS and campaign.accord_circuit_ready(previous), "Older completed dispatch saves unlock the circuit")
+	var xp: int = previous["progression"]["xp_per_member"]
+	var view := _resume_campaign(progression, path)
+	var action := _button(view, "CampaignAccordCircuit")
+	_expect(action.is_visible_in_tree() and action.text == "Accept the Accord Circuit", "The home anchor offers the full expedition")
+	action.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	_expect(campaign.use_accord_circuit(Circuit.LAUNCH).get("errors", []).has("accord_circuit_requires_confirmation"), "Launching the circuit requires confirmation")
+	action.pressed.emit()
+	var warning := view.find_child("CampaignAccordCircuitWarning", true, false) as ConfirmationDialog
+	_expect(warning.visible and warning.dialog_text.contains("Varrak Crucible"), "The launch confirmation names the first filed arrival")
+	warning.get_ok_button().pressed.emit()
+	var survey_route: Array[Vector2i] = [Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
+	var beacon_route: Array[Vector2i] = [Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3), Vector2i(0, 4)]
+
+	for leg in range(Circuit.ARRIVALS.size()):
+		var arrival: String = Circuit.ARRIVALS[leg]
+		var landed := campaign.load_checkpoint()
+		_expect(landed["accord_circuit"] == {"stage": Circuit.UNDERWAY, "leg": leg} and Campaign.collider_arrival_id(landed) == arrival and not landed["collider_expedition"]["surveyed"], "The circuit arrives in filed order with a fresh survey on leg %d" % (leg + 1))
+		if leg == 1:
+			var leg_save := FileAccess.get_file_as_string(path)
+			var wrong_leg: Dictionary = JSON.parse_string(leg_save)
+			wrong_leg["accord_circuit"]["leg"] = 2
+			FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(wrong_leg))
+			_expect(campaign.load_checkpoint().get("errors", []).has("accord_circuit_checkpoint_invalid"), "A saved circuit leg must match the active arrival")
+			FileAccess.open(path, FileAccess.WRITE).store_string(leg_save)
+			_walk_campaign_tiles(view, [Vector2i(0, 3), Vector2i(0, 4)])
+			_expect(not action.is_visible_in_tree(), "A previously surveyed arrival cannot transfer without a fresh reading")
+			_button(view, "CampaignColliderExpedition").pressed.emit()
+			var recalled := campaign.load_checkpoint()
+			_expect(recalled["zone"] == Anchorhouse.ZONE and recalled["accord_circuit"] == {"stage": Circuit.COMMISSIONED, "leg": 0} and recalled["progression"]["xp_per_member"] == xp, "Early recall restarts the circuit without granting its reward")
+			view.free()
+			FileAccess.open(path, FileAccess.WRITE).store_string(leg_save)
+			view = _resume_campaign(progression, path)
+			action = _button(view, "CampaignAccordCircuit")
+			_expect(campaign.load_checkpoint() == landed, "A checkpoint after the first transfer resumes at the second arrival")
+
+		_walk_campaign_tiles(view, survey_route)
+		if arrival == Petition.ARRIVAL_ID:
+			_expect(not _button(view, "CampaignColliderExpedition").is_visible_in_tree() and not campaign.use_collider_expedition(Expedition.SURVEY).get("ok", true), "The circuit cannot use The Veilcourt's surface survey in place of the court bearing")
+			_walk_campaign_tiles(view, [Court.STAIR])
+			_button(view, "CampaignAstralCourt").pressed.emit()
+			_walk_campaign_tiles(view, [Court.NEAR_MIRROR, Vector2i(2, 2), Court.SPAN, Vector2i(4, 2), Court.FAR_MIRROR, Court.ASSESSOR])
+			_expect(action.is_visible_in_tree() and action.text == "Record the court bearing", "The third leg uses the Reflection Court assessor")
+			action.pressed.emit()
+			_walk_campaign_tiles(view, [Court.FAR_MIRROR, Vector2i(4, 2), Court.SPAN, Vector2i(2, 2), Court.NEAR_MIRROR, Court.ENTRY])
+			_button(view, "CampaignAstralCourt").pressed.emit()
+			_walk_campaign_tiles(view, [Vector2i(5, 2)])
+		else:
+			_button(view, "CampaignColliderExpedition").pressed.emit()
+		_walk_campaign_tiles(view, beacon_route)
+		if leg == Circuit.ARRIVALS.size() - 1:
+			_expect(not action.is_visible_in_tree(), "The fourth leg ends through the shared home return")
+			_button(view, "CampaignColliderExpedition").pressed.emit()
+			break
+
+		var next: String = Circuit.ARRIVALS[leg + 1]
+		_expect(campaign.use_accord_circuit(Circuit.TRANSFER, arrival).get("errors", []).has("accord_circuit_destination_changed"), "A confirmation for the wrong destination cannot move the party")
+		var before_transfer := FileAccess.get_file_as_string(path)
+		if leg == 1:
+			_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the link between the two original dispatches")
+			action.pressed.emit()
+			warning = view.find_child("CampaignAccordCircuitWarning", true, false) as ConfirmationDialog
+			warning.get_ok_button().pressed.emit()
+			_expect(FileAccess.get_file_as_string(path) == before_transfer and action.is_visible_in_tree(), "An interrupted transfer preserves the current leg and its survey")
+			_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The transfer can be retried")
+		action.pressed.emit()
+		warning = view.find_child("CampaignAccordCircuitWarning", true, false) as ConfirmationDialog
+		_expect(warning.visible and warning.dialog_text.contains(campaign.collider_available_arrivals(landed)[next]), "Each hop requires confirmation of its exact next destination")
+		if leg == 0:
+			warning.get_cancel_button().pressed.emit()
+			_expect(FileAccess.get_file_as_string(path) == before_transfer, "Cancelling the transfer preserves the current leg and its bearing")
+			action.pressed.emit()
+		warning.get_ok_button().pressed.emit()
+
+	var returned := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, path)
+	action = _button(view, "CampaignAccordCircuit")
+	_expect(campaign.load_checkpoint() == returned, "The completed route resumes with filing pending")
+	_expect(returned["zone"] == Anchorhouse.ZONE and returned["accord_circuit"] == {"stage": Circuit.RETURNED, "leg": 4} and returned["collider_expedition"]["visits"] == previous["collider_expedition"]["visits"], "All four fresh bearings verify one return while preserving prior route visits")
+	_expect(action.is_visible_in_tree() and action.text == "File the Accord Circuit" and returned["progression"]["xp_per_member"] == xp, "The verified return can be filed at home for its reward")
+	var before_file := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt circuit filing")
+	action.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_file and action.is_visible_in_tree(), "A failed filing retains the returned circuit")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The verified circuit can be filed again")
+	action.pressed.emit()
+	var filed := campaign.load_checkpoint()
+	_expect(filed["accord_circuit"]["stage"] == Circuit.FILED and filed["progression"]["xp_per_member"] == xp + Circuit.REPORT_XP, "Filing awards the local circuit reward once")
+	_expect(not filed["official_rewards_allowed"] and not campaign.use_accord_circuit(Circuit.FILE).get("ok", true) and filed["echo_dispatch"] == previous["echo_dispatch"] and filed["first_dispatch"] == previous["first_dispatch"], "Filing preserves both prior dispatches and rejects a duplicate reward")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == filed and journal.text.contains("full Accord Circuit is verified"), "The filed circuit and reward survive resume")
 	view.free()
 
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:

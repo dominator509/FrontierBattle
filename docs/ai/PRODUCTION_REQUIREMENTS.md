@@ -365,7 +365,16 @@ a fresh reading at the Reflection Court assessor’s table and transfer from
 The Veilcourt beacon to Calitha. Survey the rangefinder before returning to
 the shared anchor. Early recall preserves the earlier route records and
 restarts the dispatch. Filing the trace awards 5,400 local XP per party
-member once. The next local milestone is the four-bearing Accord Circuit.
+member once.
+
+Accept the Accord Circuit after both dispatches are verified. Gather fresh
+bearings at Varrak Crucible, Aurelion Gate, the Reflection Court assessor’s
+table, and Calitha Light Station in a single expedition. Each surveyed leg
+opens a confirmed transfer at its beacon. Recall from any beacon safely.
+Recall before the final reading restarts the circuit and preserves the
+earlier route records. Return with all four readings and file at the home
+anchor for 7,100 local XP per party member once. The next local milestone
+is opening the Calibrated Relays.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

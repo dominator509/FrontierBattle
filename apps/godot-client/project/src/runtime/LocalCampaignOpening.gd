@@ -50,6 +50,7 @@ const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
+const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1841,7 +1842,7 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 					if not Calitha.aligned(state["calitha_quiet_signal"]["stage"]):
 						return ""
 				Petition.ARRIVAL_ID:
-					if state["echo_dispatch"] == Dispatch.FIRST_LEG:
+					if uses_court_bearing(state):
 						return ""
 			return Expedition.SURVEY
 	return ""
@@ -1870,6 +1871,7 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 				state["astral_reflection_court"]["stage"] = Court.RETURNED
 			state["first_dispatch"] = Dispatch.after_return(state["first_dispatch"], progress["surveyed"])
 			state["echo_dispatch"] = Dispatch.after_return(state["echo_dispatch"], progress["surveyed"])
+			state["accord_circuit"] = Circuit.after_return(state["accord_circuit"], progress["surveyed"])
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
@@ -2456,6 +2458,63 @@ func use_echo_dispatch(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+static func uses_court_bearing(state: Dictionary) -> bool:
+	return state["echo_dispatch"] == Dispatch.FIRST_LEG or Circuit.uses_court_reading(state["accord_circuit"])
+
+func accord_circuit_ready(state: Dictionary) -> bool:
+	if state["echo_dispatch"] != Dispatch.FILED or state["homeward_accord"]["sequence"] != Circuit.ACCORD_BEARINGS:
+		return false
+	for id in Circuit.ARRIVALS:
+		if not _collider_sites.has(id):
+			return false
+	return true
+
+func accord_circuit_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["encounter"].get("status") == "active" or not accord_circuit_ready(state):
+		return ""
+	var progress: Dictionary = state["accord_circuit"]
+	match progress["stage"]:
+		Circuit.UNSTARTED, Circuit.RETURNED:
+			if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.HOME_ANCHOR:
+				return Circuit.BEGIN if progress["stage"] == Circuit.UNSTARTED else Circuit.FILE
+		Circuit.COMMISSIONED:
+			if state["zone"] == Anchorhouse.ZONE and cell == Anchorhouse.TEST_PAD:
+				return Circuit.LAUNCH
+		Circuit.UNDERWAY:
+			if not state["collider_expedition"]["surveyed"]:
+				if Circuit.uses_court_reading(progress) and state["zone"] == Court.ZONE and cell == Court.ASSESSOR:
+					return Circuit.RECORD
+			elif progress["leg"] < Circuit.ARRIVALS.size() - 1 and collider_expedition_action(state, cell) == Expedition.RETURN:
+				return Circuit.TRANSFER
+	return ""
+
+func use_accord_circuit(action: String, confirmed_arrival_id := "") -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != accord_circuit_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["accord_circuit_action_unavailable"]}
+	var progress: Dictionary = state["accord_circuit"]
+	match action:
+		Circuit.BEGIN:
+			progress["stage"] = Circuit.COMMISSIONED
+		Circuit.LAUNCH, Circuit.TRANSFER:
+			var leg: int = 0 if action == Circuit.LAUNCH else progress["leg"] + 1
+			var arrival_id: String = Circuit.ARRIVALS[leg]
+			if confirmed_arrival_id.is_empty():
+				return {"ok": false, "errors": ["accord_circuit_requires_confirmation"]}
+			if confirmed_arrival_id != arrival_id:
+				return {"ok": false, "errors": ["accord_circuit_destination_changed"]}
+			_land_at_collider_arrival(state, arrival_id)
+			progress["stage"] = Circuit.UNDERWAY
+			progress["leg"] = leg
+		Circuit.RECORD:
+			state["collider_expedition"]["surveyed"] = true
+		Circuit.FILE:
+			progress["stage"] = Circuit.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -2614,6 +2673,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"homeward_accord": state["homeward_accord"],
 		"first_dispatch": state["first_dispatch"],
 		"echo_dispatch": state["echo_dispatch"],
+		"accord_circuit": state["accord_circuit"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2885,6 +2945,8 @@ func load_checkpoint() -> Dictionary:
 		_update_progression(state)
 	if not _restore_echo_dispatch(state, save.get("echo_dispatch", Dispatch.UNSTARTED)):
 		return {"ok": false, "errors": ["echo_dispatch_checkpoint_invalid"]}
+	if not _restore_accord_circuit(state, save.get("accord_circuit", Circuit.INITIAL_PROGRESS)):
+		return {"ok": false, "errors": ["accord_circuit_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -2987,6 +3049,20 @@ func _restore_echo_dispatch(state: Dictionary, stage: Variant) -> bool:
 			return false
 	state["echo_dispatch"] = stage
 	if stage == Dispatch.FILED:
+		_update_progression(state)
+	return true
+
+func _restore_accord_circuit(state: Dictionary, value: Variant) -> bool:
+	var progress := Circuit.read_progress(value)
+	if progress.is_empty() or (progress["stage"] != Circuit.UNSTARTED and not accord_circuit_ready(state)):
+		return false
+	if progress["stage"] == Circuit.UNDERWAY:
+		var zone: String = state["zone"]
+		var astral_subarea: bool = Circuit.uses_court_reading(progress) and zone in [Court.ZONE, Petition.ZONE]
+		if (zone != Expedition.ZONE and not astral_subarea) or collider_arrival_id(state) != Circuit.ARRIVALS[progress["leg"]]:
+			return false
+	state["accord_circuit"] = progress
+	if progress["stage"] == Circuit.FILED:
 		_update_progression(state)
 	return true
 
@@ -3411,6 +3487,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Dispatch.REPORT_XP
 	if state["echo_dispatch"] == Dispatch.FILED:
 		award += EchoDispatch.REPORT_XP
+	if state["accord_circuit"]["stage"] == Circuit.FILED:
+		award += Circuit.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3506,6 +3584,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"homeward_accord": Accord.INITIAL_PROGRESS.duplicate(true),
 		"first_dispatch": Dispatch.UNSTARTED,
 		"echo_dispatch": Dispatch.UNSTARTED,
+		"accord_circuit": Circuit.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
