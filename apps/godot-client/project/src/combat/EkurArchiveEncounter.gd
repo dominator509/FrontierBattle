@@ -13,7 +13,10 @@ const LEGACY_RULES_VERSION := 1
 const STARTER_RULES_VERSION := 2
 const LEVEL_RULES_VERSION := 3
 const EQUIPMENT_RULES_VERSION := 4
-const RULES_VERSION := 5
+const SPECIAL_RULES_VERSION := 5
+const RULES_VERSION := 6
+const BASE_HIT_CHANCE := 90
+const HIT_CHANCE_PER_POINT := 2
 const XP_AWARD := 180
 const TRIAL_ID := "ekur_warden_checkpoint_trial"
 const TRIAL_XP_AWARD := 220
@@ -101,12 +104,16 @@ var _command_count := 0
 var _tide_surges_next := true
 var _grid_restored := false
 var _special_attacks := false
+var _hit_seed := ""
+var _attack_attempts: Dictionary = {}
 var _remaining_causeway_anchors: Array = []
 var _events: Array[Dictionary] = []
 
 func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION) -> void:
 	_encounter_id = encounter_id
-	_special_attacks = rules_version == RULES_VERSION
+	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
+	if rules_version == RULES_VERSION:
+		_hit_seed = "campaign-combat-v6:%s:%d" % [encounter_id, spawn_bucket]
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
 	_blockers = BLOCKERS
 	_opponent = OPPONENT
@@ -213,14 +220,16 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			}
 	for id in PARTY:
 		var unit: Dictionary = _units[id]
+		var stats: Dictionary = party_stats.get(id, {})
 		unit["movement"] = 2
+		if not _hit_seed.is_empty():
+			unit["accuracy"] = stats.get("accuracy", 0)
+			unit["evasion"] = stats.get("evasion", 0)
 		if _special_attacks:
-			var stats: Dictionary = party_stats.get(id, {})
 			unit["special_power"] = stats.get("special_power", 3)
 			unit["resistance"] = stats.get("resistance", 0)
 			unit["special_ready"] = unit["special_power"] > 0
 		if party_stats.has(id):
-			var stats: Dictionary = party_stats[id]
 			unit["hp"] = stats["health"]
 			unit["attack"] = maxi(stats["physical_power"], stats["special_power"])
 			unit["defense"] = stats["defense"]
@@ -232,6 +241,9 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 		_units[_opponent]["special_power"] = CALITHA_ARRAY_SPECIAL_POWER if guard else 0
 		_units[_opponent]["resistance"] = CALITHA_ARRAY_RESISTANCE if guard else 1
 		_units[_opponent]["special_ready"] = guard
+	if not _hit_seed.is_empty():
+		_units[_opponent]["accuracy"] = 0
+		_units[_opponent]["evasion"] = 0
 	if vest_wearer in PARTY:
 		_units[vest_wearer]["defense"] += PRACTICE_VEST_DEFENSE
 	for cell in _blockers:
@@ -260,6 +272,8 @@ func snapshot() -> Dictionary:
 		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
 		"events": _events.duplicate(true)
 	}
+	if not _hit_seed.is_empty():
+		state["strike_hit_chance"] = attack.get("hit_chance", 0) if _status == "active" else 0
 	if _special_attacks:
 		var special := _forecast(actor, _opponent, true) if _status == "active" else {}
 		state["special_attack"] = {
@@ -267,6 +281,8 @@ func snapshot() -> Dictionary:
 			"can_finish": special.get("defender_hp_after", -1) == 0,
 			"ready": _units[actor]["special_ready"]
 		}
+		if not _hit_seed.is_empty():
+			state["special_attack"]["hit_chance"] = special.get("hit_chance", 0)
 	if _encounter_id == BREAKWATER_ID:
 		state["tide"] = {
 			"cells": BREAKWATER_TIDE_CELLS.duplicate(true),
@@ -316,7 +332,7 @@ func apply(command: Dictionary) -> bool:
 				return false
 			_events.clear()
 			_attack(actor, _opponent, forecast, special)
-			if lethal:
+			if _units[_opponent]["hp"] == 0:
 				_status = "won"
 			else:
 				_advance()
@@ -402,6 +418,9 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		forecast["defender_hp_after"] = 1
 		forecast["defender_state"] = "ALIVE"
 		forecast["damage"] = forecast["defender_hp_before"] - 1
+	if not _hit_seed.is_empty():
+		var aim: int = source["accuracy"] - target["evasion"]
+		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT, 5, 95)
 	return forecast
 
 func _set_health(unit: String, hp: int) -> void:
@@ -410,8 +429,22 @@ func _set_health(unit: String, hp: int) -> void:
 		_board.remove_unit(unit)
 
 func _attack(attacker: String, defender: String, forecast: Dictionary, special := false) -> void:
-	_set_health(defender, forecast["defender_hp_after"])
-	var hit := {"attacker": attacker, "defender": defender, "damage": forecast["defender_hp_before"] - forecast["defender_hp_after"]}
+	var missed := false
+	if not _hit_seed.is_empty():
+		# Only resolved attacks advance this actor’s sequence. Moves, previews, and
+		# rejected commands cannot change the roll. Replay reconstructs the counters.
+		var ordinal: int = _attack_attempts.get(attacker, 0)
+		var roll_key := "%s:%s:%d" % [_hit_seed, attacker, ordinal]
+		var roll := roll_key.sha256_text().substr(0, 8).hex_to_int() % 100 + 1
+		_attack_attempts[attacker] = ordinal + 1
+		missed = roll > int(forecast["hit_chance"])
+	var damage := 0
+	if not missed:
+		_set_health(defender, forecast["defender_hp_after"])
+		damage = forecast["defender_hp_before"] - forecast["defender_hp_after"]
+	var hit := {"attacker": attacker, "defender": defender, "damage": damage}
+	if missed:
+		hit["missed"] = true
 	if special:
 		_units[attacker]["special_ready"] = false
 		hit["special"] = true

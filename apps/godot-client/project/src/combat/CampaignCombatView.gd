@@ -55,7 +55,7 @@ func _ready() -> void:
 	add_child(_strike)
 	_special_attack.name = "ArchiveSpecialAttack"
 	_special_attack.custom_minimum_size.y = 44
-	_special_attack.tooltip_text = "Use once per fight within %d tiles in a clear row or column. Special Power is reduced by the target’s Resistance. Ends the turn." % Encounter.SPECIAL_REACH
+	_special_attack.tooltip_text = "Use once per fight within %d tiles in a clear row or column. Special Power is reduced by the target’s Resistance. Spends the charge and ends the turn even on a miss." % Encounter.SPECIAL_REACH
 	_special_attack.hide()
 	_special_attack.pressed.connect(func(): command_requested.emit(_actor, Encounter.SPECIAL_ATTACK, Vector2i(-1, -1)))
 	add_child(_special_attack)
@@ -129,10 +129,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 		elif unit.get("reach", 1) > 1:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
 		if unit.has("resistance"):
+			var stats := "    Resistance %d" % unit["resistance"]
+			if unit.has("evasion"):
+				stats += " · Accuracy %d · Evasion %d" % [unit["accuracy"], unit["evasion"]]
 			if unit["special_ready"] and id == opponent:
-				roster.append("    Resistance %d · Special attack ready" % unit["resistance"])
-			else:
-				roster.append("    Resistance %d" % unit["resistance"])
+				stats += " · Special attack ready"
+			roster.append(stats)
 		if unit["hp"] > 0:
 			occupied[Vector2i(unit["x"], unit["y"])] = id
 	_roster.text = "\n".join(roster)
@@ -146,6 +148,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 			events.append("%s cleared the quarry rubble." % names[hit["cleared_rubble_by"]])
 		elif hit.has("tide_target"):
 			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
+		elif hit.get("missed", false):
+			var attack := "special attack" if hit.get("special", false) else "strike"
+			events.append("%s missed %s with a %s." % [names[hit["attacker"]], names[hit["defender"]], attack])
 		elif hit.get("special", false):
 			events.append("%s hit %s with a special attack for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
 		else:
@@ -196,12 +201,21 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_strike.text = "Strike (move adjacent first)"
 	else:
 		_strike.text = "Strike (%d damage)" % state["strike_damage"]
+	if not _strike.disabled and state.has("strike_hit_chance"):
+		if state["can_finish"]:
+			_strike.text = "%s (%d%% to hit)" % [display[2], state["strike_hit_chance"]]
+		else:
+			_strike.text = "Strike (%d damage · %d%% to hit)" % [state["strike_damage"], state["strike_hit_chance"]]
 	var special: Dictionary = state.get("special_attack", {})
 	_special_attack.visible = not special.is_empty()
 	var special_damage: int = special.get("damage", 0)
 	_special_attack.disabled = special_damage == 0
 	if special_damage > 0:
-		_special_attack.text = "Finish with special attack (%d damage)" % special_damage if special["can_finish"] else "Special attack (%d damage)" % special_damage
+		var name := "Finish with special attack" if special["can_finish"] else "Special attack"
+		var prediction := "%d damage" % special_damage
+		if special.has("hit_chance"):
+			prediction += " · %d%% to hit" % special["hit_chance"]
+		_special_attack.text = "%s (%s)" % [name, prediction]
 	elif special.get("ready", false):
 		_special_attack.text = "Special attack (needs a clear target)"
 	else:
