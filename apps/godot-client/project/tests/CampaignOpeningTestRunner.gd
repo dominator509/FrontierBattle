@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_medic_revive()
+	_test_revive_campaign_checkpoint()
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
 	_test_guard_interception()
@@ -284,6 +285,55 @@ func _test_medic_revive() -> void:
 	_expect(blocked._board.place_unit("other_unit", {"x": 2, "y": 1}), "A downed unit leaves its tile available")
 	var occupied := blocked.snapshot()
 	_expect(not occupied["field_aid"]["targets"].has("hero") and not blocked.apply(action) and blocked.snapshot() == occupied, "Revival rejects an occupied tile without spending the charge")
+
+func _test_revive_campaign_checkpoint() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-revive-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "warrior", "origin_selection": {}, "starter_allocation": {"initiative": 8}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": Encounter.MEDIC_CLASS_ID, "origin_selection": {}, "starter_allocation": {"action_capacity": 1, "special_power": 3, "health": 4}}
+	_expect(campaign.start(hero, ally).get("ok", false), "A medic party starts for revival checkpoint testing")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	campaign.enter_archive_conflict()
+	_expect(campaign.combat_command("hero", "move", Vector2i(2, 1)).get("ok", false), "The hero can enter the enemy's reach")
+	for round_index in range(20):
+		var state: Dictionary = campaign.load_checkpoint()["encounter"]
+		if state["units"]["hero"]["hp"] == 0:
+			break
+		_expect(state["active_unit"] == "hero" and campaign.combat_command("hero", Encounter.END_TURN).get("ok", false), "The hero ends their turn")
+		_expect(campaign.combat_command("companion", "guard").get("ok", false), "The medic waits while the opponent attacks")
+	var downed: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(downed["units"]["hero"]["hp"] == 0 and downed["active_unit"] == "companion", "The enemy can down the hero while the medic survives")
+	if downed["units"]["hero"]["hp"] != 0 or downed["active_unit"] != "companion":
+		DirAccess.remove_absolute(path)
+		progression.free()
+		return
+	_expect(campaign.combat_command("companion", "move", Vector2i(1, 1)).get("ok", false), "The medic moves beside the downed hero")
+	var view := _resume_campaign(progression, path)
+	var aid := _button(view, "ArchiveFieldAidHero")
+	_expect(aid.is_visible_in_tree() and not aid.disabled and aid.text.contains("Revive · Iri"), "The combat UI offers a revival")
+	var before := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the revival checkpoint")
+	aid.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before and not aid.disabled, "A failed checkpoint does not spend the revival or change the save")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The revival can be retried")
+	aid.pressed.emit()
+	var saved := campaign.load_checkpoint()
+	_expect(saved.get("ok", false) and saved["encounter"]["units"]["hero"]["hp"] > 0 and not saved["encounter"]["field_aid"]["ready"], "Revival saves restored health and the spent charge")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == saved and _button(view, "ArchiveFieldAidCompanion").text == "Field Aid used", "Resume reconstructs the revived ally and spent charge")
+	_expect(campaign.combat_command("companion", Encounter.FIELD_AID, Vector2i(2, 1)).get("errors", []).has("archive_command_illegal") and campaign.load_checkpoint() == saved, "A repeated revival cannot change the checkpoint")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_field_aid_campaign() -> void:
 	var progression := ProgressionView.new()
