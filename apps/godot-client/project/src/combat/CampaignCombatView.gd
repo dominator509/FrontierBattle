@@ -31,7 +31,9 @@ var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent living party member. Special Power determines how much HP it restores."
 const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
 const SCOUT_MARK_HELP := "Once per fight, mark an exposed enemy up to three tiles away in a clear row or column. The next party attack gains power and hit chance, then spends the mark."
+const WARRIOR_GUARD_HELP := "Warriors gain one additional physical Defense while guarding."
 const STARTER_CLASS_HELP := {
+	Encounter.WARRIOR_CLASS_ID: WARRIOR_GUARD_HELP,
 	Encounter.MEDIC_CLASS_ID: FIELD_AID_HELP,
 	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP,
 	Encounter.SCOUT_CLASS_ID: SCOUT_MARK_HELP
@@ -200,6 +202,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 				if checkpoint["equipment"][item] == id:
 					roster.append("    %s" % Equipment.ITEMS[item]["name"])
 			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
+			if unit.has("guard_bonus"):
+				roster.append("    Guard +%d physical Defense" % unit["guard_bonus"])
 		elif unit.get("reach", 1) > 1:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
 		if tide_damage.has(id) and tide_damage[id] < tide["damage"]:

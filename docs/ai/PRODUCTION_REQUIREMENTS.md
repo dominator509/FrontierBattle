@@ -497,6 +497,11 @@ mark on a hit or a miss. Marks do not stack. Shield and anchor objectives
 still govern attack eligibility and finishing damage. Save and resume
 restores the mark and its spent charge from the command log.
 
+In version-fifteen fights, Warriors gain one additional physical Defense
+while guarding. This stacks with the existing Focus-based Guard bonus and
+applies when intercepting a physical attack. Special attacks continue to
+use Resistance. Earlier fights keep their original Guard bonus.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
