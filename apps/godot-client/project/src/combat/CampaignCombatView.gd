@@ -134,6 +134,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_clear_rubble.disabled = not rubble.get("can_clear", false)
 	var overload: Dictionary = state.get("overload", {})
 	var radiant_resistance: Dictionary = overload.get("resistance", {})
+	var fear: Dictionary = state.get("fear", {})
+	var shaken: Dictionary = fear.get("shaken", {})
+	var fear_protection: Dictionary = fear.get("protection", {})
+	if fear.get("ready", false):
+		_turn.text += " The House can shake party members within %d tiles when it acts." % fear["range"]
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -156,6 +161,14 @@ func show_turn(checkpoint: Dictionary) -> void:
 		elif overload.get("target") == id:
 			var timing := "this turn" if overload["active"] else "next turn"
 			roster.append("    Dazzled · −%d percentage points to hit %s" % [overload["hit_penalty"], timing])
+		match fear_protection.get(id, ""):
+			"species":
+				roster.append("    Fear pressure resistance")
+			"focus":
+				roster.append("    Focus resists fear pressure")
+		if shaken.has(id):
+			var timing := "this turn" if shaken[id] == "active" else "next turn"
+			roster.append("    Shaken · Move %d %s" % [maxi(1, int(unit["movement"]) - 1), timing])
 		if unit.has("resistance"):
 			var stats := "    Resistance %d" % unit["resistance"]
 			if unit.has("evasion"):
@@ -174,6 +187,15 @@ func show_turn(checkpoint: Dictionary) -> void:
 			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
 		elif hit.has("cleared_rubble_by"):
 			events.append("%s cleared the quarry rubble." % names[hit["cleared_rubble_by"]])
+		elif hit.has("fear_target"):
+			var target: String = names[hit["fear_target"]]
+			match hit["protection"]:
+				"species":
+					events.append("%s resisted the fear pulse." % target)
+				"focus":
+					events.append("%s kept their composure through the fear pulse." % target)
+				_:
+					events.append("The fear pulse shook %s for their next turn." % target)
 		elif hit.has("tide_target"):
 			var target: String = names[hit["tide_target"]]
 			if hit.get("pressure_resisted", false):
@@ -228,6 +250,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 			tile.text = "R"
 			tile.tooltip_text = "Quarry rubble. Clear it from an adjacent tile."
 		if not tile.disabled:
+			if fear.get("ready", false):
+				var source: Dictionary = state["units"][opponent]
+				if absi(cell.x - int(source["x"])) + absi(cell.y - int(source["y"])) <= int(fear["range"]):
+					tile.tooltip_text += " · Within fear pulse range"
 			if not budget.is_empty():
 				tile.tooltip_text += " · %d AP" % budget["move_cost"]
 			if first_move == null:

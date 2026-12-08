@@ -18,7 +18,8 @@ const ACCURACY_RULES_VERSION := 6
 const ACTION_CAPACITY_RULES_VERSION := 7
 const SPECIES_HAZARD_RULES_VERSION := 8
 const RADIANT_OVERLOAD_RULES_VERSION := 9
-const RULES_VERSION := RADIANT_OVERLOAD_RULES_VERSION
+const FEAR_PRESSURE_RULES_VERSION := 10
+const RULES_VERSION := FEAR_PRESSURE_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -59,6 +60,11 @@ const QUAY_OPPONENT := "ekur_quay_pressure_agent"
 const QUAY_BLOCKERS := [{"x": 2, "y": 0}, {"x": 4, "y": 2}]
 const MARAUDER_OPPONENT := "ekur_camp_marauder"
 const ASH_BOUND_OPPONENT := "ekur_ash_bound_house"
+const ASH_BOUND_FEAR_TAG := "fear_pressure"
+const ASH_BOUND_FEAR_RANGE := 2
+const FEAR_FOCUS_THRESHOLD := 4
+const DAZZLED := "dazzled"
+const SHAKEN := "shaken"
 const BREAKWATER_OPPONENT := "iltara_breakwater_sentry"
 const MERIDIAN_SEALKEEPER := "iltara_meridian_sealkeeper"
 const CAUSEWAY_ECHO := "iltara_causeway_echo"
@@ -115,8 +121,10 @@ var _command_count := 0
 var _tide_surges_next := true
 var _hazard_resistance: Dictionary = {}
 var _radiant_overload := false
-var _dazzled_unit := ""
-var _dazzle_active := false
+var _fear_pressure := false
+var _fear_pulse_ready := false
+var _pending_status: Dictionary = {}
+var _turn_status := ""
 var _grid_restored := false
 var _special_attacks := false
 var _hit_seed := ""
@@ -135,7 +143,9 @@ func _init(
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
 	_uses_action_capacity = rules_version >= ACTION_CAPACITY_RULES_VERSION
 	_radiant_overload = rules_version >= RADIANT_OVERLOAD_RULES_VERSION and encounter_id == CALITHA_ARRAY_GUARD_ID
-	if _radiant_overload or (rules_version >= SPECIES_HAZARD_RULES_VERSION and encounter_id == BREAKWATER_ID):
+	_fear_pressure = rules_version >= FEAR_PRESSURE_RULES_VERSION and encounter_id == ASH_BOUND_ID
+	_fear_pulse_ready = _fear_pressure
+	if _radiant_overload or _fear_pressure or (rules_version >= SPECIES_HAZARD_RULES_VERSION and encounter_id == BREAKWATER_ID):
 		_hazard_resistance = hazard_resistance.duplicate()
 	if rules_version >= ACCURACY_RULES_VERSION:
 		_hit_seed = "campaign-combat-v6:%s:%d" % [encounter_id, spawn_bucket]
@@ -247,6 +257,8 @@ func _init(
 		var unit: Dictionary = _units[id]
 		var stats: Dictionary = party_stats.get(id, {})
 		unit["movement"] = 2
+		if _fear_pressure:
+			unit["focus"] = stats.get("focus", 0)
 		if _uses_action_capacity:
 			unit["action_capacity"] = stats.get("action_capacity", BASE_ACTION_COST)
 		if not _hit_seed.is_empty():
@@ -329,11 +341,30 @@ func snapshot() -> Dictionary:
 				damage_by_unit[unit] = _breakwater_tide_damage(unit)
 			state["tide"]["damage_by_unit"] = damage_by_unit
 	if _radiant_overload:
+		var dazzled := actor if _turn_status == DAZZLED else ""
+		for member in _pending_status:
+			if _pending_status[member] == DAZZLED:
+				dazzled = member
 		state["overload"] = {
 			"resistance": _hazard_resistance.duplicate(),
-			"target": _dazzled_unit, "active": _dazzle_active,
+			"target": dazzled, "active": _turn_status == DAZZLED,
 			"hit_penalty": CALITHA_DAZZLE_HIT_PENALTY
 		}
+	if _fear_pressure:
+		var protection := {}
+		var shaken := {}
+		for member in PARTY:
+			protection[member] = _fear_protection(member)
+			if _pending_status.get(member) == SHAKEN:
+				shaken[member] = "pending"
+		if _turn_status == SHAKEN:
+			shaken[actor] = "active"
+		state["fear"] = {
+			"ready": _fear_pulse_ready, "range": ASH_BOUND_FEAR_RANGE,
+			"protection": protection, "shaken": shaken
+		}
+		if actor in PARTY:
+			state["fear"]["movement"] = _movement_for_turn(actor)
 	if GRID_RELAYS.has(_encounter_id):
 		state["grid"] = {
 			"relay": GRID_RELAYS[_encounter_id].duplicate(),
@@ -424,10 +455,15 @@ func _position(id: String) -> Dictionary:
 func _legal_moves() -> Array:
 	if _status != "active" or (_moved and (not _uses_action_capacity or _action_points < EXTRA_MOVE_COST)):
 		return []
-	var start := _position(_initiative.current_unit())
-	var options := Pathfinder.movement_range(_board, start, _units[_initiative.current_unit()]["movement"])
+	var actor := _initiative.current_unit()
+	var start := _position(actor)
+	var options := Pathfinder.movement_range(_board, start, _movement_for_turn(actor))
 	options.erase(start)
 	return options
+
+func _movement_for_turn(actor: String) -> int:
+	var movement: int = _units[actor]["movement"]
+	return maxi(1, movement - 1) if _turn_status == SHAKEN else movement
 
 func _move(id: String, cell: Dictionary) -> void:
 	_board.move_unit(id, cell)
@@ -493,13 +529,14 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		forecast["damage"] = forecast["defender_hp_before"] - 1
 	if not _hit_seed.is_empty():
 		var aim: int = source["accuracy"] - target["evasion"]
-		var penalty := CALITHA_DAZZLE_HIT_PENALTY if _dazzle_active and attacker == _dazzled_unit else 0
+		var penalty := CALITHA_DAZZLE_HIT_PENALTY if _turn_status == DAZZLED and attacker == _initiative.current_unit() else 0
 		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT - penalty, 5, 95)
 	return forecast
 
 func _set_health(unit: String, hp: int) -> void:
 	_units[unit]["hp"] = hp
 	if hp == 0:
+		_pending_status.erase(unit)
 		_board.remove_unit(unit)
 
 func _attack(attacker: String, defender: String, forecast: Dictionary, special := false) -> void:
@@ -526,7 +563,7 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 			if _hazard_resistance.get(defender, false):
 				hit["overload_resisted"] = true
 			else:
-				_dazzled_unit = defender
+				_pending_status[defender] = DAZZLED
 				hit["dazzled"] = true
 	_events.append(hit)
 
@@ -555,11 +592,31 @@ func _advance_breakwater_tide() -> void:
 	elif _units[_opponent]["hp"] == 0:
 		_status = "won"
 
+func _fear_protection(member: String) -> String:
+	if _hazard_resistance.get(member, false):
+		return "species"
+	if _units[member]["focus"] >= FEAR_FOCUS_THRESHOLD:
+		return "focus"
+	return ""
+
+func _release_fear_pulse() -> void:
+	var source := _position(_opponent)
+	for member in PARTY:
+		if _units[member]["hp"] <= 0:
+			continue
+		var cell := _position(member)
+		var distance := absi(cell["x"] - source["x"]) + absi(cell["y"] - source["y"])
+		if distance > ASH_BOUND_FEAR_RANGE:
+			continue
+		_fear_pulse_ready = false
+		var protection := _fear_protection(member)
+		if protection.is_empty():
+			_pending_status[member] = SHAKEN
+		_events.append({"fear_target": member, "protection": protection})
+
 func _advance() -> void:
 	_moved = false
-	if _dazzle_active:
-		_dazzled_unit = ""
-		_dazzle_active = false
+	_turn_status = ""
 	var actor := _initiative.advance()
 	while _status == "active":
 		if actor == _opponent:
@@ -567,10 +624,13 @@ func _advance() -> void:
 				_advance_breakwater_tide()
 				if _status != "active":
 					return
+			if _fear_pulse_ready:
+				_release_fear_pulse()
 			_enemy_turn()
 		elif _units[actor]["hp"] > 0:
 			_units[actor]["guarding"] = false
-			_dazzle_active = actor == _dazzled_unit
+			_turn_status = _pending_status.get(actor, "")
+			_pending_status.erase(actor)
 			_reset_action_points(actor)
 			return
 		actor = _initiative.advance()

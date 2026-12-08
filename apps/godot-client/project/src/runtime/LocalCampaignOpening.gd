@@ -75,6 +75,20 @@ const STARTER_STATS := {
 	"health": 8, "action_capacity": 2, "movement_capacity": 2, "physical_power": 3, "special_power": 3,
 	"defense": 1, "resistance": 0, "accuracy": 0, "evasion": 0, "initiative": 2, "focus": 0
 }
+const ENCOUNTER_HAZARDS := {
+	ArchiveEncounter.BREAKWATER_ID: {
+		"tag": ArchiveEncounter.BREAKWATER_PRESSURE_TAG, "field": "tide_resistance",
+		"version": ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION
+	},
+	ArchiveEncounter.CALITHA_ARRAY_GUARD_ID: {
+		"tag": ArchiveEncounter.CALITHA_OVERLOAD_TAG, "field": "radiant_resistance",
+		"version": ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION
+	},
+	ArchiveEncounter.ASH_BOUND_ID: {
+		"tag": ArchiveEncounter.ASH_BOUND_FEAR_TAG, "field": "fear_resistance",
+		"version": ArchiveEncounter.FEAR_PRESSURE_RULES_VERSION
+	}
+}
 const TRIAL_CELL := Vector2i(5, 1)
 const STAIR_CELL := Vector2i(5, 0)
 const CANAL_ZONE := "canal_rings"
@@ -2744,6 +2758,9 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		"level_allocations": state["level_allocations"].duplicate(true),
 		"equipment": state["equipment"].duplicate()
 	}
+	var hazard := _encounter_hazard(encounter_id, record["rules_version"])
+	if not hazard.is_empty():
+		record[hazard["field"]] = _species_hazard_resistance(state, hazard["tag"])
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
 			state["summit"]["custodian"] = record
@@ -2756,7 +2773,6 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		ArchiveEncounter.ASH_BOUND_ID:
 			state["sink"]["ash_bound_house"] = record
 		ArchiveEncounter.BREAKWATER_ID:
-			record["tide_resistance"] = _species_hazard_resistance(state, ArchiveEncounter.BREAKWATER_PRESSURE_TAG)
 			state["breakwater"]["sentry"] = record
 		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 			state["meridian_vault"]["sealkeeper"] = record
@@ -2765,7 +2781,6 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 			state["stonebriar_waybill"]["toll_raider"] = record
 		ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
-			record["radiant_resistance"] = _species_hazard_resistance(state, ArchiveEncounter.CALITHA_OVERLOAD_TAG)
 			state["calitha_spare_array"]["guard"] = record
 		Wilderness.GROVE_ID, Wilderness.PATROL_ID:
 			record["spawn_bucket"] = spawn_bucket
@@ -2781,6 +2796,12 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
 	_set_encounter(state, encounter)
 	return _write_checkpoint(state)
+
+static func _encounter_hazard(encounter_id: String, version: Variant) -> Dictionary:
+	var hazard: Dictionary = ENCOUNTER_HAZARDS.get(encounter_id, {})
+	if hazard.is_empty() or (not version is int and not version is float):
+		return {}
+	return hazard if version >= hazard["version"] else {}
 
 func _species_hazard_resistance(state: Dictionary, hazard_tag: String) -> Dictionary:
 	var resistance := {}
@@ -3634,22 +3655,20 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
 	var version: Variant = record.get("rules_version")
-	if expected_id == ArchiveEncounter.BREAKWATER_ID and (version == ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION or version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION):
-		if record.get("tide_resistance") != _species_hazard_resistance(state, ArchiveEncounter.BREAKWATER_PRESSURE_TAG):
-			return null
-	elif record.has("tide_resistance"):
+	var hazard := _encounter_hazard(expected_id, version)
+	var hazard_field: String = hazard.get("field", "")
+	if not hazard.is_empty() and record.get(hazard_field) != _species_hazard_resistance(state, hazard["tag"]):
 		return null
-	if expected_id == ArchiveEncounter.CALITHA_ARRAY_GUARD_ID and version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION:
-		if record.get("radiant_resistance") != _species_hazard_resistance(state, ArchiveEncounter.CALITHA_OVERLOAD_TAG):
+	for rule: Dictionary in ENCOUNTER_HAZARDS.values():
+		if rule["field"] != hazard_field and record.has(rule["field"]):
 			return null
-	elif record.has("radiant_resistance"):
-		return null
 	var has_equipment: bool = (
 		version == ArchiveEncounter.EQUIPMENT_RULES_VERSION
 		or version == ArchiveEncounter.SPECIAL_RULES_VERSION
 		or version == ArchiveEncounter.ACCURACY_RULES_VERSION
 		or version == ArchiveEncounter.ACTION_CAPACITY_RULES_VERSION
 		or version == ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION
+		or version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -3704,6 +3723,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.ACCURACY_RULES_VERSION
 		or version == ArchiveEncounter.ACTION_CAPACITY_RULES_VERSION
 		or version == ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION
+		or version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
@@ -3719,7 +3739,8 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		return null
 	var spawn_bucket := int(conflict["spawn_bucket"]) if Wilderness.ANCHORS.has(conflict["id"]) else -1
 	var legacy_vest: String = equipped.get(Equipment.PRACTICE_VEST, "") if version == ArchiveEncounter.LEGACY_RULES_VERSION else ""
-	var hazard_resistance: Dictionary = conflict.get("tide_resistance", conflict.get("radiant_resistance", {}))
+	var hazard := _encounter_hazard(conflict["id"], version)
+	var hazard_resistance: Dictionary = conflict.get(hazard.get("field", ""), {}) if not hazard.is_empty() else {}
 	var encounter := ArchiveEncounter.new(conflict["id"], legacy_vest, party_stats, spawn_bucket, int(version), hazard_resistance)
 	for entry in commands:
 		if not entry is Dictionary:
