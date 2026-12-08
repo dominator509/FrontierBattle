@@ -507,6 +507,12 @@ party member when their tile is empty. The same charge, action cost, and
 Special Power healing apply. Revival restores tile occupancy and replays from
 saved commands; earlier fights retain their original no-revival rule.
 
+In version-seventeen fights, a Commander can Rally an adjacent living ally
+once per encounter, spending a major action. The ally gains two attack power
+on their next strike or special attack; a hit or miss consumes the bonus. The
+bonus is cleared if the ally is downed. Replay restores the charge and bonus;
+earlier fights retain their original class rules. Tuning remains provisional.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

@@ -31,16 +31,19 @@ var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
 const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
 const SCOUT_MARK_HELP := "Once per fight, mark an exposed enemy up to three tiles away in a clear row or column. The next party attack gains power and hit chance, then spends the mark."
+const COMMANDER_RALLY_HELP := "Once per fight, rally an adjacent living ally. Their next attack gains 2 power, even if it misses."
 const WARRIOR_GUARD_HELP := "Warriors gain one additional physical Defense while guarding."
 const STARTER_CLASS_HELP := {
 	Encounter.WARRIOR_CLASS_ID: WARRIOR_GUARD_HELP,
 	Encounter.MEDIC_CLASS_ID: FIELD_AID_HELP,
 	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP,
-	Encounter.SCOUT_CLASS_ID: SCOUT_MARK_HELP
+	Encounter.SCOUT_CLASS_ID: SCOUT_MARK_HELP,
+	Encounter.COMMANDER_CLASS_ID: COMMANDER_RALLY_HELP
 }
 
 var _special_attack := Button.new()
 var _mark_target := Button.new()
+var _rally := Button.new()
 var _field_aid_buttons: Dictionary = {}
 var _field_aid_targets: Dictionary = {}
 var _reroute := Button.new()
@@ -80,6 +83,12 @@ func _ready() -> void:
 	_mark_target.pressed.connect(func(): command_requested.emit(_actor, Encounter.MARK_TARGET, Vector2i(-1, -1)))
 	_mark_target.hide()
 	add_child(_mark_target)
+	_rally.name = "ArchiveRally"
+	_rally.custom_minimum_size.y = 44
+	_rally.tooltip_text = COMMANDER_RALLY_HELP
+	_rally.pressed.connect(func(): command_requested.emit(_actor, Encounter.RALLY, Vector2i(-1, -1)))
+	_rally.hide()
+	add_child(_rally)
 	for member: String in Encounter.PARTY:
 		var aid := Button.new()
 		aid.name = "ArchiveFieldAid%s" % member.capitalize()
@@ -228,6 +237,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			if unit["special_ready"] and id == opponent:
 				stats += " · Radiant overload ready" if not overload.is_empty() else " · Special attack ready"
 			roster.append(stats)
+		if state.get("rallied", {}).has(id):
+			roster.append("    Rallied · +2 power on next attack")
 		if unit.has("field_aid_ready"):
 			roster.append("    Field Aid ready" if unit["field_aid_ready"] else "    Field Aid used")
 		if unit["hp"] > 0:
@@ -237,7 +248,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 	for hit in state["events"]:
 		if hit.has("intercepted_for"):
 			events.append("%s intercepted the attack for %s." % [names[hit["defender"]], names[hit["intercepted_for"]]])
-		if hit.has("marked_by"):
+		if hit.has("rallied_by"):
+			events.append("%s rallied %s." % [names[hit["rallied_by"]], names[hit["rallied"]]])
+		elif hit.has("marked_by"):
 			events.append("%s marked %s." % [names[hit["marked_by"]], names[opponent]])
 		elif hit.has("healer"):
 			events.append("%s treated %s and restored %d HP." % [names[hit["healer"]], names[hit["healed"]], hit["healing"]])
@@ -360,6 +373,15 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_special_attack.text = "Special attack (needs %d AP)" % cost if short_on_points else "Special attack (needs a clear target)"
 	else:
 		_special_attack.text = "Special attack used"
+	var rally: Dictionary = state.get("rally", {})
+	_rally.visible = not rally.is_empty()
+	_rally.disabled = rally.get("target", "").is_empty()
+	if not rally.get("ready", false):
+		_rally.text = "Rally used"
+	elif _rally.disabled:
+		_rally.text = "Rally (needs an adjacent ally and %d AP)" % cost
+	else:
+		_rally.text = "Rally %s (+2 attack power · %d AP)" % [names[rally["target"]], cost]
 	_show_scout_mark(state.get("scout_mark", {}), marked, shielded, cost)
 	var first_aid := _show_field_aid(state.get("field_aid", {}), names, short_on_points, cost)
 	show()
@@ -371,6 +393,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_clear_rubble.grab_focus()
 	elif _special_attack.visible and not _special_attack.disabled:
 		_special_attack.grab_focus()
+	elif _rally.visible and not _rally.disabled:
+		_rally.grab_focus()
 	elif _mark_target.visible and not _mark_target.disabled:
 		_mark_target.grab_focus()
 	elif first_aid != null:

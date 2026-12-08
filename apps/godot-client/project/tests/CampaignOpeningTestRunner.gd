@@ -72,6 +72,8 @@ func _run() -> void:
 	_test_guard_intercepts_special()
 	_test_intercepted_radiant_status()
 	_test_interception_miss()
+	_test_commander_rally()
+	_test_commander_rally_campaign()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
 	_test_special_attack_rules()
@@ -549,6 +551,81 @@ func _test_interception_miss() -> void:
 	var hit: Dictionary = outcome["events"].back()
 	_expect(hit.get("intercepted_for") == "hero" and hit.get("missed", false) and hit["damage"] == 0, "The guardian’s Evasion applies to the intercepted attack")
 	_expect(not outcome["units"]["companion"]["guarding"] and outcome["units"]["hero"]["hp"] == hero["health"] and outcome["units"]["companion"]["hp"] == companion["health"], "A missed interception still consumes guard without damage")
+
+func _test_commander_rally() -> void:
+	var commander := Campaign.STARTER_STATS.duplicate()
+	commander["initiative"] = 8
+	commander["action_capacity"] = 3
+	var stats := {"hero": commander}
+	var classes := {"hero": Encounter.COMMANDER_CLASS_ID}
+	var battle := Encounter.new(Encounter.ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	var legacy := Encounter.new(Encounter.ID, "", stats, -1, Encounter.MEDIC_REVIVE_RULES_VERSION, {}, classes)
+	_expect(not legacy.apply({"actor": "hero", "action": Encounter.RALLY}), "Version sixteen fights do not gain Commander Rally")
+	_expect(battle.snapshot()["rally"]["target"] == "companion", "The Commander can rally an adjacent ally")
+	var commands := [
+		{"actor": "hero", "action": Encounter.RALLY},
+		{"actor": "hero", "action": Encounter.END_TURN},
+		{"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}
+	]
+	_expect(battle.apply(commands[0]), "Rally succeeds")
+	var prepared := battle.snapshot()
+	_expect(prepared["rallied"].has("companion") and not prepared["rally"]["ready"] and prepared["action_budget"]["remaining"] == 1, "Rally saves the target, charge and cost")
+	_expect(not battle.apply(commands[0]) and battle.snapshot() == prepared, "A repeated Rally changes nothing")
+	for index in [1, 2]:
+		_expect(battle.apply(commands[index]), "The rallied ally can move into attack range")
+	var base := Encounter.new(Encounter.ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(base.apply(commands[1]) and base.apply(commands[2]), "The baseline ally can reach the same position")
+	_expect(battle.snapshot()["special_attack"]["damage"] == base.snapshot()["special_attack"]["damage"] + Encounter.RALLY_POWER_BONUS, "Rally increases special attack damage")
+	var attack := {"actor": "companion", "action": Encounter.SPECIAL_ATTACK}
+	_expect(battle.apply(attack), "The rallied ally can use a special attack")
+	commands.append(attack)
+	var after := battle.snapshot()
+	_expect(not after.get("rallied", {}).has("companion") and after["events"][0].get("rally_spent", false), "The attack spends the Rally bonus")
+	var replay := Encounter.new(Encounter.ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	for command in commands:
+		_expect(replay.apply(command), "The recorded Rally command replays")
+	_expect(replay.snapshot() == after, "Replay restores the same combat outcome")
+
+func _test_commander_rally_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-rally-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": Encounter.COMMANDER_CLASS_ID, "origin_selection": {}, "starter_allocation": {"initiative": 4, "action_capacity": 3, "health": 1}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "warrior", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "A Commander can start the campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	campaign.enter_archive_conflict()
+	var view := _resume_campaign(progression, path)
+	var rally := _button(view, "ArchiveRally")
+	_expect(rally.is_visible_in_tree() and not rally.disabled and rally.text.contains("Tess"), "The player can rally the nearby ally")
+	var original := FileAccess.get_file_as_string(path)
+	var legacy: Dictionary = JSON.parse_string(original)
+	legacy["conflict"]["rules_version"] = Encounter.MEDIC_REVIVE_RULES_VERSION
+	_write_test_save(path, legacy)
+	_expect(campaign.load_checkpoint().get("ok", false) and not campaign.load_checkpoint()["encounter"].has("rally"), "Version sixteen checkpoints resume without Rally")
+	FileAccess.open(path, FileAccess.WRITE).store_string(original)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The Rally save can be interrupted")
+	rally.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == original and not rally.disabled, "A failed save preserves the Rally charge")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "Rally can be retried")
+	rally.pressed.emit()
+	var saved := campaign.load_checkpoint()
+	_expect(saved.get("ok", false) and saved["encounter"]["rallied"].has("companion") and not saved["encounter"]["rally"]["ready"], "Rally and its spent charge save together")
+	view.free()
+	view = _resume_campaign(progression, path)
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	var roster := view.find_child("ArchiveRoster", true, false) as Label
+	_expect(campaign.load_checkpoint() == saved and events.text.contains("Iri rallied Tess") and roster.text.contains("Rallied"), "Resume restores Rally and its player feedback")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_scout_mark_rules() -> void:
 	var scout := Campaign.STARTER_STATS.duplicate()

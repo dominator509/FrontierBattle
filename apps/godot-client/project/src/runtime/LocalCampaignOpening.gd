@@ -3664,6 +3664,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.SCOUT_MARK_RULES_VERSION
 		or version == ArchiveEncounter.GUARD_INTERCEPT_RULES_VERSION
 		or version == ArchiveEncounter.WARRIOR_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.MEDIC_REVIVE_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	if has_classes and record.get("party_classes") != _party_classes(state):
@@ -3688,6 +3689,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.SCOUT_MARK_RULES_VERSION
 		or version == ArchiveEncounter.GUARD_INTERCEPT_RULES_VERSION
 		or version == ArchiveEncounter.WARRIOR_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.MEDIC_REVIVE_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -3749,6 +3751,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.SCOUT_MARK_RULES_VERSION
 		or version == ArchiveEncounter.GUARD_INTERCEPT_RULES_VERSION
 		or version == ArchiveEncounter.WARRIOR_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.MEDIC_REVIVE_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
