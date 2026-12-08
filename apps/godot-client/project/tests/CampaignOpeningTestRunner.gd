@@ -76,6 +76,7 @@ func _run() -> void:
 	_test_psychic_guard()
 	_test_psychic_guard_campaign()
 	_test_witch_ritual_focus()
+	_test_ritual_attack_interactions()
 	_test_witch_ritual_campaign()
 	_test_commander_rally()
 	_test_commander_rally_edge_cases()
@@ -694,6 +695,34 @@ func _test_witch_ritual_focus() -> void:
 	var basic_fighter := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, fighter)
 	var approach := {"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}
 	_expect(basic_witch.apply(approach) and basic_fighter.apply(approach) and basic_witch.snapshot()["strike_damage"] == basic_fighter.snapshot()["strike_damage"], "Ritual Focus does not change basic strikes")
+
+func _test_ritual_attack_interactions() -> void:
+	var build := Campaign.STARTER_STATS.duplicate()
+	build["initiative"] = 8
+	build["action_capacity"] = 3
+	build["special_power"] = 4
+	var classes := {"hero": Encounter.WITCH_CLASS_ID}
+	var results: Array[int] = []
+	for resistance in [0, 2]:
+		var battle := Encounter.new(Encounter.ID, "", {"hero": build}, -1, Encounter.RULES_VERSION, {}, classes)
+		battle._units[Encounter.OPPONENT]["resistance"] = resistance
+		_expect(battle.apply({"actor": "hero", "action": "move", "to": {"x": 1, "y": 1}}), "The Witch reaches special attack range")
+		var forecast: Dictionary = battle.snapshot()["special_attack"]
+		_expect(battle.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "The ritual attack resolves")
+		var hit: Dictionary = battle.snapshot()["events"][0]
+		_expect(not hit.get("missed", false) and hit["damage"] == forecast["damage"], "Ritual attack damage matches the forecast after Resistance")
+		results.append(hit["damage"])
+	_expect(results[0] - results[1] == 2, "Resistance still reduces Ritual Focus special damage")
+	var shield := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(shield.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The Witch reaches the Array Guard")
+	var blocked := shield.snapshot()
+	_expect(blocked["special_attack"]["damage"] == 0 and not shield.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}) and shield.snapshot() == blocked, "Ritual Focus cannot bypass a shield or spend its charge on a rejected attack")
+	build["special_power"] = 32
+	var causeway := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(causeway.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The Witch reaches the Causeway Echo")
+	var forecast: Dictionary = causeway.snapshot()["special_attack"]
+	_expect(not forecast["can_finish"] and forecast["damage"] == causeway.snapshot()["units"][Encounter.CAUSEWAY_ECHO]["hp"] - 1, "The ritual forecast respects the unsecured anchors")
+	_expect(causeway.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}) and causeway.snapshot()["units"][Encounter.CAUSEWAY_ECHO]["hp"] == 1 and causeway.snapshot()["status"] == "active", "Ritual Focus cannot bypass the Causeway objective")
 
 func _test_witch_ritual_campaign() -> void:
 	var progression := ProgressionView.new()
