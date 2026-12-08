@@ -25,7 +25,8 @@ const SCOUT_MARK_RULES_VERSION := 13
 const GUARD_INTERCEPT_RULES_VERSION := 14
 const WARRIOR_GUARD_RULES_VERSION := 15
 const MEDIC_REVIVE_RULES_VERSION := 16
-const RULES_VERSION := MEDIC_REVIVE_RULES_VERSION
+const COMMANDER_RALLY_RULES_VERSION := 17
+const RULES_VERSION := COMMANDER_RALLY_RULES_VERSION
 const WARRIOR_CLASS_ID := "warrior"
 const WARRIOR_GUARD_BONUS := 1
 const BASE_ACTION_COST := 2
@@ -54,6 +55,9 @@ const MEDIC_CLASS_ID := "medic_healer"
 const ENGINEER_CLASS_ID := "engineer"
 const ENGINEER_RELAY_REACH := 2
 const SCOUT_CLASS_ID := "scout"
+const COMMANDER_CLASS_ID := "commander"
+const RALLY := "rally"
+const RALLY_POWER_BONUS := 2
 const MARK_TARGET := "mark_target"
 const MARK_REACH := 3
 const MARK_POWER_BONUS := 2
@@ -145,6 +149,7 @@ var _pending_status: Dictionary = {}
 var _turn_status := ""
 var _grid_restored := false
 var _opponent_marked := false
+var _rallied: Dictionary = {}
 var _guard_interception := false
 var _special_attacks := false
 var _hit_seed := ""
@@ -284,6 +289,8 @@ func _init(
 			unit["field_aid_ready"] = true
 		if rules_version >= ENGINEER_REROUTE_RULES_VERSION and GRID_RELAYS.has(encounter_id) and party_classes.get(id) == ENGINEER_CLASS_ID:
 			unit["remote_reroute"] = true
+		if rules_version >= COMMANDER_RALLY_RULES_VERSION and party_classes.get(id) == COMMANDER_CLASS_ID:
+			unit["rally_ready"] = true
 		if rules_version >= SCOUT_MARK_RULES_VERSION and party_classes.get(id) == SCOUT_CLASS_ID:
 			unit["scout_mark_ready"] = true
 		if _fear_pressure:
@@ -364,6 +371,10 @@ func snapshot() -> Dictionary:
 			state["special_attack"]["hit_chance"] = special.get("hit_chance", 0)
 	if _units[actor].has("field_aid_ready"):
 		state["field_aid"] = {"ready": _units[actor]["field_aid_ready"], "targets": _field_aid_targets(actor)}
+	if _units[actor].has("rally_ready"):
+		state["rally"] = {"ready": _units[actor]["rally_ready"], "target": _rally_target(actor)}
+	if not _rallied.is_empty():
+		state["rallied"] = _rallied.duplicate()
 	if _units[actor].has("scout_mark_ready"):
 		state["scout_mark"] = {"ready": _units[actor]["scout_mark_ready"], "can_mark": _can_mark_target(actor)}
 	if _opponent_marked and _status == "active":
@@ -454,6 +465,15 @@ func apply(command: Dictionary) -> bool:
 			_attack(actor, _opponent, forecast, special)
 			if _units[_opponent]["hp"] == 0:
 				_status = "won"
+			_resolve_major_action()
+		RALLY:
+			var target := _rally_target(actor)
+			if command.size() != 2 or target.is_empty():
+				return false
+			_events.clear()
+			_units[actor]["rally_ready"] = false
+			_rallied[target] = true
+			_events.append({"rallied_by": actor, "rallied": target})
 			_resolve_major_action()
 		MARK_TARGET:
 			if command.size() != 2 or not _can_mark_target(actor):
@@ -571,6 +591,14 @@ func _can_mark_target(actor: String) -> bool:
 		return false
 	return Targeting.legal_basic_attack(_position(actor), _position(_opponent), MARK_REACH, _board)
 
+func _rally_target(actor: String) -> String:
+	if _status != "active" or not _units[actor].get("rally_ready", false) or not _can_use_major_action():
+		return ""
+	for member in PARTY:
+		if member != actor and _units[member]["hp"] > 0 and not _rallied.has(member) and Targeting.manhattan(_position(actor), _position(member)) == 1:
+			return member
+	return ""
+
 func _field_aid_targets(actor: String) -> Dictionary:
 	var targets := {}
 	if _status != "active" or not _units[actor].get("field_aid_ready", false) or not _can_use_major_action():
@@ -622,7 +650,8 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		return {}
 	var target: Dictionary = _units[defender].duplicate()
 	var marked := defender == _opponent and _opponent_marked
-	if special or marked:
+	var rallied := defender == _opponent and _rallied.has(attacker)
+	if special or marked or rallied:
 		source = source.duplicate()
 	if special:
 		source["attack"] = source["special_power"]
@@ -631,6 +660,8 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		target["defense"] += target.get("guard_bonus", 2)
 	if marked:
 		source["attack"] += MARK_POWER_BONUS
+	if rallied:
+		source["attack"] += RALLY_POWER_BONUS
 	var forecast := Resolver.resolve_basic_attack(source, target)
 	if defender == _opponent and not _remaining_causeway_anchors.is_empty() and forecast["defender_hp_after"] == 0:
 		if forecast["defender_hp_before"] == 1:
@@ -649,6 +680,7 @@ func _set_health(unit: String, hp: int) -> void:
 	_units[unit]["hp"] = hp
 	if hp == 0:
 		_pending_status.erase(unit)
+		_rallied.erase(unit)
 		_board.remove_unit(unit)
 
 func _attack(attacker: String, defender: String, forecast: Dictionary, special := false) -> void:
@@ -681,6 +713,9 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 	var hit := {"attacker": attacker, "defender": defender, "damage": damage}
 	if defender != intended:
 		hit["intercepted_for"] = intended
+	if defender == _opponent and _rallied.has(attacker):
+		_rallied.erase(attacker)
+		hit["rally_spent"] = true
 	if defender == _opponent and _opponent_marked:
 		_opponent_marked = false
 		hit["mark_spent"] = true
