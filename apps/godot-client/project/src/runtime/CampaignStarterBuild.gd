@@ -6,8 +6,7 @@ const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const OTHER_STATS := {
 	"action_capacity": "Action capacity",
 	"accuracy": "Accuracy",
-	"evasion": "Evasion",
-	"resistance": "Resistance"
+	"evasion": "Evasion"
 }
 
 var allocation: Dictionary = {}
@@ -42,7 +41,7 @@ func _ready() -> void:
 	heading.text = "Additional RPG stats"
 	_editor.add_child(heading)
 	var detail := Label.new()
-	detail.text = "These four stats are reserved for later campaign systems."
+	detail.text = "These stats are reserved for later campaign systems."
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_editor.add_child(detail)
 	_add_rows(OTHER_STATS)
@@ -89,9 +88,9 @@ func _refresh() -> void:
 	var stats: Dictionary = build["stats"]
 	var remaining: int = build["points_remaining"]
 	complete = visible and build["valid"] and remaining == 0
-	_summary.text = "Health %d · Move %d · Turn priority %d\nPhysical %d · Special %d · Defense %d · Focus %d" % [
+	_summary.text = "Health %d · Move %d · Turn priority %d\nPhysical %d · Special %d · Defense %d · Resist %d · Focus %d" % [
 		stats["health"], stats["movement_capacity"], stats["initiative"], stats["physical_power"],
-		stats["special_power"], stats["defense"], stats["focus"]
+		stats["special_power"], stats["defense"], stats["resistance"], stats["focus"]
 	]
 	_remaining.text = "%d of %d starter points available" % [remaining, Campaign.STARTER_POINTS]
 	for id: String in _rows:

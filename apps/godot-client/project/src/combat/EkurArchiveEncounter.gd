@@ -12,7 +12,8 @@ const ID := "tutorial_conflict_nibiru_ekur_nibiru"
 const LEGACY_RULES_VERSION := 1
 const STARTER_RULES_VERSION := 2
 const LEVEL_RULES_VERSION := 3
-const RULES_VERSION := 4
+const EQUIPMENT_RULES_VERSION := 4
+const RULES_VERSION := 5
 const XP_AWARD := 180
 const TRIAL_ID := "ekur_warden_checkpoint_trial"
 const TRIAL_XP_AWARD := 220
@@ -28,6 +29,8 @@ const BREAKWATER_ID := "iltara_breakwater_relay_sentry"
 const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
 const CAUSEWAY_ECHO_ID := "iltara_fractured_causeway_echo"
 const RESTORE_GRID := "restore_grid"
+const SPECIAL_ATTACK := "special_attack"
+const SPECIAL_REACH := 2
 const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
 const CALITHA_ARRAY_GUARD_ID := "calitha_spare_array_guard"
 const CLEAR_RUBBLE := "clear_rubble"
@@ -57,6 +60,8 @@ const CAUSEWAY_ANCHORS := [{"x": 1, "y": 0}, {"x": 2, "y": 3}]
 const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}, {"x": 5, "y": 3}]
 const MERIDIAN_RELAY := {"x": 2, "y": 1}
 const CALITHA_ARRAY_GUARD := "calitha_array_guard"
+const CALITHA_ARRAY_SPECIAL_POWER := 4
+const CALITHA_ARRAY_RESISTANCE := 3
 const CALITHA_ARRAY_RELAY := {"x": 2, "y": 0}
 const CALITHA_ARRAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 3, "y": 0}, {"x": 3, "y": 2}, {"x": 4, "y": 2}, {"x": 5, "y": 3}]
 const GRID_RELAYS := {
@@ -95,11 +100,13 @@ var _moved := false
 var _command_count := 0
 var _tide_surges_next := true
 var _grid_restored := false
+var _special_attacks := false
 var _remaining_causeway_anchors: Array = []
 var _events: Array[Dictionary] = []
 
-func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1) -> void:
+func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION) -> void:
 	_encounter_id = encounter_id
+	_special_attacks = rules_version == RULES_VERSION
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
 	_blockers = BLOCKERS
 	_opponent = OPPONENT
@@ -207,6 +214,11 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 	for id in PARTY:
 		var unit: Dictionary = _units[id]
 		unit["movement"] = 2
+		if _special_attacks:
+			var stats: Dictionary = party_stats.get(id, {})
+			unit["special_power"] = stats.get("special_power", 3)
+			unit["resistance"] = stats.get("resistance", 0)
+			unit["special_ready"] = unit["special_power"] > 0
 		if party_stats.has(id):
 			var stats: Dictionary = party_stats[id]
 			unit["hp"] = stats["health"]
@@ -215,6 +227,11 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 			unit["initiative"] = stats["initiative"]
 			unit["movement"] = stats["movement_capacity"]
 			unit["guard_bonus"] = 3 if stats["focus"] >= 4 else 2
+	if _special_attacks:
+		var guard := encounter_id == CALITHA_ARRAY_GUARD_ID
+		_units[_opponent]["special_power"] = CALITHA_ARRAY_SPECIAL_POWER if guard else 0
+		_units[_opponent]["resistance"] = CALITHA_ARRAY_RESISTANCE if guard else 1
+		_units[_opponent]["special_ready"] = guard
 	if vest_wearer in PARTY:
 		_units[vest_wearer]["defense"] += PRACTICE_VEST_DEFENSE
 	for cell in _blockers:
@@ -243,6 +260,13 @@ func snapshot() -> Dictionary:
 		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
 		"events": _events.duplicate(true)
 	}
+	if _special_attacks:
+		var special := _forecast(actor, _opponent, true) if _status == "active" else {}
+		state["special_attack"] = {
+			"damage": special.get("damage", 0),
+			"can_finish": special.get("defender_hp_after", -1) == 0,
+			"ready": _units[actor]["special_ready"]
+		}
 	if _encounter_id == BREAKWATER_ID:
 		state["tide"] = {
 			"cells": BREAKWATER_TIDE_CELLS.duplicate(true),
@@ -282,13 +306,17 @@ func apply(command: Dictionary) -> bool:
 			_events.clear()
 			_move(actor, cell)
 			_moved = true
-		"strike", "finish":
-			var forecast := _forecast(actor, _opponent)
-			if command.size() != 2 or forecast.is_empty() or ((action == "finish") != (forecast["defender_hp_after"] == 0)):
+		"strike", "finish", SPECIAL_ATTACK:
+			var special: bool = action == SPECIAL_ATTACK
+			var forecast := _forecast(actor, _opponent, special)
+			if command.size() != 2 or forecast.is_empty():
+				return false
+			var lethal: bool = forecast["defender_hp_after"] == 0
+			if not special and ((action == "finish") != lethal):
 				return false
 			_events.clear()
-			_attack(actor, _opponent, forecast)
-			if action == "finish":
+			_attack(actor, _opponent, forecast, special)
+			if lethal:
 				_status = "won"
 			else:
 				_advance()
@@ -349,18 +377,25 @@ func _can_clear_rubble(actor: String) -> bool:
 	var position := _position(actor)
 	return absi(position["x"] - TOLL_ROAD_RUBBLE["x"]) + absi(position["y"] - TOLL_ROAD_RUBBLE["y"]) == 1
 
-func _forecast(attacker: String, defender: String) -> Dictionary:
+func _forecast(attacker: String, defender: String, special := false) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
 		return {}
 	if defender == _opponent and GRID_RELAYS.has(_encounter_id) and not _grid_restored:
 		return {}
-	var reach: int = _units[attacker].get("reach", 1)
+	var source: Dictionary = _units[attacker]
+	if special and not source.get("special_ready", false):
+		return {}
+	var reach: int = SPECIAL_REACH if special else source.get("reach", 1)
 	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), reach, _board):
 		return {}
 	var target: Dictionary = _units[defender].duplicate()
-	if target["guarding"]:
+	if special:
+		source = source.duplicate()
+		source["attack"] = source["special_power"]
+		target["defense"] = target["resistance"]
+	elif target["guarding"]:
 		target["defense"] += target.get("guard_bonus", 2)
-	var forecast := Resolver.resolve_basic_attack(_units[attacker], target)
+	var forecast := Resolver.resolve_basic_attack(source, target)
 	if defender == _opponent and not _remaining_causeway_anchors.is_empty() and forecast["defender_hp_after"] == 0:
 		if forecast["defender_hp_before"] == 1:
 			return {}
@@ -374,9 +409,13 @@ func _set_health(unit: String, hp: int) -> void:
 	if hp == 0:
 		_board.remove_unit(unit)
 
-func _attack(attacker: String, defender: String, forecast: Dictionary) -> void:
+func _attack(attacker: String, defender: String, forecast: Dictionary, special := false) -> void:
 	_set_health(defender, forecast["defender_hp_after"])
-	_events.append({"attacker": attacker, "defender": defender, "damage": forecast["defender_hp_before"] - forecast["defender_hp_after"]})
+	var hit := {"attacker": attacker, "defender": defender, "damage": forecast["defender_hp_before"] - forecast["defender_hp_after"]}
+	if special:
+		_units[attacker]["special_ready"] = false
+		hit["special"] = true
+	_events.append(hit)
 
 func _advance_breakwater_tide() -> void:
 	var surging := _tide_surges_next
@@ -411,6 +450,13 @@ func _advance() -> void:
 		actor = _initiative.advance()
 
 func _enemy_turn() -> void:
+	if _units[_opponent].get("special_ready", false):
+		for ally in PARTY:
+			var special := _forecast(_opponent, ally, true)
+			if not special.is_empty():
+				_attack(_opponent, ally, special, true)
+				_check_party_defeated()
+				return
 	var position := _position(_opponent)
 	var best_path: Array = []
 	var target := ""
@@ -432,5 +478,8 @@ func _enemy_turn() -> void:
 	var forecast := _forecast(_opponent, target)
 	if not forecast.is_empty():
 		_attack(_opponent, target, forecast)
+	_check_party_defeated()
+
+func _check_party_defeated() -> void:
 	if _units["hero"]["hp"] == 0 and _units["companion"]["hp"] == 0:
 		_status = "defeated"

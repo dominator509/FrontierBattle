@@ -61,6 +61,8 @@ func _init() -> void:
 func _run() -> void:
 	_test_starter_build_matrix()
 	_test_starter_allocation_controls()
+	_test_special_attack_rules()
+	_test_special_attack_campaign()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
 	for failure in _failures:
@@ -199,6 +201,102 @@ func _test_starter_allocation_controls() -> void:
 	_expect(next["encounter"] == Campaign.new(progression, path).load_checkpoint()["encounter"], "The custom encounter and command replay survive reload")
 	DirAccess.remove_absolute(path)
 	progression.free()
+
+func _test_special_attack_rules() -> void:
+	var build := Campaign.STARTER_STATS.duplicate()
+	build["initiative"] = 8
+	build["special_power"] = 8
+	var trial := Encounter.new(Encounter.TRIAL_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	_expect(trial.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The hero reaches a position within special attack range")
+	_expect(trial.snapshot()["special_attack"]["damage"] == 0 and not trial.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "A crate in the line of sight blocks the special attack")
+
+	var lethal := Encounter.new(Encounter.ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	_expect(lethal.apply({"actor": "hero", "action": "move", "to": {"x": 1, "y": 1}}) and lethal.snapshot()["special_attack"]["can_finish"], "The forecast identifies a lethal special attack")
+	_expect(lethal.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}) and lethal.snapshot()["status"] == "won", "A lethal special attack resolves the encounter")
+
+	build["special_power"] = 32
+	var causeway := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	_expect(causeway.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The hero can reach the causeway target")
+	var echo := causeway.snapshot()
+	_expect(not echo["special_attack"]["can_finish"] and echo["special_attack"]["damage"] == echo["units"][Encounter.CAUSEWAY_ECHO]["hp"] - 1, "Special damage respects the loose causeway anchors")
+	_expect(causeway.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}) and causeway.snapshot()["units"][Encounter.CAUSEWAY_ECHO]["hp"] == 1, "The Echo stays active until the anchors are secure")
+
+	var damage: Array[int] = []
+	for resistance in [0, 2]:
+		build["resistance"] = resistance
+		var guard := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+		_expect(guard.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The hero reaches the Array Guard’s special attack range")
+		_expect(guard.snapshot()["special_attack"]["damage"] == 0 and not guard.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "The relay shield blocks both attacks")
+		_expect(guard.apply({"actor": "hero", "action": "guard"}) and guard.apply({"actor": "companion", "action": "guard"}), "The Array Guard gets its turn")
+		var outcome := guard.snapshot()
+		var event: Dictionary = outcome["events"][0]
+		_expect(event.get("special", false) and event.get("defender") == "hero" and not outcome["units"][Encounter.CALITHA_ARRAY_GUARD]["special_ready"], "The Array Guard uses its special attack once")
+		damage.append(event["damage"])
+	_expect(damage == [Encounter.CALITHA_ARRAY_SPECIAL_POWER, Encounter.CALITHA_ARRAY_SPECIAL_POWER - 2], "Resistance absorbs special damage even when both builds have the same Defense")
+
+func _test_special_attack_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-special-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "warrior", "origin_selection": {}, "starter_allocation": {"initiative": 7, "special_power": 1}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "engineer", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "The custom special attack build starts a campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	var deployed := campaign.enter_archive_conflict()
+	_expect(deployed["conflict"]["rules_version"] == Encounter.RULES_VERSION and deployed["encounter"]["active_unit"] == "hero", "A fresh fight locks the selected special attack rules and build")
+
+	var view := _resume_campaign(progression, path)
+	var special := _button(view, "ArchiveSpecialAttack")
+	_expect(special.is_visible_in_tree() and special.disabled, "The attack control is visible and starts out of range")
+	_button(view, "ArchiveTile1_1").pressed.emit()
+	var prepared := campaign.load_checkpoint()
+	_expect(_button(view, "ArchiveStrike").disabled and not special.disabled and special.text.contains("3 damage"), "The attack offers its forecast one tile beyond normal strike reach")
+
+	var before_special := FileAccess.get_file_as_string(path)
+	var legacy: Dictionary = JSON.parse_string(before_special)
+	legacy["conflict"]["rules_version"] = Encounter.EQUIPMENT_RULES_VERSION
+	_write_test_save(path, legacy)
+	var older := campaign.load_checkpoint()
+	var old_view := _resume_campaign(progression, path)
+	_expect(older["encounter"] == _legacy_combat_snapshot(prepared["encounter"]) and not _button(old_view, "ArchiveSpecialAttack").is_visible_in_tree(), "An older equipment fight replays its move without introducing a new attack")
+	_expect(campaign.combat_command("hero", Encounter.SPECIAL_ATTACK).get("errors", []).has("archive_command_illegal"), "The earlier rules reject the new command")
+	old_view.free()
+	FileAccess.open(path, FileAccess.WRITE).store_string(before_special)
+
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the special attack write")
+	special.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_special and not special.disabled, "An interrupted write preserves the turn and special attack")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The special attack can be retried")
+	special.pressed.emit()
+	var struck := campaign.load_checkpoint()
+	_expect(struck["encounter"]["units"][Encounter.OPPONENT]["hp"] == 3 and not struck["encounter"]["units"]["hero"]["special_ready"] and struck["encounter"]["active_unit"] == "companion", "The attack applies Special Power minus Resistance and passes the turn")
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	_expect(events.text.contains("special attack for 3"), "The combat log identifies the special attack and its damage")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == struck, "Resume reconstructs special damage, charge, and the next actor")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var next_turn := campaign.load_checkpoint()
+	_expect(next_turn["encounter"]["active_unit"] == "hero" and _button(view, "ArchiveSpecialAttack").disabled, "The spent attack stays unavailable on the next turn")
+	_expect(campaign.combat_command("hero", Encounter.SPECIAL_ATTACK).get("errors", []).has("archive_command_illegal"), "A spent attack command cannot be applied again")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
+
+func _legacy_combat_snapshot(snapshot: Dictionary) -> Dictionary:
+	var legacy := snapshot.duplicate(true)
+	legacy.erase("special_attack")
+	for unit in legacy["units"].values():
+		for field in ["special_power", "resistance", "special_ready"]:
+			unit.erase(field)
+	return legacy
 
 func _test_campaign_opening_controls() -> void:
 	var progression := ProgressionView.new()
@@ -514,7 +612,7 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	old_fight["canal"]["ambush"]["rules_version"] = Encounter.LEVEL_RULES_VERSION
 	_use_legacy_vest(old_fight["canal"]["ambush"])
 	_write_test_save(test_path, old_fight)
-	_expect(campaign.load_checkpoint()["encounter"] == replayed["encounter"], "A version three active fight keeps its trained stats and locked vest")
+	_expect(campaign.load_checkpoint()["encounter"] == _legacy_combat_snapshot(replayed["encounter"]), "A version three active fight keeps its trained stats and locked vest")
 	var changed_stats := fight_save.duplicate(true)
 	changed_stats["level_allocations"]["companion"]["health"] = 1
 	_write_test_save(test_path, changed_stats)
@@ -5607,7 +5705,7 @@ func _check_legacy_archive_combat(campaign: Campaign, path: String) -> void:
 	snapshot["conflict"].erase("level_allocations")
 	snapshot["conflict"]["rules_version"] = Encounter.STARTER_RULES_VERSION
 	_write_test_save(path, snapshot)
-	_expect(campaign.load_checkpoint()["encounter"] == current_fight, "A version two active fight replays with its saved starter stats")
+	_expect(campaign.load_checkpoint()["encounter"] == _legacy_combat_snapshot(current_fight), "A version two active fight replays with its saved starter stats")
 	snapshot["conflict"]["rules_version"] = Encounter.LEGACY_RULES_VERSION
 	snapshot["conflict"].erase("party_stats")
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(snapshot))
