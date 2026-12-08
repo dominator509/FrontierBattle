@@ -4,6 +4,7 @@ const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const OpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -440,15 +441,18 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_expect(canal_state["zone"] == Campaign.CANAL_ZONE and canal_state["travel"]["cell"] == {"x": 2, "y": 2} and canal_state["progression"] == permitted["progression"], "A fresh client restores the entered district, permit, position, and level")
 	_expect(_button(canal, "CampaignTile2_2").text == "●" and _button(canal, "CampaignTile3_2").text == "B", "The Canal Rings map restores the party at the bridge approach")
 	_test_level_up_spending(progression, path)
+	_test_party_inventory(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
 func _test_level_up_spending(progression: ProgressionView, path: String) -> void:
 	var test_path := path + ".level-up"
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	snapshot.erase("level_allocations")
+	_use_legacy_vest(snapshot)
 	for record in [snapshot["conflict"], snapshot["warden"]["trial"]]:
 		record["rules_version"] = Encounter.STARTER_RULES_VERSION
 		record.erase("level_allocations")
+		_use_legacy_vest(record)
 	_write_test_save(test_path, snapshot)
 
 	var campaign := Campaign.new(progression, test_path)
@@ -505,6 +509,12 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	view = _resume_campaign(progression, test_path)
 	_expect(replayed["encounter"] != battle["encounter"] and replayed["canal"]["ambush"]["commands"].size() == 1 and _button(view, "ArchiveGuard").visible, "Mid-fight reload replays the turn with its locked allocation")
 	var fight_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var old_fight := fight_save.duplicate(true)
+	_use_legacy_vest(old_fight)
+	old_fight["canal"]["ambush"]["rules_version"] = Encounter.LEVEL_RULES_VERSION
+	_use_legacy_vest(old_fight["canal"]["ambush"])
+	_write_test_save(test_path, old_fight)
+	_expect(campaign.load_checkpoint()["encounter"] == replayed["encounter"], "A version three active fight keeps its trained stats and locked vest")
 	var changed_stats := fight_save.duplicate(true)
 	changed_stats["level_allocations"]["companion"]["health"] = 1
 	_write_test_save(test_path, changed_stats)
@@ -521,6 +531,101 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	_expect(campaign.load_checkpoint()["encounter"] == resolved["encounter"], "Spending after combat does not rewrite a completed upgraded battle")
 	view.free()
 	DirAccess.remove_absolute(test_path)
+
+func _test_party_inventory(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".inventory"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_use_legacy_vest(snapshot)
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var migrated := campaign.load_checkpoint()
+	_expect(migrated["equipment"] == {Equipment.PRACTICE_VEST: "companion"}, "An older save restores the equipped vest to its wearer")
+	_expect(Campaign.owned_equipment(migrated) == [Equipment.PRACTICE_VEST, Equipment.WARDEN_BUCKLER], "Completed mentor and permit milestones each issue one item")
+	_expect(campaign.equip_item(Equipment.CANAL_WORK_COAT, "hero").get("errors", []).has("campaign_equipment_unowned"), "The work coat cannot be equipped before its audit")
+	_expect(campaign.equip_item("item_celestial_engine_shard", "hero").get("errors", []).has("campaign_equipment_unowned") and not migrated["official_rewards_allowed"], "The private pack cannot grant settlement loot")
+	var unearned := snapshot.duplicate(true)
+	unearned.erase("vest_wearer")
+	unearned["equipment"] = {Equipment.CANAL_WORK_COAT: "hero"}
+	_write_test_save(test_path, unearned)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_loadout_invalid"), "An unearned equipped item is rejected on reload")
+	_write_test_save(test_path, snapshot)
+
+	var overlay := migrated.duplicate(true)
+	overlay["companion"]["species_id"] = "starseed"
+	overlay["companion"]["origin_selection"] = {"physical_species_id": "human_terran"}
+	_expect(campaign.equipment_fits(overlay, Equipment.WARDEN_BUCKLER, "companion"), "A Starseed can use equipment allowed by its Human body")
+	overlay["companion"]["origin_selection"]["physical_species_id"] = "grey_alien"
+	_expect(not campaign.equipment_fits(overlay, Equipment.WARDEN_BUCKLER, "companion"), "The same Starseed inherits its Grey body's equipment restriction")
+
+	var view := _resume_campaign(progression, test_path)
+	var buckler := view.find_child("CampaignEquipment_warden_buckler", true, false) as OptionButton
+	var coat := view.find_child("CampaignEquipment_canal_work_coat", true, false) as OptionButton
+	var vest := view.find_child("CampaignPracticeVest", true, false) as OptionButton
+	_expect(buckler.visible and not coat.visible and buckler.is_item_disabled(1) and not buckler.is_item_disabled(2), "The pack shows earned gear and disables the incompatible wearer")
+	_expect(campaign.equip_item(Equipment.WARDEN_BUCKLER, "hero").get("errors", []).has("campaign_equipment_incompatible"), "The model also rejects an incompatible wearer")
+	_select_option(buckler, "companion")
+	var equipped := campaign.load_checkpoint()
+	_expect(equipped["equipment"] == {Equipment.PRACTICE_VEST: "companion", Equipment.WARDEN_BUCKLER: "companion"}, "Body and secondary gear can be equipped together")
+
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	var audited := campaign.load_checkpoint()
+	_expect(coat.visible and coat.selected == 0 and Campaign.owned_equipment(audited).size() == 3, "The first bridge audit puts one work coat in the pack")
+	_expect(Campaign.owned_equipment(campaign.present_bridge_permit()) == Campaign.owned_equipment(audited), "Repeating the audit does not duplicate the grant")
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt the equipment swap")
+	_select_option(coat, "companion")
+	_expect(campaign.load_checkpoint()["equipment"] == equipped["equipment"] and coat.selected == 0, "A failed equipment save leaves both original slots intact")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The loadout checkpoint is writable again")
+	_select_option(coat, "companion")
+	var replaced := campaign.load_checkpoint()
+	_expect(replaced["equipment"] == {Equipment.WARDEN_BUCKLER: "companion", Equipment.CANAL_WORK_COAT: "companion"} and vest.selected == 0, "Equipping the coat stows the vest and preserves the buckler")
+
+	var valid_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var duplicate_slot := valid_save.duplicate(true)
+	duplicate_slot["equipment"][Equipment.PRACTICE_VEST] = "companion"
+	_write_test_save(test_path, duplicate_slot)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_loadout_invalid"), "A checkpoint cannot equip two items in one slot")
+	_write_test_save(test_path, valid_save)
+	_select_option(coat, "hero")
+	_select_option(vest, "companion")
+	_select_option(vest, "")
+	var transferred := campaign.load_checkpoint()
+	_expect(transferred["equipment"] == {Equipment.WARDEN_BUCKLER: "companion", Equipment.CANAL_WORK_COAT: "hero"} and Campaign.owned_equipment(transferred).has(Equipment.PRACTICE_VEST), "Transferring and stowing preserves all three unique items")
+	view.free()
+
+	view = _resume_campaign(progression, test_path)
+	coat = view.find_child("CampaignEquipment_canal_work_coat", true, false) as OptionButton
+	buckler = view.find_child("CampaignEquipment_warden_buckler", true, false) as OptionButton
+	_expect(coat.selected == 1 and buckler.selected == 2, "Resume restores each equipped piece to its wearer")
+	_expect(campaign.party_member_stats(transferred, "hero")["health"] == campaign.party_member_stats(migrated, "hero")["health"] + 2 and campaign.party_member_stats(transferred, "companion")["defense"] == campaign.party_member_stats(migrated, "companion")["defense"], "The stat view shows the coat bonus and the buckler replacing the stowed vest")
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var battle := campaign.load_checkpoint()
+	var stats: Dictionary = battle["canal"]["ambush"]["party_stats"]
+	_expect(battle["encounter"]["units"]["hero"]["max_hp"] == stats["hero"]["health"] + 2 and battle["encounter"]["units"]["companion"]["defense"] == stats["companion"]["defense"] + 1, "The ambush uses the equipped coat and buckler bonuses")
+	_expect(not coat.is_visible_in_tree() and campaign.equip_item(Equipment.CANAL_WORK_COAT, "").get("errors", []).has("campaign_encounter_active"), "The loadout is locked while combat is active")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var guarded := campaign.load_checkpoint()
+	var during_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var changed_gear := during_fight.duplicate(true)
+	changed_gear["equipment"].erase(Equipment.WARDEN_BUCKLER)
+	_write_test_save(test_path, changed_gear)
+	_expect(campaign.load_checkpoint().get("errors", []).has("canal_checkpoint_invalid"), "An active battle rejects gear that differs from its starting loadout")
+	_write_test_save(test_path, during_fight)
+	var resumed := Campaign.new(progression, test_path).load_checkpoint()
+	_expect(resumed["encounter"] == guarded["encounter"] and resumed["canal"]["ambush"]["equipment"] == transferred["equipment"], "Mid-combat resume replays the command with the locked equipment")
+	var resolved := resumed
+	for _turn in range(48):
+		if resolved["encounter"]["status"] != "active":
+			break
+		resolved = campaign.combat_command(resolved["encounter"]["active_unit"], "guard")
+	var stowed := campaign.equip_item(Equipment.CANAL_WORK_COAT, "")
+	_expect(resolved["encounter"]["status"] in ["defeated", "withdrawn"] and stowed.get("ok", false) and Campaign.owned_equipment(stowed).has(Equipment.CANAL_WORK_COAT), "The coat remains in the private pack and can be stowed after defeat")
+	_expect(campaign.load_checkpoint()["encounter"] == resolved["encounter"], "Changing the loadout leaves the completed attempt unchanged")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _use_legacy_vest(record: Dictionary) -> void:
+	record["vest_wearer"] = record["equipment"].get(Equipment.PRACTICE_VEST, "")
+	record.erase("equipment")
 
 func _write_test_save(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -5496,6 +5601,8 @@ func _check_legacy_archive_combat(campaign: Campaign, path: String) -> void:
 	var current := FileAccess.get_file_as_string(path)
 	var snapshot: Dictionary = JSON.parse_string(current)
 	var current_fight := campaign.load_checkpoint()["encounter"] as Dictionary
+	_use_legacy_vest(snapshot)
+	_use_legacy_vest(snapshot["conflict"])
 	snapshot.erase("level_allocations")
 	snapshot["conflict"].erase("level_allocations")
 	snapshot["conflict"]["rules_version"] = Encounter.STARTER_RULES_VERSION
@@ -5568,6 +5675,7 @@ func _test_local_campaign_opening() -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	legacy.erase("conflict")
 	legacy.erase("vest_wearer")
+	legacy.erase("equipment")
 	legacy.erase("warden")
 	legacy.erase("zone")
 	var legacy_file := FileAccess.open(path, FileAccess.WRITE)

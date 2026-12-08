@@ -420,6 +420,14 @@ species and class build. New encounters lock those allocations alongside
 their starter stats. Earlier encounters continue to replay with the stats
 they started with, and older saves receive their earned unspent points.
 
+The mentor issues the court practice vest, the Warden issues a buckler with
+the tier permit, and the first successful bridge audit issues a work coat.
+The party equips or stows earned items outside combat. Class and species
+permissions govern fit, including the Starseed’s physical body. Equipping a
+second item in the same slot stows the first item in the pack. The
+battle saves each member’s equipped gear with its stat bonuses, and older
+checkpoints restore their vest to its previous wearer.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

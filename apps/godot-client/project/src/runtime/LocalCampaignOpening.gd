@@ -8,6 +8,7 @@ const CanonMirrorLoader = preload("res://src/runtime/Phase21CanonPackageMirrorLo
 const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const XpCurve = preload("res://src/runtime/EkurCampaignXp.gd")
 const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
+const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
@@ -276,7 +277,7 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 		return {"ok": false, "errors": ["archive_conflict_inactive"]}
 	var encounter_id: String = state["encounter"]["id"]
 	var record := _encounter_record(state, encounter_id)
-	var encounter := _replay_conflict(record, state["level_allocations"])
+	var encounter := _replay_conflict(record, state["level_allocations"], state["equipment"])
 	var command := {"actor": actor, "action": action}
 	if action == "move":
 		command["to"] = {"x": destination.x, "y": destination.y}
@@ -2701,7 +2702,10 @@ func _starter_stats(character: Dictionary) -> Dictionary:
 
 func party_member_stats(state: Dictionary, member: String) -> Dictionary:
 	var stats := _starter_stats(state[member])
-	return StatModel.apply_delta(stats, state["level_allocations"][member]) if not stats.is_empty() else {}
+	if stats.is_empty():
+		return {}
+	var trained := StatModel.apply_delta(stats, state["level_allocations"][member])
+	return StatModel.apply_delta(trained, Equipment.stat_bonus(state["equipment"], member))
 
 static func level_points_available(state: Dictionary, member: String) -> int:
 	var spent := 0
@@ -2732,8 +2736,9 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		party_stats[id] = stats
 	var record := {
 		"id": encounter_id, "rules_version": ArchiveEncounter.RULES_VERSION, "commands": [],
-		"returned": false, "vest_wearer": state["vest_wearer"], "party_stats": party_stats,
-		"level_allocations": state["level_allocations"].duplicate(true)
+		"returned": false, "party_stats": party_stats,
+		"level_allocations": state["level_allocations"].duplicate(true),
+		"equipment": state["equipment"].duplicate()
 	}
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
@@ -2765,22 +2770,60 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["warden"]["trial"] = record
 		_:
 			state["conflict"] = record
-	var encounter := _replay_conflict(record, record["level_allocations"])
+	var encounter := _replay_conflict(record, record["level_allocations"], record["equipment"])
 	if encounter == null:
 		return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
 	_set_encounter(state, encounter)
 	return _write_checkpoint(state)
 
-func assign_practice_vest(wearer: String) -> Dictionary:
+static func owned_equipment(state: Dictionary) -> Array[String]:
+	# Private equipment is issued by completed milestones. Stowing it needs no separate grant record.
+	var items: Array[String] = []
+	if state["origin"]["resolved_starting_area_id"] == ArchiveEncounter.AREA_ID and state["travel"]["mentor_met"]:
+		items.append(Equipment.PRACTICE_VEST)
+	if encounter_status(state, ArchiveEncounter.TRIAL_ID) == "won" and state["warden"]["trial"].get("returned", false):
+		items.append(Equipment.WARDEN_BUCKLER)
+	if state["canal"]["audited"]:
+		items.append(Equipment.CANAL_WORK_COAT)
+	return items
+
+func equipment_fits(state: Dictionary, item: String, member: String) -> bool:
+	if not Equipment.ITEMS.has(item) or member not in ArchiveEncounter.PARTY:
+		return false
+	if item == Equipment.PRACTICE_VEST:
+		return _practice_vest_fits(state[member])
+	var result := _catalog.preview_character_build(state[member], [Equipment.ITEMS[item]])
+	return result.get("legal", false) and result.get("equipment_review_required_tags", []).is_empty()
+
+func equip_item(item: String, member: String) -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
 		return state
-	if not _has_practice_vest(state) or state["encounter"].get("status") == "active" or not _valid_vest_wearer(state, wearer):
-		return {"ok": false, "errors": ["practice_vest_unavailable"]}
-	if state["vest_wearer"] == wearer:
+	if item not in owned_equipment(state):
+		return {"ok": false, "errors": ["campaign_equipment_unowned"]}
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not member.is_empty() and not equipment_fits(state, item, member):
+		return {"ok": false, "errors": ["campaign_equipment_incompatible"]}
+	var equipped: Dictionary = state["equipment"]
+	if equipped.get(item, "") == member:
 		return state
-	state["vest_wearer"] = wearer
+	if member.is_empty():
+		equipped.erase(item)
+	else:
+		for other in equipped.keys():
+			if equipped[other] == member and Equipment.ITEMS[other]["slot"] == Equipment.ITEMS[item]["slot"]:
+				equipped.erase(other)
+		equipped[item] = member
+	_set_equipment(state, equipped)
 	return _write_checkpoint(state)
+
+func assign_practice_vest(wearer: String) -> Dictionary:
+	var result := equip_item(Equipment.PRACTICE_VEST, wearer)
+	for error in result.get("errors", []):
+		if error in ["campaign_equipment_unowned", "campaign_encounter_active", "campaign_equipment_incompatible"]:
+			return {"ok": false, "errors": ["practice_vest_unavailable"]}
+	return result
 
 func _write_checkpoint(state: Dictionary) -> Dictionary:
 	var save := {
@@ -2840,7 +2883,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"calitha_therapy_wards": state["calitha_therapy_wards"],
 		"level_allocations": state["level_allocations"],
 		"zone": state["zone"],
-		"vest_wearer": state["vest_wearer"]
+		"equipment": state["equipment"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -2904,10 +2947,12 @@ func load_checkpoint() -> Dictionary:
 		"mentor_met": travel["mentor_met"],
 		"safe_return_marked": safe_return
 	}
-	var wearer: Variant = save.get("vest_wearer", "")
-	if not _valid_vest_wearer(state, wearer):
+	if save.has("equipment") and save.has("vest_wearer"):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
-	state["vest_wearer"] = wearer
+	var equipped: Variant = save.get("equipment", _legacy_equipment(save))
+	if not _valid_equipment(state, equipped):
+		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
+	_set_equipment(state, equipped)
 	var allocations := _read_level_allocations(save.get("level_allocations", EMPTY_LEVEL_ALLOCATIONS))
 	if allocations.is_empty():
 		return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
@@ -3122,6 +3167,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["calitha_spare_array_checkpoint_invalid"]}
 	if not _restore_calitha_therapy_wards(state, position, save.get("calitha_therapy_wards", Therapy.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["calitha_therapy_wards_checkpoint_invalid"]}
+	if not _equipment_owned(state, equipped):
+		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
 	for member in ArchiveEncounter.PARTY:
 		if level_points_available(state, member) < 0:
 			return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
@@ -3569,11 +3616,20 @@ func _restore_warden(state: Dictionary, quest: Variant) -> bool:
 func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: String, at_battle_cell: bool) -> ArchiveEncounter:
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
-	var locked_wearer: Variant = record.get("vest_wearer", "")
-	if not _valid_vest_wearer(state, locked_wearer):
+	var version: Variant = record.get("rules_version")
+	var locked_equipment: Variant
+	if version == ArchiveEncounter.RULES_VERSION:
+		if record.has("vest_wearer"):
+			return null
+		locked_equipment = record.get("equipment")
+	else:
+		if record.has("equipment"):
+			return null
+		locked_equipment = _legacy_equipment(record)
+	if not _valid_equipment(state, locked_equipment) or not _equipment_owned(state, locked_equipment):
 		return null
 	var locked_allocations := EMPTY_LEVEL_ALLOCATIONS
-	if record.get("rules_version") == ArchiveEncounter.RULES_VERSION:
+	if version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
 		locked_allocations = _read_level_allocations(record.get("level_allocations"))
 		if locked_allocations.is_empty():
 			return null
@@ -3584,12 +3640,12 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		for stat in locked_allocations[member]:
 			if locked_allocations[member][stat] > state["level_allocations"][member].get(stat, 0):
 				return null
-	var encounter := _replay_conflict(record, locked_allocations)
+	var encounter := _replay_conflict(record, locked_allocations, locked_equipment)
 	if encounter == null:
 		return null
 	var status: String = encounter.snapshot()["status"]
 	if status == "active":
-		if not at_battle_cell or locked_wearer != state["vest_wearer"] or locked_allocations != state["level_allocations"]:
+		if not at_battle_cell or locked_equipment != state["equipment"] or locked_allocations != state["level_allocations"]:
 			return null
 		if record.has("party_stats"):
 			for member in ArchiveEncounter.PARTY:
@@ -3599,26 +3655,27 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		return null
 	return encounter
 
-func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary) -> ArchiveEncounter:
+func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equipped: Dictionary) -> ArchiveEncounter:
 	var commands: Variant = conflict.get("commands")
 	if not commands is Array or commands.size() > ArchiveEncounter.MAX_COMMANDS:
 		return null
 	var party_stats := {}
 	var version: Variant = conflict.get("rules_version")
-	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
+	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
 		if party_stats.is_empty():
 			return null
-		if version == ArchiveEncounter.RULES_VERSION:
-			for member in ArchiveEncounter.PARTY:
-				party_stats[member] = StatModel.apply_delta(party_stats[member], level_allocations[member])
+		for member in ArchiveEncounter.PARTY:
+			var stats := StatModel.apply_delta(party_stats[member], level_allocations[member])
+			party_stats[member] = StatModel.apply_delta(stats, Equipment.stat_bonus(equipped, member))
 	elif version == ArchiveEncounter.LEGACY_RULES_VERSION:
 		if conflict["id"] != ArchiveEncounter.ID or conflict.has("party_stats"):
 			return null
 	else:
 		return null
 	var spawn_bucket := int(conflict["spawn_bucket"]) if Wilderness.ANCHORS.has(conflict["id"]) else -1
-	var encounter := ArchiveEncounter.new(conflict["id"], conflict.get("vest_wearer", ""), party_stats, spawn_bucket)
+	var legacy_vest: String = equipped.get(Equipment.PRACTICE_VEST, "") if version == ArchiveEncounter.LEGACY_RULES_VERSION else ""
+	var encounter := ArchiveEncounter.new(conflict["id"], legacy_vest, party_stats, spawn_bucket)
 	for entry in commands:
 		if not entry is Dictionary:
 			return null
@@ -3768,22 +3825,43 @@ func _progression(xp: int) -> Dictionary:
 	var level := XpCurve.level_for_total_xp(xp)
 	return {"xp_per_member": xp, "level": level, "next_level_xp": XpCurve.xp_required_for_level(level + 1)}
 
-func _has_practice_vest(state: Dictionary) -> bool:
-	return state["origin"]["resolved_starting_area_id"] == ArchiveEncounter.AREA_ID and state["travel"]["mentor_met"]
-
-func _valid_vest_wearer(state: Dictionary, wearer: Variant) -> bool:
-	if not wearer is String:
-		return false
-	if wearer.is_empty():
-		return true
-	if not _has_practice_vest(state) or not wearer in ArchiveEncounter.PARTY:
-		return false
-	var character: Dictionary = state[wearer]
+func _practice_vest_fits(character: Dictionary) -> bool:
 	var class_spec := _catalog.get_class_spec(character["class_id"])
 	var species_spec := _catalog.get_species_spec(character["species_id"])
 	var physical := _catalog.get_species_spec(character["origin_selection"].get("physical_species_id", ""))
 	var slot := EquipmentModel.SLOT_BODY
 	return EquipmentModel.is_allowed_slot(slot, class_spec.get("equipment_slot_permissions", [])) and SpeciesModel.check_equipment_slot(species_spec, slot, physical)["allowed"]
+
+static func _legacy_equipment(record: Dictionary) -> Variant:
+	var wearer: Variant = record.get("vest_wearer", "")
+	if not wearer is String:
+		return null
+	return {} if wearer.is_empty() else {Equipment.PRACTICE_VEST: wearer}
+
+static func _set_equipment(state: Dictionary, equipped: Dictionary) -> void:
+	state["equipment"] = equipped
+	state["vest_wearer"] = equipped.get(Equipment.PRACTICE_VEST, "")
+
+func _valid_equipment(state: Dictionary, equipped: Variant) -> bool:
+	if not equipped is Dictionary or equipped.size() > Equipment.ITEMS.size():
+		return false
+	var occupied := {}
+	for item in equipped:
+		var member: Variant = equipped[item]
+		if not member is String or not equipment_fits(state, item, member):
+			return false
+		var slot := "%s/%s" % [member, Equipment.ITEMS[item]["slot"]]
+		if occupied.has(slot):
+			return false
+		occupied[slot] = true
+	return true
+
+static func _equipment_owned(state: Dictionary, equipped: Dictionary) -> bool:
+	var owned := owned_equipment(state)
+	for item in equipped:
+		if item not in owned:
+			return false
+	return true
 
 func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 	var origin := resolve_hero(hero)
@@ -3875,6 +3953,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"encounter": {},
 		"progression": _progression(0),
 		"vest_wearer": "",
+		"equipment": {},
 		"authority_classification": "local_only",
 		"official_rewards_allowed": false
 	}
