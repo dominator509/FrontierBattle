@@ -518,6 +518,12 @@ to special attacks before Resistance; it does not change basic strikes or
 the once-per-fight special charge. Older fights keep their original rules.
 The bonus is provisional and needs gameplay balance review.
 
+In version-nineteen fights, Medium / Psychic Guard adds one Resistance
+against special attacks while guarding, including intercepted attacks.
+It does not change physical Defense or prevent status effects. Earlier
+fights retain their original rules. This bonus is provisional pending
+gameplay balance review.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

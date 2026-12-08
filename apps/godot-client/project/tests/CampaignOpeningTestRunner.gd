@@ -73,6 +73,8 @@ func _run() -> void:
 	_test_guard_intercepts_special()
 	_test_intercepted_radiant_status()
 	_test_interception_miss()
+	_test_psychic_guard()
+	_test_psychic_guard_campaign()
 	_test_witch_ritual_focus()
 	_test_witch_ritual_campaign()
 	_test_commander_rally()
@@ -593,6 +595,80 @@ func _test_interception_miss() -> void:
 	var hit: Dictionary = outcome["events"].back()
 	_expect(hit.get("intercepted_for") == "hero" and hit.get("missed", false) and hit["damage"] == 0, "The guardian’s Evasion applies to the intercepted attack")
 	_expect(not outcome["units"]["companion"]["guarding"] and outcome["units"]["hero"]["hp"] == hero["health"] and outcome["units"]["companion"]["hp"] == companion["health"], "A missed interception still consumes guard without damage")
+
+func _test_psychic_guard() -> void:
+	var hero := Campaign.STARTER_STATS.duplicate()
+	hero["initiative"] = 8
+	var companion := Campaign.STARTER_STATS.duplicate()
+	companion["initiative"] = 7
+	companion["resistance"] = 1
+	var party := {"hero": hero, "companion": companion}
+	var classes := {"companion": Encounter.PSYCHIC_CLASS_ID}
+	var commands := [
+		{"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}},
+		{"actor": "hero", "action": Encounter.END_TURN},
+		{"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}},
+		{"actor": "companion", "action": "guard"}
+	]
+	for version in [Encounter.WITCH_RITUAL_RULES_VERSION, Encounter.RULES_VERSION]:
+		var battle := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", party, -1, version, {"hero": false, "companion": false}, classes)
+		for command in commands:
+			_expect(battle.apply(command), "The Psychic guards beside the hero")
+		var state := battle.snapshot()
+		var hit: Dictionary = state["events"].back()
+		var bonus := 1 if version == Encounter.RULES_VERSION else 0
+		_expect(hit.get("intercepted_for") == "hero" and hit.get("special", false) and hit["damage"] == Encounter.CALITHA_ARRAY_SPECIAL_POWER - companion["resistance"] - bonus, "Psychic Guard reduces intercepted special damage only in version nineteen")
+		_expect(state["overload"]["target"] == "companion" and state["units"]["hero"]["hp"] == hero["health"], "The guard protects the ally without preventing Dazzled")
+		var replay := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", party, -1, version, {"hero": false, "companion": false}, classes)
+		for command in commands:
+			_expect(replay.apply(command), "Psychic Guard commands replay")
+		_expect(replay.snapshot() == state, "Replay restores the guarded special attack")
+	var unguarded := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+	var defender: Dictionary = unguarded._units["companion"]
+	unguarded._board.remove_unit("companion")
+	defender["x"] = 3
+	defender["y"] = 1
+	unguarded._board.place_unit("companion", {"x": 3, "y": 1})
+	var normal := unguarded._forecast(unguarded._opponent, "companion", true)
+	defender["guarding"] = true
+	var guarded := unguarded._forecast(unguarded._opponent, "companion", true)
+	_expect(not normal.is_empty() and guarded["damage"] == normal["damage"] - 1, "The special Resistance bonus requires Guard")
+
+func _test_psychic_guard_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-psychic-guard-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": Encounter.PSYCHIC_CLASS_ID, "origin_selection": {}, "starter_allocation": {"initiative": 8}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "warrior", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "A Psychic can start the campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	campaign.enter_archive_conflict()
+	var view := _resume_campaign(progression, path)
+	var roster := view.find_child("ArchiveRoster", true, false) as Label
+	_expect(roster.text.contains("Psychic Guard"), "The combat roster explains Psychic Guard")
+	var original := FileAccess.get_file_as_string(path)
+	var older: Dictionary = JSON.parse_string(original)
+	older["conflict"]["rules_version"] = Encounter.WITCH_RITUAL_RULES_VERSION
+	_write_test_save(path, older)
+	var loaded := campaign.load_checkpoint()
+	_expect(loaded.get("ok", false) and not loaded["encounter"]["units"]["hero"].has("psychic_guard_bonus"), "Version eighteen saves resume without Psychic Guard")
+	FileAccess.open(path, FileAccess.WRITE).store_string(original)
+	_button(view, "ArchiveGuard").pressed.emit()
+	var saved := campaign.load_checkpoint()
+	_expect(saved.get("ok", false) and saved["encounter"]["units"]["hero"]["guarding"], "The guard action is saved")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == saved, "Resume restores the guarded Psychic")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_witch_ritual_focus() -> void:
 	var stats := Campaign.STARTER_STATS.duplicate()

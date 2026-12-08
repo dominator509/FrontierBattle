@@ -27,7 +27,8 @@ const WARRIOR_GUARD_RULES_VERSION := 15
 const MEDIC_REVIVE_RULES_VERSION := 16
 const COMMANDER_RALLY_RULES_VERSION := 17
 const WITCH_RITUAL_RULES_VERSION := 18
-const RULES_VERSION := WITCH_RITUAL_RULES_VERSION
+const PSYCHIC_GUARD_RULES_VERSION := 19
+const RULES_VERSION := PSYCHIC_GUARD_RULES_VERSION
 const WARRIOR_CLASS_ID := "warrior"
 const WARRIOR_GUARD_BONUS := 1
 const BASE_ACTION_COST := 2
@@ -56,6 +57,8 @@ const MEDIC_CLASS_ID := "medic_healer"
 const ENGINEER_CLASS_ID := "engineer"
 const ENGINEER_RELAY_REACH := 2
 const SCOUT_CLASS_ID := "scout"
+const PSYCHIC_CLASS_ID := "medium_psychic"
+const PSYCHIC_GUARD_BONUS := 1
 const WITCH_CLASS_ID := "witch_warlock"
 const WITCH_RITUAL_BONUS := 1
 const COMMANDER_CLASS_ID := "commander"
@@ -292,6 +295,8 @@ func _init(
 			unit["field_aid_ready"] = true
 		if rules_version >= ENGINEER_REROUTE_RULES_VERSION and GRID_RELAYS.has(encounter_id) and party_classes.get(id) == ENGINEER_CLASS_ID:
 			unit["remote_reroute"] = true
+		if rules_version >= PSYCHIC_GUARD_RULES_VERSION and party_classes.get(id) == PSYCHIC_CLASS_ID:
+			unit["psychic_guard_bonus"] = PSYCHIC_GUARD_BONUS
 		if rules_version >= WITCH_RITUAL_RULES_VERSION and party_classes.get(id) == WITCH_CLASS_ID:
 			unit["ritual_bonus"] = WITCH_RITUAL_BONUS
 		if rules_version >= COMMANDER_RALLY_RULES_VERSION and party_classes.get(id) == COMMANDER_CLASS_ID:
@@ -661,6 +666,8 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 	if special:
 		source["attack"] = source["special_power"] + source.get("ritual_bonus", 0)
 		target["defense"] = target["resistance"]
+		if target["guarding"]:
+			target["defense"] += target.get("psychic_guard_bonus", 0)
 	elif target["guarding"]:
 		target["defense"] += target.get("guard_bonus", 2)
 	if marked:
