@@ -63,6 +63,8 @@ func _run() -> void:
 	_test_starter_allocation_controls()
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
+	_test_action_capacity_rules()
+	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
@@ -267,6 +269,94 @@ func _test_hit_chance_rules() -> void:
 		damage.append(event["damage"])
 	_expect(damage[0] > 0 and damage[1] == 0, "Evasion can turn the same automatic attack roll into a miss")
 
+func _test_action_capacity_rules() -> void:
+	var build := Campaign.STARTER_STATS.duplicate()
+	build["initiative"] = 8
+	build["action_capacity"] = 5
+	var trial := Encounter.new(Encounter.ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	_expect(trial.snapshot()["action_budget"] == {"remaining": 5, "major_cost": 2, "move_cost": 0}, "The active member starts with their full action budget")
+	_expect(trial.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The first move is legal")
+	_expect(trial.snapshot()["action_budget"] == {"remaining": 5, "major_cost": 2, "move_cost": 1}, "Only the first move is free")
+	_expect(trial.apply({"actor": "hero", "action": "strike"}), "A strike spends the first major action")
+	var before_special := trial.snapshot()
+	_expect(before_special["active_unit"] == "hero" and before_special["action_budget"]["remaining"] == 3 and before_special["action_budget"]["major_cost"] == 3, "Extra capacity retains initiative and the next major action costs one more")
+	_expect(trial.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "The actor can spend the rest of the budget on a special attack")
+	var exhausted := trial.snapshot()
+	_expect(exhausted["events"][0].get("missed", false) and exhausted["units"][Encounter.OPPONENT]["hp"] == before_special["units"][Encounter.OPPONENT]["hp"], "The special attack misses without damage")
+	_expect(exhausted["active_unit"] == "companion" and exhausted["action_budget"]["remaining"] == 2 and not exhausted["units"]["hero"]["special_ready"], "A missed attack still spends its cost and exhaustion starts the next member’s turn")
+
+	build["action_capacity"] = 3
+	var vault := Encounter.new(Encounter.MERIDIAN_SEALKEEPER_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	_expect(vault.apply({"actor": "hero", "action": "move", "to": Encounter.MERIDIAN_RELAY}), "The relay can be reached on the free move")
+	_expect(vault.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "A field interaction can spend action points")
+	var exposed := vault.snapshot()
+	_expect(exposed["grid"]["restored"] and exposed["action_budget"]["remaining"] == 1 and exposed["active_unit"] == "hero", "Rerouting saves the shield change and leaves the extra point available")
+	_expect(not vault.apply({"actor": "hero", "action": "guard"}) and vault.snapshot() == exposed, "Guard cannot use more points than remain")
+
+func _test_action_capacity_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-action-capacity-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {
+		"name": "Iri", "species_id": "anunnaki", "class_id": "commander",
+		"origin_selection": {}, "starter_allocation": {"initiative": 5, "action_capacity": 3}
+	}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "engineer", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "The campaign accepts an edited Action Capacity build")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+
+	var fresh := campaign.enter_archive_conflict()
+	_expect(fresh["encounter"]["active_unit"] == "hero" and fresh["encounter"]["units"]["hero"]["action_capacity"] == 5, "The fight locks the chosen starter budget")
+	var view := _resume_campaign(progression, path)
+	var turn := view.find_child("ArchiveTurn", true, false) as Label
+	var first_move := _button(view, "ArchiveTile1_1")
+	_expect(turn.text.contains("5/5 AP") and first_move.tooltip_text.contains("0 AP"), "Combat shows the full budget and the first move’s cost")
+	first_move.pressed.emit()
+	_button(view, "ArchiveSpecialAttack").pressed.emit()
+	var after_attack := campaign.load_checkpoint()
+	_expect(after_attack["encounter"]["active_unit"] == "hero" and turn.text.contains("3/5 AP"), "The player can continue the turn after the attack")
+	var save_before_move := FileAccess.get_file_as_string(path)
+	var old_save: Dictionary = JSON.parse_string(save_before_move)
+	old_save["conflict"]["rules_version"] = Encounter.ACCURACY_RULES_VERSION
+	_write_test_save(path, old_save)
+	var older := campaign.load_checkpoint()
+	_expect(older["encounter"]["active_unit"] == "companion" and not older["encounter"].has("action_budget"), "A version-six checkpoint still ends a turn after one attack")
+	_expect(older["encounter"]["units"][Encounter.OPPONENT]["hp"] == after_attack["encounter"]["units"][Encounter.OPPONENT]["hp"], "The version-six fight keeps the same deterministic attack outcome")
+	_expect(campaign.combat_command("companion", Encounter.END_TURN).get("errors", []).has("archive_command_illegal"), "Older command logs reject the new turn command")
+	FileAccess.open(path, FileAccess.WRITE).store_string(save_before_move)
+
+	var extra_move := _button(view, "ArchiveTile2_1")
+	_expect(not extra_move.disabled and extra_move.tooltip_text.contains("1 AP"), "The extra move has its action cost on the board")
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the extra move save")
+	extra_move.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == save_before_move and turn.text.contains("3/5 AP"), "An interrupted save keeps both the old position and action budget")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The extra move can be retried")
+	extra_move.pressed.emit()
+	var spent := campaign.load_checkpoint()
+	_expect(spent["encounter"]["units"]["hero"]["x"] == 2 and spent["encounter"]["action_budget"]["remaining"] == 2, "The move commits its position and cost together")
+	var strike := _button(view, "ArchiveStrike")
+	_expect(strike.disabled and strike.text.contains("needs 3 AP"), "A strike in range is unavailable when its action cost cannot be paid")
+	var before_invalid := FileAccess.get_file_as_string(path)
+	_expect(campaign.combat_command("hero", "strike").get("errors", []).has("archive_command_illegal") and FileAccess.get_file_as_string(path) == before_invalid, "An unaffordable attack cannot change the checkpoint")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == spent and _button(view, "ArchiveGuard").text == "End turn", "Resume restores the spent budget and offers to end the turn")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var next := campaign.load_checkpoint()
+	_expect(next["encounter"]["active_unit"] == "companion" and next["encounter"]["action_budget"]["remaining"] == next["encounter"]["units"]["companion"]["action_capacity"], "Ending the turn refreshes the next member’s own capacity")
+	_button(view, "ArchiveGuard").pressed.emit()
+	_expect(campaign.load_checkpoint()["encounter"]["action_budget"]["remaining"] == 5, "The original member receives a fresh budget on their next turn")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
+
 func _test_special_attack_campaign() -> void:
 	var progression := ProgressionView.new()
 	progression._ready()
@@ -343,12 +433,16 @@ func _test_special_attack_campaign() -> void:
 
 func _without_hit_chances(snapshot: Dictionary) -> Dictionary:
 	var legacy := snapshot.duplicate(true)
+	if legacy.get("action_budget", {}).get("move_cost", 0) > 0:
+		legacy["moves"] = []
+	legacy.erase("action_budget")
 	legacy.erase("strike_hit_chance")
 	if legacy.has("special_attack"):
 		legacy["special_attack"].erase("hit_chance")
 	for unit in legacy["units"].values():
 		unit.erase("accuracy")
 		unit.erase("evasion")
+		unit.erase("action_capacity")
 	return legacy
 
 func _legacy_combat_snapshot(snapshot: Dictionary) -> Dictionary:
@@ -441,7 +535,7 @@ func _test_campaign_opening_controls() -> void:
 	var hero: Dictionary = moving["encounter"]["units"]["hero"]
 	var ally_unit: Dictionary = moving["encounter"]["units"]["companion"]
 	_expect(hero_stats != ally_stats and hero["max_hp"] > ally_unit["max_hp"] and hero["attack"] > ally_unit["attack"], "Selected warrior and engineer builds produce different live combat stats")
-	_expect(moving["encounter"]["units"]["hero"]["x"] == 2 and moving["encounter"]["moves"].is_empty(), "A move persists immediately and uses the hero's movement for the turn")
+	_expect(moving["encounter"]["units"]["hero"]["x"] == 2 and moving["encounter"]["action_budget"]["move_cost"] == 1, "A move persists immediately and uses the hero’s free move for the turn")
 	_expect(not campaign.move_to(Vector2i(5, 3)).get("ok", true), "The party cannot leave the map while combat is active")
 	_expect(not campaign.assign_practice_vest("companion").get("ok", true) and hero["defense"] == hero_stats["defense"] + 1, "Combat uses the equipped vest and locks the starting loadout")
 	_expect(not campaign.combat_command("companion", "guard").get("ok", true), "A companion command cannot skip the active character")
@@ -466,6 +560,7 @@ func _test_campaign_opening_controls() -> void:
 	_expect(guarded["encounter"]["units"]["hero"]["hp"] == hero["max_hp"] - 1, "Guarding reduces the damage from the agent's automatic turn")
 	_expect(guarded["progression"]["xp_per_member"] == 0, "In-progress combat awards no XP")
 	strike.pressed.emit()
+	_end_retained_turn(combat_resume, campaign, "hero")
 	guard.pressed.emit()
 	_expect(campaign.load_checkpoint()["encounter"]["units"]["hero"]["hp"] == hero["max_hp"] - 1 - maxi(1, 4 - hero["defense"]), "The practice vest reduces the agent's unguarded damage after resume")
 	_expect(strike.text.begins_with("Disarm the agent") and not strike.disabled, "The second strike presents the authored nonlethal finish")
@@ -564,6 +659,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	var strike := _button(resumed, "ArchiveStrike")
 	_expect(not strike.disabled and strike.text.begins_with("Strike"), "The warrior can strike the construct from the flank")
 	strike.pressed.emit()
+	_end_retained_turn(resumed, campaign, "hero")
 	guard.pressed.emit()
 	_expect(strike.text.begins_with("Disable the Ledger Warden") and not strike.disabled, "A weakened construct can be disabled")
 	strike.pressed.emit()
@@ -616,7 +712,7 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	var legacy := campaign.load_checkpoint()
 	_expect(legacy.get("ok", false) and legacy["progression"]["level"] == 2, "A pre-level-up checkpoint retains its earned level")
 	_expect(Campaign.level_points_available(legacy, "hero") == 1 and Campaign.level_points_available(legacy, "companion") == 1, "The Warden milestone retroactively grants one independent point to each member")
-	_expect(campaign.spend_level_point("other", "health").get("errors", []).has("campaign_level_stat_choice_invalid") and campaign.spend_level_point("hero", "action_capacity").get("errors", []).has("campaign_level_stat_choice_invalid"), "Only party members and opening combat stats can spend level points")
+	_expect(campaign.spend_level_point("other", "health").get("errors", []).has("campaign_level_stat_choice_invalid") and campaign.spend_level_point("hero", "unknown").get("errors", []).has("campaign_level_stat_choice_invalid"), "Only party members and opening combat stats can spend level points")
 	var hero_stats := campaign.party_member_stats(legacy, "hero")
 	var companion_stats := campaign.party_member_stats(legacy, "companion")
 	var view := _resume_campaign(progression, test_path)
@@ -687,6 +783,19 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	_expect(resolved["encounter"]["status"] in ["defeated", "withdrawn"] and later.get("ok", false), "The companion can spend its saved point on Evasion once combat ends")
 	_expect(campaign.party_member_stats(campaign.load_checkpoint(), "companion")["evasion"] == companion_stats["evasion"] + 1, "The new Evasion persists after resume")
 	_expect(campaign.load_checkpoint()["encounter"] == resolved["encounter"], "Spending after combat does not rewrite a completed upgraded battle")
+	view.free()
+
+	_write_test_save(test_path, before_fight)
+	view = _resume_campaign(progression, test_path)
+	_button(view, "CampaignPartyStats").button_pressed = true
+	_select_option(view.find_child("LevelUpMember", true, false) as OptionButton, "companion")
+	_button(view, "LevelUp_action_capacity_spend").pressed.emit()
+	var upgraded := campaign.load_checkpoint()
+	_expect(upgraded["level_allocations"]["companion"].get("action_capacity") == 1 and upgraded["encounter"] == legacy["encounter"], "A level-up point buys one more action point without altering earlier fights")
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var new_battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	_expect(new_battle["units"]["companion"]["action_capacity"] == companion_stats["action_capacity"] + 1, "The new battle uses the additional action point from level-up")
 	view.free()
 	DirAccess.remove_absolute(test_path)
 
@@ -846,7 +955,9 @@ func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: C
 	var flank := _button(regrouped, "ArchiveTile3_1")
 	_expect(not flank.disabled and _button(regrouped, "ArchiveTile3_2").disabled, "The bridge board exposes the flank and blocks the pier")
 	flank.pressed.emit()
+	var flanking_actor: String = campaign.load_checkpoint()["encounter"]["active_unit"]
 	_button(regrouped, "ArchiveStrike").pressed.emit()
+	_end_retained_turn(regrouped, campaign, flanking_actor)
 	_button(regrouped, "ArchiveGuard").pressed.emit()
 	var halfway := campaign.load_checkpoint()
 	regrouped.free()
@@ -5072,7 +5183,9 @@ func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign,
 		_button(view, "ArchiveGuard").pressed.emit()
 	_expect(not relay_tile.disabled and relay_tile.tooltip_text.contains("relay"), "The tactical board marks the reachable backup relay")
 	relay_tile.pressed.emit()
+	var relay_actor: String = campaign.load_checkpoint()["encounter"]["active_unit"]
 	_button(view, "ArchiveReroutePower").pressed.emit()
+	_end_retained_turn(view, campaign, relay_actor)
 	var exposed := campaign.load_checkpoint()
 	_expect(exposed["encounter"]["grid"]["restored"], "Routing backup power drops the Array Guard shield")
 	view.free()
@@ -5568,23 +5681,30 @@ func _test_veilcourt_petition(progression: ProgressionView, campaign: Campaign, 
 	view.free()
 	FileAccess.open(path, FileAccess.WRITE).store_string(home_save)
 
+func _end_retained_turn(view: Control, campaign: Campaign, actor: String) -> void:
+	var battle: Dictionary = campaign.load_checkpoint()["encounter"]
+	if battle["status"] == "active" and battle["active_unit"] == actor:
+		_button(view, "ArchiveGuard").pressed.emit()
+
 func _fight_toward_opponent(view: OpeningView, campaign: Campaign, stop_at_finisher := false) -> void:
 	var strike := _button(view, "ArchiveStrike")
 	for turn in range(24):
 		var battle: Dictionary = campaign.load_checkpoint()["encounter"]
 		if battle["status"] != "active":
 			break
-		var ally: Dictionary = battle["units"][battle["active_unit"]]
-		var enemy: Dictionary = battle["units"][battle["opponent"]]
-		var distance := absi(ally["x"] - enemy["x"]) + absi(ally["y"] - enemy["y"])
-		var move := {}
-		for tile in battle["moves"]:
-			var candidate := absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
-			if candidate < distance:
-				move = tile
-				distance = candidate
-		if not move.is_empty():
-			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
+		var budget: Dictionary = battle.get("action_budget", {})
+		if budget.is_empty() or int(budget["remaining"]) >= int(budget["major_cost"]) + int(budget["move_cost"]):
+			var ally: Dictionary = battle["units"][battle["active_unit"]]
+			var enemy: Dictionary = battle["units"][battle["opponent"]]
+			var distance := absi(ally["x"] - enemy["x"]) + absi(ally["y"] - enemy["y"])
+			var move := {}
+			for tile in battle["moves"]:
+				var candidate := absi(tile["x"] - enemy["x"]) + absi(tile["y"] - enemy["y"])
+				if candidate < distance:
+					move = tile
+					distance = candidate
+			if not move.is_empty():
+				_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
 		if stop_at_finisher and campaign.load_checkpoint()["encounter"]["can_finish"]:
 			return
 		if strike.disabled:
@@ -5641,6 +5761,7 @@ func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, cam
 	var strike := _button(resumed, "ArchiveStrike")
 	_expect(not strike.disabled and strike.text.begins_with("Strike"), "Closing the distance enables the party's strike")
 	strike.pressed.emit()
+	_end_retained_turn(resumed, campaign, "hero")
 	_button(resumed, "ArchiveGuard").pressed.emit()
 	_expect(strike.text.begins_with("Disable the Custodian") and not strike.disabled, "The damaged Custodian can be disabled")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the victory save")
