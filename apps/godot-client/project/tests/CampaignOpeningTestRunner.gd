@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_field_aid_campaign()
+	_test_engineer_relay_rules()
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
 	_test_radiant_overload_rules()
@@ -306,6 +307,43 @@ func _test_field_aid_campaign() -> void:
 	view.free()
 	DirAccess.remove_absolute(path)
 	progression.free()
+
+func _test_engineer_relay_rules() -> void:
+	var engineer := Campaign.STARTER_STATS.duplicate()
+	engineer["initiative"] = 8
+	engineer["action_capacity"] = 3
+	var classes := {"hero": Encounter.ENGINEER_CLASS_ID}
+	var engineer_stats := {"hero": engineer}
+	var remote := Encounter.new(Encounter.MERIDIAN_SEALKEEPER_ID, "", engineer_stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(remote.snapshot()["grid"]["remote"] and remote.snapshot()["strike_damage"] == 0, "An adjacent Engineer can reach the relay while the shield remains active")
+	_expect(remote.apply({"actor": "hero", "action": "move", "to": {"x": 0, "y": 1}}) and remote.snapshot()["grid"]["remote"], "A clear two-tile link enables remote rerouting")
+	_expect(remote.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The Engineer can reroute the Meridian relay remotely")
+	var opened := remote.snapshot()
+	_expect(opened["grid"]["restored"] and opened["action_budget"]["remaining"] == 1 and opened["events"].has({"grid_restored": true, "remote_reroute_by": "hero"}), "The remote action drops the shield, spends two points, and records its actor")
+	_expect(not remote.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}) and remote.snapshot() == opened, "The same relay cannot be triggered twice")
+
+	for version in [Encounter.CLASS_ABILITY_RULES_VERSION, Encounter.RULES_VERSION]:
+		var starting_classes := classes if version == Encounter.CLASS_ABILITY_RULES_VERSION else {"hero": "warrior"}
+		var manual := Encounter.new(Encounter.MERIDIAN_SEALKEEPER_ID, "", engineer_stats, -1, version, {}, starting_classes)
+		_expect(not manual.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "Older fights and non-Engineers cannot reroute from an adjacent tile")
+		_expect(manual.apply({"actor": "hero", "action": "move", "to": Encounter.MERIDIAN_RELAY}) and manual.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "Either character can still use the relay from its tile")
+		_expect(manual.snapshot()["events"].has({"grid_restored": true}), "Operating the relay on site records the ordinary action")
+
+	engineer["action_capacity"] = 2
+	var low_points := Encounter.new(Encounter.MERIDIAN_SEALKEEPER_ID, "", engineer_stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(low_points.apply({"actor": "hero", "action": "move", "to": {"x": 0, "y": 1}}) and low_points.apply({"actor": "hero", "action": "move", "to": {"x": 1, "y": 1}}), "A second move can leave the Engineer with one action point")
+	_expect(not low_points.snapshot()["grid"]["can_restore"] and not low_points.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "An unobstructed signal still requires the full action cost")
+
+	engineer["movement_capacity"] = 8
+	engineer["health"] = 25
+	var obstructed := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", engineer_stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(not obstructed.snapshot()["grid"]["remote"] and not obstructed.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The Calitha relay cannot be reached diagonally")
+	for turn in range(3):
+		_expect(obstructed.apply({"actor": "hero", "action": "guard"}) and obstructed.apply({"actor": "companion", "action": "guard"}), "The party lets the Array Guard approach")
+	_expect(obstructed.apply({"actor": "hero", "action": "move", "to": {"x": 1, "y": 0}}), "The Engineer steps aside to draw the Guard off the corridor")
+	_expect(obstructed.apply({"actor": "hero", "action": "guard"}) and obstructed.apply({"actor": "companion", "action": "guard"}), "The Guard advances past the corridor")
+	_expect(obstructed.apply({"actor": "hero", "action": "move", "to": {"x": 4, "y": 0}}), "The Engineer reaches the other side of the crate")
+	_expect(not obstructed.snapshot()["grid"]["can_restore"] and not obstructed.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The crate blocks remote rerouting across a two-tile row")
 
 func _test_special_attack_rules() -> void:
 	# These fixed damage scenarios also pin the pre-accuracy rules.
@@ -3284,7 +3322,7 @@ func _test_meridian_vault(progression: ProgressionView, campaign: Campaign, path
 	var battle: Dictionary = active["encounter"]
 	var relay := _button(view, "ArchiveReroutePower")
 	_expect(battle["id"] == Encounter.MERIDIAN_SEALKEEPER_ID and battle["opponent"] == Encounter.MERIDIAN_SEALKEEPER and battle["grid"]["relay"] == Encounter.MERIDIAN_RELAY, "The Sealkeeper encounter loads the vault's authored relay")
-	_expect(relay.visible and relay.disabled and not battle["grid"]["restored"], "The shield starts active and backup power can only be rerouted at the relay")
+	_expect(relay.visible and relay.disabled and not battle["grid"]["restored"], "The shield starts active and the starting actor cannot reach the relay")
 	for turn in range(48):
 		if battle["status"] != "active":
 			break
@@ -3299,7 +3337,7 @@ func _test_meridian_vault(progression: ProgressionView, campaign: Campaign, path
 	var strike := _button(view, "ArchiveStrike")
 	_expect(not battle["grid"]["restored"] and strike.disabled, "A retried Sealkeeper starts shielded")
 	var before_move := FileAccess.get_file_as_string(path)
-	_expect(campaign.combat_command(battle["active_unit"], Encounter.RESTORE_GRID).get("errors") == ["archive_command_illegal"] and FileAccess.get_file_as_string(path) == before_move, "Backup power can only be rerouted from the relay tile")
+	_expect(campaign.combat_command(battle["active_unit"], Encounter.RESTORE_GRID).get("errors") == ["archive_command_illegal"] and FileAccess.get_file_as_string(path) == before_move, "The current position cannot reach the relay")
 	var relay_tile := _button(view, "ArchiveTile2_1")
 	_expect(not relay_tile.disabled and relay_tile.tooltip_text.contains("relay"), "The combat board marks a reachable backup relay")
 	relay_tile.pressed.emit()
@@ -5430,6 +5468,54 @@ func _test_calitha_species_overload(progression: ProgressionView, path: String) 
 
 	DirAccess.remove_absolute(test_path)
 
+func _test_engineer_relay_campaign(progression: ProgressionView, path: String) -> void:
+	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var test_path := path + ".remote-reroute"
+	var creation := OpeningView.new()
+	creation.configure(progression, test_path)
+	root.add_child(creation)
+	_select_option(creation.find_child("CampaignClass", true, false) as OptionButton, Encounter.ENGINEER_CLASS_ID)
+	_expect((creation.find_child("CampaignFeedback", true, false) as Label).text.contains("reroute a shield relay"), "The Halls describes the Engineer’s relay ability")
+	creation.free()
+
+	before_fight["companion"]["starter_allocation"] = {"initiative": 6, "action_capacity": 1, "health": 1}
+	_write_test_save(test_path, before_fight)
+	var campaign := Campaign.new(progression, test_path)
+	var view := _resume_campaign(progression, test_path)
+	_button(view, "CampaignCalithaSpareArray").pressed.emit()
+	(view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog).get_ok_button().pressed.emit()
+	var relay := _button(view, "ArchiveReroutePower")
+	var started := campaign.load_checkpoint()
+	_expect(started["encounter"]["active_unit"] == "companion" and relay.disabled, "The Engineer initially starts outside a clear link to the relay")
+	_button(view, "ArchiveTile2_2").pressed.emit()
+	var prepared := campaign.load_checkpoint()
+	_expect(prepared["encounter"]["grid"]["remote"] and not relay.disabled and relay.text == "Remote reroute (2 AP)", "The clear two-tile link exposes the remote action and its price")
+
+	var original := FileAccess.get_file_as_string(test_path)
+	var earlier: Dictionary = JSON.parse_string(original)
+	earlier["calitha_spare_array"]["guard"]["rules_version"] = Encounter.CLASS_ABILITY_RULES_VERSION
+	_write_test_save(test_path, earlier)
+	var legacy := campaign.load_checkpoint()
+	_expect(legacy.get("ok", false) and not legacy["encounter"]["grid"]["can_restore"] and not legacy["encounter"]["grid"].has("remote"), "An older saved Engineer fight keeps its tile-only relay")
+	_expect(campaign.combat_command("companion", Encounter.RESTORE_GRID).get("errors", []).has("archive_command_illegal"), "The older fight rejects the remote command")
+	FileAccess.open(test_path, FileAccess.WRITE).store_string(original)
+
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt a remote reroute save")
+	relay.pressed.emit()
+	_expect(FileAccess.get_file_as_string(test_path) == original and not relay.disabled, "An interrupted save preserves the shield, action points, and remote action")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "Remote rerouting can be retried")
+	relay.pressed.emit()
+	var opened := campaign.load_checkpoint()
+	_expect(opened["encounter"]["grid"]["restored"] and opened["encounter"]["action_budget"]["remaining"] == 1 and opened["encounter"]["units"]["companion"]["y"] == 2, "The action drops the shield and saves its cost without moving the Engineer")
+	view.free()
+
+	view = _resume_campaign(progression, test_path)
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	_expect(campaign.load_checkpoint() == opened and events.text.contains("Tess rerouted backup power remotely"), "Resume restores the unshielded board, the action points, and the combat log")
+	_expect(not _button(view, "ArchiveReroutePower").is_visible_in_tree() and campaign.combat_command("companion", Encounter.RESTORE_GRID).get("errors", []).has("archive_command_illegal"), "Once restored, the relay cannot spend points again")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
 func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	legacy.erase("calitha_spare_array")
@@ -5451,6 +5537,7 @@ func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign,
 	_walk_campaign_tiles(view, [SpareArray.DECK])
 	var before_battle := FileAccess.get_file_as_string(path)
 	_test_calitha_species_overload(progression, path)
+	_test_engineer_relay_campaign(progression, path)
 	_expect(action.is_visible_in_tree() and campaign.use_calitha_spare_array(SpareArray.START).get("errors", []).has("calitha_spare_array_requires_confirmation"), "The Array Guard requires fight confirmation")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog

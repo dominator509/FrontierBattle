@@ -3658,7 +3658,11 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
 	var version: Variant = record.get("rules_version")
-	if version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION and record.get("party_classes") != _party_classes(state):
+	var has_classes: bool = (
+		version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION
+		or version == ArchiveEncounter.ENGINEER_REROUTE_RULES_VERSION
+	)
+	if has_classes and record.get("party_classes") != _party_classes(state):
 		return null
 	var hazard := _encounter_hazard(expected_id, version)
 	var hazard_field: String = hazard.get("field", "")
@@ -3675,6 +3679,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION
 		or version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION
 		or version == ArchiveEncounter.FEAR_PRESSURE_RULES_VERSION
+		or version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -3731,6 +3736,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.SPECIES_HAZARD_RULES_VERSION
 		or version == ArchiveEncounter.RADIANT_OVERLOAD_RULES_VERSION
 		or version == ArchiveEncounter.FEAR_PRESSURE_RULES_VERSION
+		or version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
@@ -3748,7 +3754,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 	var legacy_vest: String = equipped.get(Equipment.PRACTICE_VEST, "") if version == ArchiveEncounter.LEGACY_RULES_VERSION else ""
 	var hazard := _encounter_hazard(conflict["id"], version)
 	var hazard_resistance: Dictionary = conflict.get(hazard.get("field", ""), {}) if not hazard.is_empty() else {}
-	var classes: Dictionary = conflict["party_classes"] if version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION else {}
+	var classes: Dictionary = conflict["party_classes"] if int(version) >= ArchiveEncounter.CLASS_ABILITY_RULES_VERSION else {}
 	var encounter := ArchiveEncounter.new(conflict["id"], legacy_vest, party_stats, spawn_bucket, int(version), hazard_resistance, classes)
 	for entry in commands:
 		if not entry is Dictionary:

@@ -29,6 +29,11 @@ var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent living party member. Special Power determines how much HP it restores."
+const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
+const STARTER_CLASS_HELP := {
+	Encounter.MEDIC_CLASS_ID: FIELD_AID_HELP,
+	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP
+}
 
 var _special_attack := Button.new()
 var _field_aid_buttons: Dictionary = {}
@@ -134,7 +139,15 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_reroute.visible = shielded
 	_reroute.disabled = not grid.get("can_restore", false)
 	if shielded:
-		_turn.text += " The %s is shielded. Reroute backup power from the relay tile." % display[1]
+		_turn.text += " The %s is shielded." % display[1]
+		if grid.has("remote_reach"):
+			_turn.text += " Reach the relay or line up within %d tiles to reroute remotely." % grid["remote_reach"]
+			_reroute.tooltip_text = ENGINEER_REROUTE_HELP
+			if grid["remote"]:
+				_reroute.text = "Remote reroute (%d AP)" % cost
+		else:
+			_turn.text += " Reroute backup power from the relay tile."
+			_reroute.tooltip_text = "Stand on the marked relay to reroute backup power."
 	var anchors: Dictionary = state.get("causeway_anchors", {})
 	var remaining_anchors: Array = anchors.get("remaining", [])
 	if not anchors.is_empty():
@@ -199,7 +212,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 		if hit.has("healer"):
 			events.append("%s treated %s and restored %d HP." % [names[hit["healer"]], names[hit["healed"]], hit["healing"]])
 		elif hit.has("grid_restored"):
-			events.append("Backup power drops the shield around %s." % display[1])
+			if hit.has("remote_reroute_by"):
+				events.append("%s rerouted backup power remotely and dropped the shield." % names[hit["remote_reroute_by"]])
+			else:
+				events.append("Backup power drops the shield around %s." % display[1])
 		elif hit.has("secured_anchor_by"):
 			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
 		elif hit.has("cleared_rubble_by"):

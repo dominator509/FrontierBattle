@@ -20,7 +20,8 @@ const SPECIES_HAZARD_RULES_VERSION := 8
 const RADIANT_OVERLOAD_RULES_VERSION := 9
 const FEAR_PRESSURE_RULES_VERSION := 10
 const CLASS_ABILITY_RULES_VERSION := 11
-const RULES_VERSION := CLASS_ABILITY_RULES_VERSION
+const ENGINEER_REROUTE_RULES_VERSION := 12
+const RULES_VERSION := ENGINEER_REROUTE_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -44,6 +45,8 @@ const RESTORE_GRID := "restore_grid"
 const SPECIAL_ATTACK := "special_attack"
 const FIELD_AID := "field_aid"
 const MEDIC_CLASS_ID := "medic_healer"
+const ENGINEER_CLASS_ID := "engineer"
+const ENGINEER_RELAY_REACH := 2
 const SPECIAL_REACH := 2
 const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
 const CALITHA_ARRAY_GUARD_ID := "calitha_spare_array_guard"
@@ -263,6 +266,8 @@ func _init(
 		unit["movement"] = 2
 		if rules_version >= CLASS_ABILITY_RULES_VERSION and party_classes.get(id) == MEDIC_CLASS_ID:
 			unit["field_aid_ready"] = true
+		if rules_version >= ENGINEER_REROUTE_RULES_VERSION and GRID_RELAYS.has(encounter_id) and party_classes.get(id) == ENGINEER_CLASS_ID:
+			unit["remote_reroute"] = true
 		if _fear_pressure:
 			unit["focus"] = stats.get("focus", 0)
 		if _uses_action_capacity:
@@ -374,11 +379,12 @@ func snapshot() -> Dictionary:
 		if actor in PARTY:
 			state["fear"]["movement"] = _movement_for_turn(actor)
 	if GRID_RELAYS.has(_encounter_id):
-		state["grid"] = {
-			"relay": GRID_RELAYS[_encounter_id].duplicate(),
-			"restored": _grid_restored,
-			"can_restore": _can_restore_grid(actor)
-		}
+		var relay: Dictionary = GRID_RELAYS[_encounter_id]
+		var can_restore := _can_restore_grid(actor)
+		state["grid"] = {"relay": relay.duplicate(), "restored": _grid_restored, "can_restore": can_restore}
+		if _units[actor].get("remote_reroute", false):
+			state["grid"]["remote_reach"] = ENGINEER_RELAY_REACH
+			state["grid"]["remote"] = can_restore and _position(actor) != relay
 	if _encounter_id == CAUSEWAY_ECHO_ID:
 		state["causeway_anchors"] = {
 			"remaining": _remaining_causeway_anchors.duplicate(true),
@@ -445,7 +451,10 @@ func apply(command: Dictionary) -> bool:
 				return false
 			_grid_restored = true
 			_events.clear()
-			_events.append({"grid_restored": true})
+			var event := {"grid_restored": true}
+			if _position(actor) != GRID_RELAYS[_encounter_id]:
+				event["remote_reroute_by"] = actor
+			_events.append(event)
 			_resolve_major_action()
 		CLEAR_RUBBLE:
 			if command.size() != 2 or not _can_clear_rubble(actor):
@@ -534,7 +543,15 @@ func _field_aid_targets(actor: String) -> Dictionary:
 	return targets
 
 func _can_restore_grid(actor: String) -> bool:
-	return _status == "active" and actor in PARTY and _can_use_major_action() and not _grid_restored and _position(actor) == GRID_RELAYS.get(_encounter_id)
+	if _status != "active" or actor not in PARTY or _grid_restored or not _can_use_major_action():
+		return false
+	var relay: Dictionary = GRID_RELAYS.get(_encounter_id, {})
+	if relay.is_empty():
+		return false
+	var position := _position(actor)
+	if position == relay:
+		return true
+	return _units[actor].get("remote_reroute", false) and Targeting.legal_basic_attack(position, relay, ENGINEER_RELAY_REACH, _board)
 
 func _can_clear_rubble(actor: String) -> bool:
 	if _encounter_id != STONEBRIAR_TOLL_RAIDER_ID or _status != "active" or actor not in PARTY or not _can_use_major_action() or not _board.is_blocked(TOLL_ROAD_RUBBLE):

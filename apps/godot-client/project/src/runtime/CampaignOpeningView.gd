@@ -699,7 +699,7 @@ func _refresh_build() -> void:
 func _show_origin() -> void:
 	var character := _character()
 	var ready := not str(character["name"]).is_empty() and _starter_build.complete
-	var class_help := CombatView.FIELD_AID_HELP if character["class_id"] == ArchiveEncounter.MEDIC_CLASS_ID else ""
+	var class_help: String = CombatView.STARTER_CLASS_HELP.get(character["class_id"], "")
 	if not _hero.is_empty():
 		_feedback.text = class_help
 		_confirm.disabled = not ready
@@ -1016,13 +1016,13 @@ func _refresh_opening() -> void:
 				_description.text = "Move along the dry seawall to avoid the surging channels."
 			ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
 				_heading.text = "Meridian Sealkeeper"
-				_description.text = "Reach the marked relay to reroute backup power and drop the shield."
+				_description.text = "Reroute backup power through the marked relay to drop the shield."
 			ArchiveEncounter.CAUSEWAY_ECHO_ID:
 				_heading.text = "Causeway Echo"
 				_description.text = "Secure both anchors on the board before dispelling the Echo."
 			ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
 				_heading.text = "Calitha Array Guard"
-				_description.text = "Reroute backup power from the marked relay to drop the guard’s shield."
+				_description.text = "Reroute backup power through the marked relay to drop the guard’s shield."
 			ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
 				_heading.text = "Stonebriar Toll Raider"
 				_description.text = "Clear the rubble marked R from an adjacent tile to reach the raider."
@@ -2339,7 +2339,7 @@ func _meridian_vault_journal() -> String:
 		return "The Sealkeeper is disabled. Read the dispatch at the terminal beyond the seal."
 	if status in ["defeated", "withdrawn"]:
 		return "The party regrouped at the vault hatch. The Sealkeeper still guards the dispatch room."
-	return "The Sealkeeper guards the dispatch room. In combat, reroute backup power at the relay to drop its shield."
+	return "The Sealkeeper guards the dispatch room. In combat, reroute backup power through the relay to drop its shield."
 
 func _north_meridian_journal(inside: bool) -> String:
 	match _checkpoint["north_meridian_relay"]["stage"]:
