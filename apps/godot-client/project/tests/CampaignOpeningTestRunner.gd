@@ -64,6 +64,7 @@ func _run() -> void:
 	_test_field_aid_rules()
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
+	_test_guard_interception()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
 	_test_special_attack_rules()
@@ -346,6 +347,25 @@ func _test_engineer_relay_rules() -> void:
 	_expect(obstructed.apply({"actor": "hero", "action": "guard"}) and obstructed.apply({"actor": "companion", "action": "guard"}), "The Guard advances past the corridor")
 	_expect(obstructed.apply({"actor": "hero", "action": "move", "to": {"x": 4, "y": 0}}), "The Engineer reaches the other side of the crate")
 	_expect(not obstructed.snapshot()["grid"]["can_restore"] and not obstructed.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The crate blocks remote rerouting across a two-tile row")
+
+func _test_guard_interception() -> void:
+	for version in [Encounter.SCOUT_MARK_RULES_VERSION, Encounter.RULES_VERSION]:
+		var hero := Campaign.STARTER_STATS.duplicate()
+		hero["initiative"] = 8
+		var ally := Campaign.STARTER_STATS.duplicate()
+		ally["initiative"] = 7
+		var fight := Encounter.new(Encounter.CUSTODIAN_ID, "", {"hero": hero, "companion": ally}, -1, version)
+		_expect(fight.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The hero approaches the enemy")
+		_expect(fight.apply({"actor": "hero", "action": Encounter.END_TURN}), "The exposed hero ends the turn")
+		_expect(fight.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}), "The companion reaches the hero")
+		_expect(fight.apply({"actor": "companion", "action": "guard"}), "The companion guards")
+		var state := fight.snapshot()
+		var event: Dictionary = state["events"].back()
+		if version == Encounter.RULES_VERSION:
+			_expect(event.get("defender") == "companion" and event.get("intercepted_for") == "hero", "The guardian intercepts the attack")
+			_expect(not state["units"]["companion"]["guarding"], "Interception consumes guard")
+		else:
+			_expect(event.get("defender") == "hero" and not event.has("intercepted_for"), "Older fights keep their original target")
 
 func _test_scout_mark_rules() -> void:
 	var scout := Campaign.STARTER_STATS.duplicate()
