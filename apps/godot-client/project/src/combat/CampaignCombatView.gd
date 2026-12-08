@@ -15,6 +15,7 @@ const OPPONENT_DISPLAY := {
 	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
 	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
 	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable the Meridian Sealkeeper"],
+	Encounter.CALITHA_ARRAY_GUARD: ["A", "Calitha Array Guard", "Disable the Array Guard"],
 	Encounter.CAUSEWAY_ECHO: ["E", "Causeway Echo", "Dispel the Causeway Echo"],
 	Encounter.STONEBRIAR_TOLL_RAIDER: ["T", "Toll Raider", "Disarm the toll raider"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
@@ -124,7 +125,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var events := PackedStringArray()
 	for hit in state["events"]:
 		if hit.has("grid_restored"):
-			events.append("Backup power drops the Sealkeeper's shield.")
+			events.append("Backup power drops the shield around %s." % display[1])
 		elif hit.has("secured_anchor_by"):
 			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
 		elif hit.has("cleared_rubble_by"):
@@ -172,7 +173,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 	if state["can_finish"]:
 		_strike.text = display[2]
 	elif shielded:
-		_strike.text = "Strike (Sealkeeper shielded)"
+		_strike.text = "Strike (shield active)"
 	elif not remaining_anchors.is_empty() and state["units"][opponent]["hp"] == 1:
 		_strike.text = "Strike (secure both anchors)"
 	elif _strike.disabled:

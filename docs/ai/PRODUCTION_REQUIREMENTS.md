@@ -387,8 +387,14 @@ trace are filed. Collect the infirmary reserve cell from Varrak’s foreman.
 Carry it through Aurelion and The Veilcourt to Calitha using the marked
 relays. Recalling to the Anchorhouse returns the cell to the depot. Install
 it at Calitha’s reserve rack to power the crew berths and earn 7,200 local
-XP per party member once. The next local milestone is the Calitha spare
-array and service hatch.
+XP per party member once.
+
+After relief delivery, accept The Spare Array from the station technician.
+On the observation deck, reach the marked tactical relay and reroute backup
+power to drop the Array Guard’s shield. Defeat returns the party to the
+technician so it can retry. After victory, certify the repair with the
+technician to earn 7,600 local XP per party member once and open the
+service hatch and catwalk between the observation deck and infirmary.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
