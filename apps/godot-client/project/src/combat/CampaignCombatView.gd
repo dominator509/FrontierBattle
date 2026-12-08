@@ -28,6 +28,7 @@ var _turn := Label.new()
 var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
+var _special_attack := Button.new()
 var _reroute := Button.new()
 var _clear_rubble := Button.new()
 var _guard := Button.new()
@@ -52,6 +53,12 @@ func _ready() -> void:
 	_strike.custom_minimum_size.y = 44
 	_strike.pressed.connect(func(): command_requested.emit(_actor, _action, Vector2i(-1, -1)))
 	add_child(_strike)
+	_special_attack.name = "ArchiveSpecialAttack"
+	_special_attack.custom_minimum_size.y = 44
+	_special_attack.tooltip_text = "Use once per fight within %d tiles in a clear row or column. Special Power is reduced by the target’s Resistance. Ends the turn." % Encounter.SPECIAL_REACH
+	_special_attack.hide()
+	_special_attack.pressed.connect(func(): command_requested.emit(_actor, Encounter.SPECIAL_ATTACK, Vector2i(-1, -1)))
+	add_child(_special_attack)
 	_reroute.name = "ArchiveReroutePower"
 	_reroute.custom_minimum_size.y = 44
 	_reroute.text = "Reroute backup power and end turn"
@@ -95,7 +102,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_reroute.visible = shielded
 	_reroute.disabled = not grid.get("can_restore", false)
 	if shielded:
-		_turn.text += " The Sealkeeper is shielded. Reroute backup power from the relay tile."
+		_turn.text += " The %s is shielded. Reroute backup power from the relay tile." % display[1]
 	var anchors: Dictionary = state.get("causeway_anchors", {})
 	var remaining_anchors: Array = anchors.get("remaining", [])
 	if not anchors.is_empty():
@@ -121,6 +128,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
 		elif unit.get("reach", 1) > 1:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
+		if unit.has("resistance"):
+			if unit["special_ready"] and id == opponent:
+				roster.append("    Resistance %d · Special attack ready" % unit["resistance"])
+			else:
+				roster.append("    Resistance %d" % unit["resistance"])
 		if unit["hp"] > 0:
 			occupied[Vector2i(unit["x"], unit["y"])] = id
 	_roster.text = "\n".join(roster)
@@ -134,6 +146,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			events.append("%s cleared the quarry rubble." % names[hit["cleared_rubble_by"]])
 		elif hit.has("tide_target"):
 			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
+		elif hit.get("special", false):
+			events.append("%s hit %s with a special attack for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
 		else:
 			events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
 	_events.text = " ".join(events)
@@ -182,6 +196,16 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_strike.text = "Strike (move adjacent first)"
 	else:
 		_strike.text = "Strike (%d damage)" % state["strike_damage"]
+	var special: Dictionary = state.get("special_attack", {})
+	_special_attack.visible = not special.is_empty()
+	var special_damage: int = special.get("damage", 0)
+	_special_attack.disabled = special_damage == 0
+	if special_damage > 0:
+		_special_attack.text = "Finish with special attack (%d damage)" % special_damage if special["can_finish"] else "Special attack (%d damage)" % special_damage
+	elif special.get("ready", false):
+		_special_attack.text = "Special attack (needs a clear target)"
+	else:
+		_special_attack.text = "Special attack used"
 	show()
 	if not _strike.disabled:
 		_strike.grab_focus()
@@ -189,6 +213,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_reroute.grab_focus()
 	elif _clear_rubble.visible and not _clear_rubble.disabled:
 		_clear_rubble.grab_focus()
+	elif _special_attack.visible and not _special_attack.disabled:
+		_special_attack.grab_focus()
 	elif first_move != null:
 		first_move.grab_focus()
 	else:

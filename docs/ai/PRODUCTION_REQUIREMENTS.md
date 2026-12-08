@@ -428,6 +428,14 @@ second item in the same slot stows the first item in the pack. The
 battle saves each member’s equipped gear with its stat bonuses, and older
 checkpoints restore their vest to its previous wearer.
 
+Each party member can use one special attack per fight in newer encounters.
+A special attack ends the turn, reaches two tiles in a clear row or column,
+and deals Special Power minus the target’s Resistance, with at least one
+damage. Shield relays and causeway anchors still govern eligibility. The
+Calitha Array Guard can use the same attack. Starter and level-up Resistance
+reduce incoming special damage. Older command logs replay under their saved
+rules.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

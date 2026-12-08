@@ -64,6 +64,7 @@ const COMBAT_STATS := {
 	"physical_power": "Physical power",
 	"special_power": "Special power",
 	"defense": "Defense",
+	"resistance": "Resistance",
 	"initiative": "Initiative",
 	"focus": "Focus"
 }
@@ -3617,8 +3618,9 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
 	var version: Variant = record.get("rules_version")
+	var has_equipment: bool = version == ArchiveEncounter.EQUIPMENT_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION
 	var locked_equipment: Variant
-	if version == ArchiveEncounter.RULES_VERSION:
+	if has_equipment:
 		if record.has("vest_wearer"):
 			return null
 		locked_equipment = record.get("equipment")
@@ -3629,7 +3631,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if not _valid_equipment(state, locked_equipment) or not _equipment_owned(state, locked_equipment):
 		return null
 	var locked_allocations := EMPTY_LEVEL_ALLOCATIONS
-	if version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
+	if version == ArchiveEncounter.LEVEL_RULES_VERSION or has_equipment:
 		locked_allocations = _read_level_allocations(record.get("level_allocations"))
 		if locked_allocations.is_empty():
 			return null
@@ -3661,7 +3663,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		return null
 	var party_stats := {}
 	var version: Variant = conflict.get("rules_version")
-	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
+	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.EQUIPMENT_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
 		if party_stats.is_empty():
 			return null
@@ -3675,7 +3677,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		return null
 	var spawn_bucket := int(conflict["spawn_bucket"]) if Wilderness.ANCHORS.has(conflict["id"]) else -1
 	var legacy_vest: String = equipped.get(Equipment.PRACTICE_VEST, "") if version == ArchiveEncounter.LEGACY_RULES_VERSION else ""
-	var encounter := ArchiveEncounter.new(conflict["id"], legacy_vest, party_stats, spawn_bucket)
+	var encounter := ArchiveEncounter.new(conflict["id"], legacy_vest, party_stats, spawn_bucket, int(version))
 	for entry in commands:
 		if not entry is Dictionary:
 			return null
