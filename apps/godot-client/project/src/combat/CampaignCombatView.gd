@@ -3,6 +3,7 @@ extends VBoxContainer
 signal command_requested(actor: String, action: String, destination: Vector2i)
 
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
+const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const Wilderness = preload("res://src/runtime/EkurCedarWilderness.gd")
 const OPPONENT_DISPLAY := {
 	Encounter.OPPONENT: ["P", "Pressure Agent", "Disarm the agent"],
@@ -110,12 +111,13 @@ func show_turn(checkpoint: Dictionary) -> void:
 	for id in captions:
 		var unit: Dictionary = state["units"][id]
 		var health := "%d/%d HP" % [unit["hp"], unit["max_hp"]] if unit["hp"] > 0 else "Downed"
-		if id == checkpoint["vest_wearer"]:
-			health += ", vest"
 		if unit["guarding"] and unit["hp"] > 0:
 			health += ", guarding"
 		roster.append("%s  %s (%s)" % [captions[id], names[id], health])
 		if id in Encounter.PARTY:
+			for item in checkpoint["equipment"]:
+				if checkpoint["equipment"][item] == id:
+					roster.append("    %s" % Equipment.ITEMS[item]["name"])
 			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
 		elif unit.get("reach", 1) > 1:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])

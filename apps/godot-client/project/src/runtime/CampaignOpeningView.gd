@@ -7,6 +7,7 @@ const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const LevelUp = preload("res://src/runtime/CampaignLevelUp.gd")
 const StarterBuild = preload("res://src/runtime/CampaignStarterBuild.gd")
+const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -245,8 +246,8 @@ var _service_platform: Button
 var _lift_warning: ConfirmationDialog
 var _surge_warning: ConfirmationDialog
 var _combat: CombatView
-var _vest_label: Label
-var _vest: OptionButton
+var _pack_heading: Label
+var _equipment_rows: Dictionary = {}
 var _briefing: Label
 var _level_up: LevelUp
 var _starter_build: StarterBuild
@@ -592,12 +593,19 @@ func _ready() -> void:
 	_briefing = _label("", 15)
 	_briefing.name = "CampaignMentorBriefing"
 	_briefing.hide()
-	_vest_label = _label("Court practice vest (+%d defense)" % ArchiveEncounter.PRACTICE_VEST_DEFENSE, 15)
-	_vest_label.hide()
-	_vest = _selector()
-	_vest.name = "CampaignPracticeVest"
-	_vest.hide()
-	_vest.item_selected.connect(_assign_practice_vest)
+	_pack_heading = _label("Party equipment", 16)
+	_pack_heading.hide()
+	for item in Equipment.ITEMS:
+		var definition: Dictionary = Equipment.ITEMS[item]
+		var bonuses: Dictionary = definition["bonuses"]
+		var stat: String = bonuses.keys()[0]
+		var label := _label("%s · %s · +%d %s" % [definition["name"], definition["slot"].capitalize(), bonuses[stat], Campaign.COMBAT_STATS[stat].to_lower()], 15)
+		label.hide()
+		var selector := _selector()
+		selector.name = "CampaignPracticeVest" if item == Equipment.PRACTICE_VEST else "CampaignEquipment_" + item
+		selector.hide()
+		selector.item_selected.connect(_assign_equipment.bind(item))
+		_equipment_rows[item] = {"label": label, "selector": selector}
 	_level_up = LevelUp.new()
 	_level_up.hide()
 	_level_up.point_requested.connect(_spend_level_point)
@@ -1078,8 +1086,7 @@ func _refresh_opening() -> void:
 		_activation.hide()
 		_service_platform.hide()
 		_briefing.hide()
-		_vest_label.hide()
-		_vest.hide()
+		_refresh_equipment([])
 		_combat.show_turn(_checkpoint)
 		return
 	var zone: String = _checkpoint["zone"]
@@ -1581,7 +1588,7 @@ func _refresh_map() -> void:
 	_activation.visible = at_console and not engine["active"]
 	_activation.text = "Activate the Celestial Engine" if engine["coolant_open"] else "Attempt activation (surge risk)"
 	_service_platform.visible = at_console and engine["active"]
-	_refresh_practice_vest(travel["mentor_met"] and _origin_map.get("area_id") == ArchiveEncounter.AREA_ID)
+	_refresh_equipment(Campaign.owned_equipment(_checkpoint))
 	if _lock_gate.visible:
 		_lock_gate.grab_focus()
 	elif _steam_control.visible:
@@ -2139,7 +2146,7 @@ func _route_journal(zone: String) -> String:
 		return _sink_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
-		return "The Warden issued your tier permit. Take the stair north of the practice court into the Canal Rings."
+		return "The Warden issued your tier permit and a practice buckler. Take the stair north of the practice court into the Canal Rings."
 	if _trial_status() == "won":
 		return "The Ledger Warden is disabled. Report to the Warden for your tier permit."
 	if _trial_status() in ["defeated", "withdrawn"]:
@@ -2776,7 +2783,7 @@ func _canal_journal() -> String:
 			return "Live steam drove the party back to the lock gate. Divert it at the pressure wheel before stepping onto the lift."
 		return "Follow the gantry to the pressure wheel. Live steam will force a retreat to the lock gate if you try to reach the lift before diverting it."
 	if bridge["clearance"]:
-		return "The Ledger Warden cleared the crossing. Watch the blind turn by the bridge pier."
+		return "The Ledger Warden cleared the crossing and issued a work coat. Watch the blind turn by the bridge pier."
 	if bridge["failed_crossings"] > 0:
 		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
 	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
@@ -2928,25 +2935,36 @@ func _sink_journal(zone: String) -> String:
 func _trial_status() -> String:
 	return Campaign.encounter_status(_checkpoint, ArchiveEncounter.TRIAL_ID)
 
-func _refresh_practice_vest(available: bool) -> void:
-	_vest_label.visible = available
-	_vest.visible = available
-	if not available:
-		return
-	_vest.clear()
-	_add_choice(_vest, "Stowed in party pack", "")
-	for id in ArchiveEncounter.PARTY:
-		_add_choice(_vest, "Wearer · %s" % _checkpoint[id]["name"], id)
-	_select_choice(_vest, _checkpoint["vest_wearer"])
+func _refresh_equipment(owned: Array[String]) -> void:
+	_pack_heading.visible = not owned.is_empty()
+	for item in _equipment_rows:
+		var row: Dictionary = _equipment_rows[item]
+		var selector: OptionButton = row["selector"]
+		row["label"].visible = item in owned
+		selector.visible = item in owned
+		if not selector.visible:
+			continue
+		if selector.item_count == 0:
+			_add_choice(selector, "Stowed in party pack", "")
+			for id in ArchiveEncounter.PARTY:
+				_add_choice(selector, "Wearer · %s" % _checkpoint[id]["name"], id)
+				var index := selector.item_count - 1
+				if not _campaign.equipment_fits(_checkpoint, item, id):
+					selector.set_item_disabled(index, true)
+					selector.set_item_tooltip(index, "Incompatible with this member’s class or species.")
+		_select_choice(selector, _checkpoint["equipment"].get(item, ""))
 
-func _assign_practice_vest(_index: int) -> void:
-	var result := _campaign.assign_practice_vest(_choice(_vest))
+func _assign_equipment(_index: int, item: String) -> void:
+	var selector: OptionButton = _equipment_rows[item]["selector"]
+	var result := _campaign.equip_item(item, _choice(selector))
 	if result.get("ok", false):
 		_checkpoint = result
+		_refresh_equipment(Campaign.owned_equipment(_checkpoint))
+		_level_up.show_party(_campaign, _checkpoint)
 		_feedback.text = "Equipment saved."
 	else:
-		_select_choice(_vest, _checkpoint["vest_wearer"])
-		_feedback.text = "The vest could not be equipped."
+		_select_choice(selector, _checkpoint["equipment"].get(item, ""))
+		_feedback.text = "The equipment change could not be saved."
 
 func _coordinate(value: Dictionary) -> Vector2i:
 	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
