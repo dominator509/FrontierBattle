@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_starter_build_matrix()
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
+	_test_medic_revive()
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
 	_test_guard_interception()
@@ -240,10 +241,49 @@ func _test_field_aid_rules() -> void:
 	var fragile := Campaign.STARTER_STATS.duplicate()
 	fragile["health"] = 1
 	fragile["initiative"] = 8
-	var rescue := Encounter.new(Encounter.ID, "", {"hero": fragile}, -1, Encounter.RULES_VERSION, {}, {"companion": Encounter.MEDIC_CLASS_ID})
+	var rescue := Encounter.new(Encounter.ID, "", {"hero": fragile}, -1, Encounter.WARRIOR_GUARD_RULES_VERSION, {}, {"companion": Encounter.MEDIC_CLASS_ID})
 	_expect(rescue.apply({"actor": "hero", "action": "move", "to": hero_cell}) and rescue.apply({"actor": "hero", "action": Encounter.END_TURN}) and rescue.apply({"actor": "companion", "action": "guard"}), "The enemy can down a party member")
 	_expect(rescue.snapshot()["units"]["hero"]["hp"] == 0 and rescue.apply({"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}), "The surviving medic reaches the downed ally")
 	_expect(not rescue.apply({"actor": "companion", "action": Encounter.FIELD_AID, "to": hero_cell}) and rescue.snapshot()["field_aid"]["ready"], "Field Aid cannot revive a downed party member")
+
+func _test_medic_revive() -> void:
+	var fragile := Campaign.STARTER_STATS.duplicate()
+	fragile["health"] = 1
+	fragile["initiative"] = 8
+	var medic := Campaign.STARTER_STATS.duplicate()
+	medic["action_capacity"] = 3
+	medic["special_power"] = 5
+	var args := {"hero": fragile, "companion": medic}
+	var classes := {"companion": Encounter.MEDIC_CLASS_ID}
+	var battle := Encounter.new(Encounter.ID, "", args, -1, Encounter.RULES_VERSION, {}, classes)
+	var commands := [
+		{"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}},
+		{"actor": "hero", "action": Encounter.END_TURN},
+		{"actor": "companion", "action": "guard"},
+		{"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}
+	]
+	for command in commands:
+		_expect(battle.apply(command), "The medic can reach the downed hero")
+	var before := battle.snapshot()
+	_expect(before["units"]["hero"]["hp"] == 0 and before["field_aid"]["targets"]["hero"].get("revive", false), "Field Aid offers to revive an adjacent downed ally")
+	var action := {"actor": "companion", "action": Encounter.FIELD_AID, "to": {"x": 2, "y": 1}}
+	_expect(battle.apply(action), "Field Aid revives the downed ally")
+	commands.append(action)
+	var after := battle.snapshot()
+	_expect(after["units"]["hero"]["hp"] == 1 and after["action_budget"]["remaining"] == 1 and not after["field_aid"]["ready"], "Revival respects maximum health and spends the action and charge")
+	_expect(not battle.apply(action) and battle.snapshot() == after, "A spent revival cannot change the battle twice")
+	var resumed := Encounter.new(Encounter.ID, "", args, -1, Encounter.RULES_VERSION, {}, classes)
+	for command in commands:
+		_expect(resumed.apply(command), "Recorded revival commands replay")
+	_expect(resumed.snapshot() == after, "Replaying a saved battle restores revival, charge, and action points")
+	_expect(not resumed.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}), "The revived ally occupies the tile")
+
+	var blocked := Encounter.new(Encounter.ID, "", args, -1, Encounter.RULES_VERSION, {}, classes)
+	for index in range(4):
+		_expect(blocked.apply(commands[index]), "The occupied-tile scenario reaches the downed hero")
+	_expect(blocked._board.place_unit("other_unit", {"x": 2, "y": 1}), "A downed unit leaves its tile available")
+	var occupied := blocked.snapshot()
+	_expect(not occupied["field_aid"]["targets"].has("hero") and not blocked.apply(action) and blocked.snapshot() == occupied, "Revival rejects an occupied tile without spending the charge")
 
 func _test_field_aid_campaign() -> void:
 	var progression := ProgressionView.new()

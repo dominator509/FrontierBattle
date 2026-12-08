@@ -28,7 +28,7 @@ var _turn := Label.new()
 var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
-const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent living party member. Special Power determines how much HP it restores."
+const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
 const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
 const SCOUT_MARK_HELP := "Once per fight, mark an exposed enemy up to three tiles away in a clear row or column. The next party attack gains power and hit chance, then spends the mark."
 const WARRIOR_GUARD_HELP := "Warriors gain one additional physical Defense while guarding."
@@ -403,7 +403,8 @@ func _show_field_aid(ability: Dictionary, names: Dictionary, short_on_points: bo
 		button.visible = not target.is_empty()
 		button.disabled = target.is_empty()
 		if button.visible:
-			button.text = "Field Aid · %s (+%d HP) · %d AP" % [names[member], target["healing"], cost]
+			var verb := "Revive" if target.get("revive", false) else "Field Aid"
+			button.text = "%s · %s (+%d HP) · %d AP" % [verb, names[member], target["healing"], cost]
 			if first == null:
 				first = button
 	if first == null and not ability.is_empty():
