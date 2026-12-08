@@ -67,6 +67,7 @@ func _run() -> void:
 	_test_guard_interception()
 	_test_warrior_guard()
 	_test_guard_intercepts_special()
+	_test_intercepted_radiant_status()
 	_test_interception_miss()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
@@ -398,6 +399,23 @@ func _test_guard_intercepts_special() -> void:
 		var event: Dictionary = state["events"].back()
 		_expect(event.get("intercepted_for") == "hero" and event.get("defender") == "companion" and event.get("special", false), "The guardian intercepts the special attack")
 		_expect(event.get("damage") == Encounter.CALITHA_ARRAY_SPECIAL_POWER - resistance and state["units"]["hero"]["hp"] == hero["health"], "The guardian’s Resistance controls special damage and protects the hero")
+
+func _test_intercepted_radiant_status() -> void:
+	for protected in [false, true]:
+		var hero := Campaign.STARTER_STATS.duplicate()
+		hero["initiative"] = 8
+		var companion := Campaign.STARTER_STATS.duplicate()
+		companion["initiative"] = 7
+		var battle := Encounter.new(
+			Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": hero, "companion": companion},
+			-1, Encounter.RULES_VERSION, {"hero": false, "companion": protected}
+		)
+		_expect(battle.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}) and battle.apply({"actor": "hero", "action": Encounter.END_TURN}), "The hero enters the radiant attack range")
+		_expect(battle.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}) and battle.apply({"actor": "companion", "action": "guard"}), "The companion guards beside the hero")
+		var state := battle.snapshot()
+		var hit: Dictionary = state["events"].back()
+		_expect(hit.get("intercepted_for") == "hero" and hit.get("defender") == "companion" and hit.get("overload_resisted", false) == protected, "The special attack checks the guardian’s radiant protection")
+		_expect(state["overload"]["target"] == ("" if protected else "companion") and state["units"]["hero"]["hp"] == hero["health"], "Only an unprotected guardian is queued for Dazzled")
 
 func _test_interception_miss() -> void:
 	var hero := Campaign.STARTER_STATS.duplicate()
