@@ -225,6 +225,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_roster.text = "\n".join(roster)
 	var events := PackedStringArray()
 	for hit in state["events"]:
+		if hit.has("intercepted_for"):
+			events.append("%s intercepted the attack for %s." % [names[hit["defender"]], names[hit["intercepted_for"]]])
 		if hit.has("marked_by"):
 			events.append("%s marked %s." % [names[hit["marked_by"]], names[opponent]])
 		elif hit.has("healer"):

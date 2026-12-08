@@ -22,7 +22,8 @@ const FEAR_PRESSURE_RULES_VERSION := 10
 const CLASS_ABILITY_RULES_VERSION := 11
 const ENGINEER_REROUTE_RULES_VERSION := 12
 const SCOUT_MARK_RULES_VERSION := 13
-const RULES_VERSION := SCOUT_MARK_RULES_VERSION
+const GUARD_INTERCEPT_RULES_VERSION := 14
+const RULES_VERSION := GUARD_INTERCEPT_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -139,6 +140,7 @@ var _pending_status: Dictionary = {}
 var _turn_status := ""
 var _grid_restored := false
 var _opponent_marked := false
+var _guard_interception := false
 var _special_attacks := false
 var _hit_seed := ""
 var _attack_attempts: Dictionary = {}
@@ -154,6 +156,7 @@ func _init(
 	hazard_resistance: Dictionary = {}, party_classes: Dictionary = {}
 ) -> void:
 	_encounter_id = encounter_id
+	_guard_interception = rules_version >= GUARD_INTERCEPT_RULES_VERSION
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
 	_uses_action_capacity = rules_version >= ACTION_CAPACITY_RULES_VERSION
 	_radiant_overload = rules_version >= RADIANT_OVERLOAD_RULES_VERSION and encounter_id == CALITHA_ARRAY_GUARD_ID
@@ -635,6 +638,19 @@ func _set_health(unit: String, hp: int) -> void:
 		_board.remove_unit(unit)
 
 func _attack(attacker: String, defender: String, forecast: Dictionary, special := false) -> void:
+	var intended := defender
+	if _guard_interception and attacker == _opponent and defender in PARTY:
+		for ally in PARTY:
+			if ally == defender or not _units[ally]["guarding"] or _units[ally]["hp"] <= 0:
+				continue
+			if Targeting.manhattan(_position(ally), _position(defender)) != 1:
+				continue
+			var intercept := _forecast(attacker, ally, special)
+			if not intercept.is_empty():
+				defender = ally
+				forecast = intercept
+				_units[ally]["guarding"] = false
+				break
 	var missed := false
 	if not _hit_seed.is_empty():
 		# Only resolved attacks advance this actor’s sequence. Moves, previews, and
@@ -649,6 +665,8 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 		_set_health(defender, forecast["defender_hp_after"])
 		damage = forecast["defender_hp_before"] - forecast["defender_hp_after"]
 	var hit := {"attacker": attacker, "defender": defender, "damage": damage}
+	if defender != intended:
+		hit["intercepted_for"] = intended
 	if defender == _opponent and _opponent_marked:
 		_opponent_marked = false
 		hit["mark_spent"] = true
