@@ -2684,10 +2684,20 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 		_:
 			return state["conflict"]
 
-func _starter_stats(character: Dictionary) -> Dictionary:
+func recommended_starter_build(character: Dictionary) -> Dictionary:
 	var physical: String = character["origin_selection"].get("physical_species_id", "")
-	var build := _catalog.preview_build_stat_allocation(character["class_id"], character["species_id"], STARTER_STATS, STARTER_POINTS, physical)
-	return build["stats"] if build.get("valid", false) else {}
+	if character["species_id"] == "starseed" and physical.is_empty():
+		return {"valid": false}
+	return _catalog.preview_build_stat_allocation(character["class_id"], character["species_id"], STARTER_STATS, STARTER_POINTS, physical)
+
+static func evaluate_starter_allocation(allocation: Dictionary) -> Dictionary:
+	return StatModel.allocate_points(STARTER_STATS, allocation, STARTER_POINTS)
+
+func _starter_stats(character: Dictionary) -> Dictionary:
+	var build := evaluate_starter_allocation(character["starter_allocation"]) if character.has("starter_allocation") else recommended_starter_build(character)
+	if not build.get("valid", false) or build["points_remaining"] != 0:
+		return {}
+	return build["stats"]
 
 func party_member_stats(state: Dictionary, member: String) -> Dictionary:
 	var stats := _starter_stats(state[member])
@@ -3578,8 +3588,13 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if encounter == null:
 		return null
 	var status: String = encounter.snapshot()["status"]
-	if status == "active" and (not at_battle_cell or locked_wearer != state["vest_wearer"] or locked_allocations != state["level_allocations"]):
-		return null
+	if status == "active":
+		if not at_battle_cell or locked_wearer != state["vest_wearer"] or locked_allocations != state["level_allocations"]:
+			return null
+		if record.has("party_stats"):
+			for member in ArchiveEncounter.PARTY:
+				if state[member].has("starter_allocation") and StatModel.normalized(record["party_stats"][member]) != _starter_stats(state[member]):
+					return null
 	if record["returned"] and status != "won":
 		return null
 	return encounter
@@ -3783,6 +3798,15 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		var physical: Variant = companion_selection.get("physical_species_id")
 		if not physical is String or physical == "starseed" or _catalog.get_species_spec(physical).is_empty():
 			return {"ok": false, "errors": ["companion_physical_species_required"]}
+	for character in [hero, companion]:
+		if not character.has("starter_allocation"):
+			continue
+		var allocation: Variant = character["starter_allocation"]
+		if not allocation is Dictionary:
+			return {"ok": false, "errors": ["campaign_starter_allocation_invalid"]}
+		var build := evaluate_starter_allocation(allocation)
+		if not build["valid"] or build["points_remaining"] != 0:
+			return {"ok": false, "errors": ["campaign_starter_allocation_invalid"]}
 	var map: Dictionary = _maps.get(origin["resolved_starting_area_id"], {})
 	var arrival := _cell(map.get("spawn_anchors", {}).get("arrival", {}))
 	if not _is_walkable(arrival, map):
@@ -3965,9 +3989,17 @@ func _save_character(character: Dictionary) -> Dictionary:
 	for key in ["physical_species_id", "sub_origin_world_id", "lineage_branch"]:
 		if selection.get(key) is String:
 			origin_selection[key] = selection[key]
-	return {
+	var saved := {
 		"name": character["name"].strip_edges(),
 		"species_id": character["species_id"],
 		"class_id": character["class_id"],
 		"origin_selection": origin_selection
 	}
+	if character.has("starter_allocation"):
+		var allocation := {}
+		for stat in character["starter_allocation"]:
+			var amount := int(character["starter_allocation"][stat])
+			if amount > 0:
+				allocation[stat] = amount
+		saved["starter_allocation"] = allocation
+	return saved
