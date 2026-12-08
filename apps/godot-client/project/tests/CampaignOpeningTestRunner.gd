@@ -61,6 +61,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
+	_test_all_build_attack_replay()
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_medic_revive()
@@ -144,6 +145,44 @@ func _test_all_build_combat_replay() -> void:
 					var command := {"actor": actor, "action": Encounter.END_TURN}
 					_expect(first.apply(command) and replay.apply(command), "Both battles accept the same recorded command: " + label)
 					_expect(first.snapshot() == replay.snapshot(), "Recorded commands replay identically for " + label)
+	progression.free()
+
+func _test_all_build_attack_replay() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for character_class in progression.get_available_class_ids():
+				var label := "%s / %s / %s" % [species, physical, character_class]
+				var build := progression.preview_build_stat_allocation(character_class, species, Campaign.STARTER_STATS, Campaign.STARTER_POINTS, physical)
+				if not build.get("valid", false):
+					_expect(false, "Attack replay requires a valid build: " + label)
+					continue
+				var companion := Campaign.STARTER_STATS.duplicate()
+				companion["initiative"] = 0
+				var party := {"hero": build["stats"], "companion": companion}
+				var classes := {"hero": character_class}
+				for special in [false, true]:
+					var first := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+					var replay := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+					var destination := {"x": 1 if special else 2, "y": 1}
+					var move := {"actor": "hero", "action": "move", "to": destination}
+					_expect(first.snapshot()["active_unit"] == "hero" and first.apply(move) and replay.apply(move), "The build reaches attack range: " + label)
+					var before := first.snapshot()
+					var forecast: Dictionary = before["special_attack"] if special else {"damage": before["strike_damage"]}
+					var action: String = Encounter.SPECIAL_ATTACK if special else ("finish" if before["can_finish"] else "strike")
+					var command := {"actor": "hero", "action": action}
+					_expect(first.apply(command) and replay.apply(command), "The build performs its attack: " + label)
+					var after := first.snapshot()
+					_expect(after == replay.snapshot(), "The attack replays identically: " + label)
+					var event: Dictionary = after["events"][0]
+					var expected: int = 0 if event.get("missed", false) else forecast["damage"]
+					_expect(event.get("attacker") == "hero" and event["damage"] == expected and event.get("special", false) == special, "The resolved attack follows its forecast: " + label)
+					if special:
+						_expect(not after["units"]["hero"]["special_ready"], "Special attacks spend their charge even on a miss: " + label)
 	progression.free()
 
 func _test_starter_allocation_controls() -> void:
