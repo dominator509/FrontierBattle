@@ -64,6 +64,8 @@ func _run() -> void:
 	_test_field_aid_rules()
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
+	_test_scout_mark_rules()
+	_test_scout_mark_campaign()
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
 	_test_radiant_overload_rules()
@@ -344,6 +346,104 @@ func _test_engineer_relay_rules() -> void:
 	_expect(obstructed.apply({"actor": "hero", "action": "guard"}) and obstructed.apply({"actor": "companion", "action": "guard"}), "The Guard advances past the corridor")
 	_expect(obstructed.apply({"actor": "hero", "action": "move", "to": {"x": 4, "y": 0}}), "The Engineer reaches the other side of the crate")
 	_expect(not obstructed.snapshot()["grid"]["can_restore"] and not obstructed.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The crate blocks remote rerouting across a two-tile row")
+
+func _test_scout_mark_rules() -> void:
+	var scout := Campaign.STARTER_STATS.duplicate()
+	scout["initiative"] = 8
+	var stats := {"hero": scout}
+	var classes := {"hero": Encounter.SCOUT_CLASS_ID, "companion": Encounter.SCOUT_CLASS_ID}
+	var team := Encounter.new(Encounter.ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(team.apply({"actor": "hero", "action": Encounter.MARK_TARGET}), "The Scout can mark an exposed enemy from three tiles away")
+	_expect(team.snapshot()["active_unit"] == "companion" and team.snapshot().get("opponent_marked", false), "The mark remains in place for the teammate’s turn")
+	_expect(team.apply({"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}), "The teammate moves into special attack reach")
+	_expect(not team.apply({"actor": "companion", "action": Encounter.MARK_TARGET}) and team.snapshot()["scout_mark"]["ready"], "A second Scout cannot stack another mark or lose a charge trying")
+	var forecast: Dictionary = team.snapshot()["special_attack"]
+	_expect(forecast["damage"] == 4 and forecast["hit_chance"] == 95, "The teammate’s special attack gains power and capped hit chance")
+	_expect(team.apply({"actor": "companion", "action": Encounter.SPECIAL_ATTACK}), "The teammate can attack the marked enemy")
+	var hit := team.snapshot()
+	_expect(hit["units"][Encounter.OPPONENT]["hp"] == 2 and not hit.get("opponent_marked", false) and hit["events"][0].get("mark_spent", false), "A hit uses the mark and applies the forecast damage before the enemy acts")
+
+	scout["action_capacity"] = 5
+	var ambush := Encounter.new(Encounter.AMBUSH_ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(ambush.apply({"actor": "hero", "action": Encounter.MARK_TARGET}) and ambush.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The Scout can line up their own marked strike")
+	_expect(ambush.apply({"actor": "hero", "action": "strike"}), "The marked strike still resolves a hit roll")
+	var missed := ambush.snapshot()
+	_expect(missed["events"][0].get("missed", false) and missed["events"][0].get("mark_spent", false) and not missed.get("opponent_marked", false), "The mark is spent even when a strike misses")
+
+	var cover := Encounter.new(Encounter.TRIAL_ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(not cover.apply({"actor": "hero", "action": Encounter.MARK_TARGET}), "Mark Target rejects an opponent beyond three tiles")
+	_expect(cover.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}) and not cover.apply({"actor": "hero", "action": Encounter.MARK_TARGET}), "The trial crate blocks a mark even within range")
+	var shield := Encounter.new(Encounter.MERIDIAN_SEALKEEPER_ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(not shield.apply({"actor": "hero", "action": Encounter.MARK_TARGET}), "The relay shield prevents a mark")
+	_expect(shield.apply({"actor": "hero", "action": "move", "to": Encounter.MERIDIAN_RELAY}) and shield.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}) and shield.apply({"actor": "hero", "action": Encounter.MARK_TARGET}), "Removing the shield enables Mark Target at the next major action cost")
+
+	scout["physical_power"] = 25
+	var causeway := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", stats, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(causeway.apply({"actor": "hero", "action": Encounter.MARK_TARGET}) and causeway.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The Scout reaches the marked Causeway Echo")
+	var anchored := causeway.snapshot()
+	_expect(anchored["strike_damage"] == anchored["units"][Encounter.CAUSEWAY_ECHO]["hp"] - 1 and not anchored["can_finish"], "Extra attack power cannot bypass the Causeway anchors")
+	_expect(not causeway.apply({"actor": "hero", "action": "finish"}) and causeway.snapshot() == anchored, "An invalid finishing attempt leaves the mark and points intact")
+
+func _test_scout_mark_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-scout-mark-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var creation := OpeningView.new()
+	creation.configure(progression, path)
+	root.add_child(creation)
+	_select_option(creation.find_child("CampaignClass", true, false) as OptionButton, Encounter.SCOUT_CLASS_ID)
+	_expect((creation.find_child("CampaignFeedback", true, false) as Label).text.contains("mark an exposed enemy"), "The Halls explains Mark Target when the Scout is selected")
+	creation.free()
+
+	var hero := {
+		"name": "Iri", "species_id": "anunnaki", "class_id": Encounter.SCOUT_CLASS_ID,
+		"origin_selection": {}, "starter_allocation": {"initiative": 4, "action_capacity": 3, "health": 1}
+	}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "warrior", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "A Scout can start the campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	var deployed := campaign.enter_archive_conflict()
+	_expect(deployed["conflict"]["party_classes"]["hero"] == Encounter.SCOUT_CLASS_ID and deployed["encounter"]["active_unit"] == "hero", "The fight locks the main character’s Scout class")
+	var view := _resume_campaign(progression, path)
+	var mark := _button(view, "ArchiveMarkTarget")
+	_expect(mark.is_visible_in_tree() and not mark.disabled and mark.text == "Mark target (2 AP)", "The input shows the in-range mark and its action cost")
+
+	var original := FileAccess.get_file_as_string(path)
+	var legacy: Dictionary = JSON.parse_string(original)
+	legacy["conflict"]["rules_version"] = Encounter.ENGINEER_REROUTE_RULES_VERSION
+	_write_test_save(path, legacy)
+	var older := campaign.load_checkpoint()
+	_expect(older.get("ok", false) and not older["encounter"].has("scout_mark") and campaign.combat_command("hero", Encounter.MARK_TARGET).get("errors", []).has("archive_command_illegal"), "An older Scout fight replays without acquiring the mark")
+	FileAccess.open(path, FileAccess.WRITE).store_string(original)
+
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the mark checkpoint")
+	mark.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == original and not mark.disabled, "An interrupted write preserves the turn and available charge")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The mark can be retried")
+	mark.pressed.emit()
+	var marked := campaign.load_checkpoint()
+	_expect(marked["encounter"].get("opponent_marked", false) and not marked["encounter"]["scout_mark"]["ready"] and marked["encounter"]["action_budget"]["remaining"] == 3, "The mark, its charge, and its cost save together")
+	view.free()
+	view = _resume_campaign(progression, path)
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	_expect(campaign.load_checkpoint() == marked and events.text.contains("Iri marked"), "Resume restores the mark and its combat feedback")
+	_button(view, "ArchiveTile2_1").pressed.emit()
+	var strike := _button(view, "ArchiveStrike")
+	_expect(not strike.disabled and strike.text.contains("4 damage · 95% to hit") and strike.text.contains("3 AP"), "The next strike forecast includes both mark bonuses and its action cost")
+	strike.pressed.emit()
+	var spent := campaign.load_checkpoint()
+	_expect(spent["encounter"]["units"][Encounter.OPPONENT]["hp"] == 2 and not spent["encounter"].get("opponent_marked", false), "The strike applies the marked forecast and clears the target’s mark")
+	_expect(Campaign.new(progression, path).load_checkpoint() == spent and not spent["encounter"]["units"]["hero"]["scout_mark_ready"], "Replay restores the spent mark and attack result")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_special_attack_rules() -> void:
 	# These fixed damage scenarios also pin the pre-accuracy rules.

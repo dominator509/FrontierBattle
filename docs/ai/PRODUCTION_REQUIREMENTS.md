@@ -488,6 +488,15 @@ same shield, and records the acting Engineer in the combat log. All party
 members can still operate the relay from its tile. Earlier fights keep
 their original relay range.
 
+In version-thirteen fights, each Scout can mark an unshielded enemy once
+per encounter from up to three tiles away in a clear row or column. Mark
+Target uses the current major action cost. The party’s next strike or
+special attack against that enemy gains two attack power and ten
+percentage points to hit before the usual bounds. The attack spends the
+mark on a hit or a miss. Marks do not stack. Shield and anchor objectives
+still govern attack eligibility and finishing damage. Save and resume
+restores the mark and its spent charge from the command log.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
