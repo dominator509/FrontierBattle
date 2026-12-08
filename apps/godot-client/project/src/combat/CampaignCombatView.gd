@@ -132,6 +132,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var rubble: Dictionary = state.get("rubble", {})
 	_clear_rubble.visible = rubble.get("present", false)
 	_clear_rubble.disabled = not rubble.get("can_clear", false)
+	var overload: Dictionary = state.get("overload", {})
+	var radiant_resistance: Dictionary = overload.get("resistance", {})
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -149,12 +151,17 @@ func show_turn(checkpoint: Dictionary) -> void:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
 		if tide_damage.has(id) and tide_damage[id] < tide["damage"]:
 			roster.append("    Pressure resistance · %d damage per surge" % tide_damage[id])
+		if radiant_resistance.get(id, false):
+			roster.append("    Radiant overload resistance")
+		elif overload.get("target") == id:
+			var timing := "this turn" if overload["active"] else "next turn"
+			roster.append("    Dazzled · −%d percentage points to hit %s" % [overload["hit_penalty"], timing])
 		if unit.has("resistance"):
 			var stats := "    Resistance %d" % unit["resistance"]
 			if unit.has("evasion"):
 				stats += " · Accuracy %d · Evasion %d" % [unit["accuracy"], unit["evasion"]]
 			if unit["special_ready"] and id == opponent:
-				stats += " · Special attack ready"
+				stats += " · Radiant overload ready" if not overload.is_empty() else " · Special attack ready"
 			roster.append(stats)
 		if unit["hp"] > 0:
 			occupied[Vector2i(unit["x"], unit["y"])] = id
@@ -177,7 +184,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 			var attack := "special attack" if hit.get("special", false) else "strike"
 			events.append("%s missed %s with a %s." % [names[hit["attacker"]], names[hit["defender"]], attack])
 		elif hit.get("special", false):
-			events.append("%s hit %s with a special attack for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
+			var target: String = names[hit["defender"]]
+			events.append("%s hit %s with a special attack for %d." % [names[hit["attacker"]], target, hit["damage"]])
+			if hit.get("dazzled", false):
+				events.append("%s is dazzled for their next turn." % target)
+			elif hit.get("overload_resisted", false):
+				events.append("%s resisted the radiant overload." % target)
 		else:
 			events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
 	_events.text = " ".join(events)

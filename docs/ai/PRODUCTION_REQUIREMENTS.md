@@ -395,8 +395,15 @@ XP per party member once.
 
 After relief delivery, accept The Spare Array from the station technician.
 On the observation deck, reach the marked tactical relay and reroute backup
-power to drop the Array Guard’s shield. Defeat returns the party to the
-technician so it can retry. After victory, certify the repair with the
+power to drop the Array Guard’s shield. In version-nine fights, a landed
+special attack dazzles a surviving target for their next turn and lowers
+their hit chance by ten percentage points before the usual bounds. The
+effect expires at the end of that member’s turn and cannot stack. The
+packaged Arcturian radiant-overload resistance prevents the effect, including
+for Starseeds with an Arcturian body. The attack’s damage still uses the
+target’s Resistance stat. The fight records the species protection and
+replays the duration from the command log. Older fights use their original
+attack rules. Defeat returns the party to the technician so it can retry. After victory, certify the repair with the
 technician to earn 7,600 local XP per party member once and open the
 service hatch and catwalk between the observation deck and infirmary.
 
