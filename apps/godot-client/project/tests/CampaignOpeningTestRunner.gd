@@ -333,7 +333,93 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	var canal_state := campaign.load_checkpoint()
 	_expect(canal_state["zone"] == Campaign.CANAL_ZONE and canal_state["travel"]["cell"] == {"x": 2, "y": 2} and canal_state["progression"] == permitted["progression"], "A fresh client restores the entered district, permit, position, and level")
 	_expect(_button(canal, "CampaignTile2_2").text == "●" and _button(canal, "CampaignTile3_2").text == "B", "The Canal Rings map restores the party at the bridge approach")
+	_test_level_up_spending(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
+
+func _test_level_up_spending(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".level-up"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	snapshot.erase("level_allocations")
+	for record in [snapshot["conflict"], snapshot["warden"]["trial"]]:
+		record["rules_version"] = Encounter.STARTER_RULES_VERSION
+		record.erase("level_allocations")
+	_write_test_save(test_path, snapshot)
+
+	var campaign := Campaign.new(progression, test_path)
+	var legacy := campaign.load_checkpoint()
+	_expect(legacy.get("ok", false) and legacy["progression"]["level"] == 2, "A pre-level-up checkpoint retains its earned level")
+	_expect(Campaign.level_points_available(legacy, "hero") == 1 and Campaign.level_points_available(legacy, "companion") == 1, "The Warden milestone retroactively grants one independent point to each member")
+	_expect(campaign.spend_level_point("other", "health").get("errors", []).has("campaign_level_stat_choice_invalid") and campaign.spend_level_point("hero", "accuracy").get("errors", []).has("campaign_level_stat_choice_invalid"), "Only party members and opening combat stats can spend level points")
+	var hero_stats := campaign.party_member_stats(legacy, "hero")
+	var companion_stats := campaign.party_member_stats(legacy, "companion")
+	var view := _resume_campaign(progression, test_path)
+	var panel := _button(view, "CampaignPartyStats")
+	_expect(panel.visible and panel.text.contains("2 points available"), "The resume screen offers both members' earned points")
+	panel.button_pressed = true
+	var health := _button(view, "LevelUp_health_spend")
+	_expect(health.visible and not health.disabled, "The party stats panel allows a member with points to spend one")
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt the level-up save")
+	health.pressed.emit()
+	_expect(view.find_child("LevelUpError", true, false).visible and campaign.load_checkpoint() == legacy, "An interrupted stat save preserves the saved stats and point balance")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The level-up checkpoint is writable again")
+	health.pressed.emit()
+
+	var trained := campaign.load_checkpoint()
+	var hero_after := campaign.party_member_stats(trained, "hero")
+	_expect(hero_after["health"] == hero_stats["health"] + 1 and campaign.party_member_stats(trained, "companion") == companion_stats, "Spending increases only the chosen member's stat")
+	_expect(trained["encounter"] == legacy["encounter"] and trained["progression"] == legacy["progression"], "Training preserves the earlier fight and its one-time rewards")
+	_expect(health.disabled and campaign.spend_level_point("hero", "defense").get("errors", []).has("campaign_level_points_unavailable"), "The exhausted budget rejects a second spend")
+	view.free()
+
+	view = _resume_campaign(progression, test_path)
+	_button(view, "CampaignPartyStats").button_pressed = true
+	var remaining := view.find_child("LevelUpRemaining", true, false) as Label
+	var health_value := view.find_child("LevelUp_health_value", true, false) as Label
+	_expect(remaining.text.begins_with("0 ") and int(health_value.text) == hero_after["health"], "Reload restores the upgraded health and exhausted budget")
+	var members := view.find_child("LevelUpMember", true, false) as OptionButton
+	_select_option(members, "companion")
+	_expect(remaining.text.begins_with("1 ") and int(health_value.text) == companion_stats["health"], "The companion retains a separate point after reloading")
+
+	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var overspent := before_fight.duplicate(true)
+	overspent["level_allocations"]["hero"]["health"] = 2
+	overspent["progression"] = {"level": 3, "xp_per_member": 900}
+	_write_test_save(test_path, overspent)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_level_allocations_invalid"), "Checkpoint XP fields cannot make an unearned level point valid")
+	_write_test_save(test_path, before_fight)
+
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var battle := campaign.load_checkpoint()
+	_expect(battle["encounter"]["units"]["hero"]["max_hp"] == hero_after["health"] and battle["encounter"]["units"]["companion"]["max_hp"] == companion_stats["health"], "A new encounter uses the committed level-up stats")
+	_expect(not _button(view, "CampaignPartyStats").is_visible_in_tree() and campaign.spend_level_point("companion", "health").get("errors", []).has("campaign_encounter_active"), "Even an available point cannot be spent after combat starts")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var replayed := Campaign.new(progression, test_path).load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_expect(replayed["encounter"] != battle["encounter"] and replayed["canal"]["ambush"]["commands"].size() == 1 and _button(view, "ArchiveGuard").visible, "Mid-fight reload replays the turn with its locked allocation")
+	var fight_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	var changed_stats := fight_save.duplicate(true)
+	changed_stats["level_allocations"]["companion"]["health"] = 1
+	_write_test_save(test_path, changed_stats)
+	_expect(campaign.load_checkpoint().get("errors", []).has("canal_checkpoint_invalid"), "An active checkpoint rejects a different current allocation even within the budget")
+	_write_test_save(test_path, fight_save)
+
+	var resolved := replayed
+	for _turn in range(48):
+		if resolved["encounter"]["status"] != "active":
+			break
+		resolved = campaign.combat_command(resolved["encounter"]["active_unit"], "guard")
+	var later := campaign.spend_level_point("companion", "defense")
+	_expect(resolved["encounter"]["status"] in ["defeated", "withdrawn"] and later.get("ok", false), "The companion can spend its saved point once combat ends")
+	_expect(campaign.load_checkpoint()["encounter"] == resolved["encounter"], "Spending after combat does not rewrite a completed upgraded battle")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _write_test_save(path: String, data: Dictionary) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
 
 func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	_check_legacy_canal_position(campaign, path)
@@ -5193,6 +5279,7 @@ func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, cam
 	strike.pressed.emit()
 	var victory := campaign.load_checkpoint()
 	_expect(Campaign.encounter_status(victory, Encounter.CUSTODIAN_ID) == "won" and victory["progression"]["xp_per_member"] == 900 and victory["progression"]["level"] == 3, "Disabling the Custodian awards 200 local XP and reaches level three")
+	_expect(Campaign.level_points_available(victory, "hero") == 2 and Campaign.level_points_available(victory, "companion") == 2, "Level three grants a second point per member without requiring the first point be spent")
 	_expect(not victory["official_rewards_allowed"] and not campaign.challenge_gantry_custodian().get("ok", true), "The story encounter has a one-time local reward")
 	resumed.free()
 
@@ -5302,6 +5389,12 @@ func _resume_campaign(progression: ProgressionView, path: String) -> OpeningView
 func _check_legacy_archive_combat(campaign: Campaign, path: String) -> void:
 	var current := FileAccess.get_file_as_string(path)
 	var snapshot: Dictionary = JSON.parse_string(current)
+	var current_fight := campaign.load_checkpoint()["encounter"] as Dictionary
+	snapshot.erase("level_allocations")
+	snapshot["conflict"].erase("level_allocations")
+	snapshot["conflict"]["rules_version"] = Encounter.STARTER_RULES_VERSION
+	_write_test_save(path, snapshot)
+	_expect(campaign.load_checkpoint()["encounter"] == current_fight, "A version two active fight replays with its saved starter stats")
 	snapshot["conflict"]["rules_version"] = Encounter.LEGACY_RULES_VERSION
 	snapshot["conflict"].erase("party_stats")
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(snapshot))
@@ -5352,6 +5445,7 @@ func _test_local_campaign_opening() -> void:
 	_expect(not FileAccess.file_exists(path), "Rejected creation leaves the campaign slot empty")
 	var started := campaign.start(hero, companion)
 	_expect(started.get("ok", false), "Campaign starts after both characters are valid")
+	_expect(campaign.spend_level_point("hero", "health").get("errors", []).has("campaign_level_points_unavailable"), "Level one grants no spendable level-up points")
 	_expect(started.get("origin", {}).get("resolved_starting_area_id") == "nibiru_ekur_nibiru", "The main character sets the mixed party's first origin")
 	_expect(started.get("authority_classification") == "local_only" and started.get("official_rewards_allowed") == false, "Opening save records private campaign progress")
 	_expect(campaign.start(companion, hero).get("errors", []).has("campaign_already_exists"), "Starting again preserves the existing campaign")

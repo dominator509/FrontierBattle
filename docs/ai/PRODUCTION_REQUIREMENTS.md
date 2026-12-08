@@ -411,6 +411,12 @@ the command history. Earlier First Oath fights replay with their original
 balance. Local campaign saves carry no official progression or settlement
 authority.
 
+Each party member earns one stat point per campaign level after level one.
+The Party Stats panel spends points outside combat on top of each member’s
+species and class build. New encounters lock those allocations alongside
+their starter stats. Earlier encounters continue to replay with the stats
+they started with, and older saves receive their earned unspent points.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

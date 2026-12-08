@@ -56,6 +56,16 @@ const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
 const Therapy = preload("res://src/runtime/CalithaTherapyWards.gd")
 
 const STARTER_POINTS := 8
+const EMPTY_LEVEL_ALLOCATIONS := {"hero": {}, "companion": {}}
+const COMBAT_STATS := {
+	"health": "Health",
+	"movement_capacity": "Movement",
+	"physical_power": "Physical power",
+	"special_power": "Special power",
+	"defense": "Defense",
+	"initiative": "Initiative",
+	"focus": "Focus"
+}
 const STARTER_STATS := {
 	"health": 8, "action_capacity": 2, "movement_capacity": 2, "physical_power": 3, "special_power": 3,
 	"defense": 1, "resistance": 0, "accuracy": 0, "evasion": 0, "initiative": 2, "focus": 0
@@ -266,7 +276,7 @@ func combat_command(actor: String, action: String, destination := Vector2i(-1, -
 		return {"ok": false, "errors": ["archive_conflict_inactive"]}
 	var encounter_id: String = state["encounter"]["id"]
 	var record := _encounter_record(state, encounter_id)
-	var encounter := _replay_conflict(record)
+	var encounter := _replay_conflict(record, state["level_allocations"])
 	var command := {"actor": actor, "action": action}
 	if action == "move":
 		command["to"] = {"x": destination.x, "y": destination.y}
@@ -2674,19 +2684,46 @@ func _encounter_record(state: Dictionary, encounter_id: String) -> Dictionary:
 		_:
 			return state["conflict"]
 
+func _starter_stats(character: Dictionary) -> Dictionary:
+	var physical: String = character["origin_selection"].get("physical_species_id", "")
+	var build := _catalog.preview_build_stat_allocation(character["class_id"], character["species_id"], STARTER_STATS, STARTER_POINTS, physical)
+	return build["stats"] if build.get("valid", false) else {}
+
+func party_member_stats(state: Dictionary, member: String) -> Dictionary:
+	var stats := _starter_stats(state[member])
+	return StatModel.apply_delta(stats, state["level_allocations"][member]) if not stats.is_empty() else {}
+
+static func level_points_available(state: Dictionary, member: String) -> int:
+	var spent := 0
+	for amount in state["level_allocations"][member].values():
+		spent += amount
+	return state["progression"]["level"] - 1 - spent
+
+func spend_level_point(member: String, stat: String) -> Dictionary:
+	if member not in ArchiveEncounter.PARTY or not COMBAT_STATS.has(stat):
+		return {"ok": false, "errors": ["campaign_level_stat_choice_invalid"]}
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if level_points_available(state, member) <= 0:
+		return {"ok": false, "errors": ["campaign_level_points_unavailable"]}
+	var allocation: Dictionary = state["level_allocations"][member]
+	allocation[stat] = allocation.get(stat, 0) + 1
+	return _write_checkpoint(state)
+
 func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -1) -> Dictionary:
 	var party_stats := {}
 	for id in ArchiveEncounter.PARTY:
-		var character: Dictionary = state[id]
-		var species_id: String = character["species_id"]
-		var physical: String = character["origin_selection"].get("physical_species_id", "")
-		var build := _catalog.preview_build_stat_allocation(character["class_id"], species_id, STARTER_STATS, STARTER_POINTS, physical)
-		if not build.get("valid", false):
+		var stats := _starter_stats(state[id])
+		if stats.is_empty():
 			return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
-		party_stats[id] = build["stats"]
+		party_stats[id] = stats
 	var record := {
 		"id": encounter_id, "rules_version": ArchiveEncounter.RULES_VERSION, "commands": [],
-		"returned": false, "vest_wearer": state["vest_wearer"], "party_stats": party_stats
+		"returned": false, "vest_wearer": state["vest_wearer"], "party_stats": party_stats,
+		"level_allocations": state["level_allocations"].duplicate(true)
 	}
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
@@ -2718,7 +2755,10 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 			state["warden"]["trial"] = record
 		_:
 			state["conflict"] = record
-	_set_encounter(state, ArchiveEncounter.new(encounter_id, state["vest_wearer"], party_stats, spawn_bucket))
+	var encounter := _replay_conflict(record, record["level_allocations"])
+	if encounter == null:
+		return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
+	_set_encounter(state, encounter)
 	return _write_checkpoint(state)
 
 func assign_practice_vest(wearer: String) -> Dictionary:
@@ -2788,6 +2828,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"calitha_relief": state["calitha_relief"],
 		"calitha_spare_array": state["calitha_spare_array"],
 		"calitha_therapy_wards": state["calitha_therapy_wards"],
+		"level_allocations": state["level_allocations"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2857,6 +2898,10 @@ func load_checkpoint() -> Dictionary:
 	if not _valid_vest_wearer(state, wearer):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
 	state["vest_wearer"] = wearer
+	var allocations := _read_level_allocations(save.get("level_allocations", EMPTY_LEVEL_ALLOCATIONS))
+	if allocations.is_empty():
+		return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
+	state["level_allocations"] = allocations
 	var conflict: Variant = save.get("conflict", {})
 	if not conflict is Dictionary:
 		return {"ok": false, "errors": ["archive_checkpoint_invalid"]}
@@ -3067,6 +3112,9 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["calitha_spare_array_checkpoint_invalid"]}
 	if not _restore_calitha_therapy_wards(state, position, save.get("calitha_therapy_wards", Therapy.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["calitha_therapy_wards_checkpoint_invalid"]}
+	for member in ArchiveEncounter.PARTY:
+		if level_points_available(state, member) < 0:
+			return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -3514,26 +3562,41 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	var locked_wearer: Variant = record.get("vest_wearer", "")
 	if not _valid_vest_wearer(state, locked_wearer):
 		return null
-	var encounter := _replay_conflict(record)
+	var locked_allocations := EMPTY_LEVEL_ALLOCATIONS
+	if record.get("rules_version") == ArchiveEncounter.RULES_VERSION:
+		locked_allocations = _read_level_allocations(record.get("level_allocations"))
+		if locked_allocations.is_empty():
+			return null
+	elif record.has("level_allocations"):
+		return null
+	# Later spending may extend an old build. Each saved fight replays its own snapshot.
+	for member in ArchiveEncounter.PARTY:
+		for stat in locked_allocations[member]:
+			if locked_allocations[member][stat] > state["level_allocations"][member].get(stat, 0):
+				return null
+	var encounter := _replay_conflict(record, locked_allocations)
 	if encounter == null:
 		return null
 	var status: String = encounter.snapshot()["status"]
-	if status == "active" and (not at_battle_cell or locked_wearer != state["vest_wearer"]):
+	if status == "active" and (not at_battle_cell or locked_wearer != state["vest_wearer"] or locked_allocations != state["level_allocations"]):
 		return null
 	if record["returned"] and status != "won":
 		return null
 	return encounter
 
-func _replay_conflict(conflict: Dictionary) -> ArchiveEncounter:
+func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary) -> ArchiveEncounter:
 	var commands: Variant = conflict.get("commands")
 	if not commands is Array or commands.size() > ArchiveEncounter.MAX_COMMANDS:
 		return null
 	var party_stats := {}
 	var version: Variant = conflict.get("rules_version")
-	if version == ArchiveEncounter.RULES_VERSION:
+	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
 		if party_stats.is_empty():
 			return null
+		if version == ArchiveEncounter.RULES_VERSION:
+			for member in ArchiveEncounter.PARTY:
+				party_stats[member] = StatModel.apply_delta(party_stats[member], level_allocations[member])
 	elif version == ArchiveEncounter.LEGACY_RULES_VERSION:
 		if conflict["id"] != ArchiveEncounter.ID or conflict.has("party_stats"):
 			return null
@@ -3553,6 +3616,23 @@ func _replay_conflict(conflict: Dictionary) -> ArchiveEncounter:
 		if not encounter.apply(command):
 			return null
 	return encounter
+
+static func _read_level_allocations(value: Variant) -> Dictionary:
+	if not value is Dictionary or value.size() != ArchiveEncounter.PARTY.size():
+		return {}
+	var result := {}
+	for member in ArchiveEncounter.PARTY:
+		var allocation: Variant = value.get(member)
+		if not allocation is Dictionary or not StatModel.allocate_points(STARTER_STATS, allocation, XpCurve.MAX_CAMPAIGN_LEVEL - 1)["valid"]:
+			return {}
+		var normalized := {}
+		for stat in allocation:
+			if not COMBAT_STATS.has(stat):
+				return {}
+			if int(allocation[stat]) > 0:
+				normalized[stat] = int(allocation[stat])
+		result[member] = normalized
+	return result
 
 func _restore_party_stats(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.size() != ArchiveEncounter.PARTY.size():
@@ -3766,6 +3846,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"calitha_relief": Relief.AT_DEPOT,
 		"calitha_spare_array": SpareArray.INITIAL_PROGRESS.duplicate(true),
 		"calitha_therapy_wards": Therapy.INITIAL_PROGRESS.duplicate(),
+		"level_allocations": EMPTY_LEVEL_ALLOCATIONS.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

@@ -5,6 +5,7 @@ const OriginView = preload("res://src/runtime/phase21_origin_production_view_202
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const CombatView = preload("res://src/combat/CampaignCombatView.gd")
+const LevelUp = preload("res://src/runtime/CampaignLevelUp.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -246,6 +247,7 @@ var _combat: CombatView
 var _vest_label: Label
 var _vest: OptionButton
 var _briefing: Label
+var _level_up: LevelUp
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
 var _active_map_key := ""
@@ -589,6 +591,10 @@ func _ready() -> void:
 	_vest.name = "CampaignPracticeVest"
 	_vest.hide()
 	_vest.item_selected.connect(_assign_practice_vest)
+	_level_up = LevelUp.new()
+	_level_up.hide()
+	_level_up.point_requested.connect(_spend_level_point)
+	_layout.add_child(_level_up)
 	_combat = CombatView.new()
 	_combat.hide()
 	_combat.command_requested.connect(_combat_command)
@@ -955,6 +961,7 @@ func _refresh_opening() -> void:
 	_mentor.visible = not active
 	_return.visible = not active
 	_combat.visible = active
+	_level_up.show_party(_campaign, _checkpoint)
 	if active:
 		match _checkpoint["encounter"]["id"]:
 			ArchiveEncounter.TRIAL_ID:
@@ -1950,6 +1957,14 @@ func _apply_campaign_result(result: Dictionary) -> void:
 		_refresh_opening()
 	else:
 		_feedback.text = "That action could not be saved. Try one of the available actions."
+
+func _spend_level_point(member: String, stat: String) -> void:
+	var result := _campaign.spend_level_point(member, stat)
+	if result.get("ok", false):
+		_checkpoint = result
+		_level_up.show_party(_campaign, _checkpoint)
+	else:
+		_level_up.show_save_error()
 
 func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: bool, zone: String) -> void:
 	var quest: Dictionary = _checkpoint["warden"]
