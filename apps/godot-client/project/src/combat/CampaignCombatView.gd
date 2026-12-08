@@ -30,12 +30,15 @@ var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent living party member. Special Power determines how much HP it restores."
 const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
+const SCOUT_MARK_HELP := "Once per fight, mark an exposed enemy up to three tiles away in a clear row or column. The next party attack gains power and hit chance, then spends the mark."
 const STARTER_CLASS_HELP := {
 	Encounter.MEDIC_CLASS_ID: FIELD_AID_HELP,
-	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP
+	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP,
+	Encounter.SCOUT_CLASS_ID: SCOUT_MARK_HELP
 }
 
 var _special_attack := Button.new()
+var _mark_target := Button.new()
 var _field_aid_buttons: Dictionary = {}
 var _field_aid_targets: Dictionary = {}
 var _reroute := Button.new()
@@ -69,6 +72,12 @@ func _ready() -> void:
 	_special_attack.hide()
 	_special_attack.pressed.connect(func(): command_requested.emit(_actor, Encounter.SPECIAL_ATTACK, Vector2i(-1, -1)))
 	add_child(_special_attack)
+	_mark_target.name = "ArchiveMarkTarget"
+	_mark_target.custom_minimum_size.y = 44
+	_mark_target.tooltip_text = SCOUT_MARK_HELP
+	_mark_target.pressed.connect(func(): command_requested.emit(_actor, Encounter.MARK_TARGET, Vector2i(-1, -1)))
+	_mark_target.hide()
+	add_child(_mark_target)
 	for member: String in Encounter.PARTY:
 		var aid := Button.new()
 		aid.name = "ArchiveFieldAid%s" % member.capitalize()
@@ -165,6 +174,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var fear_protection: Dictionary = fear.get("protection", {})
 	if fear.get("ready", false):
 		_turn.text += " The House can shake party members within %d tiles when it acts." % fear["range"]
+	var marked: bool = state.get("opponent_marked", false)
+	if marked:
+		_turn.text += " The next attack on the marked target gains %d power and %d percentage points to hit." % [
+			Encounter.MARK_POWER_BONUS, Encounter.MARK_HIT_BONUS
+		]
 	var roster := PackedStringArray()
 	var occupied := {}
 	for id in captions:
@@ -172,6 +186,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		var health := "%d/%d HP" % [unit["hp"], unit["max_hp"]] if unit["hp"] > 0 else "Downed"
 		if unit["guarding"] and unit["hp"] > 0:
 			health += ", guarding"
+		if id == opponent and marked:
+			health += ", marked"
 		roster.append("%s  %s (%s)" % [captions[id], names[id], health])
 		if id in Encounter.PARTY:
 			for item in checkpoint["equipment"]:
@@ -209,7 +225,9 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_roster.text = "\n".join(roster)
 	var events := PackedStringArray()
 	for hit in state["events"]:
-		if hit.has("healer"):
+		if hit.has("marked_by"):
+			events.append("%s marked %s." % [names[hit["marked_by"]], names[opponent]])
+		elif hit.has("healer"):
 			events.append("%s treated %s and restored %d HP." % [names[hit["healer"]], names[hit["healed"]], hit["healing"]])
 		elif hit.has("grid_restored"):
 			if hit.has("remote_reroute_by"):
@@ -247,6 +265,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 				events.append("%s resisted the radiant overload." % target)
 		else:
 			events.append("%s hit %s for %d." % [names[hit["attacker"]], names[hit["defender"]], hit["damage"]])
+		if hit.get("mark_spent", false):
+			events.append("The attack spent the mark.")
 	_events.text = " ".join(events)
 	_events.visible = not events.is_empty()
 	if _board.columns != state["width"] or _tiles.size() != state["width"] * state["height"]:
@@ -328,6 +348,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_special_attack.text = "Special attack (needs %d AP)" % cost if short_on_points else "Special attack (needs a clear target)"
 	else:
 		_special_attack.text = "Special attack used"
+	_show_scout_mark(state.get("scout_mark", {}), marked, shielded, cost)
 	var first_aid := _show_field_aid(state.get("field_aid", {}), names, short_on_points, cost)
 	show()
 	if not _strike.disabled:
@@ -338,12 +359,28 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_clear_rubble.grab_focus()
 	elif _special_attack.visible and not _special_attack.disabled:
 		_special_attack.grab_focus()
+	elif _mark_target.visible and not _mark_target.disabled:
+		_mark_target.grab_focus()
 	elif first_aid != null:
 		first_aid.grab_focus()
 	elif first_move != null:
 		first_move.grab_focus()
 	else:
 		_guard.grab_focus()
+
+func _show_scout_mark(ability: Dictionary, marked: bool, shielded: bool, cost: int) -> void:
+	_mark_target.visible = not ability.is_empty()
+	_mark_target.disabled = not ability.get("can_mark", false)
+	if not _mark_target.disabled:
+		_mark_target.text = "Mark target (%d AP)" % cost
+	elif not ability.get("ready", false):
+		_mark_target.text = "Mark Target used"
+	elif marked:
+		_mark_target.text = "Target already marked"
+	elif shielded:
+		_mark_target.text = "Mark target (shield active)"
+	else:
+		_mark_target.text = "Mark target (clear line within %d tiles · %d AP)" % [Encounter.MARK_REACH, cost]
 
 func _show_field_aid(ability: Dictionary, names: Dictionary, short_on_points: bool, cost: int) -> Button:
 	_field_aid_targets = ability.get("targets", {})

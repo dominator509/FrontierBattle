@@ -21,7 +21,8 @@ const RADIANT_OVERLOAD_RULES_VERSION := 9
 const FEAR_PRESSURE_RULES_VERSION := 10
 const CLASS_ABILITY_RULES_VERSION := 11
 const ENGINEER_REROUTE_RULES_VERSION := 12
-const RULES_VERSION := ENGINEER_REROUTE_RULES_VERSION
+const SCOUT_MARK_RULES_VERSION := 13
+const RULES_VERSION := SCOUT_MARK_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -47,6 +48,11 @@ const FIELD_AID := "field_aid"
 const MEDIC_CLASS_ID := "medic_healer"
 const ENGINEER_CLASS_ID := "engineer"
 const ENGINEER_RELAY_REACH := 2
+const SCOUT_CLASS_ID := "scout"
+const MARK_TARGET := "mark_target"
+const MARK_REACH := 3
+const MARK_POWER_BONUS := 2
+const MARK_HIT_BONUS := 10
 const SPECIAL_REACH := 2
 const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
 const CALITHA_ARRAY_GUARD_ID := "calitha_spare_array_guard"
@@ -132,6 +138,7 @@ var _fear_pulse_ready := false
 var _pending_status: Dictionary = {}
 var _turn_status := ""
 var _grid_restored := false
+var _opponent_marked := false
 var _special_attacks := false
 var _hit_seed := ""
 var _attack_attempts: Dictionary = {}
@@ -268,6 +275,8 @@ func _init(
 			unit["field_aid_ready"] = true
 		if rules_version >= ENGINEER_REROUTE_RULES_VERSION and GRID_RELAYS.has(encounter_id) and party_classes.get(id) == ENGINEER_CLASS_ID:
 			unit["remote_reroute"] = true
+		if rules_version >= SCOUT_MARK_RULES_VERSION and party_classes.get(id) == SCOUT_CLASS_ID:
+			unit["scout_mark_ready"] = true
 		if _fear_pressure:
 			unit["focus"] = stats.get("focus", 0)
 		if _uses_action_capacity:
@@ -342,6 +351,10 @@ func snapshot() -> Dictionary:
 			state["special_attack"]["hit_chance"] = special.get("hit_chance", 0)
 	if _units[actor].has("field_aid_ready"):
 		state["field_aid"] = {"ready": _units[actor]["field_aid_ready"], "targets": _field_aid_targets(actor)}
+	if _units[actor].has("scout_mark_ready"):
+		state["scout_mark"] = {"ready": _units[actor]["scout_mark_ready"], "can_mark": _can_mark_target(actor)}
+	if _opponent_marked and _status == "active":
+		state["opponent_marked"] = true
 	if _encounter_id == BREAKWATER_ID:
 		state["tide"] = {
 			"cells": BREAKWATER_TIDE_CELLS.duplicate(true),
@@ -428,6 +441,14 @@ func apply(command: Dictionary) -> bool:
 			_attack(actor, _opponent, forecast, special)
 			if _units[_opponent]["hp"] == 0:
 				_status = "won"
+			_resolve_major_action()
+		MARK_TARGET:
+			if command.size() != 2 or not _can_mark_target(actor):
+				return false
+			_events.clear()
+			_units[actor]["scout_mark_ready"] = false
+			_opponent_marked = true
+			_events.append({"marked_by": actor})
 			_resolve_major_action()
 		FIELD_AID:
 			if command.size() != 3 or not cell is Dictionary or cell.size() != 2:
@@ -525,6 +546,16 @@ func _reset_action_points(actor: String) -> void:
 		_action_points = _units[actor].get("action_capacity", BASE_ACTION_COST)
 		_major_actions_taken = 0
 
+func _opponent_is_shielded() -> bool:
+	return GRID_RELAYS.has(_encounter_id) and not _grid_restored
+
+func _can_mark_target(actor: String) -> bool:
+	if _status != "active" or not _units[actor].get("scout_mark_ready", false) or not _can_use_major_action():
+		return false
+	if _opponent_marked or _opponent_is_shielded():
+		return false
+	return Targeting.legal_basic_attack(_position(actor), _position(_opponent), MARK_REACH, _board)
+
 func _field_aid_targets(actor: String) -> Dictionary:
 	var targets := {}
 	if _status != "active" or not _units[actor].get("field_aid_ready", false) or not _can_use_major_action():
@@ -564,7 +595,7 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		return {}
 	if attacker in PARTY and not _can_use_major_action():
 		return {}
-	if defender == _opponent and GRID_RELAYS.has(_encounter_id) and not _grid_restored:
+	if defender == _opponent and _opponent_is_shielded():
 		return {}
 	var source: Dictionary = _units[attacker]
 	if special and not source.get("special_ready", false):
@@ -573,12 +604,16 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 	if not Targeting.legal_basic_attack(_position(attacker), _position(defender), reach, _board):
 		return {}
 	var target: Dictionary = _units[defender].duplicate()
-	if special:
+	var marked := defender == _opponent and _opponent_marked
+	if special or marked:
 		source = source.duplicate()
+	if special:
 		source["attack"] = source["special_power"]
 		target["defense"] = target["resistance"]
 	elif target["guarding"]:
 		target["defense"] += target.get("guard_bonus", 2)
+	if marked:
+		source["attack"] += MARK_POWER_BONUS
 	var forecast := Resolver.resolve_basic_attack(source, target)
 	if defender == _opponent and not _remaining_causeway_anchors.is_empty() and forecast["defender_hp_after"] == 0:
 		if forecast["defender_hp_before"] == 1:
@@ -589,7 +624,8 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 	if not _hit_seed.is_empty():
 		var aim: int = source["accuracy"] - target["evasion"]
 		var penalty := CALITHA_DAZZLE_HIT_PENALTY if _turn_status == DAZZLED and attacker == _initiative.current_unit() else 0
-		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT - penalty, 5, 95)
+		var bonus := MARK_HIT_BONUS if marked else 0
+		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT + bonus - penalty, 5, 95)
 	return forecast
 
 func _set_health(unit: String, hp: int) -> void:
@@ -613,6 +649,9 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 		_set_health(defender, forecast["defender_hp_after"])
 		damage = forecast["defender_hp_before"] - forecast["defender_hp_after"]
 	var hit := {"attacker": attacker, "defender": defender, "damage": damage}
+	if defender == _opponent and _opponent_marked:
+		_opponent_marked = false
+		hit["mark_spent"] = true
 	if missed:
 		hit["missed"] = true
 	if special:
