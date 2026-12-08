@@ -15,7 +15,9 @@ const LEVEL_RULES_VERSION := 3
 const EQUIPMENT_RULES_VERSION := 4
 const SPECIAL_RULES_VERSION := 5
 const ACCURACY_RULES_VERSION := 6
-const RULES_VERSION := 7
+const ACTION_CAPACITY_RULES_VERSION := 7
+const SPECIES_HAZARD_RULES_VERSION := 8
+const RULES_VERSION := SPECIES_HAZARD_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -78,6 +80,8 @@ const GRID_RELAYS := {
 const BREAKWATER_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 3}, {"x": 5, "y": 1}]
 const BREAKWATER_TIDE_CELLS := [{"x": 2, "y": 2}, {"x": 4, "y": 2}]
 const BREAKWATER_TIDE_DAMAGE := 2
+const BREAKWATER_PRESSURE_TAG := "pressure_depth"
+const BREAKWATER_PRESSURE_MITIGATION := 1
 const ASH_BOUND_BLOCKERS := [
 	{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 2, "y": 2},
 	{"x": 3, "y": 2}, {"x": 4, "y": 3}, {"x": 5, "y": 0}
@@ -106,6 +110,7 @@ var _status := "active"
 var _moved := false
 var _command_count := 0
 var _tide_surges_next := true
+var _tide_resistance: Dictionary = {}
 var _grid_restored := false
 var _special_attacks := false
 var _hit_seed := ""
@@ -116,10 +121,15 @@ var _major_actions_taken := 0
 var _remaining_causeway_anchors: Array = []
 var _events: Array[Dictionary] = []
 
-func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION) -> void:
+func _init(
+	encounter_id: String, vest_wearer: String, party_stats: Dictionary = {},
+	spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION, tide_resistance: Dictionary = {}
+) -> void:
 	_encounter_id = encounter_id
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
-	_uses_action_capacity = rules_version == RULES_VERSION
+	_uses_action_capacity = rules_version >= ACTION_CAPACITY_RULES_VERSION
+	if rules_version >= SPECIES_HAZARD_RULES_VERSION and encounter_id == BREAKWATER_ID:
+		_tide_resistance = tide_resistance.duplicate()
 	if rules_version >= ACCURACY_RULES_VERSION:
 		_hit_seed = "campaign-combat-v6:%s:%d" % [encounter_id, spawn_bucket]
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
@@ -306,6 +316,11 @@ func snapshot() -> Dictionary:
 			"surges_next": _tide_surges_next,
 			"damage": BREAKWATER_TIDE_DAMAGE
 		}
+		if not _tide_resistance.is_empty():
+			var damage_by_unit := {}
+			for unit in _units:
+				damage_by_unit[unit] = _breakwater_tide_damage(unit)
+			state["tide"]["damage_by_unit"] = damage_by_unit
 	if GRID_RELAYS.has(_encounter_id):
 		state["grid"] = {
 			"relay": GRID_RELAYS[_encounter_id].duplicate(),
@@ -495,6 +510,11 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 		hit["special"] = true
 	_events.append(hit)
 
+func _breakwater_tide_damage(unit: String) -> int:
+	if _tide_resistance.get(unit, false):
+		return BREAKWATER_TIDE_DAMAGE - BREAKWATER_PRESSURE_MITIGATION
+	return BREAKWATER_TIDE_DAMAGE
+
 func _advance_breakwater_tide() -> void:
 	var surging := _tide_surges_next
 	_tide_surges_next = not surging
@@ -504,9 +524,12 @@ func _advance_breakwater_tide() -> void:
 		var hp: int = _units[unit]["hp"]
 		if hp == 0 or not BREAKWATER_TIDE_CELLS.has(_position(unit)):
 			continue
-		var damage := mini(hp, BREAKWATER_TIDE_DAMAGE)
+		var damage := mini(hp, _breakwater_tide_damage(unit))
 		_set_health(unit, hp - damage)
-		_events.append({"tide_target": unit, "damage": damage})
+		var event := {"tide_target": unit, "damage": damage}
+		if _tide_resistance.get(unit, false):
+			event["pressure_resisted"] = true
+		_events.append(event)
 	if _units["hero"]["hp"] == 0 and _units["companion"]["hp"] == 0:
 		_status = "defeated"
 	elif _units[_opponent]["hp"] == 0:

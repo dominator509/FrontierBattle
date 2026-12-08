@@ -10,7 +10,7 @@ const CONFRONT := "confront_breakwater_sentry"
 const SAMPLE := "sample_breakwater_relay"
 const REPORT := "file_breakwater_findings"
 const REPORT_XP := 1300
-const WARNING := "The breakwater is exposed to hostile machinery and alternating tide surges. A lost battle sends the party back to the foot of the harbor steps."
+const WARNING := "The breakwater is exposed to hostile machinery and alternating tide surges. Party members with pressure resistance take less surge damage. A lost battle sends the party back to the foot of the harbor steps."
 const INITIAL_PROGRESS := {"sentry": {}, "relay_sampled": false, "reported": false}
 
 const MAP := {
