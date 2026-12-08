@@ -17,7 +17,8 @@ const SPECIAL_RULES_VERSION := 5
 const ACCURACY_RULES_VERSION := 6
 const ACTION_CAPACITY_RULES_VERSION := 7
 const SPECIES_HAZARD_RULES_VERSION := 8
-const RULES_VERSION := SPECIES_HAZARD_RULES_VERSION
+const RADIANT_OVERLOAD_RULES_VERSION := 9
+const RULES_VERSION := RADIANT_OVERLOAD_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -70,6 +71,8 @@ const MERIDIAN_BLOCKERS := [{"x": 0, "y": 0}, {"x": 2, "y": 0}, {"x": 3, "y": 2}
 const MERIDIAN_RELAY := {"x": 2, "y": 1}
 const CALITHA_ARRAY_GUARD := "calitha_array_guard"
 const CALITHA_ARRAY_SPECIAL_POWER := 4
+const CALITHA_OVERLOAD_TAG := "radiant_overload"
+const CALITHA_DAZZLE_HIT_PENALTY := 10
 const CALITHA_ARRAY_RESISTANCE := 3
 const CALITHA_ARRAY_RELAY := {"x": 2, "y": 0}
 const CALITHA_ARRAY_BLOCKERS := [{"x": 0, "y": 0}, {"x": 3, "y": 0}, {"x": 3, "y": 2}, {"x": 4, "y": 2}, {"x": 5, "y": 3}]
@@ -110,7 +113,10 @@ var _status := "active"
 var _moved := false
 var _command_count := 0
 var _tide_surges_next := true
-var _tide_resistance: Dictionary = {}
+var _hazard_resistance: Dictionary = {}
+var _radiant_overload := false
+var _dazzled_unit := ""
+var _dazzle_active := false
 var _grid_restored := false
 var _special_attacks := false
 var _hit_seed := ""
@@ -123,13 +129,14 @@ var _events: Array[Dictionary] = []
 
 func _init(
 	encounter_id: String, vest_wearer: String, party_stats: Dictionary = {},
-	spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION, tide_resistance: Dictionary = {}
+	spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION, hazard_resistance: Dictionary = {}
 ) -> void:
 	_encounter_id = encounter_id
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
 	_uses_action_capacity = rules_version >= ACTION_CAPACITY_RULES_VERSION
-	if rules_version >= SPECIES_HAZARD_RULES_VERSION and encounter_id == BREAKWATER_ID:
-		_tide_resistance = tide_resistance.duplicate()
+	_radiant_overload = rules_version >= RADIANT_OVERLOAD_RULES_VERSION and encounter_id == CALITHA_ARRAY_GUARD_ID
+	if _radiant_overload or (rules_version >= SPECIES_HAZARD_RULES_VERSION and encounter_id == BREAKWATER_ID):
+		_hazard_resistance = hazard_resistance.duplicate()
 	if rules_version >= ACCURACY_RULES_VERSION:
 		_hit_seed = "campaign-combat-v6:%s:%d" % [encounter_id, spawn_bucket]
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
@@ -316,11 +323,17 @@ func snapshot() -> Dictionary:
 			"surges_next": _tide_surges_next,
 			"damage": BREAKWATER_TIDE_DAMAGE
 		}
-		if not _tide_resistance.is_empty():
+		if not _hazard_resistance.is_empty():
 			var damage_by_unit := {}
 			for unit in _units:
 				damage_by_unit[unit] = _breakwater_tide_damage(unit)
 			state["tide"]["damage_by_unit"] = damage_by_unit
+	if _radiant_overload:
+		state["overload"] = {
+			"resistance": _hazard_resistance.duplicate(),
+			"target": _dazzled_unit, "active": _dazzle_active,
+			"hit_penalty": CALITHA_DAZZLE_HIT_PENALTY
+		}
 	if GRID_RELAYS.has(_encounter_id):
 		state["grid"] = {
 			"relay": GRID_RELAYS[_encounter_id].duplicate(),
@@ -480,7 +493,8 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 		forecast["damage"] = forecast["defender_hp_before"] - 1
 	if not _hit_seed.is_empty():
 		var aim: int = source["accuracy"] - target["evasion"]
-		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT, 5, 95)
+		var penalty := CALITHA_DAZZLE_HIT_PENALTY if _dazzle_active and attacker == _dazzled_unit else 0
+		forecast["hit_chance"] = clampi(BASE_HIT_CHANCE + aim * HIT_CHANCE_PER_POINT - penalty, 5, 95)
 	return forecast
 
 func _set_health(unit: String, hp: int) -> void:
@@ -508,10 +522,16 @@ func _attack(attacker: String, defender: String, forecast: Dictionary, special :
 	if special:
 		_units[attacker]["special_ready"] = false
 		hit["special"] = true
+		if _radiant_overload and attacker == _opponent and not missed and _units[defender]["hp"] > 0:
+			if _hazard_resistance.get(defender, false):
+				hit["overload_resisted"] = true
+			else:
+				_dazzled_unit = defender
+				hit["dazzled"] = true
 	_events.append(hit)
 
 func _breakwater_tide_damage(unit: String) -> int:
-	if _tide_resistance.get(unit, false):
+	if _hazard_resistance.get(unit, false):
 		return BREAKWATER_TIDE_DAMAGE - BREAKWATER_PRESSURE_MITIGATION
 	return BREAKWATER_TIDE_DAMAGE
 
@@ -527,7 +547,7 @@ func _advance_breakwater_tide() -> void:
 		var damage := mini(hp, _breakwater_tide_damage(unit))
 		_set_health(unit, hp - damage)
 		var event := {"tide_target": unit, "damage": damage}
-		if _tide_resistance.get(unit, false):
+		if _hazard_resistance.get(unit, false):
 			event["pressure_resisted"] = true
 		_events.append(event)
 	if _units["hero"]["hp"] == 0 and _units["companion"]["hp"] == 0:
@@ -537,6 +557,9 @@ func _advance_breakwater_tide() -> void:
 
 func _advance() -> void:
 	_moved = false
+	if _dazzle_active:
+		_dazzled_unit = ""
+		_dazzle_active = false
 	var actor := _initiative.advance()
 	while _status == "active":
 		if actor == _opponent:
@@ -547,6 +570,7 @@ func _advance() -> void:
 			_enemy_turn()
 		elif _units[actor]["hp"] > 0:
 			_units[actor]["guarding"] = false
+			_dazzle_active = actor == _dazzled_unit
 			_reset_action_points(actor)
 			return
 		actor = _initiative.advance()

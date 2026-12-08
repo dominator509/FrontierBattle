@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_starter_allocation_controls()
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
+	_test_radiant_overload_rules()
 	_test_action_capacity_rules()
 	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
@@ -268,6 +269,31 @@ func _test_hit_chance_rules() -> void:
 		_expect(event.get("attacker") == Encounter.AMBUSH_OPPONENT and event.get("defender") == "hero", "The enemy attacks the same target with either build")
 		damage.append(event["damage"])
 	_expect(damage[0] > 0 and damage[1] == 0, "Evasion can turn the same automatic attack roll into a miss")
+
+func _test_radiant_overload_rules() -> void:
+	var hero := Campaign.STARTER_STATS.duplicate()
+	hero["initiative"] = 8
+	for evasion in [0, 50]:
+		var companion := Campaign.STARTER_STATS.duplicate()
+		companion["evasion"] = evasion
+		var guard := Encounter.new(
+			Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": hero, "companion": companion},
+			-1, Encounter.RULES_VERSION, {"hero": false, "companion": false}
+		)
+		_expect(guard.apply({"actor": "hero", "action": "move", "to": Encounter.CALITHA_ARRAY_RELAY}) and guard.apply({"actor": "hero", "action": Encounter.RESTORE_GRID}), "The first actor reroutes power")
+		_expect(guard.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}) and guard.apply({"actor": "companion", "action": "guard"}), "The Guard takes its special attack on the exposed companion")
+		var outcome := guard.snapshot()
+		var event: Dictionary = outcome["events"][0]
+		_expect(event.get("special", false) and event.get("defender") == "companion", "The attack targets the same companion in both cases")
+		if evasion > 0:
+			_expect(event.get("missed", false) and outcome["overload"]["target"].is_empty(), "A missed radiant attack cannot apply Dazzled")
+			continue
+		_expect(event.get("dazzled", false) and not outcome["overload"]["active"] and outcome["overload"]["target"] == "companion", "A hit queues Dazzled for the target’s own next turn")
+		_expect(guard.apply({"actor": "hero", "action": "guard"}), "The other member acts before the affected turn")
+		var dazzled := guard.snapshot()
+		_expect(dazzled["active_unit"] == "companion" and dazzled["overload"]["active"] and dazzled["special_attack"]["hit_chance"] == 80, "The special forecast loses ten percentage points on the affected turn")
+		_expect(guard.apply({"actor": "companion", "action": "move", "to": {"x": 3, "y": 1}}) and guard.snapshot()["strike_hit_chance"] == 80, "Movement within the affected turn preserves the penalty for strikes")
+		_expect(guard.apply({"actor": "companion", "action": Encounter.END_TURN}) and guard.snapshot()["overload"]["target"].is_empty(), "Ending the affected turn clears the status")
 
 func _test_action_capacity_rules() -> void:
 	var build := Campaign.STARTER_STATS.duplicate()
@@ -5174,6 +5200,60 @@ func _test_calitha_relief(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.load_checkpoint() == returned and returned["zone"] == Anchorhouse.ZONE and returned["calitha_relief"] == Relief.DELIVERED, "Returning home and resuming preserves delivery")
 	view.free()
 
+func _test_calitha_species_overload(progression: ProgressionView, path: String) -> void:
+	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var test_path := path + ".overload"
+	for profile in [["arcturian", "", true], ["starseed", "arcturian", true], ["starseed", "human_terran", false]]:
+		var draft := before_fight.duplicate(true)
+		var companion: Dictionary = draft["companion"]
+		companion["species_id"] = profile[0]
+		companion["origin_selection"] = {} if profile[1].is_empty() else {"physical_species_id": profile[1]}
+		companion["starter_allocation"] = {"initiative": Campaign.STARTER_POINTS}
+		_write_test_save(test_path, draft)
+		var campaign := Campaign.new(progression, test_path)
+		var view := _resume_campaign(progression, test_path)
+		_button(view, "CampaignCalithaSpareArray").pressed.emit()
+		(view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog).get_ok_button().pressed.emit()
+		var started := campaign.load_checkpoint()
+		var battle: Dictionary = started.get("encounter", {})
+		var resistant: bool = profile[2]
+		_expect(battle.get("id") == Encounter.CALITHA_ARRAY_GUARD_ID and battle.get("active_unit") == "companion", "The alternate species build starts the Array Guard encounter")
+		if battle.get("id") != Encounter.CALITHA_ARRAY_GUARD_ID:
+			view.free()
+			continue
+		_expect(started["calitha_spare_array"]["guard"].get("radiant_resistance") == {"hero": false, "companion": resistant}, "The encounter locks the companion’s physical species protection")
+		_button(view, "ArchiveTile2_1").pressed.emit()
+		_button(view, "ArchiveGuard").pressed.emit()
+		_button(view, "ArchiveTile2_0").pressed.emit()
+		_button(view, "ArchiveReroutePower").pressed.emit()
+		_end_retained_turn(view, campaign, "hero")
+
+		var hit := campaign.load_checkpoint()
+		var outcome: Dictionary = hit["encounter"]
+		var event: Dictionary = outcome["events"].back()
+		_expect(event.get("special", false) and event.get("defender") == "companion" and event["damage"] > 0, "The species trait does not prevent the special attack’s HP damage")
+		_expect(event.get("overload_resisted", false) == resistant and outcome["overload"]["active"] == not resistant, "Only the matching physical species prevents Dazzled")
+		view.free()
+
+		view = _resume_campaign(progression, test_path)
+		var roster := view.find_child("ArchiveRoster", true, false) as Label
+		var events := view.find_child("ArchiveEvents", true, false) as Label
+		var expected_status := "Radiant overload resistance" if resistant else "Dazzled"
+		var expected_event := "resisted the radiant overload" if resistant else "is dazzled"
+		_expect(campaign.load_checkpoint() == hit and roster.text.contains(expected_status) and events.text.contains(expected_event), "Save and resume restore the status and its player-facing explanation")
+		var special := _button(view, "ArchiveSpecialAttack")
+		_expect(not special.disabled and special.text.contains("90% to hit" if resistant else "80% to hit"), "The action forecast reflects the active species status")
+		view.free()
+		if profile[1] == "human_terran":
+			var older: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			older["calitha_spare_array"]["guard"]["rules_version"] = Encounter.SPECIES_HAZARD_RULES_VERSION
+			older["calitha_spare_array"]["guard"].erase("radiant_resistance")
+			_write_test_save(test_path, older)
+			var old: Dictionary = campaign.load_checkpoint()["encounter"]
+			_expect(not old.has("overload") and old["special_attack"]["hit_chance"] == 90 and old["units"]["companion"]["hp"] == outcome["units"]["companion"]["hp"], "Version-eight fights retain the same attack damage without the new status")
+
+	DirAccess.remove_absolute(test_path)
+
 func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	legacy.erase("calitha_spare_array")
@@ -5194,6 +5274,7 @@ func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign,
 	_expect(not campaign.use_calitha_action(Therapy.ENTER).get("ok", true), "The Therapy Wards cannot be entered before certification")
 	_walk_campaign_tiles(view, [SpareArray.DECK])
 	var before_battle := FileAccess.get_file_as_string(path)
+	_test_calitha_species_overload(progression, path)
 	_expect(action.is_visible_in_tree() and campaign.use_calitha_spare_array(SpareArray.START).get("errors", []).has("calitha_spare_array_requires_confirmation"), "The Array Guard requires fight confirmation")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog

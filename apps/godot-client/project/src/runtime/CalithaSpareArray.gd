@@ -9,7 +9,7 @@ const ACCEPT := "accept_calitha_spare_array"
 const START := "engage_calitha_array_guard"
 const FILE := "certify_calitha_spare_array"
 const REPORT_XP := 7600
-const WARNING := "The Array Guard is drawing a shield from the deck relay. Reach the marked relay and route backup power before striking. If the party loses, it regroups with the station technician."
+const WARNING := "The Array Guard is drawing a shield from the deck relay. Reach the marked relay and route backup power before striking. The Guard’s radiant strike can dazzle its target for one turn. If the party loses, it regroups with the station technician."
 
 const INITIAL_PROGRESS := {"briefed": false, "guard": {}}
 const ANCHORS := {
