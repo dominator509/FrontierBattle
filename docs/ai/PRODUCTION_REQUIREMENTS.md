@@ -219,8 +219,12 @@ identifies a lead beyond the breakwater.
 
 After filing the readings, descend from the harbor steps to Iltara Breakwater.
 The sentry guards the east crossing and the tide alternates between surging
-and receding on its turns. Defeat sends the party back to the foot of the
-steps for a retry. Disable the sentry, sample the east relay, and file the
+and receding on its turns. In version-eight fights, the packaged species
+profile’s depth-pressure resistance reduces the surge from two to one
+damage. Sirians and Starseeds with a Sirian body receive the reduction. The
+combat forecast shows each member’s exposure, and the saved encounter
+replays its locked resistance. Earlier fights retain the original surge
+damage. Defeat sends the party back to the foot of the steps for a retry. Disable the sentry, sample the east relay, and file the
 findings at Harbor Court for 1,300 local XP per character once. The clerk
 identifies an inland return address from the sample.
 

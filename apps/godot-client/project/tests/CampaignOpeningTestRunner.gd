@@ -2505,6 +2505,62 @@ func _test_ekur_act_two_signal(progression: ProgressionView, campaign: Campaign,
 	view.free()
 	_test_iltara_breakwater(progression, campaign, path)
 
+func _test_breakwater_species_pressure(progression: ProgressionView, path: String) -> void:
+	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var test_path := path + ".pressure"
+	for profile in [["sirian", "", true], ["starseed", "sirian", true], ["starseed", "human_terran", false]]:
+		var draft := before_fight.duplicate(true)
+		var companion: Dictionary = draft["companion"]
+		companion["species_id"] = profile[0]
+		companion["origin_selection"] = {} if profile[1].is_empty() else {"physical_species_id": profile[1]}
+		companion["starter_allocation"] = {"initiative": Campaign.STARTER_POINTS}
+		_write_test_save(test_path, draft)
+		var campaign := Campaign.new(progression, test_path)
+		var view := _resume_campaign(progression, test_path)
+		_button(view, "CampaignBreakwater").pressed.emit()
+		var started := campaign.load_checkpoint()
+		var battle: Dictionary = started.get("encounter", {})
+		var resistant: bool = profile[2]
+		var expected := 1 if resistant else 2
+		_expect(battle.get("id") == Encounter.BREAKWATER_ID and battle.get("active_unit") == "companion", "The alternate species build reaches the Breakwater and acts first")
+		if battle.get("id") != Encounter.BREAKWATER_ID:
+			view.free()
+			continue
+		_expect(started["breakwater"]["sentry"].get("tide_resistance") == {"hero": false, "companion": resistant}, "The deployed encounter locks the physical species’ pressure resistance")
+		_expect(battle["tide"]["damage_by_unit"] == {"hero": 2, "companion": expected, Encounter.BREAKWATER_OPPONENT: 2}, "The tide forecast is specific to the party member")
+		var channel := _button(view, "ArchiveTile2_2")
+		var roster := view.find_child("ArchiveRoster", true, false) as Label
+		_expect(not channel.disabled and channel.tooltip_text.contains("%d damage" % expected) and roster.text.contains("Pressure resistance") == resistant, "The board and roster explain who resists the surge")
+		channel.pressed.emit()
+		_button(view, "ArchiveGuard").pressed.emit()
+		_button(view, "ArchiveGuard").pressed.emit()
+		var wet := campaign.load_checkpoint()
+		var tide_event := {"tide_target": "companion", "damage": expected}
+		if resistant:
+			tide_event["pressure_resisted"] = true
+		_expect(wet["encounter"]["events"].has(tide_event) and not wet["encounter"]["tide"]["surges_next"], "The surge applies the locked species result before receding")
+		view.free()
+
+		view = _resume_campaign(progression, test_path)
+		var events := view.find_child("ArchiveEvents", true, false) as Label
+		var log_text := "resisted the tide pressure and took 1 damage" if resistant else "The tide hit"
+		_expect(campaign.load_checkpoint() == wet and events.text.contains(log_text), "Resume restores the same health, tide phase, and event text")
+		view.free()
+		if profile[1] == "sirian":
+			var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			var forged := saved.duplicate(true)
+			forged["breakwater"]["sentry"]["tide_resistance"]["companion"] = false
+			_write_test_save(test_path, forged)
+			_expect(campaign.load_checkpoint().get("errors", []).has("breakwater_checkpoint_invalid"), "Resume rejects a resistance value that disagrees with the saved species")
+			var older := saved.duplicate(true)
+			older["breakwater"]["sentry"]["rules_version"] = Encounter.ACTION_CAPACITY_RULES_VERSION
+			older["breakwater"]["sentry"].erase("tide_resistance")
+			_write_test_save(test_path, older)
+			var old_battle: Dictionary = campaign.load_checkpoint()["encounter"]
+			_expect(old_battle.has("action_budget") and not old_battle["tide"].has("damage_by_unit") and old_battle["events"].has({"tide_target": "companion", "damage": 2}), "A version-seven fight retains both its turn budget and its original surge damage")
+
+	DirAccess.remove_absolute(test_path)
+
 func _test_iltara_breakwater(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var view := _resume_campaign(progression, path)
 	_walk_campaign_tiles(view, [Vector2i(2, 2), Vector2i(3, 2), Iltara.OVERLOOK, Iltara.BREAKWATER_STEPS])
@@ -2543,6 +2599,7 @@ func _test_iltara_breakwater(progression: ProgressionView, campaign: Campaign, p
 
 	_walk_campaign_tiles(view, [Vector2i(1, 2), Vector2i(2, 2), Breakwater.SENTRY_CELL])
 	_expect(_button(view, "CampaignTile4_2").disabled and campaign.move_to(Vector2i(4, 2)).get("errors", []).has("breakwater_sentry_blocks_relay"), "The sentry blocks passage to the east relay")
+	_test_breakwater_species_pressure(progression, path)
 	control.pressed.emit()
 	var fight := campaign.load_checkpoint()
 	_expect(fight["encounter"]["id"] == Encounter.BREAKWATER_ID and fight["encounter"]["opponent"] == Encounter.BREAKWATER_OPPONENT and fight["encounter"]["tide"]["cells"] == Encounter.BREAKWATER_TIDE_CELLS, "The sentry encounter loads the authored seawall and tide channels")

@@ -109,9 +109,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_reroute.text = "Reroute backup power and end turn"
 		_clear_rubble.text = "Clear the quarry rubble and end turn"
 	var tide: Dictionary = state.get("tide", {})
+	var tide_damage: Dictionary = tide.get("damage_by_unit", {})
+	var active_tide_damage: int = tide_damage.get(_actor, tide.get("damage", 0))
 	if not tide.is_empty():
 		if tide["surges_next"]:
-			_turn.text += " Channels surge for %d damage when the sentry acts." % tide["damage"]
+			_turn.text += " If %s stays in a channel, the next surge deals %d damage." % [names[_actor], active_tide_damage]
 		else:
 			_turn.text += " Channels recede when the sentry acts."
 	var grid: Dictionary = state.get("grid", {})
@@ -145,6 +147,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			roster.append("    Strike %d · Defense %d · Move %d · Initiative %d" % [unit["attack"], unit["defense"], unit["movement"], unit["initiative"]])
 		elif unit.get("reach", 1) > 1:
 			roster.append("    Gantry sweep · Reach %d in a straight line" % unit["reach"])
+		if tide_damage.has(id) and tide_damage[id] < tide["damage"]:
+			roster.append("    Pressure resistance · %d damage per surge" % tide_damage[id])
 		if unit.has("resistance"):
 			var stats := "    Resistance %d" % unit["resistance"]
 			if unit.has("evasion"):
@@ -164,7 +168,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 		elif hit.has("cleared_rubble_by"):
 			events.append("%s cleared the quarry rubble." % names[hit["cleared_rubble_by"]])
 		elif hit.has("tide_target"):
-			events.append("The tide hit %s for %d." % [names[hit["tide_target"]], hit["damage"]])
+			var target: String = names[hit["tide_target"]]
+			if hit.get("pressure_resisted", false):
+				events.append("%s resisted the tide pressure and took %d damage." % [target, hit["damage"]])
+			else:
+				events.append("The tide hit %s for %d." % [target, hit["damage"]])
 		elif hit.get("missed", false):
 			var attack := "special attack" if hit.get("special", false) else "strike"
 			events.append("%s missed %s with a %s." % [names[hit["attacker"]], names[hit["defender"]], attack])
@@ -192,7 +200,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 			var surge: bool = tide["surges_next"]
 			if id.is_empty():
 				tile.text = "!" if surge else "~"
-			tile.tooltip_text += " · Tide channel. Surge on the next sentry turn." if surge else " · Tide channel. Water recedes on the next sentry turn."
+			if surge:
+				tile.tooltip_text += " · Tide channel. Surge deals %d damage to %s on the next sentry turn." % [active_tide_damage, names[_actor]]
+			else:
+				tile.tooltip_text += " · Tide channel. Water recedes on the next sentry turn."
 		if coordinate == grid.get("relay"):
 			if id.is_empty():
 				tile.text = "R"
