@@ -46,6 +46,7 @@ const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
+const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
 const ROUTE := [Vector2i(1, 4), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 
 var _failures: Array[String] = []
@@ -4182,6 +4183,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	_test_echo_dispatch(progression, campaign, path)
 	_test_accord_circuit(progression, campaign, path)
 	_test_calibrated_relays(progression, campaign, path)
+	_test_calitha_relief(progression, campaign, path)
 
 func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path: String) -> void:
 	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -4292,6 +4294,7 @@ func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
 	var previous := campaign.load_checkpoint()
 	_expect(previous["accord_circuit"] == Circuit.INITIAL_PROGRESS and campaign.accord_circuit_ready(previous), "Older completed dispatch saves unlock the circuit")
+	_expect(not Campaign.calitha_relief_ready(previous), "The reserve cell stays at the depot until the Accord Circuit is filed")
 	var xp: int = previous["progression"]["xp_per_member"]
 	var view := _resume_campaign(progression, path)
 	var action := _button(view, "CampaignAccordCircuit")
@@ -4455,6 +4458,106 @@ func _test_calibrated_relays(progression: ProgressionView, campaign: Campaign, p
 	view = _resume_campaign(progression, path)
 	_expect(campaign.load_checkpoint() == returned and not _button(view, "CampaignColliderRelay").is_visible_in_tree(), "The normal home return survives resume")
 	view.free()
+
+func _test_calitha_relief(progression: ProgressionView, campaign: Campaign, path: String) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	legacy.erase("calitha_relief")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(legacy))
+	var initial := campaign.load_checkpoint()
+	var xp: int = initial["progression"]["xp_per_member"]
+	var view := _resume_campaign(progression, path)
+	var journal := view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(initial["calitha_relief"] == Relief.AT_DEPOT and journal.is_visible_in_tree() and journal.text.contains("foreman at Varrak"), "A pre-relief save opens the shipment without granting it")
+
+	var infirmary: Array[Vector2i] = [Calitha.TECHNICIAN, Vector2i(1, 1), Vector2i(2, 1), Calitha.INFIRMARY_SHUTTER, Vector2i(3, 0), Calitha.RESERVE_RACK]
+	var to_beacon: Array[Vector2i] = [Vector2i(0, 3), Vector2i(0, 4)]
+	_depart_collider_route(view, Calitha.ARRIVAL_ID)
+	_walk_campaign_tiles(view, infirmary)
+	var relief := _button(view, "CampaignCalithaQuietSignal")
+	_expect(not relief.is_visible_in_tree() and not campaign.use_calitha_action(Relief.DELIVER).get("ok", true), "A normal departure to Calitha cannot deliver the cell")
+	_expect(_button(view, "CampaignTile4_0").tooltip_text.contains("Crew berths awaiting relief"), "Calitha shows that the crew berths still need the reserve cell")
+	_walk_campaign_tiles(view, [Vector2i(3, 0), Calitha.INFIRMARY_SHUTTER, Vector2i(2, 1), Vector2i(1, 1), Calitha.TECHNICIAN, Vector2i(0, 2)])
+	_walk_campaign_tiles(view, to_beacon)
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+
+	_depart_collider_route(view, Varrak.ARRIVAL_ID)
+	_walk_campaign_tiles(view, [Varrak.FOREMAN])
+	_expect(relief.is_visible_in_tree() and relief.text == "Collect the infirmary reserve cell", "Varrak's foreman hands off the shipment")
+	relief.pressed.emit()
+	_expect(not relief.is_visible_in_tree() and not campaign.use_calitha_action(Relief.COLLECT).get("ok", true), "There is one cell in transit")
+	_walk_campaign_tiles(view, [Vector2i(0, 2)])
+	_walk_campaign_tiles(view, to_beacon)
+	_confirm_collider_relay(view)
+	_walk_campaign_tiles(view, to_beacon)
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var recalled := campaign.load_checkpoint()
+	_expect(recalled["zone"] == Anchorhouse.ZONE and recalled["calitha_relief"] == Relief.AT_DEPOT and recalled["progression"]["xp_per_member"] == xp, "An early recall returns the cell to the depot without paying the party")
+
+	_depart_collider_route(view, Varrak.ARRIVAL_ID)
+	_walk_campaign_tiles(view, [Varrak.FOREMAN])
+	relief.pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(0, 2)])
+	for leg in range(Circuit.ARRIVALS.size() - 1):
+		_walk_campaign_tiles(view, to_beacon)
+		if leg == 0:
+			var before_relay := FileAccess.get_file_as_string(path)
+			_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt a loaded relay")
+			_confirm_collider_relay(view)
+			_expect(FileAccess.get_file_as_string(path) == before_relay, "An interrupted relay leaves the party and cell at Varrak’s beacon")
+			_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The loaded relay can be retried")
+		_confirm_collider_relay(view)
+		var carried := campaign.load_checkpoint()
+		_expect(carried["calitha_relief"] == Circuit.ARRIVALS[leg + 1] and not carried["collider_expedition"]["surveyed"], "Each confirmed relay moves the cell with the party without needing a survey")
+		if leg == 0:
+			var saved_leg := FileAccess.get_file_as_string(path)
+			var wrong_leg: Dictionary = JSON.parse_string(saved_leg)
+			wrong_leg["calitha_relief"] = Calitha.ARRIVAL_ID
+			FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(wrong_leg))
+			_expect(campaign.load_checkpoint().get("errors", []).has("calitha_relief_checkpoint_invalid"), "A carried cell must match the saved arrival")
+			FileAccess.open(path, FileAccess.WRITE).store_string(saved_leg)
+			view.free()
+			view = _resume_campaign(progression, path)
+			_expect(campaign.load_checkpoint() == carried, "Resuming between relays retains the cell")
+
+	_walk_campaign_tiles(view, infirmary)
+	relief = _button(view, "CampaignCalithaQuietSignal")
+	_expect(relief.is_visible_in_tree() and relief.text == "Install the reserve cell", "The reserve rack accepts the cell after all three relays")
+	var before_delivery := FileAccess.get_file_as_string(path)
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the delivery checkpoint")
+	relief.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == before_delivery and relief.is_visible_in_tree() and _button(view, "CampaignTile4_0").tooltip_text.contains("Crew berths awaiting relief"), "An interrupted delivery preserves the carried cell and the unpowered berths")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The delivery can be retried")
+	relief.pressed.emit()
+	var delivered := campaign.load_checkpoint()
+	_expect(delivered["calitha_relief"] == Relief.DELIVERED and delivered["progression"]["xp_per_member"] == xp + Relief.REPORT_XP, "Installation records the reserve upgrade and grants its rewards once")
+	_expect(delivered["collider_expedition"]["visits"] == initial["collider_expedition"]["visits"] and not delivered["official_rewards_allowed"] and not campaign.use_calitha_action(Relief.DELIVER).get("ok", true), "Delivery preserves prior bearings and cannot duplicate rewards")
+	_expect(_button(view, "CampaignTile4_0").tooltip_text.contains("Crew berths powered") and not relief.is_visible_in_tree(), "The reserve rack shows that the berths now have power")
+	view.free()
+
+	view = _resume_campaign(progression, path)
+	journal = view.find_child("CampaignMentorBriefing", true, false) as Label
+	_expect(campaign.load_checkpoint() == delivered and journal.text.contains("crew berths are powered"), "The installed cell and berth power survive resume")
+	_walk_campaign_tiles(view, [Vector2i(3, 0), Calitha.INFIRMARY_SHUTTER, Vector2i(2, 1), Vector2i(1, 1), Calitha.TECHNICIAN, Vector2i(0, 2)])
+	_walk_campaign_tiles(view, to_beacon)
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var returned := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == returned and returned["zone"] == Anchorhouse.ZONE and returned["calitha_relief"] == Relief.DELIVERED, "Returning home and resuming preserves delivery")
+	view.free()
+
+func _depart_collider_route(view: OpeningView, arrival_id: String) -> void:
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
+	var options := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
+	options.item_selected.emit(_collider_route_index(options, arrival_id))
+	_button(view, "CampaignColliderExpedition").pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
+
+func _confirm_collider_relay(view: OpeningView) -> void:
+	_button(view, "CampaignColliderRelay").pressed.emit()
+	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
+	warning.get_ok_button().pressed.emit()
 
 func _collider_route_index(options: OptionButton, arrival_id: String) -> int:
 	for index in range(options.item_count):

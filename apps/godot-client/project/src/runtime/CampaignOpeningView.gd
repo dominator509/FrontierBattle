@@ -71,6 +71,7 @@ const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const DispatchPanel = preload("res://src/runtime/CalibratedFirstDispatchPanel.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
+const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
 const CircuitPanel = preload("res://src/runtime/CalibratedAccordCircuitPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
@@ -1376,6 +1377,8 @@ func _refresh_map() -> void:
 			if not Calitha.step_allowed(_checkpoint["calitha_quiet_signal"], position):
 				tile.disabled = true
 				tile.tooltip_text += " · Power required"
+			elif position == Calitha.RESERVE_RACK and Campaign.calitha_relief_ready(_checkpoint):
+				tile.tooltip_text += " · Crew berths powered" if _checkpoint["calitha_relief"] == Relief.DELIVERED else " · Crew berths awaiting relief"
 		if zone == Court.ZONE and tile.text != "×":
 			tile.tooltip_text = tile.get_meta("base_tooltip")
 			if not Court.step_allowed(_checkpoint["astral_reflection_court"], position):
@@ -1919,6 +1922,11 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var shipment: String = _checkpoint["calitha_relief"]
+	if Relief.carrying(shipment) or (shipment == Relief.DELIVERED and Campaign.at_calitha_station(_checkpoint)):
+		return _calitha_relief_journal(shipment)
+	if shipment == Relief.AT_DEPOT and Campaign.at_varrak_crucible(_checkpoint) and Campaign.calitha_relief_ready(_checkpoint):
+		return _calitha_relief_journal(shipment)
 	var circuit: Dictionary = _checkpoint["accord_circuit"]
 	var circuit_stage: String = circuit["stage"]
 	if circuit_stage == Circuit.UNDERWAY or (zone == Anchorhouse.ZONE and circuit_stage != Circuit.UNSTARTED):
@@ -2390,7 +2398,10 @@ func _accord_circuit_journal(progress: Dictionary) -> String:
 		Circuit.RETURNED:
 			return "All four bearings held through the same expedition. File the circuit trace at the home anchor."
 		Circuit.FILED:
-			return "The full Accord Circuit is verified. Each party member earned %d XP. The marked beacons now offer onward relays." % Circuit.REPORT_XP
+			var report := "The full Accord Circuit is verified. Each party member earned %d XP. The marked beacons now offer onward relays." % Circuit.REPORT_XP
+			if _checkpoint["calitha_relief"] == Relief.AT_DEPOT and Campaign.calitha_relief_ready(_checkpoint):
+				report += " " + _calitha_relief_journal(Relief.AT_DEPOT)
+			return report
 	return ""
 
 func _first_dispatch_journal(stage: String) -> String:
@@ -2503,6 +2514,18 @@ func _stonebriar_waybill_journal() -> String:
 	if _coordinate(_checkpoint["travel"]["cell"]) == Waybill.WARDEN:
 		return "The Freehold Warden needs the freight waybill to release the next caravan. A toll raider has seized the cart on the quarry road."
 	return _collider_expedition_journal() + " Speak to the Freehold Warden at the wayhouse."
+
+func _calitha_relief_journal(shipment: String) -> String:
+	match shipment:
+		Relief.AT_DEPOT:
+			return "Calitha Relief Run. Collect a spare reserve cell from the foreman at Varrak Crucible to power Calitha’s crew berths."
+		Relief.DELIVERED:
+			return "The reserve cell is installed and Calitha’s crew berths are powered. Each party member earned %d XP." % Relief.REPORT_XP
+		Calitha.ARRIVAL_ID:
+			return "Install the cell at Calitha’s infirmary reserve rack. Recalling to the Anchorhouse sends the cell back to Varrak."
+	var next: String = Circuit.ARRIVALS[Circuit.ARRIVALS.find(shipment) + 1]
+	var name_value: String = _campaign.collider_available_arrivals(_checkpoint)[next]
+	return "Take the marked relay to %s with the reserve cell. Recalling to the Anchorhouse sends the cell back to Varrak." % name_value
 
 func _calitha_journal(at_home: bool) -> String:
 	var progress: Dictionary = _checkpoint["calitha_quiet_signal"]

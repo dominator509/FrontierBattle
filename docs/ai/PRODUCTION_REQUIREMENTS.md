@@ -380,8 +380,15 @@ pad for any approved arrival. At the marked beacons, relay from Varrak to
 Aurelion, from Aurelion to The Veilcourt, or from The Veilcourt to Calitha.
 Both stops need a verified round trip. Confirm each destination before
 travel. Every beacon still offers a return to the Anchorhouse. Relays
-preserve earlier readings and grant no additional XP. The next local
-milestone is the Calitha Relief run.
+preserve earlier readings and grant no additional XP.
+
+The Calitha Relief run opens after the circuit and Calitha’s Quiet Signal
+trace are filed. Collect the infirmary reserve cell from Varrak’s foreman.
+Carry it through Aurelion and The Veilcourt to Calitha using the marked
+relays. Recalling to the Anchorhouse returns the cell to the depot. Install
+it at Calitha’s reserve rack to power the crew berths and earn 7,200 local
+XP per party member once. The next local milestone is the Calitha spare
+array and service hatch.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share
