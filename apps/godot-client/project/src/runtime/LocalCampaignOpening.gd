@@ -49,6 +49,7 @@ const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 const Court = preload("res://src/runtime/AstralReflectionCourt.gd")
 const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
+const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1839,6 +1840,9 @@ func collider_expedition_action(state: Dictionary, cell: Vector2i) -> String:
 				Calitha.ARRIVAL_ID:
 					if not Calitha.aligned(state["calitha_quiet_signal"]["stage"]):
 						return ""
+				Petition.ARRIVAL_ID:
+					if state["echo_dispatch"] == Dispatch.FIRST_LEG:
+						return ""
 			return Expedition.SURVEY
 	return ""
 
@@ -1865,6 +1869,7 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 			if arrival_id == Petition.ARRIVAL_ID and state["astral_reflection_court"]["stage"] == Court.MATCHED:
 				state["astral_reflection_court"]["stage"] = Court.RETURNED
 			state["first_dispatch"] = Dispatch.after_return(state["first_dispatch"], progress["surveyed"])
+			state["echo_dispatch"] = Dispatch.after_return(state["echo_dispatch"], progress["surveyed"])
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
@@ -2400,6 +2405,57 @@ func use_first_dispatch(action: String, confirmed := false) -> Dictionary:
 			_update_progression(state)
 	return _write_checkpoint(state)
 
+func echo_dispatch_ready(state: Dictionary) -> bool:
+	var accord: Dictionary = state["homeward_accord"]
+	if state["first_dispatch"] != Dispatch.FILED or accord["stage"] != Accord.FILED:
+		return false
+	var sequence: Array = accord["sequence"]
+	return sequence.slice(2) == [Court.ZONE, EchoDispatch.SECOND_ARRIVAL] and _collider_sites.has(EchoDispatch.FIRST_ARRIVAL) and _collider_sites.has(EchoDispatch.SECOND_ARRIVAL)
+
+func echo_dispatch_action(state: Dictionary, cell: Vector2i) -> String:
+	if state["encounter"].get("status") == "active" or not echo_dispatch_ready(state):
+		return ""
+	var stage: String = state["echo_dispatch"]
+	if state["zone"] == Anchorhouse.ZONE:
+		if cell == Anchorhouse.HOME_ANCHOR:
+			if stage == Dispatch.UNSTARTED:
+				return EchoDispatch.BEGIN
+			if stage == Dispatch.RETURNED:
+				return EchoDispatch.FILE
+		if stage == Dispatch.COMMISSIONED and cell == Anchorhouse.TEST_PAD:
+			return EchoDispatch.LAUNCH
+	if stage == Dispatch.FIRST_LEG:
+		if state["collider_expedition"]["surveyed"]:
+			if collider_expedition_action(state, cell) == Expedition.RETURN:
+				return EchoDispatch.TRANSFER
+		elif state["zone"] == Court.ZONE and cell == Court.ASSESSOR:
+			return EchoDispatch.RECORD
+	return ""
+
+func use_echo_dispatch(action: String, confirmed := false) -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if action.is_empty() or action != echo_dispatch_action(state, _cell(state["travel"]["cell"])):
+		return {"ok": false, "errors": ["echo_dispatch_action_unavailable"]}
+	if action in [EchoDispatch.LAUNCH, EchoDispatch.TRANSFER] and not confirmed:
+		return {"ok": false, "errors": ["echo_dispatch_requires_confirmation"]}
+	match action:
+		EchoDispatch.BEGIN:
+			state["echo_dispatch"] = Dispatch.COMMISSIONED
+		EchoDispatch.LAUNCH:
+			_land_at_collider_arrival(state, EchoDispatch.FIRST_ARRIVAL)
+			state["echo_dispatch"] = Dispatch.FIRST_LEG
+		EchoDispatch.RECORD:
+			state["collider_expedition"]["surveyed"] = true
+		EchoDispatch.TRANSFER:
+			_land_at_collider_arrival(state, EchoDispatch.SECOND_ARRIVAL)
+			state["echo_dispatch"] = Dispatch.SECOND_LEG
+		EchoDispatch.FILE:
+			state["echo_dispatch"] = Dispatch.FILED
+			_update_progression(state)
+	return _write_checkpoint(state)
+
 func use_engine_service_platform() -> Dictionary:
 	var state := load_checkpoint()
 	if not state.get("ok", false):
@@ -2557,6 +2613,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"astral_reflection_court": state["astral_reflection_court"],
 		"homeward_accord": state["homeward_accord"],
 		"first_dispatch": state["first_dispatch"],
+		"echo_dispatch": state["echo_dispatch"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2826,6 +2883,8 @@ func load_checkpoint() -> Dictionary:
 	state["first_dispatch"] = first_dispatch
 	if first_dispatch == Dispatch.FILED:
 		_update_progression(state)
+	if not _restore_echo_dispatch(state, save.get("echo_dispatch", Dispatch.UNSTARTED)):
+		return {"ok": false, "errors": ["echo_dispatch_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -2914,6 +2973,20 @@ func _restore_astral_court(state: Dictionary, position: Vector2i, value: Variant
 		return false
 	state["astral_reflection_court"] = progress
 	if stage == Court.FILED:
+		_update_progression(state)
+	return true
+
+func _restore_echo_dispatch(state: Dictionary, stage: Variant) -> bool:
+	if stage not in Dispatch.STAGES or (stage != Dispatch.UNSTARTED and not echo_dispatch_ready(state)):
+		return false
+	var arrival := EchoDispatch.active_arrival(stage)
+	if not arrival.is_empty():
+		var zone: String = state["zone"]
+		var astral_subarea: bool = stage == Dispatch.FIRST_LEG and zone in [Court.ZONE, Petition.ZONE]
+		if (zone != Expedition.ZONE and not astral_subarea) or collider_arrival_id(state) != arrival:
+			return false
+	state["echo_dispatch"] = stage
+	if stage == Dispatch.FILED:
 		_update_progression(state)
 	return true
 
@@ -3336,6 +3409,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += Accord.REPORT_XP
 	if state["first_dispatch"] == Dispatch.FILED:
 		award += Dispatch.REPORT_XP
+	if state["echo_dispatch"] == Dispatch.FILED:
+		award += EchoDispatch.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3430,6 +3505,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"astral_reflection_court": Court.INITIAL_PROGRESS.duplicate(true),
 		"homeward_accord": Accord.INITIAL_PROGRESS.duplicate(true),
 		"first_dispatch": Dispatch.UNSTARTED,
+		"echo_dispatch": Dispatch.UNSTARTED,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

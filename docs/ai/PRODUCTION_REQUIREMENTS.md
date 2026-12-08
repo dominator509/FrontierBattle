@@ -359,8 +359,13 @@ Accept First Dispatch at the home anchor after the Accord is filed. Launch
 from the pad, survey Varrak, then confirm the direct transfer from its beacon
 to Aurelion. Record a fresh Aurelion survey and return to the shared anchor.
 An early recall restarts the dispatch and preserves earlier route surveys.
-Filing the linked trace awards 5,200 local XP per party member once. The next
-local milestone is Echo Dispatch.
+Filing the linked trace awards 5,200 local XP per party member once.
+Echo Dispatch opens at the home anchor after First Dispatch is filed. Take
+a fresh reading at the Reflection Court assessor’s table and transfer from
+The Veilcourt beacon to Calitha. Survey the rangefinder before returning to
+the shared anchor. Early recall preserves the earlier route records and
+restarts the dispatch. Filing the trace awards 5,400 local XP per party
+member once. The next local milestone is the four-bearing Accord Circuit.
 
 New encounters allocate an eight-point starter budget using the packaged
 species and class tendencies. A Starseed's overlay and physical species share

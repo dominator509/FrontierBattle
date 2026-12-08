@@ -69,6 +69,7 @@ const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const AccordPanel = preload("res://src/runtime/EkurHomewardAccordPanel.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const DispatchPanel = preload("res://src/runtime/CalibratedFirstDispatchPanel.gd")
+const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const ANCHORHOUSE_CAPTIONS := {
 	Anchorhouse.ENTER: "Follow the marker to the Meridian Anchorhouse",
 	Anchorhouse.LEAVE: "Return to the Fractured Causeway",
@@ -222,6 +223,7 @@ var _veilcourt_petition_panel: PetitionPanel
 var _astral_court_panel: CourtPanel
 var _homeward_accord_panel: AccordPanel
 var _first_dispatch_panel: DispatchPanel
+var _echo_dispatch_panel: DispatchPanel
 var _riftwatch_pulse: Label
 var _lock_gate: Button
 var _steam_control: Button
@@ -474,6 +476,11 @@ func _ready() -> void:
 	_first_dispatch_panel.hide()
 	_first_dispatch_panel.action_requested.connect(_use_first_dispatch)
 	_layout.add_child(_first_dispatch_panel)
+	_echo_dispatch_panel = DispatchPanel.new()
+	_echo_dispatch_panel.configure_echo()
+	_echo_dispatch_panel.hide()
+	_echo_dispatch_panel.action_requested.connect(_use_echo_dispatch)
+	_layout.add_child(_echo_dispatch_panel)
 	_lock_gate = _button("Open the far-bank lock gate")
 	_lock_gate.name = "CampaignOpenLock"
 	_lock_gate.hide()
@@ -1007,6 +1014,7 @@ func _refresh_opening() -> void:
 		_astral_court_panel.hide()
 		_homeward_accord_panel.hide()
 		_first_dispatch_panel.hide()
+		_echo_dispatch_panel.hide()
 		_lock_gate.hide()
 		_steam_control.hide()
 		_engine_lift.hide()
@@ -1481,6 +1489,8 @@ func _refresh_map() -> void:
 	var accord_control := _homeward_accord_panel.first_action()
 	_first_dispatch_panel.refresh(_campaign, _checkpoint, cell)
 	var dispatch_control := _first_dispatch_panel.first_action()
+	_echo_dispatch_panel.refresh(_campaign, _checkpoint, cell)
+	var echo_control := _echo_dispatch_panel.first_action()
 	_lock_gate.visible = canal and cell == SummitRoute.LOCK_CELL and not route["lock_open"]
 	_steam_control.visible = canal and cell == SummitRoute.VENT_CELL and not route["steam_diverted"]
 	var on_landing := zone == SummitRoute.ZONE and cell == SummitRoute.LANDING_CELL
@@ -1515,6 +1525,8 @@ func _refresh_map() -> void:
 		_lockkeeper.grab_focus()
 	elif _sink.visible:
 		_sink.grab_focus()
+	elif echo_control != null:
+		echo_control.grab_focus()
 	elif dispatch_control != null:
 		dispatch_control.grab_focus()
 	elif accord_control != null:
@@ -1723,6 +1735,9 @@ func _use_sink() -> void:
 	else:
 		_apply_campaign_result(_campaign.use_sink(action))
 
+func _use_echo_dispatch(action: String, confirmed: bool) -> void:
+	_apply_campaign_result(_campaign.use_echo_dispatch(action, confirmed))
+
 func _use_first_dispatch(action: String, confirmed: bool) -> void:
 	_apply_campaign_result(_campaign.use_first_dispatch(action, confirmed))
 
@@ -1889,6 +1904,9 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	var echo_stage: String = _checkpoint["echo_dispatch"]
+	if not EchoDispatch.active_arrival(echo_stage).is_empty() or (zone == Anchorhouse.ZONE and echo_stage != Dispatch.UNSTARTED):
+		return _echo_dispatch_journal(echo_stage)
 	var dispatch_stage: String = _checkpoint["first_dispatch"]
 	if not Dispatch.active_arrival(dispatch_stage).is_empty() or (zone == Anchorhouse.ZONE and dispatch_stage != Dispatch.UNSTARTED):
 		return _first_dispatch_journal(dispatch_stage)
@@ -2318,6 +2336,21 @@ func _convergence_review_journal() -> String:
 		pending.append("Take the service lift and confirm the tested home anchor at the Meridian Anchorhouse.")
 	return " ".join(pending)
 
+func _echo_dispatch_journal(stage: String) -> String:
+	var surveyed: bool = _checkpoint["collider_expedition"]["surveyed"]
+	match stage:
+		Dispatch.COMMISSIONED:
+			return "Launch from the outbound pad. Take a fresh reading at the Reflection Court assessor’s table, then transfer from The Veilcourt beacon to Calitha."
+		Dispatch.FIRST_LEG:
+			return "The court bearing is recorded. Transfer to Calitha at The Veilcourt beacon, or recall home to restart the dispatch." if surveyed else "Take the Reflection Court stair and record a fresh reading at the assessor’s table."
+		Dispatch.SECOND_LEG:
+			return "Calitha’s survey is recorded. Return to the Anchorhouse to verify the linked dispatch." if surveyed else "Survey Calitha’s rangefinder. Returning early recalls the party safely and restarts the dispatch."
+		Dispatch.RETURNED:
+			return "Calitha received the court bearing and the party returned safely. File the linked trace at the home anchor."
+		Dispatch.FILED:
+			return "The Echo Dispatch is verified. Each party member earned %d XP." % EchoDispatch.REPORT_XP
+	return ""
+
 func _first_dispatch_journal(stage: String) -> String:
 	var surveyed: bool = _checkpoint["collider_expedition"]["surveyed"]
 	match stage:
@@ -2330,7 +2363,10 @@ func _first_dispatch_journal(stage: String) -> String:
 		Dispatch.RETURNED:
 			return "Both bearings held and the party returned to the shared anchor. File the linked trace at the home anchor."
 		Dispatch.FILED:
-			return "The first linked dispatch is verified. Each party member earned %d XP." % Dispatch.REPORT_XP
+			var note := "The first linked dispatch is verified. Each party member earned %d XP." % Dispatch.REPORT_XP
+			if _campaign.echo_dispatch_ready(_checkpoint):
+				note += " Accept the Echo Dispatch at the home anchor to test the remaining two bearings."
+			return note
 	return ""
 
 func _homeward_accord_journal() -> String:
