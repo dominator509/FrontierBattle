@@ -19,7 +19,8 @@ const ACTION_CAPACITY_RULES_VERSION := 7
 const SPECIES_HAZARD_RULES_VERSION := 8
 const RADIANT_OVERLOAD_RULES_VERSION := 9
 const FEAR_PRESSURE_RULES_VERSION := 10
-const RULES_VERSION := FEAR_PRESSURE_RULES_VERSION
+const CLASS_ABILITY_RULES_VERSION := 11
+const RULES_VERSION := CLASS_ABILITY_RULES_VERSION
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -41,6 +42,8 @@ const MERIDIAN_SEALKEEPER_ID := "iltara_meridian_vault_sealkeeper"
 const CAUSEWAY_ECHO_ID := "iltara_fractured_causeway_echo"
 const RESTORE_GRID := "restore_grid"
 const SPECIAL_ATTACK := "special_attack"
+const FIELD_AID := "field_aid"
+const MEDIC_CLASS_ID := "medic_healer"
 const SPECIAL_REACH := 2
 const STONEBRIAR_TOLL_RAIDER_ID := "stonebriar_quarry_toll_raider"
 const CALITHA_ARRAY_GUARD_ID := "calitha_spare_array_guard"
@@ -137,7 +140,8 @@ var _events: Array[Dictionary] = []
 
 func _init(
 	encounter_id: String, vest_wearer: String, party_stats: Dictionary = {},
-	spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION, hazard_resistance: Dictionary = {}
+	spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION,
+	hazard_resistance: Dictionary = {}, party_classes: Dictionary = {}
 ) -> void:
 	_encounter_id = encounter_id
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
@@ -257,6 +261,8 @@ func _init(
 		var unit: Dictionary = _units[id]
 		var stats: Dictionary = party_stats.get(id, {})
 		unit["movement"] = 2
+		if rules_version >= CLASS_ABILITY_RULES_VERSION and party_classes.get(id) == MEDIC_CLASS_ID:
+			unit["field_aid_ready"] = true
 		if _fear_pressure:
 			unit["focus"] = stats.get("focus", 0)
 		if _uses_action_capacity:
@@ -329,6 +335,8 @@ func snapshot() -> Dictionary:
 		}
 		if not _hit_seed.is_empty():
 			state["special_attack"]["hit_chance"] = special.get("hit_chance", 0)
+	if _units[actor].has("field_aid_ready"):
+		state["field_aid"] = {"ready": _units[actor]["field_aid_ready"], "targets": _field_aid_targets(actor)}
 	if _encounter_id == BREAKWATER_ID:
 		state["tide"] = {
 			"cells": BREAKWATER_TIDE_CELLS.duplicate(true),
@@ -415,6 +423,23 @@ func apply(command: Dictionary) -> bool:
 			if _units[_opponent]["hp"] == 0:
 				_status = "won"
 			_resolve_major_action()
+		FIELD_AID:
+			if command.size() != 3 or not cell is Dictionary or cell.size() != 2:
+				return false
+			var targets := _field_aid_targets(actor)
+			var target := ""
+			for member: String in targets:
+				if targets[member]["to"] == cell:
+					target = member
+					break
+			if target.is_empty():
+				return false
+			var healing: int = targets[target]["healing"]
+			_events.clear()
+			_set_health(target, _units[target]["hp"] + healing)
+			_units[actor]["field_aid_ready"] = false
+			_events.append({"healer": actor, "healed": target, "healing": healing})
+			_resolve_major_action()
 		RESTORE_GRID:
 			if command.size() != 2 or not _can_restore_grid(actor):
 				return false
@@ -490,6 +515,23 @@ func _reset_action_points(actor: String) -> void:
 	if _uses_action_capacity:
 		_action_points = _units[actor].get("action_capacity", BASE_ACTION_COST)
 		_major_actions_taken = 0
+
+func _field_aid_targets(actor: String) -> Dictionary:
+	var targets := {}
+	if _status != "active" or not _units[actor].get("field_aid_ready", false) or not _can_use_major_action():
+		return targets
+	var source := _position(actor)
+	var power := maxi(1, _units[actor]["special_power"])
+	for member in PARTY:
+		var unit: Dictionary = _units[member]
+		var missing: int = unit["max_hp"] - unit["hp"]
+		if unit["hp"] <= 0 or missing <= 0:
+			continue
+		var cell := _position(member)
+		var distance := absi(cell["x"] - source["x"]) + absi(cell["y"] - source["y"])
+		if distance <= 1:
+			targets[member] = {"to": cell, "healing": mini(power, missing)}
+	return targets
 
 func _can_restore_grid(actor: String) -> bool:
 	return _status == "active" and actor in PARTY and _can_use_major_action() and not _grid_restored and _position(actor) == GRID_RELAYS.get(_encounter_id)

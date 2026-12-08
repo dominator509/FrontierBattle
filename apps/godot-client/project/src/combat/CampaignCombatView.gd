@@ -28,7 +28,11 @@ var _turn := Label.new()
 var _roster := Label.new()
 var _events := Label.new()
 var _strike := Button.new()
+const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent living party member. Special Power determines how much HP it restores."
+
 var _special_attack := Button.new()
+var _field_aid_buttons: Dictionary = {}
+var _field_aid_targets: Dictionary = {}
 var _reroute := Button.new()
 var _clear_rubble := Button.new()
 var _guard := Button.new()
@@ -60,6 +64,15 @@ func _ready() -> void:
 	_special_attack.hide()
 	_special_attack.pressed.connect(func(): command_requested.emit(_actor, Encounter.SPECIAL_ATTACK, Vector2i(-1, -1)))
 	add_child(_special_attack)
+	for member: String in Encounter.PARTY:
+		var aid := Button.new()
+		aid.name = "ArchiveFieldAid%s" % member.capitalize()
+		aid.custom_minimum_size.y = 44
+		aid.tooltip_text = FIELD_AID_HELP
+		aid.pressed.connect(_request_field_aid.bind(member))
+		aid.hide()
+		_field_aid_buttons[member] = aid
+		add_child(aid)
 	_reroute.name = "ArchiveReroutePower"
 	_reroute.custom_minimum_size.y = 44
 	_reroute.text = "Reroute backup power and end turn"
@@ -176,12 +189,16 @@ func show_turn(checkpoint: Dictionary) -> void:
 			if unit["special_ready"] and id == opponent:
 				stats += " · Radiant overload ready" if not overload.is_empty() else " · Special attack ready"
 			roster.append(stats)
+		if unit.has("field_aid_ready"):
+			roster.append("    Field Aid ready" if unit["field_aid_ready"] else "    Field Aid used")
 		if unit["hp"] > 0:
 			occupied[Vector2i(unit["x"], unit["y"])] = id
 	_roster.text = "\n".join(roster)
 	var events := PackedStringArray()
 	for hit in state["events"]:
-		if hit.has("grid_restored"):
+		if hit.has("healer"):
+			events.append("%s treated %s and restored %d HP." % [names[hit["healer"]], names[hit["healed"]], hit["healing"]])
+		elif hit.has("grid_restored"):
 			events.append("Backup power drops the shield around %s." % display[1])
 		elif hit.has("secured_anchor_by"):
 			events.append("%s secured a causeway anchor." % names[hit["secured_anchor_by"]])
@@ -295,6 +312,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_special_attack.text = "Special attack (needs %d AP)" % cost if short_on_points else "Special attack (needs a clear target)"
 	else:
 		_special_attack.text = "Special attack used"
+	var first_aid := _show_field_aid(state.get("field_aid", {}), names, short_on_points, cost)
 	show()
 	if not _strike.disabled:
 		_strike.grab_focus()
@@ -304,10 +322,41 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_clear_rubble.grab_focus()
 	elif _special_attack.visible and not _special_attack.disabled:
 		_special_attack.grab_focus()
+	elif first_aid != null:
+		first_aid.grab_focus()
 	elif first_move != null:
 		first_move.grab_focus()
 	else:
 		_guard.grab_focus()
+
+func _show_field_aid(ability: Dictionary, names: Dictionary, short_on_points: bool, cost: int) -> Button:
+	_field_aid_targets = ability.get("targets", {})
+	var first: Button
+	for member: String in Encounter.PARTY:
+		var button: Button = _field_aid_buttons[member]
+		var target: Dictionary = _field_aid_targets.get(member, {})
+		button.visible = not target.is_empty()
+		button.disabled = target.is_empty()
+		if button.visible:
+			button.text = "Field Aid · %s (+%d HP) · %d AP" % [names[member], target["healing"], cost]
+			if first == null:
+				first = button
+	if first == null and not ability.is_empty():
+		var status: Button = _field_aid_buttons[_actor]
+		status.show()
+		if not ability["ready"]:
+			status.text = "Field Aid used"
+		elif short_on_points:
+			status.text = "Field Aid (needs %d AP)" % cost
+		else:
+			status.text = "Field Aid (needs an injured target in reach)"
+	return first
+
+func _request_field_aid(member: String) -> void:
+	var target: Dictionary = _field_aid_targets.get(member, {})
+	if not target.is_empty():
+		var cell: Dictionary = target["to"]
+		command_requested.emit(_actor, Encounter.FIELD_AID, Vector2i(cell["x"], cell["y"]))
 
 func _build_board(width: int, height: int) -> void:
 	_board.columns = width

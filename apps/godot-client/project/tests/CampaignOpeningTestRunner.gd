@@ -61,6 +61,8 @@ func _init() -> void:
 func _run() -> void:
 	_test_starter_build_matrix()
 	_test_starter_allocation_controls()
+	_test_field_aid_rules()
+	_test_field_aid_campaign()
 	_test_special_attack_rules()
 	_test_hit_chance_rules()
 	_test_radiant_overload_rules()
@@ -204,6 +206,104 @@ func _test_starter_allocation_controls() -> void:
 	_write_test_save(path, active_save)
 	var next := campaign.combat_command(battle["encounter"]["active_unit"], "guard")
 	_expect(next["encounter"] == Campaign.new(progression, path).load_checkpoint()["encounter"], "The custom encounter and command replay survive reload")
+	DirAccess.remove_absolute(path)
+	progression.free()
+
+func _test_field_aid_rules() -> void:
+	var hero_cell := {"x": 2, "y": 1}
+	for power in [2, 5]:
+		var medic := Campaign.STARTER_STATS.duplicate()
+		medic["initiative"] = 8
+		medic["action_capacity"] = 3
+		medic["special_power"] = power
+		var battle := Encounter.new(Encounter.ID, "", {"hero": medic}, -1, Encounter.RULES_VERSION, {}, {"hero": Encounter.MEDIC_CLASS_ID})
+		_expect(battle.snapshot()["field_aid"]["targets"].is_empty(), "Field Aid cannot target a healthy party member")
+		_expect(battle.apply({"actor": "hero", "action": "move", "to": hero_cell}), "The medic can step into an attack")
+		_expect(not battle.apply({"actor": "hero", "action": Encounter.FIELD_AID, "to": {"x": 3, "y": 1}}), "Field Aid cannot target an enemy")
+		_expect(battle.apply({"actor": "hero", "action": Encounter.END_TURN}) and battle.apply({"actor": "companion", "action": "guard"}), "The enemy damages the unguarded medic")
+		var wounded := battle.snapshot()
+		var expected := mini(power, 3)
+		_expect(wounded["field_aid"]["targets"]["hero"]["healing"] == expected, "The self-heal forecast uses Special Power and missing health")
+		_expect(battle.apply({"actor": "hero", "action": Encounter.FIELD_AID, "to": hero_cell}), "The medic can treat themself")
+		var treated := battle.snapshot()
+		_expect(treated["units"]["hero"]["hp"] == 5 + expected and treated["action_budget"]["remaining"] == 1, "Field Aid heals by the forecast and spends two action points")
+		_expect(not treated["field_aid"]["ready"] and not battle.apply({"actor": "hero", "action": Encounter.FIELD_AID, "to": hero_cell}) and battle.snapshot() == treated, "Repeating Field Aid cannot consume another charge or change the turn")
+
+	var fragile := Campaign.STARTER_STATS.duplicate()
+	fragile["health"] = 1
+	fragile["initiative"] = 8
+	var rescue := Encounter.new(Encounter.ID, "", {"hero": fragile}, -1, Encounter.RULES_VERSION, {}, {"companion": Encounter.MEDIC_CLASS_ID})
+	_expect(rescue.apply({"actor": "hero", "action": "move", "to": hero_cell}) and rescue.apply({"actor": "hero", "action": Encounter.END_TURN}) and rescue.apply({"actor": "companion", "action": "guard"}), "The enemy can down a party member")
+	_expect(rescue.snapshot()["units"]["hero"]["hp"] == 0 and rescue.apply({"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}), "The surviving medic reaches the downed ally")
+	_expect(not rescue.apply({"actor": "companion", "action": Encounter.FIELD_AID, "to": hero_cell}) and rescue.snapshot()["field_aid"]["ready"], "Field Aid cannot revive a downed party member")
+
+func _test_field_aid_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-field-aid-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var creation := OpeningView.new()
+	creation.configure(progression, path)
+	root.add_child(creation)
+	_select_option(creation.find_child("CampaignClass", true, false) as OptionButton, Encounter.MEDIC_CLASS_ID)
+	_expect((creation.find_child("CampaignFeedback", true, false) as Label).text.contains("Field Aid"), "The Halls displays the Medic / Healer’s starter ability")
+	creation.free()
+
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "warrior", "origin_selection": {}, "starter_allocation": {"initiative": 8}}
+	var ally := {
+		"name": "Tess", "species_id": "human_terran", "class_id": Encounter.MEDIC_CLASS_ID,
+		"origin_selection": {}, "starter_allocation": {"action_capacity": 1, "special_power": 3, "health": 4}
+	}
+	_expect(campaign.start(hero, ally).get("ok", false), "A warrior and companion medic can start the campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	var deployed := campaign.enter_archive_conflict()
+	_expect(deployed["conflict"].get("party_classes") == {"hero": "warrior", "companion": Encounter.MEDIC_CLASS_ID}, "The fight records both starting classes")
+	var view := _resume_campaign(progression, path)
+	var aid := _button(view, "ArchiveFieldAidHero")
+	_expect(not aid.is_visible_in_tree() and campaign.combat_command("hero", Encounter.FIELD_AID, Vector2i(0, 1)).get("errors", []).has("archive_command_illegal"), "A non-medic cannot use Field Aid")
+	_button(view, "ArchiveTile2_1").pressed.emit()
+	_button(view, "ArchiveGuard").pressed.emit()
+	_button(view, "ArchiveGuard").pressed.emit()
+	_button(view, "ArchiveGuard").pressed.emit()
+	_expect(not aid.is_visible_in_tree() and campaign.combat_command("companion", Encounter.FIELD_AID, Vector2i(2, 1)).get("errors", []).has("archive_command_illegal"), "An injured ally outside touch range cannot be treated")
+	_button(view, "ArchiveTile1_1").pressed.emit()
+	var prepared := campaign.load_checkpoint()
+	_expect(aid.is_visible_in_tree() and not aid.disabled and aid.text.contains("Iri (+1 HP) · 2 AP"), "The Medic can see the eligible ally and exact healing and cost")
+
+	var original := FileAccess.get_file_as_string(path)
+	var frozen: Dictionary = JSON.parse_string(original)
+	var bad_class := frozen.duplicate(true)
+	bad_class["conflict"]["party_classes"]["companion"] = "engineer"
+	_write_test_save(path, bad_class)
+	_expect(campaign.load_checkpoint().get("errors", []).has("archive_checkpoint_invalid"), "A mismatched saved class invalidates the fight")
+	frozen["conflict"]["rules_version"] = Encounter.FEAR_PRESSURE_RULES_VERSION
+	frozen["conflict"].erase("party_classes")
+	_write_test_save(path, frozen)
+	var older := campaign.load_checkpoint()
+	_expect(older.get("ok", false) and not older["encounter"].has("field_aid") and older["encounter"]["action_budget"] == prepared["encounter"]["action_budget"], "Older fights replay their action budgets without gaining the new ability")
+	_expect(campaign.combat_command("companion", Encounter.FIELD_AID, Vector2i(2, 1)).get("errors", []).has("archive_command_illegal"), "Older combat rules reject the Field Aid command")
+	FileAccess.open(path, FileAccess.WRITE).store_string(original)
+
+	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the healing checkpoint")
+	aid.pressed.emit()
+	_expect(FileAccess.get_file_as_string(path) == original and not aid.disabled, "An interrupted save keeps the original HP, action points, and charge")
+	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The treatment can be retried")
+	aid.pressed.emit()
+	var saved := campaign.load_checkpoint()
+	var healed: Dictionary = saved["encounter"]["units"]["hero"]
+	_expect(healed["hp"] == healed["max_hp"] and saved["encounter"]["action_budget"]["remaining"] == 1 and not saved["encounter"]["field_aid"]["ready"], "The treatment saves health, action points, and the spent charge together")
+	view.free()
+	view = _resume_campaign(progression, path)
+	var events := view.find_child("ArchiveEvents", true, false) as Label
+	_expect(campaign.load_checkpoint() == saved and events.text.contains("Tess treated Iri and restored 1 HP") and _button(view, "ArchiveFieldAidCompanion").text == "Field Aid used", "Resume restores the treatment feedback and spent charge")
+	_expect(campaign.combat_command("companion", Encounter.FIELD_AID, Vector2i(2, 1)).get("errors", []).has("archive_command_illegal") and campaign.load_checkpoint() == saved, "A duplicate treatment cannot mutate the saved encounter")
+	view.free()
 	DirAccess.remove_absolute(path)
 	progression.free()
 
