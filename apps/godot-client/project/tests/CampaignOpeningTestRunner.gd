@@ -65,6 +65,7 @@ func _run() -> void:
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
 	_test_guard_interception()
+	_test_guard_intercepts_special()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
 	_test_special_attack_rules()
@@ -366,6 +367,22 @@ func _test_guard_interception() -> void:
 			_expect(not state["units"]["companion"]["guarding"], "Interception consumes guard")
 		else:
 			_expect(event.get("defender") == "hero" and not event.has("intercepted_for"), "Older fights keep their original target")
+
+func _test_guard_intercepts_special() -> void:
+	for resistance in [0, 3]:
+		var hero := Campaign.STARTER_STATS.duplicate()
+		hero["initiative"] = 8
+		var companion := Campaign.STARTER_STATS.duplicate()
+		companion["initiative"] = 7
+		companion["movement_capacity"] = 3
+		companion["resistance"] = resistance
+		var guard := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": hero, "companion": companion}, -1, Encounter.RULES_VERSION, {"hero": false, "companion": false})
+		_expect(guard.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}) and guard.apply({"actor": "hero", "action": Encounter.END_TURN}), "The hero enters the Guard’s range")
+		_expect(guard.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}) and guard.apply({"actor": "companion", "action": "guard"}), "The companion guards beside the hero")
+		var state := guard.snapshot()
+		var event: Dictionary = state["events"].back()
+		_expect(event.get("intercepted_for") == "hero" and event.get("defender") == "companion" and event.get("special", false), "The guardian intercepts the special attack")
+		_expect(event.get("damage") == Encounter.CALITHA_ARRAY_SPECIAL_POWER - resistance and state["units"]["hero"]["hp"] == hero["health"], "The guardian’s Resistance controls special damage and protects the hero")
 
 func _test_scout_mark_rules() -> void:
 	var scout := Campaign.STARTER_STATS.duplicate()
