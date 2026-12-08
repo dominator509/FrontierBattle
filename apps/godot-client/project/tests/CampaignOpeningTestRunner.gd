@@ -59,6 +59,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_starter_build_matrix()
+	_test_starter_allocation_controls()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
 	for failure in _failures:
@@ -76,11 +77,14 @@ func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
 	progression._ready()
 	_expect(progression.get_available_species_ids().size() == 18 and progression.get_available_class_ids().size() == 8, "The combat profile check covers the entire starter catalog")
-	for species in progression.get_available_species_ids():
-		var physical := "human_terran" if species == "starseed" else ""
-		for character_class in progression.get_available_class_ids():
-			var build := progression.preview_build_stat_allocation(character_class, species, Campaign.STARTER_STATS, Campaign.STARTER_POINTS, physical)
-			_expect(build.get("valid", false) and build.get("points_spent") == Campaign.STARTER_POINTS, "%s and %s receive the same starter budget" % [species, character_class])
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for character_class in progression.get_available_class_ids():
+				var build := progression.preview_build_stat_allocation(character_class, species, Campaign.STARTER_STATS, Campaign.STARTER_POINTS, physical)
+				_expect(build.get("valid", false) and build.get("points_spent") == Campaign.STARTER_POINTS, "%s, %s, and body %s use the same starter budget" % [species, character_class, physical])
 	var human_warrior := progression.preview_build_stat_allocation("warrior", "human_terran", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
 	var anunnaki_warrior := progression.preview_build_stat_allocation("warrior", "anunnaki", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
 	var human_scout := progression.preview_build_stat_allocation("scout", "human_terran", Campaign.STARTER_STATS, Campaign.STARTER_POINTS)
@@ -91,6 +95,108 @@ func _test_starter_build_matrix() -> void:
 	var starseed_human := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "human_terran")
 	var starseed_anunnaki := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "anunnaki")
 	_expect(starseed_human["stats"] != starseed_anunnaki["stats"], "A Starseed's chosen physical body contributes to the combat profile")
+	progression.free()
+
+func _test_starter_allocation_controls() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://starter-allocation-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "warrior", "origin_selection": {}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "engineer", "origin_selection": {}}
+	for allocation in [{"health": 9}, {"health": 7}, {"health": 8.5}, {"health": 9, "focus": -1}, {"unknown": 8}, {"health": "8"}, [8]]:
+		var invalid_hero := hero.duplicate()
+		invalid_hero["starter_allocation"] = allocation
+		_expect(campaign.start(invalid_hero, ally).get("errors", []).has("campaign_starter_allocation_invalid"), "Start rejects an invalid custom allocation")
+	_expect(not FileAccess.file_exists(path), "Invalid builds leave the save slot empty")
+
+	var view := OpeningView.new()
+	view.configure(progression, path)
+	root.add_child(view)
+	var name_input := view.find_child("CampaignCharacterName", true, false) as LineEdit
+	var species := view.find_child("CampaignSpecies", true, false) as OptionButton
+	var character_class := view.find_child("CampaignClass", true, false) as OptionButton
+	var confirm := _button(view, "CampaignContinue")
+	var recommended: Dictionary = campaign.recommended_starter_build(hero)["stats"]
+	name_input.text = "Iri"
+	name_input.text_changed.emit(name_input.text)
+	var adjust := _button(view, "StarterStatsAdjust")
+	var physical := view.find_child("CampaignPhysicalSpecies", true, false) as OptionButton
+	var summary := view.find_child("StarterStatsSummary", true, false) as Label
+	_select_option(species, "starseed")
+	_select_option(character_class, "engineer")
+	_expect(not adjust.is_visible_in_tree() and confirm.disabled, "Starseed needs a physical species before the starter profile is ready")
+	_select_option(physical, "human_terran")
+	var human_profile := summary.text
+	_select_option(physical, "anunnaki")
+	_expect(adjust.is_visible_in_tree() and not confirm.disabled and summary.text != human_profile, "Selecting a Starseed body refreshes the starter preview")
+	_select_option(species, "anunnaki")
+	_select_option(character_class, "warrior")
+	adjust.button_pressed = true
+	var decrease := _button(view, "StarterStats_physical_power_decrease")
+	var increase := _button(view, "StarterStats_health_increase")
+	_expect(decrease.visible and not decrease.disabled and increase.disabled, "The editor starts with the species and class recommendation fully spent")
+	decrease.pressed.emit()
+	_expect(confirm.disabled and not increase.disabled, "Creation waits while an unassigned starter point is available")
+	confirm.pressed.emit()
+	_expect(not _button(view, "CampaignBackToHero").is_visible_in_tree(), "An incomplete build cannot advance to companion creation")
+	increase.pressed.emit()
+	_expect(not confirm.disabled and increase.disabled, "Spending the transferred point fills the budget")
+	confirm.pressed.emit()
+	_button(view, "CampaignBackToHero").pressed.emit()
+	adjust.button_pressed = true
+	_expect(not _button(view, "StarterStats_health_decrease").disabled, "Returning to the hero keeps the edited allocation")
+	confirm.pressed.emit()
+
+	_select_option(species, "human_terran")
+	_select_option(character_class, "engineer")
+	name_input.text = "Tess"
+	name_input.text_changed.emit(name_input.text)
+	adjust.button_pressed = true
+	var ally_decrease := _button(view, "StarterStats_accuracy_decrease")
+	_expect(not ally_decrease.disabled, "The editor exposes points from the recommendation’s additional RPG stats")
+	ally_decrease.pressed.emit()
+	_expect(confirm.disabled, "The companion has an independent starter budget")
+	_button(view, "StarterStatsReset").pressed.emit()
+	_expect(not confirm.disabled, "The companion can restore the class and species recommendation")
+	confirm.pressed.emit()
+	view.free()
+
+	var restored := Campaign.new(progression, path).load_checkpoint()
+	var custom := Campaign.evaluate_starter_allocation(restored["hero"]["starter_allocation"])
+	_expect(custom["stats"]["health"] == recommended["health"] + 1 and custom["stats"]["physical_power"] == recommended["physical_power"] - 1, "The hero's edited stats survive party formation and reload")
+	_expect(campaign.party_member_stats(restored, "companion") == campaign.recommended_starter_build(ally)["stats"], "The companion's recommendation survives reload independently")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var previous := saved.duplicate(true)
+	previous["hero"].erase("starter_allocation")
+	previous["companion"].erase("starter_allocation")
+	_write_test_save(path, previous)
+	var migrated := campaign.load_checkpoint()
+	_expect(campaign.party_member_stats(migrated, "hero") == recommended, "An older character without a starting allocation keeps its recommendation")
+	var invalid_save := saved.duplicate(true)
+	invalid_save["hero"]["starter_allocation"] = {"health": 9}
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(invalid_save))
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_starter_allocation_invalid"), "Resume rejects an out-of-budget allocation")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(saved))
+
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	var battle := campaign.enter_archive_conflict()
+	_expect(battle["conflict"]["party_stats"]["hero"] == custom["stats"] and battle["encounter"]["units"]["hero"]["max_hp"] == custom["stats"]["health"], "The first tactical encounter uses the saved custom stats")
+	var active_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var mismatched := active_save.duplicate(true)
+	mismatched["hero"]["starter_allocation"] = {"defense": Campaign.STARTER_POINTS}
+	_write_test_save(path, mismatched)
+	_expect(campaign.load_checkpoint().get("errors", []).has("archive_checkpoint_invalid"), "A saved build must match the stats locked into an active fight")
+	_write_test_save(path, active_save)
+	var next := campaign.combat_command(battle["encounter"]["active_unit"], "guard")
+	_expect(next["encounter"] == Campaign.new(progression, path).load_checkpoint()["encounter"], "The custom encounter and command replay survive reload")
+	DirAccess.remove_absolute(path)
 	progression.free()
 
 func _test_campaign_opening_controls() -> void:

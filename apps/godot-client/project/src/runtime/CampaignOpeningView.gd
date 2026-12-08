@@ -6,6 +6,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const LevelUp = preload("res://src/runtime/CampaignLevelUp.gd")
+const StarterBuild = preload("res://src/runtime/CampaignStarterBuild.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -248,6 +249,7 @@ var _vest_label: Label
 var _vest: OptionButton
 var _briefing: Label
 var _level_up: LevelUp
+var _starter_build: StarterBuild
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
 var _active_map_key := ""
@@ -297,13 +299,18 @@ func _ready() -> void:
 	_class_input = _selector()
 	_class_input.name = "CampaignClass"
 	_body_input = _selector()
+	_body_input.name = "CampaignPhysicalSpecies"
 	_origin_input = _selector()
+	_starter_build = StarterBuild.new()
+	_layout.add_child(_starter_build)
+	_starter_build.allocation_changed.connect(_show_origin)
 	_feedback = _label("", 14)
 	_feedback.name = "CampaignFeedback"
 	_confirm = _button("Continue")
 	_confirm.name = "CampaignContinue"
 	_confirm.pressed.connect(_advance)
 	_back = _button("Back")
+	_back.name = "CampaignBackToHero"
 	_back.pressed.connect(_back_to_hero)
 	_map_grid = GridContainer.new()
 	_map_grid.add_theme_constant_override("h_separation", 4)
@@ -602,7 +609,7 @@ func _ready() -> void:
 	_species_input.item_selected.connect(_refresh_choice.unbind(1))
 	_body_input.item_selected.connect(_refresh_choice.unbind(1))
 	_origin_input.item_selected.connect(_show_origin.unbind(1))
-	_class_input.item_selected.connect(_show_origin.unbind(1))
+	_class_input.item_selected.connect(_refresh_build.unbind(1))
 	_name_input.text_changed.connect(_show_origin.unbind(1))
 	if _checkpoint.get("ok", false):
 		_show_resume()
@@ -675,18 +682,22 @@ func _refresh_choice() -> void:
 		_add_choice(_origin_input, "Source aligned", "source_aligned")
 		_add_choice(_origin_input, "Fallen", "fallen")
 	_origin_input.visible = _origin_input.item_count > 0
+	_refresh_build()
+
+func _refresh_build() -> void:
+	_starter_build.set_recommendation(_campaign.recommended_starter_build(_character()))
 	_show_origin()
 
 func _show_origin() -> void:
 	var character := _character()
-	var name_ok := not str(character["name"]).is_empty()
+	var ready := not str(character["name"]).is_empty() and _starter_build.complete
 	if not _hero.is_empty():
 		_feedback.text = ""
-		_confirm.disabled = not name_ok or (_body_input.visible and _choice(_body_input).is_empty())
+		_confirm.disabled = not ready
 		return
 	var preview: Dictionary = _campaign.resolve_hero(character)
 	_feedback.text = "First destination: " + str(preview.get("resolved_starting_area_name", "")) if preview.get("ok", false) else ""
-	_confirm.disabled = not name_ok or not preview.get("ok", false)
+	_confirm.disabled = not ready or not preview.get("ok", false)
 
 func _character() -> Dictionary:
 	var species_id := _choice(_species_input)
@@ -702,12 +713,15 @@ func _character() -> Dictionary:
 		"name": _name_input.text.strip_edges(),
 		"species_id": species_id,
 		"class_id": _choice(_class_input),
-		"origin_selection": selection
+		"origin_selection": selection,
+		"starter_allocation": _starter_build.allocation.duplicate()
 	}
 
 func _advance() -> void:
 	if _checkpoint.get("ok", false):
 		_arrive(_checkpoint)
+		return
+	if _confirm.disabled:
 		return
 	var character := _character()
 	if _hero.is_empty():
@@ -733,6 +747,7 @@ func _back_to_hero() -> void:
 	_select_choice(_body_input, selection.get("physical_species_id", ""))
 	_refresh_choice()
 	_select_choice(_origin_input, selection.get("lineage_branch", selection.get("sub_origin_world_id", "")))
+	_starter_build.set_recommendation(_campaign.recommended_starter_build(previous), previous["starter_allocation"])
 	_show_origin()
 
 func _show_resume() -> void:
@@ -2937,7 +2952,7 @@ func _coordinate(value: Dictionary) -> Vector2i:
 	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
 
 func _hide_creation() -> void:
-	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _back]:
+	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _starter_build, _back]:
 		control.hide()
 
 func _choice(control: OptionButton) -> String:

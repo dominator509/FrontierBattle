@@ -403,13 +403,16 @@ gate then opens to the monitor, where recommissioning awards 7,800 local
 XP per party member once. The return hatch preserves partial readings and
 restores the party to the Calitha service hatch.
 
-New encounters allocate an eight-point starter budget using the packaged
-species and class tendencies. A Starseed's overlay and physical species share
-the species contribution. Health, power, defense, movement, initiative, and
-focus affect combat. The save keeps those opening stats and the loadout with
-the command history. Earlier First Oath fights replay with their original
-balance. Local campaign saves carry no official progression or settlement
-authority.
+During party creation, each member gets eight starter points. The default
+build uses packaged species and class tendencies. A Starseed’s overlay and
+physical body share the species contribution. Keep the recommendation or
+redistribute its points before confirming the member. Changing species,
+class, or Starseed body refreshes the recommendation. Health, power, defense,
+movement, initiative, and focus affect current combat. The save keeps the
+chosen allocation and locks its resulting stats and loadout with each
+encounter’s command history. Earlier saves retain their recommended builds,
+and earlier fights replay with their original stats. Local campaign saves
+carry no official progression or settlement authority.
 
 Each party member earns one stat point per campaign level after level one.
 The Party Stats panel spends points outside combat on top of each member’s
