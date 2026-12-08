@@ -26,7 +26,8 @@ const GUARD_INTERCEPT_RULES_VERSION := 14
 const WARRIOR_GUARD_RULES_VERSION := 15
 const MEDIC_REVIVE_RULES_VERSION := 16
 const COMMANDER_RALLY_RULES_VERSION := 17
-const RULES_VERSION := COMMANDER_RALLY_RULES_VERSION
+const WITCH_RITUAL_RULES_VERSION := 18
+const RULES_VERSION := WITCH_RITUAL_RULES_VERSION
 const WARRIOR_CLASS_ID := "warrior"
 const WARRIOR_GUARD_BONUS := 1
 const BASE_ACTION_COST := 2
@@ -55,6 +56,8 @@ const MEDIC_CLASS_ID := "medic_healer"
 const ENGINEER_CLASS_ID := "engineer"
 const ENGINEER_RELAY_REACH := 2
 const SCOUT_CLASS_ID := "scout"
+const WITCH_CLASS_ID := "witch_warlock"
+const WITCH_RITUAL_BONUS := 1
 const COMMANDER_CLASS_ID := "commander"
 const RALLY := "rally"
 const RALLY_POWER_BONUS := 2
@@ -289,6 +292,8 @@ func _init(
 			unit["field_aid_ready"] = true
 		if rules_version >= ENGINEER_REROUTE_RULES_VERSION and GRID_RELAYS.has(encounter_id) and party_classes.get(id) == ENGINEER_CLASS_ID:
 			unit["remote_reroute"] = true
+		if rules_version >= WITCH_RITUAL_RULES_VERSION and party_classes.get(id) == WITCH_CLASS_ID:
+			unit["ritual_bonus"] = WITCH_RITUAL_BONUS
 		if rules_version >= COMMANDER_RALLY_RULES_VERSION and party_classes.get(id) == COMMANDER_CLASS_ID:
 			unit["rally_ready"] = true
 		if rules_version >= SCOUT_MARK_RULES_VERSION and party_classes.get(id) == SCOUT_CLASS_ID:
@@ -654,7 +659,7 @@ func _forecast(attacker: String, defender: String, special := false) -> Dictiona
 	if special or marked or rallied:
 		source = source.duplicate()
 	if special:
-		source["attack"] = source["special_power"]
+		source["attack"] = source["special_power"] + source.get("ritual_bonus", 0)
 		target["defense"] = target["resistance"]
 	elif target["guarding"]:
 		target["defense"] += target.get("guard_bonus", 2)
