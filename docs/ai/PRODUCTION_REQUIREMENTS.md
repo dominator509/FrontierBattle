@@ -502,6 +502,11 @@ while guarding. This stacks with the existing Focus-based Guard bonus and
 applies when intercepting a physical attack. Special attacks continue to
 use Resistance. Earlier fights keep their original Guard bonus.
 
+In version-sixteen fights, Field Aid can also revive an adjacent downed
+party member when their tile is empty. The same charge, action cost, and
+Special Power healing apply. Revival restores tile occupancy and replays from
+saved commands; earlier fights retain their original no-revival rule.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the

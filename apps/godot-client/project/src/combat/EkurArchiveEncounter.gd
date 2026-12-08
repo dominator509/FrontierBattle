@@ -24,7 +24,8 @@ const ENGINEER_REROUTE_RULES_VERSION := 12
 const SCOUT_MARK_RULES_VERSION := 13
 const GUARD_INTERCEPT_RULES_VERSION := 14
 const WARRIOR_GUARD_RULES_VERSION := 15
-const RULES_VERSION := WARRIOR_GUARD_RULES_VERSION
+const MEDIC_REVIVE_RULES_VERSION := 16
+const RULES_VERSION := MEDIC_REVIVE_RULES_VERSION
 const WARRIOR_CLASS_ID := "warrior"
 const WARRIOR_GUARD_BONUS := 1
 const BASE_ACTION_COST := 2
@@ -122,6 +123,7 @@ const AMBUSH_BLOCKERS := [
 ]
 
 var _board: Board
+var _medic_revive := false
 var _initiative := Initiative.new()
 var _encounter_id: String
 var _opponent: String
@@ -159,6 +161,7 @@ func _init(
 	hazard_resistance: Dictionary = {}, party_classes: Dictionary = {}
 ) -> void:
 	_encounter_id = encounter_id
+	_medic_revive = rules_version >= MEDIC_REVIVE_RULES_VERSION
 	_guard_interception = rules_version >= GUARD_INTERCEPT_RULES_VERSION
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
 	_uses_action_capacity = rules_version >= ACTION_CAPACITY_RULES_VERSION
@@ -472,6 +475,8 @@ func apply(command: Dictionary) -> bool:
 			if target.is_empty():
 				return false
 			var healing: int = targets[target]["healing"]
+			if _units[target]["hp"] == 0 and not _board.place_unit(target, _position(target)):
+				return false
 			_events.clear()
 			_set_health(target, _units[target]["hp"] + healing)
 			_units[actor]["field_aid_ready"] = false
@@ -575,12 +580,14 @@ func _field_aid_targets(actor: String) -> Dictionary:
 	for member in PARTY:
 		var unit: Dictionary = _units[member]
 		var missing: int = unit["max_hp"] - unit["hp"]
-		if unit["hp"] <= 0 or missing <= 0:
+		if missing <= 0 or (unit["hp"] <= 0 and (not _medic_revive or not _board.can_enter(_position(member)))):
 			continue
 		var cell := _position(member)
 		var distance := absi(cell["x"] - source["x"]) + absi(cell["y"] - source["y"])
 		if distance <= 1:
 			targets[member] = {"to": cell, "healing": mini(power, missing)}
+			if unit["hp"] == 0:
+				targets[member]["revive"] = true
 	return targets
 
 func _can_restore_grid(actor: String) -> bool:
