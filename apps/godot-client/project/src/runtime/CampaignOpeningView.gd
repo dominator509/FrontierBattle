@@ -73,6 +73,7 @@ const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
 const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
+const Therapy = preload("res://src/runtime/CalithaTherapyWards.gd")
 const SpareArrayPanel = preload("res://src/runtime/CalithaSpareArrayPanel.gd")
 const CircuitPanel = preload("res://src/runtime/CalibratedAccordCircuitPanel.gd")
 const ANCHORHOUSE_CAPTIONS := {
@@ -775,6 +776,15 @@ func _build_map(map: Dictionary) -> void:
 		"calitha_spare_array": ["S", "Spare array"],
 		"calitha_service_hatch": ["H", "Service hatch"],
 		"calitha_service_catwalk": ["H", "Service catwalk"],
+		"therapy_return": ["E", "Return hatch to Calitha Light Station"],
+		"therapy_switchboard": ["S", "Ward switchboard"],
+		"therapy_light_bath": ["L", "Light bath"],
+		"therapy_cell_gate": ["G", "Therapy cell gate"],
+		"therapy_cell": ["T", "Therapy cell"],
+		"therapy_records_gate": ["G", "Records ward gate"],
+		"therapy_records_ward": ["R", "Records ward"],
+		"therapy_isolation_gate": ["I", "Isolation ward gate"],
+		"therapy_isolation_monitor": ["M", "Isolation ward monitor"],
 		"stonebriar_wayhouse": ["W", "Freehold Warden's wayhouse"],
 		"stonebriar_roadblock": ["!", "Quarry road breach"],
 		"stonebriar_freight_cart": ["C", "Freight cart"],
@@ -1145,6 +1155,10 @@ func _refresh_opening() -> void:
 			map = Court.MAP
 			_heading.text = "Reflection Court"
 			_description.text = "Court mirrors reveal a second layer of the chamber. Each layer holds part of the docket."
+		Therapy.ZONE:
+			map = Therapy.MAP
+			_heading.text = "Therapy Wards"
+			_description.text = "The switchboard controls the therapy cell and records ward. The isolation ward lies beyond the middle gate."
 		RiftVision.ZONE:
 			map = RiftVision.MAP
 			_heading.text = "Vision of the Buried Engine"
@@ -1394,8 +1408,15 @@ func _refresh_map() -> void:
 			elif not Campaign.calitha_shortcut_step_allowed(_checkpoint, position):
 				tile.disabled = true
 				tile.tooltip_text += " · Spare array certification required"
+			elif position == SpareArray.SERVICE_HATCH:
+				tile.tooltip_text += " · Entrance to the Therapy Wards"
 			elif position == Calitha.RESERVE_RACK and Campaign.calitha_relief_ready(_checkpoint):
 				tile.tooltip_text += " · Crew berths powered" if _checkpoint["calitha_relief"] == Relief.DELIVERED else " · Crew berths awaiting relief"
+		if zone == Therapy.ZONE and tile.text != "×":
+			tile.tooltip_text = tile.get_meta("base_tooltip")
+			if not Therapy.step_allowed(_checkpoint["calitha_therapy_wards"], position):
+				tile.disabled = true
+				tile.tooltip_text += " · Balance both ward feeds" if position.y == Therapy.ISOLATION_GATE.y else " · Route power at the switchboard"
 		if zone == Court.ZONE and tile.text != "×":
 			tile.tooltip_text = tile.get_meta("base_tooltip")
 			if not Court.step_allowed(_checkpoint["astral_reflection_court"], position):
@@ -1946,6 +1967,8 @@ func _refresh_warden(cell: Vector2i, checkpoint_cell: Vector2i, oath_complete: b
 	_stair.disabled = not permit or cell != (Campaign.CANAL_ENTRY if canal else Campaign.STAIR_CELL)
 
 func _route_journal(zone: String) -> String:
+	if zone == Therapy.ZONE:
+		return _calitha_therapy_wards_journal()
 	var shipment: String = _checkpoint["calitha_relief"]
 	if Relief.carrying(shipment) or (shipment == Relief.DELIVERED and Campaign.at_calitha_station(_checkpoint)):
 		return _calitha_relief_journal(shipment)
@@ -2555,7 +2578,10 @@ func _calitha_relief_journal(shipment: String) -> String:
 func _calitha_spare_array_journal() -> String:
 	var progress: Dictionary = _checkpoint["calitha_spare_array"]
 	if SpareArray.certified(progress):
-		return "The service hatch now connects the observation deck to the infirmary. Each party member earned %d XP for the repair." % SpareArray.REPORT_XP
+		var report := "The service hatch now connects the observation deck to the infirmary. Each party member earned %d XP for the repair." % SpareArray.REPORT_XP
+		if not _checkpoint["calitha_therapy_wards"]["commissioned"]:
+			report += " Enter the Therapy Wards through the service hatch."
+		return report
 	match Campaign.encounter_status(_checkpoint, ArchiveEncounter.CALITHA_ARRAY_GUARD_ID):
 		"won":
 			return "Return to the technician to certify the spare array and open the service hatch."
@@ -2564,6 +2590,20 @@ func _calitha_spare_array_journal() -> String:
 	if progress["briefed"]:
 		return "Reach the spare array on the observation deck and reroute the guard’s shield relay."
 	return "Talk to the technician to accept The Spare Array."
+
+func _calitha_therapy_wards_journal() -> String:
+	var progress: Dictionary = _checkpoint["calitha_therapy_wards"]
+	if progress["commissioned"]:
+		return "The isolation monitor is steady. The Therapy Wards are back in service and each party member earned %d XP." % Therapy.REPORT_XP
+	if progress["feed"] == Therapy.BALANCED:
+		return "Cross the open isolation gate and check the monitor to recommission the wards."
+	if progress["therapy_read"] and progress["records_read"]:
+		return "Both ward readings are logged. Balance the feeds at the switchboard to open the isolation gate."
+	if progress["feed"] == Therapy.THERAPY_FEED and not progress["therapy_read"]:
+		return "Pass the light bath and log the reading at the powered therapy cell."
+	if progress["feed"] == Therapy.RECORDS_FEED and not progress["records_read"]:
+		return "Log the reading at the powered records ward."
+	return "Use the switchboard to power a ward. You can return through the hatch and keep your readings."
 
 func _calitha_journal(at_home: bool) -> String:
 	var progress: Dictionary = _checkpoint["calitha_quiet_signal"]

@@ -5,6 +5,7 @@ signal action_requested(action: String)
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
 const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
+const Therapy = preload("res://src/runtime/CalithaTherapyWards.gd")
 
 const CAPTIONS := {
 	Calitha.ACCEPT: "Accept The Quiet Signal",
@@ -14,7 +15,15 @@ const CAPTIONS := {
 	Calitha.ALIGN: "Align the rangefinder",
 	Calitha.FILE: "File the Calitha return trace",
 	Relief.COLLECT: "Collect the infirmary reserve cell",
-	Relief.DELIVER: "Install the reserve cell"
+	Relief.DELIVER: "Install the reserve cell",
+	Therapy.ENTER: "Enter the Therapy Wards",
+	Therapy.LEAVE: "Return to Calitha Light Station",
+	Therapy.POWER_THERAPY: "Power the therapy cell",
+	Therapy.POWER_RECORDS: "Power the records ward",
+	Therapy.READ_THERAPY: "Log the therapy cell reading",
+	Therapy.READ_RECORDS: "Log the records ward reading",
+	Therapy.BALANCE: "Balance the ward feeds",
+	Therapy.COMMISSION: "Recommission the Therapy Wards"
 }
 
 var _control := Button.new()
