@@ -23,7 +23,10 @@ const CLASS_ABILITY_RULES_VERSION := 11
 const ENGINEER_REROUTE_RULES_VERSION := 12
 const SCOUT_MARK_RULES_VERSION := 13
 const GUARD_INTERCEPT_RULES_VERSION := 14
-const RULES_VERSION := GUARD_INTERCEPT_RULES_VERSION
+const WARRIOR_GUARD_RULES_VERSION := 15
+const RULES_VERSION := WARRIOR_GUARD_RULES_VERSION
+const WARRIOR_CLASS_ID := "warrior"
+const WARRIOR_GUARD_BONUS := 1
 const BASE_ACTION_COST := 2
 const EXTRA_MOVE_COST := 1
 const END_TURN := "end_turn"
@@ -298,6 +301,8 @@ func _init(
 			unit["initiative"] = stats["initiative"]
 			unit["movement"] = stats["movement_capacity"]
 			unit["guard_bonus"] = 3 if stats["focus"] >= 4 else 2
+		if rules_version >= WARRIOR_GUARD_RULES_VERSION and party_classes.get(id) == WARRIOR_CLASS_ID:
+			unit["guard_bonus"] = unit.get("guard_bonus", 2) + WARRIOR_GUARD_BONUS
 	if _special_attacks:
 		var guard := encounter_id == CALITHA_ARRAY_GUARD_ID
 		_units[_opponent]["special_power"] = CALITHA_ARRAY_SPECIAL_POWER if guard else 0

@@ -65,6 +65,7 @@ func _run() -> void:
 	_test_field_aid_campaign()
 	_test_engineer_relay_rules()
 	_test_guard_interception()
+	_test_warrior_guard()
 	_test_guard_intercepts_special()
 	_test_interception_miss()
 	_test_scout_mark_rules()
@@ -368,6 +369,19 @@ func _test_guard_interception() -> void:
 			_expect(not state["units"]["companion"]["guarding"], "Interception consumes guard")
 		else:
 			_expect(event.get("defender") == "hero" and not event.has("intercepted_for"), "Older fights keep their original target")
+
+func _test_warrior_guard() -> void:
+	for version in [Encounter.GUARD_INTERCEPT_RULES_VERSION, Encounter.RULES_VERSION]:
+		for focus in [0, 4]:
+			var hero := Campaign.STARTER_STATS.duplicate()
+			hero["initiative"] = 8
+			hero["focus"] = focus
+			var battle := Encounter.new(Encounter.CUSTODIAN_ID, "", {"hero": hero}, -1, version, {}, {"hero": Encounter.WARRIOR_CLASS_ID})
+			var bonus: int = battle.snapshot()["units"]["hero"]["guard_bonus"]
+			_expect(bonus == (3 if focus == 4 else 2) + (1 if version == Encounter.RULES_VERSION else 0), "Warrior Guard adds to the Focus-based bonus only under the new rules")
+			_expect(battle.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}) and battle.apply({"actor": "hero", "action": "guard"}) and battle.apply({"actor": "companion", "action": "guard"}), "The Custodian attacks the guarding Warrior")
+			var damage: int = battle.snapshot()["events"].back()["damage"]
+			_expect(damage == maxi(1, 4 - hero["defense"] - bonus), "Guard uses the displayed physical Defense bonus")
 
 func _test_guard_intercepts_special() -> void:
 	for resistance in [0, 3]:
@@ -769,6 +783,8 @@ func _test_special_attack_campaign() -> void:
 func _without_hit_chances(snapshot: Dictionary) -> Dictionary:
 	var legacy := snapshot.duplicate(true)
 	legacy.erase("guard_interception")
+	# These legacy comparisons use the campaign's Warrior hero.
+	legacy["units"]["hero"]["guard_bonus"] -= Encounter.WARRIOR_GUARD_BONUS
 	if legacy.get("action_budget", {}).get("move_cost", 0) > 0:
 		legacy["moves"] = []
 	legacy.erase("action_budget")
