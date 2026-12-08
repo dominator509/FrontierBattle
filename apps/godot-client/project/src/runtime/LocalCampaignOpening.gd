@@ -51,6 +51,7 @@ const Accord = preload("res://src/runtime/EkurHomewardAccord.gd")
 const Dispatch = preload("res://src/runtime/CalibratedFirstDispatch.gd")
 const EchoDispatch = preload("res://src/runtime/CalibratedEchoDispatch.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
+const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
 
 const STARTER_POINTS := 8
 const STARTER_STATS := {
@@ -1873,6 +1874,8 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 			return {"ok": false, "errors": ["collider_relay_requires_confirmation"]}
 		if confirmed_arrival_id != next_id:
 			return {"ok": false, "errors": ["collider_relay_destination_changed"]}
+		if Relief.carrying(state["calitha_relief"]):
+			state["calitha_relief"] = next_id
 		_land_at_collider_arrival(state, next_id)
 		return _write_checkpoint(state)
 	if action.is_empty() or action != collider_expedition_action(state, cell):
@@ -1896,6 +1899,8 @@ func use_collider_expedition(action: String, accept_departure := false, confirme
 			state["first_dispatch"] = Dispatch.after_return(state["first_dispatch"], progress["surveyed"])
 			state["echo_dispatch"] = Dispatch.after_return(state["echo_dispatch"], progress["surveyed"])
 			state["accord_circuit"] = Circuit.after_return(state["accord_circuit"], progress["surveyed"])
+			if Relief.carrying(state["calitha_relief"]):
+				state["calitha_relief"] = Relief.AT_DEPOT
 			progress["active"] = false
 			progress["surveyed"] = false
 			state["zone"] = Anchorhouse.ZONE
@@ -2051,9 +2056,24 @@ func use_varrak_action(action: String) -> Dictionary:
 static func at_calitha_station(state: Dictionary) -> bool:
 	return state["zone"] == Expedition.ZONE and collider_arrival_id(state) == Calitha.ARRIVAL_ID
 
+static func calitha_relief_ready(state: Dictionary) -> bool:
+	if state["accord_circuit"]["stage"] != Circuit.FILED or state["calitha_quiet_signal"]["stage"] != Calitha.FILED:
+		return false
+	var visits: Dictionary = state["collider_expedition"]["visits"]
+	for arrival in Circuit.ARRIVALS:
+		if visits.get(arrival) != Expedition.VERIFIED:
+			return false
+	return true
+
 func calitha_actions(state: Dictionary, cell: Vector2i) -> Array[String]:
 	if not ekur_act_iv_ready(state) or state["encounter"].get("status") == "active":
 		return []
+	if calitha_relief_ready(state):
+		var shipment: String = state["calitha_relief"]
+		if shipment == Relief.AT_DEPOT and at_varrak_crucible(state) and cell == Varrak.FOREMAN:
+			return [Relief.COLLECT]
+		if shipment == Calitha.ARRIVAL_ID and at_calitha_station(state) and cell == Calitha.RESERVE_RACK:
+			return [Relief.DELIVER]
 	var progress: Dictionary = state["calitha_quiet_signal"]
 	var stage: String = progress["stage"]
 	var feed: String = progress["feed"]
@@ -2096,6 +2116,11 @@ func use_calitha_action(action: String) -> Dictionary:
 			progress["stage"] = Calitha.ALIGNED
 		Calitha.FILE:
 			progress["stage"] = Calitha.FILED
+			_update_progression(state)
+		Relief.COLLECT:
+			state["calitha_relief"] = Varrak.ARRIVAL_ID
+		Relief.DELIVER:
+			state["calitha_relief"] = Relief.DELIVERED
 			_update_progression(state)
 	return _write_checkpoint(state)
 
@@ -2698,6 +2723,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"first_dispatch": state["first_dispatch"],
 		"echo_dispatch": state["echo_dispatch"],
 		"accord_circuit": state["accord_circuit"],
+		"calitha_relief": state["calitha_relief"],
 		"zone": state["zone"],
 		"vest_wearer": state["vest_wearer"]
 	}
@@ -2971,6 +2997,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["echo_dispatch_checkpoint_invalid"]}
 	if not _restore_accord_circuit(state, save.get("accord_circuit", Circuit.INITIAL_PROGRESS)):
 		return {"ok": false, "errors": ["accord_circuit_checkpoint_invalid"]}
+	if not _restore_calitha_relief(state, save.get("calitha_relief", Relief.AT_DEPOT)):
+		return {"ok": false, "errors": ["calitha_relief_checkpoint_invalid"]}
 	return state
 
 func _restore_aurelion(state: Dictionary, position: Vector2i, stage: Variant) -> bool:
@@ -3088,6 +3116,24 @@ func _restore_accord_circuit(state: Dictionary, value: Variant) -> bool:
 	state["accord_circuit"] = progress
 	if progress["stage"] == Circuit.FILED:
 		_update_progression(state)
+	return true
+
+func _restore_calitha_relief(state: Dictionary, value: Variant) -> bool:
+	if not value is String:
+		return false
+	if value == Relief.AT_DEPOT:
+		return true
+	if not calitha_relief_ready(state):
+		return false
+	if value == Relief.DELIVERED:
+		state["calitha_relief"] = value
+		_update_progression(state)
+		return true
+	if not Relief.carrying(value) or not state["collider_expedition"]["active"] or collider_arrival_id(state) != value:
+		return false
+	if state["zone"] not in [Expedition.ZONE, Petition.ZONE, Court.ZONE]:
+		return false
+	state["calitha_relief"] = value
 	return true
 
 func _restore_veilcourt_petition(state: Dictionary, position: Vector2i, value: Variant) -> bool:
@@ -3513,6 +3559,8 @@ func _update_progression(state: Dictionary) -> void:
 		award += EchoDispatch.REPORT_XP
 	if state["accord_circuit"]["stage"] == Circuit.FILED:
 		award += Circuit.REPORT_XP
+	if state["calitha_relief"] == Relief.DELIVERED:
+		award += Relief.REPORT_XP
 	state["progression"] = _progression(award)
 
 func _progression(xp: int) -> Dictionary:
@@ -3609,6 +3657,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"first_dispatch": Dispatch.UNSTARTED,
 		"echo_dispatch": Dispatch.UNSTARTED,
 		"accord_circuit": Circuit.INITIAL_PROGRESS.duplicate(),
+		"calitha_relief": Relief.AT_DEPOT,
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

@@ -4,6 +4,7 @@ signal action_requested(action: String)
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Calitha = preload("res://src/runtime/CalithaQuietSignal.gd")
+const Relief = preload("res://src/runtime/CalithaReliefRun.gd")
 
 const CAPTIONS := {
 	Calitha.ACCEPT: "Accept The Quiet Signal",
@@ -11,7 +12,9 @@ const CAPTIONS := {
 	Calitha.POWER_ARRAY: "Send power to the rangefinder",
 	Calitha.CHARGE_RESERVE: "Charge the infirmary reserve",
 	Calitha.ALIGN: "Align the rangefinder",
-	Calitha.FILE: "File the Calitha return trace"
+	Calitha.FILE: "File the Calitha return trace",
+	Relief.COLLECT: "Collect the infirmary reserve cell",
+	Relief.DELIVER: "Install the reserve cell"
 }
 
 var _control := Button.new()
