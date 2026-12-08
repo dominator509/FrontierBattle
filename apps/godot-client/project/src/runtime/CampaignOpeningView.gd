@@ -699,12 +699,15 @@ func _refresh_build() -> void:
 func _show_origin() -> void:
 	var character := _character()
 	var ready := not str(character["name"]).is_empty() and _starter_build.complete
+	var class_help := CombatView.FIELD_AID_HELP if character["class_id"] == ArchiveEncounter.MEDIC_CLASS_ID else ""
 	if not _hero.is_empty():
-		_feedback.text = ""
+		_feedback.text = class_help
 		_confirm.disabled = not ready
 		return
 	var preview: Dictionary = _campaign.resolve_hero(character)
 	_feedback.text = "First destination: " + str(preview.get("resolved_starting_area_name", "")) if preview.get("ok", false) else ""
+	if not class_help.is_empty():
+		_feedback.text = class_help if _feedback.text.is_empty() else _feedback.text + "\n" + class_help
 	_confirm.disabled = not ready or not preview.get("ok", false)
 
 func _character() -> Dictionary:

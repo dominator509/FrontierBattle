@@ -472,6 +472,14 @@ player ends it. Starter and level-up allocation set the budget, and replay
 reconstructs remaining points from the fight’s locked build and commands.
 Existing fights keep their original turn rules.
 
+In version-eleven fights, the Medic / Healer starts with one Field Aid charge
+per encounter. Treat a living, injured party member on the medic’s tile or
+an orthogonally adjacent tile. Healing uses Special Power and stops at the
+target’s maximum health. Field Aid costs the current major action cost and
+does not revive downed members. The fight locks each member’s class. Replay
+restores health, spent points, and the charge from the saved commands. Older
+fights retain their original action rules.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
