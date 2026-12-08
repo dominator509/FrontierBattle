@@ -256,7 +256,7 @@ its lens, then return to the harbor clerk to file the chart for 2,700 local
 XP per character once and a lead to the sealed Meridian Vault.
 
 The filed observatory chart opens the vault hatch below the dome lens.
-Reach the backup relay in tactical combat to drop the Sealkeeper's shield.
+Use the backup relay in tactical combat to drop the Sealkeeper's shield.
 Defeat returns the party to the hatch for a retry. A victory opens the seal
 so the party can read the dispatch. Filing it with the harbor clerk awards
 2,900 local XP per character once and identifies the distress call at the
@@ -401,8 +401,8 @@ it at Calitha’s reserve rack to power the crew berths and earn 7,200 local
 XP per party member once.
 
 After relief delivery, accept The Spare Array from the station technician.
-On the observation deck, reach the marked tactical relay and reroute backup
-power to drop the Array Guard’s shield. In version-nine fights, a landed
+On the observation deck, reroute backup power through the marked tactical
+relay to drop the Array Guard’s shield. In version-nine fights, a landed
 special attack dazzles a surviving target for their next turn and lowers
 their hit chance by ten percentage points before the usual bounds. The
 effect expires at the end of that member’s turn and cannot stack. The
@@ -479,6 +479,14 @@ target’s maximum health. Field Aid costs the current major action cost and
 does not revive downed members. The fight locks each member’s class. Replay
 restores health, spent points, and the charge from the saved commands. Older
 fights retain their original action rules.
+
+In version-twelve fights, Engineers can reroute the Meridian Sealkeeper
+and Calitha Array Guard shield relays from up to two tiles away in a clear
+row or column. A blocked tile or diagonal position prevents the remote
+action. Remote rerouting costs the current major action cost, drops the
+same shield, and records the acting Engineer in the combat log. All party
+members can still operate the relay from its tile. Earlier fights keep
+their original relay range.
 
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
