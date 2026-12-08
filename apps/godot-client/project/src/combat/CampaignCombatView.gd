@@ -32,13 +32,15 @@ const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adj
 const ENGINEER_REROUTE_HELP := "Engineers can reroute a shield relay from up to two tiles away in a clear row or column."
 const SCOUT_MARK_HELP := "Once per fight, mark an exposed enemy up to three tiles away in a clear row or column. The next party attack gains power and hit chance, then spends the mark."
 const COMMANDER_RALLY_HELP := "Once per fight, rally an adjacent living ally. Their next attack gains 2 power, even if it misses."
+const WITCH_RITUAL_HELP := "Witches and Warlocks add 1 power to their special attack."
 const WARRIOR_GUARD_HELP := "Warriors gain one additional physical Defense while guarding."
 const STARTER_CLASS_HELP := {
 	Encounter.WARRIOR_CLASS_ID: WARRIOR_GUARD_HELP,
 	Encounter.MEDIC_CLASS_ID: FIELD_AID_HELP,
 	Encounter.ENGINEER_CLASS_ID: ENGINEER_REROUTE_HELP,
 	Encounter.SCOUT_CLASS_ID: SCOUT_MARK_HELP,
-	Encounter.COMMANDER_CLASS_ID: COMMANDER_RALLY_HELP
+	Encounter.COMMANDER_CLASS_ID: COMMANDER_RALLY_HELP,
+	Encounter.WITCH_CLASS_ID: WITCH_RITUAL_HELP
 }
 
 var _special_attack := Button.new()
@@ -239,6 +241,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			roster.append(stats)
 		if state.get("rallied", {}).has(id):
 			roster.append("    Rallied · +2 power on next attack")
+		if unit.has("ritual_bonus"):
+			roster.append("    Ritual Focus · +%d special attack power" % unit["ritual_bonus"])
 		if unit.has("field_aid_ready"):
 			roster.append("    Field Aid ready" if unit["field_aid_ready"] else "    Field Aid used")
 		if unit["hp"] > 0:

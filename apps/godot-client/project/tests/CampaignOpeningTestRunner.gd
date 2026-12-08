@@ -73,6 +73,8 @@ func _run() -> void:
 	_test_guard_intercepts_special()
 	_test_intercepted_radiant_status()
 	_test_interception_miss()
+	_test_witch_ritual_focus()
+	_test_witch_ritual_campaign()
 	_test_commander_rally()
 	_test_commander_rally_campaign()
 	_test_scout_mark_rules()
@@ -590,6 +592,70 @@ func _test_interception_miss() -> void:
 	var hit: Dictionary = outcome["events"].back()
 	_expect(hit.get("intercepted_for") == "hero" and hit.get("missed", false) and hit["damage"] == 0, "The guardian’s Evasion applies to the intercepted attack")
 	_expect(not outcome["units"]["companion"]["guarding"] and outcome["units"]["hero"]["hp"] == hero["health"] and outcome["units"]["companion"]["hp"] == companion["health"], "A missed interception still consumes guard without damage")
+
+func _test_witch_ritual_focus() -> void:
+	var stats := Campaign.STARTER_STATS.duplicate()
+	stats["initiative"] = 8
+	stats["action_capacity"] = 3
+	var party := {"hero": stats}
+	var witch := {"hero": Encounter.WITCH_CLASS_ID}
+	var fighter := {"hero": Encounter.WARRIOR_CLASS_ID}
+	var active := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, witch)
+	var ordinary := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, fighter)
+	var legacy := Encounter.new(Encounter.ID, "", party, -1, Encounter.COMMANDER_RALLY_RULES_VERSION, {}, witch)
+	var move := {"actor": "hero", "action": "move", "to": {"x": 1, "y": 1}}
+	_expect(active.apply(move) and ordinary.apply(move) and legacy.apply(move), "All builds can reach special attack range")
+	_expect(active.snapshot()["special_attack"]["damage"] == ordinary.snapshot()["special_attack"]["damage"] + 1, "Ritual Focus increases special damage for identical stats")
+	_expect(legacy.snapshot()["special_attack"]["damage"] == ordinary.snapshot()["special_attack"]["damage"] and not legacy.snapshot()["units"]["hero"].has("ritual_bonus"), "Version seventeen retains the original special damage")
+	var attack := {"actor": "hero", "action": Encounter.SPECIAL_ATTACK}
+	_expect(active.apply(attack), "The Witch can use the special attack")
+	var after := active.snapshot()
+	_expect(not after["units"]["hero"]["special_ready"], "Ritual Focus does not grant another special charge")
+	var replay := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, witch)
+	_expect(replay.apply(move) and replay.apply(attack) and replay.snapshot() == after, "Ritual Focus replays deterministically")
+	var basic_witch := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, witch)
+	var basic_fighter := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, fighter)
+	var approach := {"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}
+	_expect(basic_witch.apply(approach) and basic_fighter.apply(approach) and basic_witch.snapshot()["strike_damage"] == basic_fighter.snapshot()["strike_damage"], "Ritual Focus does not change basic strikes")
+
+func _test_witch_ritual_campaign() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://campaign-ritual-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": Encounter.WITCH_CLASS_ID, "origin_selection": {}, "starter_allocation": {"initiative": 4, "action_capacity": 3, "special_power": 1}}
+	var ally := {"name": "Tess", "species_id": "human_terran", "class_id": "warrior", "origin_selection": {}}
+	_expect(campaign.start(hero, ally).get("ok", false), "A Witch can start the campaign")
+	campaign.move_to(Vector2i(1, 2))
+	campaign.meet_mentor()
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		campaign.move_to(cell)
+	campaign.mark_safe_return()
+	for cell in ROUTE:
+		campaign.move_to(cell)
+	campaign.enter_archive_conflict()
+	var view := _resume_campaign(progression, path)
+	var roster := view.find_child("ArchiveRoster", true, false) as Label
+	_expect(roster.text.contains("Ritual Focus"), "The combat roster explains Ritual Focus")
+	var original := FileAccess.get_file_as_string(path)
+	var older: Dictionary = JSON.parse_string(original)
+	older["conflict"]["rules_version"] = Encounter.COMMANDER_RALLY_RULES_VERSION
+	_write_test_save(path, older)
+	var loaded := campaign.load_checkpoint()
+	_expect(loaded.get("ok", false) and not loaded["encounter"]["units"]["hero"].has("ritual_bonus"), "Version seventeen checkpoints resume without the new bonus")
+	FileAccess.open(path, FileAccess.WRITE).store_string(original)
+	_button(view, "ArchiveTile1_1").pressed.emit()
+	var before := campaign.load_checkpoint()
+	_expect(before["encounter"]["special_attack"]["damage"] > 0, "The player sees the ritual attack forecast")
+	_button(view, "ArchiveSpecialAttack").pressed.emit()
+	var after := campaign.load_checkpoint()
+	_expect(after.get("ok", false) and not after["encounter"]["units"]["hero"]["special_ready"], "The attack saves its spent charge")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == after, "Resume restores the ritual attack and spent charge")
+	view.free()
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_commander_rally() -> void:
 	var commander := Campaign.STARTER_STATS.duplicate()

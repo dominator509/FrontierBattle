@@ -513,6 +513,11 @@ on their next strike or special attack; a hit or miss consumes the bonus. The
 bonus is cleared if the ally is downed. Replay restores the charge and bonus;
 earlier fights retain their original class rules. Tuning remains provisional.
 
+In version-eighteen fights, Witch / Warlock Ritual Focus adds one power
+to special attacks before Resistance; it does not change basic strikes or
+the once-per-fight special charge. Older fights keep their original rules.
+The bonus is provisional and needs gameplay balance review.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
