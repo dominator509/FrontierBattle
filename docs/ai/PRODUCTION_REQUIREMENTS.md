@@ -429,9 +429,8 @@ battle saves each member’s equipped gear with its stat bonuses, and older
 checkpoints restore their vest to its previous wearer.
 
 Each party member can use one special attack per fight in newer encounters.
-A special attack ends the turn, reaches two tiles in a clear row or column,
-and deals Special Power minus the target’s Resistance, with at least one
-damage. Shield relays and causeway anchors still govern eligibility. The
+A special attack reaches two tiles in a clear row or column and deals Special
+Power minus the target’s Resistance, with at least one damage on a hit. Shield relays and causeway anchors still govern eligibility. The
 Calitha Array Guard can use the same attack. Starter and level-up Resistance
 reduce incoming special damage. Older command logs replay under their saved
 rules.
@@ -440,10 +439,20 @@ Accuracy and Evasion apply to both strikes and special attacks in version six
 of campaign combat. The local starting balance is 90% plus two percentage
 points per point of Accuracy above the target’s Evasion, bounded to 5–95%.
 The action controls show the chance and damage if the attack lands. A miss
-ends the turn and spends a special attack’s charge if used. The encounter ID,
+spends the attack and its special charge if used. The encounter ID,
 wilderness spawn bucket, attacker, and that attacker’s previous attempts
 determine each roll. Replaying a checkpoint recovers the same outcome, and
 versions one through five retain their prior outcomes.
+
+Version seven uses Action Capacity as the party member’s action points for
+each turn. The first move uses only Movement. Each extra move costs one AP.
+Strikes, special attacks, and field interactions start at two AP. Further
+major actions in the same turn cost one additional AP per prior major action.
+A miss costs the same as a hit. Guard ends the turn if the member can pay the
+current major action cost. The turn also ends on exhaustion or when the
+player ends it. Starter and level-up allocation set the budget, and replay
+reconstructs remaining points from the fight’s locked build and commands.
+Existing fights keep their original turn rules.
 
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,

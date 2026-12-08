@@ -3,7 +3,6 @@ extends VBoxContainer
 signal allocation_changed
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
-const OTHER_STATS := {"action_capacity": "Action capacity"}
 
 var allocation: Dictionary = {}
 var complete := false
@@ -33,14 +32,6 @@ func _ready() -> void:
 	add_child(_remaining)
 	move_child(_remaining, _adjust.get_index())
 	_add_rows(Campaign.COMBAT_STATS)
-	var heading := Label.new()
-	heading.text = "Additional RPG stats"
-	_editor.add_child(heading)
-	var detail := Label.new()
-	detail.text = "Action capacity is reserved for later campaign systems."
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_editor.add_child(detail)
-	_add_rows(OTHER_STATS)
 	var reset := _button("Use recommended stats")
 	reset.name = "StarterStatsReset"
 	reset.pressed.connect(_reset)
@@ -84,8 +75,8 @@ func _refresh() -> void:
 	var stats: Dictionary = build["stats"]
 	var remaining: int = build["points_remaining"]
 	complete = visible and build["valid"] and remaining == 0
-	_summary.text = "Health %d · Move %d · Turn priority %d\nPhysical %d · Special %d · Defense %d · Resist %d · Focus %d\nAccuracy %d · Evasion %d" % [
-		stats["health"], stats["movement_capacity"], stats["initiative"], stats["physical_power"],
+	_summary.text = "Health %d · Move %d · Action points %d · Turn priority %d\nPhysical %d · Special %d · Defense %d · Resist %d · Focus %d\nAccuracy %d · Evasion %d" % [
+		stats["health"], stats["movement_capacity"], stats["action_capacity"], stats["initiative"], stats["physical_power"],
 		stats["special_power"], stats["defense"], stats["resistance"], stats["focus"],
 		stats["accuracy"], stats["evasion"]
 	]

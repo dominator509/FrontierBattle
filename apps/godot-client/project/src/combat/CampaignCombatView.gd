@@ -34,6 +34,7 @@ var _clear_rubble := Button.new()
 var _guard := Button.new()
 var _actor := ""
 var _action := ""
+var _end_action := "guard"
 var _tiles: Dictionary = {}
 
 func _ready() -> void:
@@ -55,7 +56,7 @@ func _ready() -> void:
 	add_child(_strike)
 	_special_attack.name = "ArchiveSpecialAttack"
 	_special_attack.custom_minimum_size.y = 44
-	_special_attack.tooltip_text = "Use once per fight within %d tiles in a clear row or column. Special Power is reduced by the target’s Resistance. Spends the charge and ends the turn even on a miss." % Encounter.SPECIAL_REACH
+	_special_attack.tooltip_text = "Use once per fight within %d tiles in a clear row or column. Resistance reduces damage. A miss still spends the charge." % Encounter.SPECIAL_REACH
 	_special_attack.hide()
 	_special_attack.pressed.connect(func(): command_requested.emit(_actor, Encounter.SPECIAL_ATTACK, Vector2i(-1, -1)))
 	add_child(_special_attack)
@@ -74,7 +75,7 @@ func _ready() -> void:
 	_guard.name = "ArchiveGuard"
 	_guard.custom_minimum_size.y = 44
 	_guard.text = "Guard and end turn"
-	_guard.pressed.connect(func(): command_requested.emit(_actor, "guard", Vector2i(-1, -1)))
+	_guard.pressed.connect(func(): command_requested.emit(_actor, _end_action, Vector2i(-1, -1)))
 	add_child(_guard)
 
 func show_turn(checkpoint: Dictionary) -> void:
@@ -91,6 +92,22 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_turn.text = "%s’s turn. Strike or guard." % names[_actor]
 	if not state["moves"].is_empty():
 		_turn.text = "%s’s turn. Move up to %d tiles once, then strike or guard." % [names[_actor], state["units"][_actor]["movement"]]
+	var budget: Dictionary = state.get("action_budget", {})
+	var cost: int = budget.get("major_cost", 0)
+	var short_on_points := not budget.is_empty() and int(budget["remaining"]) < cost
+	_end_action = Encounter.END_TURN if short_on_points else "guard"
+	_guard.text = "End turn" if short_on_points else "Guard and end turn"
+	if not budget.is_empty():
+		_turn.text = "%s’s turn · %d/%d AP. First move is free. Extra moves cost %d AP." % [
+			names[_actor], budget["remaining"], state["units"][_actor]["action_capacity"], Encounter.EXTRA_MOVE_COST
+		]
+		if not short_on_points:
+			_guard.text += " (%d AP)" % cost
+		_reroute.text = "Reroute backup power (%d AP)" % cost
+		_clear_rubble.text = "Clear the quarry rubble (%d AP)" % cost
+	else:
+		_reroute.text = "Reroute backup power and end turn"
+		_clear_rubble.text = "Clear the quarry rubble and end turn"
 	var tide: Dictionary = state.get("tide", {})
 	if not tide.is_empty():
 		if tide["surges_next"]:
@@ -187,8 +204,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 		if _clear_rubble.visible and coordinate == rubble["cell"]:
 			tile.text = "R"
 			tile.tooltip_text = "Quarry rubble. Clear it from an adjacent tile."
-		if first_move == null and not tile.disabled:
-			first_move = tile
+		if not tile.disabled:
+			if not budget.is_empty():
+				tile.tooltip_text += " · %d AP" % budget["move_cost"]
+			if first_move == null:
+				first_move = tile
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
@@ -197,6 +217,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_strike.text = "Strike (shield active)"
 	elif not remaining_anchors.is_empty() and state["units"][opponent]["hp"] == 1:
 		_strike.text = "Strike (secure both anchors)"
+	elif short_on_points:
+		_strike.text = "Strike (needs %d AP)" % cost
 	elif _strike.disabled:
 		_strike.text = "Strike (move adjacent first)"
 	else:
@@ -206,6 +228,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 			_strike.text = "%s (%d%% to hit)" % [display[2], state["strike_hit_chance"]]
 		else:
 			_strike.text = "Strike (%d damage · %d%% to hit)" % [state["strike_damage"], state["strike_hit_chance"]]
+	if not _strike.disabled and not budget.is_empty():
+		_strike.text += " · %d AP" % cost
 	var special: Dictionary = state.get("special_attack", {})
 	_special_attack.visible = not special.is_empty()
 	var special_damage: int = special.get("damage", 0)
@@ -216,8 +240,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 		if special.has("hit_chance"):
 			prediction += " · %d%% to hit" % special["hit_chance"]
 		_special_attack.text = "%s (%s)" % [name, prediction]
+		if not budget.is_empty():
+			_special_attack.text += " · %d AP" % cost
 	elif special.get("ready", false):
-		_special_attack.text = "Special attack (needs a clear target)"
+		_special_attack.text = "Special attack (needs %d AP)" % cost if short_on_points else "Special attack (needs a clear target)"
 	else:
 		_special_attack.text = "Special attack used"
 	show()

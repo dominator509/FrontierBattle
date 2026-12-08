@@ -14,7 +14,11 @@ const STARTER_RULES_VERSION := 2
 const LEVEL_RULES_VERSION := 3
 const EQUIPMENT_RULES_VERSION := 4
 const SPECIAL_RULES_VERSION := 5
-const RULES_VERSION := 6
+const ACCURACY_RULES_VERSION := 6
+const RULES_VERSION := 7
+const BASE_ACTION_COST := 2
+const EXTRA_MOVE_COST := 1
+const END_TURN := "end_turn"
 const BASE_HIT_CHANCE := 90
 const HIT_CHANCE_PER_POINT := 2
 const XP_AWARD := 180
@@ -106,13 +110,17 @@ var _grid_restored := false
 var _special_attacks := false
 var _hit_seed := ""
 var _attack_attempts: Dictionary = {}
+var _uses_action_capacity := false
+var _action_points := 0
+var _major_actions_taken := 0
 var _remaining_causeway_anchors: Array = []
 var _events: Array[Dictionary] = []
 
 func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = {}, spawn_bucket := -1, rules_version := EQUIPMENT_RULES_VERSION) -> void:
 	_encounter_id = encounter_id
 	_special_attacks = rules_version >= SPECIAL_RULES_VERSION
-	if rules_version == RULES_VERSION:
+	_uses_action_capacity = rules_version == RULES_VERSION
+	if rules_version >= ACCURACY_RULES_VERSION:
 		_hit_seed = "campaign-combat-v6:%s:%d" % [encounter_id, spawn_bucket]
 	_board = Board.new(5 if encounter_id == ID else 6, 4)
 	_blockers = BLOCKERS
@@ -222,6 +230,8 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 		var unit: Dictionary = _units[id]
 		var stats: Dictionary = party_stats.get(id, {})
 		unit["movement"] = 2
+		if _uses_action_capacity:
+			unit["action_capacity"] = stats.get("action_capacity", BASE_ACTION_COST)
 		if not _hit_seed.is_empty():
 			unit["accuracy"] = stats.get("accuracy", 0)
 			unit["evasion"] = stats.get("evasion", 0)
@@ -254,6 +264,7 @@ func _init(encounter_id: String, vest_wearer: String, party_stats: Dictionary = 
 		unit["guarding"] = false
 		_board.place_unit(id, _position(id))
 	_initiative.build_order(_units)
+	_reset_action_points(_initiative.current_unit())
 
 func snapshot() -> Dictionary:
 	var actor := _initiative.current_unit()
@@ -272,6 +283,12 @@ func snapshot() -> Dictionary:
 		"can_finish": _status == "active" and attack.get("defender_hp_after", -1) == 0,
 		"events": _events.duplicate(true)
 	}
+	if _uses_action_capacity:
+		state["action_budget"] = {
+			"remaining": _action_points,
+			"major_cost": _major_action_cost(),
+			"move_cost": EXTRA_MOVE_COST if _moved else 0
+		}
 	if not _hit_seed.is_empty():
 		state["strike_hit_chance"] = attack.get("hit_chance", 0) if _status == "active" else 0
 	if _special_attacks:
@@ -321,7 +338,11 @@ func apply(command: Dictionary) -> bool:
 				return false
 			_events.clear()
 			_move(actor, cell)
+			if _uses_action_capacity and _moved:
+				_action_points -= EXTRA_MOVE_COST
 			_moved = true
+			if _uses_action_capacity and _action_points == 0:
+				_advance()
 		"strike", "finish", SPECIAL_ATTACK:
 			var special: bool = action == SPECIAL_ATTACK
 			var forecast := _forecast(actor, _opponent, special)
@@ -334,15 +355,14 @@ func apply(command: Dictionary) -> bool:
 			_attack(actor, _opponent, forecast, special)
 			if _units[_opponent]["hp"] == 0:
 				_status = "won"
-			else:
-				_advance()
+			_resolve_major_action()
 		RESTORE_GRID:
 			if command.size() != 2 or not _can_restore_grid(actor):
 				return false
 			_grid_restored = true
 			_events.clear()
 			_events.append({"grid_restored": true})
-			_advance()
+			_resolve_major_action()
 		CLEAR_RUBBLE:
 			if command.size() != 2 or not _can_clear_rubble(actor):
 				return false
@@ -351,12 +371,17 @@ func apply(command: Dictionary) -> bool:
 			_board.remove_blocker(TOLL_ROAD_RUBBLE)
 			_events.clear()
 			_events.append({"cleared_rubble_by": actor})
-			_advance()
+			_resolve_major_action()
 		"guard":
-			if command.size() != 2:
+			if command.size() != 2 or not _can_use_major_action():
 				return false
 			_events.clear()
 			_units[actor]["guarding"] = true
+			_advance()
+		END_TURN:
+			if command.size() != 2 or not _uses_action_capacity:
+				return false
+			_events.clear()
 			_advance()
 		_:
 			return false
@@ -369,7 +394,7 @@ func _position(id: String) -> Dictionary:
 	return {"x": _units[id]["x"], "y": _units[id]["y"]}
 
 func _legal_moves() -> Array:
-	if _status != "active" or _moved:
+	if _status != "active" or (_moved and (not _uses_action_capacity or _action_points < EXTRA_MOVE_COST)):
 		return []
 	var start := _position(_initiative.current_unit())
 	var options := Pathfinder.movement_range(_board, start, _units[_initiative.current_unit()]["movement"])
@@ -384,17 +409,37 @@ func _move(id: String, cell: Dictionary) -> void:
 		_remaining_causeway_anchors.erase(cell)
 		_events.append({"secured_anchor_by": id})
 
+func _major_action_cost() -> int:
+	return BASE_ACTION_COST + _major_actions_taken
+
+func _can_use_major_action() -> bool:
+	return not _uses_action_capacity or _action_points >= _major_action_cost()
+
+func _resolve_major_action() -> void:
+	if _uses_action_capacity:
+		_action_points -= _major_action_cost()
+		_major_actions_taken += 1
+	if _status == "active" and (not _uses_action_capacity or _action_points == 0):
+		_advance()
+
+func _reset_action_points(actor: String) -> void:
+	if _uses_action_capacity:
+		_action_points = _units[actor].get("action_capacity", BASE_ACTION_COST)
+		_major_actions_taken = 0
+
 func _can_restore_grid(actor: String) -> bool:
-	return _status == "active" and actor in PARTY and not _grid_restored and _position(actor) == GRID_RELAYS.get(_encounter_id)
+	return _status == "active" and actor in PARTY and _can_use_major_action() and not _grid_restored and _position(actor) == GRID_RELAYS.get(_encounter_id)
 
 func _can_clear_rubble(actor: String) -> bool:
-	if _encounter_id != STONEBRIAR_TOLL_RAIDER_ID or _status != "active" or actor not in PARTY or not _board.is_blocked(TOLL_ROAD_RUBBLE):
+	if _encounter_id != STONEBRIAR_TOLL_RAIDER_ID or _status != "active" or actor not in PARTY or not _can_use_major_action() or not _board.is_blocked(TOLL_ROAD_RUBBLE):
 		return false
 	var position := _position(actor)
 	return absi(position["x"] - TOLL_ROAD_RUBBLE["x"]) + absi(position["y"] - TOLL_ROAD_RUBBLE["y"]) == 1
 
 func _forecast(attacker: String, defender: String, special := false) -> Dictionary:
 	if attacker == defender or _units[attacker]["hp"] <= 0 or _units[defender]["hp"] <= 0:
+		return {}
+	if attacker in PARTY and not _can_use_major_action():
 		return {}
 	if defender == _opponent and GRID_RELAYS.has(_encounter_id) and not _grid_restored:
 		return {}
@@ -479,6 +524,7 @@ func _advance() -> void:
 			_enemy_turn()
 		elif _units[actor]["hp"] > 0:
 			_units[actor]["guarding"] = false
+			_reset_action_points(actor)
 			return
 		actor = _initiative.advance()
 

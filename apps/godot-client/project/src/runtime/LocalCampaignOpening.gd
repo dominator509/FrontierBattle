@@ -61,6 +61,7 @@ const EMPTY_LEVEL_ALLOCATIONS := {"hero": {}, "companion": {}}
 const COMBAT_STATS := {
 	"health": "Health",
 	"movement_capacity": "Movement",
+	"action_capacity": "Action capacity",
 	"physical_power": "Physical power",
 	"special_power": "Special power",
 	"defense": "Defense",
@@ -3623,6 +3624,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	var has_equipment: bool = (
 		version == ArchiveEncounter.EQUIPMENT_RULES_VERSION
 		or version == ArchiveEncounter.SPECIAL_RULES_VERSION
+		or version == ArchiveEncounter.ACCURACY_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -3674,6 +3676,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.LEVEL_RULES_VERSION
 		or version == ArchiveEncounter.EQUIPMENT_RULES_VERSION
 		or version == ArchiveEncounter.SPECIAL_RULES_VERSION
+		or version == ArchiveEncounter.ACCURACY_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
