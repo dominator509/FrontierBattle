@@ -74,6 +74,7 @@ func _run() -> void:
 	_test_intercepted_radiant_status()
 	_test_interception_miss()
 	_test_commander_rally()
+	_test_commander_rally_edge_cases()
 	_test_commander_rally_campaign()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
@@ -624,6 +625,42 @@ func _test_commander_rally() -> void:
 	for command in commands:
 		_expect(replay.apply(command), "The recorded Rally command replays")
 	_expect(replay.snapshot() == after, "Replay restores the same combat outcome")
+
+func _test_commander_rally_edge_cases() -> void:
+	var commander := Campaign.STARTER_STATS.duplicate()
+	commander["initiative"] = 8
+	commander["action_capacity"] = 3
+	var companion := Campaign.STARTER_STATS.duplicate()
+	companion["accuracy"] = -100
+	companion["action_capacity"] = 3
+	var party := {"hero": commander, "companion": companion}
+	var classes := {"hero": Encounter.COMMANDER_CLASS_ID}
+	var distant := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(distant.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The Commander can move away from the ally")
+	var far := distant.snapshot()
+	_expect(far["rally"]["target"].is_empty() and not distant.apply({"actor": "hero", "action": Encounter.RALLY}) and distant.snapshot() == far, "Rally rejects an out-of-range ally without consuming its charge")
+	var downed := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+	downed._set_health("companion", 0)
+	var dead := downed.snapshot()
+	_expect(dead["rally"]["target"].is_empty() and not downed.apply({"actor": "hero", "action": Encounter.RALLY}) and downed.snapshot() == dead, "Rally cannot target a downed ally")
+	for special in [false, true]:
+		var battle := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+		_expect(battle.apply({"actor": "hero", "action": Encounter.RALLY}) and battle.apply({"actor": "hero", "action": Encounter.END_TURN}), "The Commander rallies before the ally's turn")
+		_expect(battle.apply({"actor": "companion", "action": "move", "to": {"x": 1, "y": 1}}), "The rallied ally approaches the opponent")
+		if not special:
+			_expect(battle.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}), "The rallied ally reaches basic attack range")
+		var ordinal := 0
+		while ("%s:companion:%d" % [battle._hit_seed, ordinal]).sha256_text().substr(0, 8).hex_to_int() % 100 + 1 <= 5:
+			ordinal += 1
+		battle._attack_attempts["companion"] = ordinal
+		var action: String = Encounter.SPECIAL_ATTACK if special else ("finish" if battle.snapshot()["can_finish"] else "strike")
+		_expect(battle.apply({"actor": "companion", "action": action}), "A rallied attack resolves")
+		var state := battle.snapshot()
+		_expect(state["events"][0].get("missed", false) and state["events"][0].get("rally_spent", false) and not state.get("rallied", {}).has("companion"), "A missed basic or special attack consumes Rally")
+	var fallen := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+	_expect(fallen.apply({"actor": "hero", "action": Encounter.RALLY}), "The ally can be rallied before falling")
+	fallen._set_health("companion", 0)
+	_expect(not fallen.snapshot().get("rallied", {}).has("companion"), "A downed ally loses the Rally bonus")
 
 func _test_commander_rally_campaign() -> void:
 	var progression := ProgressionView.new()
