@@ -19,12 +19,12 @@ const TRANSFER := "transfer_first_dispatch"
 const FILE := "file_first_dispatch"
 const REPORT_XP := 5200
 
-static func active_arrival(stage: String) -> String:
+static func active_arrival(stage: String, first := FIRST_ARRIVAL, second := SECOND_ARRIVAL) -> String:
 	match stage:
 		FIRST_LEG:
-			return FIRST_ARRIVAL
+			return first
 		SECOND_LEG:
-			return SECOND_ARRIVAL
+			return second
 	return ""
 
 static func after_return(stage: String, surveyed: bool) -> String:
