@@ -60,6 +60,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_starter_build_matrix()
+	_test_all_build_combat_replay()
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_medic_revive()
@@ -114,6 +115,34 @@ func _test_starter_build_matrix() -> void:
 	var starseed_human := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "human_terran")
 	var starseed_anunnaki := progression.preview_build_stat_allocation("engineer", "starseed", Campaign.STARTER_STATS, Campaign.STARTER_POINTS, "anunnaki")
 	_expect(starseed_human["stats"] != starseed_anunnaki["stats"], "A Starseed's chosen physical body contributes to the combat profile")
+	progression.free()
+
+func _test_all_build_combat_replay() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for character_class in progression.get_available_class_ids():
+				var label := "%s / %s / %s" % [species, physical, character_class]
+				var build := progression.preview_build_stat_allocation(character_class, species, Campaign.STARTER_STATS, Campaign.STARTER_POINTS, physical)
+				if not build.get("valid", false):
+					_expect(false, "A replay profile must be valid: " + label)
+					continue
+				var stats: Dictionary = build["stats"]
+				var party := {"hero": stats}
+				var classes := {"hero": character_class}
+				var first := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+				var replay := Encounter.new(Encounter.ID, "", party, -1, Encounter.RULES_VERSION, {}, classes)
+				var unit: Dictionary = first.snapshot()["units"]["hero"]
+				_expect(unit["hp"] == stats["health"] and unit["attack"] == maxi(stats["physical_power"], stats["special_power"]) and unit["defense"] == stats["defense"] and unit["movement"] == stats["movement_capacity"] and unit["initiative"] == stats["initiative"] and unit["accuracy"] == stats["accuracy"] and unit["evasion"] == stats["evasion"] and unit["resistance"] == stats["resistance"] and unit["special_power"] == stats["special_power"] and unit["action_capacity"] == stats["action_capacity"], "Live combat receives the complete starter profile: " + label)
+				for step in range(4):
+					var actor: String = first.snapshot()["active_unit"]
+					var command := {"actor": actor, "action": Encounter.END_TURN}
+					_expect(first.apply(command) and replay.apply(command), "Both battles accept the same recorded command: " + label)
+					_expect(first.snapshot() == replay.snapshot(), "Recorded commands replay identically for " + label)
 	progression.free()
 
 func _test_starter_allocation_controls() -> void:
