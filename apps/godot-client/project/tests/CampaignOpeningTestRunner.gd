@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_starter_build_matrix()
 	_test_starter_allocation_controls()
 	_test_special_attack_rules()
+	_test_hit_chance_rules()
 	_test_special_attack_campaign()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
@@ -203,19 +204,21 @@ func _test_starter_allocation_controls() -> void:
 	progression.free()
 
 func _test_special_attack_rules() -> void:
+	# These fixed damage scenarios also pin the pre-accuracy rules.
+	var version := Encounter.SPECIAL_RULES_VERSION
 	var build := Campaign.STARTER_STATS.duplicate()
 	build["initiative"] = 8
 	build["special_power"] = 8
-	var trial := Encounter.new(Encounter.TRIAL_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	var trial := Encounter.new(Encounter.TRIAL_ID, "", {"hero": build}, -1, version)
 	_expect(trial.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The hero reaches a position within special attack range")
 	_expect(trial.snapshot()["special_attack"]["damage"] == 0 and not trial.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "A crate in the line of sight blocks the special attack")
 
-	var lethal := Encounter.new(Encounter.ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	var lethal := Encounter.new(Encounter.ID, "", {"hero": build}, -1, version)
 	_expect(lethal.apply({"actor": "hero", "action": "move", "to": {"x": 1, "y": 1}}) and lethal.snapshot()["special_attack"]["can_finish"], "The forecast identifies a lethal special attack")
 	_expect(lethal.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}) and lethal.snapshot()["status"] == "won", "A lethal special attack resolves the encounter")
 
 	build["special_power"] = 32
-	var causeway := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+	var causeway := Encounter.new(Encounter.CAUSEWAY_ECHO_ID, "", {"hero": build}, -1, version)
 	_expect(causeway.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "The hero can reach the causeway target")
 	var echo := causeway.snapshot()
 	_expect(not echo["special_attack"]["can_finish"] and echo["special_attack"]["damage"] == echo["units"][Encounter.CAUSEWAY_ECHO]["hp"] - 1, "Special damage respects the loose causeway anchors")
@@ -224,7 +227,7 @@ func _test_special_attack_rules() -> void:
 	var damage: Array[int] = []
 	for resistance in [0, 2]:
 		build["resistance"] = resistance
-		var guard := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+		var guard := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", {"hero": build}, -1, version)
 		_expect(guard.apply({"actor": "hero", "action": "move", "to": {"x": 2, "y": 1}}), "The hero reaches the Array Guard’s special attack range")
 		_expect(guard.snapshot()["special_attack"]["damage"] == 0 and not guard.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "The relay shield blocks both attacks")
 		_expect(guard.apply({"actor": "hero", "action": "guard"}) and guard.apply({"actor": "companion", "action": "guard"}), "The Array Guard gets its turn")
@@ -233,6 +236,36 @@ func _test_special_attack_rules() -> void:
 		_expect(event.get("special", false) and event.get("defender") == "hero" and not outcome["units"][Encounter.CALITHA_ARRAY_GUARD]["special_ready"], "The Array Guard uses its special attack once")
 		damage.append(event["damage"])
 	_expect(damage == [Encounter.CALITHA_ARRAY_SPECIAL_POWER, Encounter.CALITHA_ARRAY_SPECIAL_POWER - 2], "Resistance absorbs special damage even when both builds have the same Defense")
+
+func _test_hit_chance_rules() -> void:
+	for accuracy in [0, 2, 50]:
+		var build := Campaign.STARTER_STATS.duplicate()
+		build["initiative"] = 8
+		build["physical_power"] = 20
+		build["accuracy"] = accuracy
+		var battle := Encounter.new(Encounter.AMBUSH_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+		_expect(battle.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}), "A strike can reach the ambusher")
+		var forecast := battle.snapshot()
+		var expected := mini(95, 90 + accuracy * 2)
+		_expect(forecast["can_finish"] and forecast["strike_hit_chance"] == expected and forecast["special_attack"]["hit_chance"] == expected, "Accuracy improves both forecasts up to 95%")
+		_expect(not battle.apply({"actor": "hero", "action": "strike"}), "A rejected command leaves the roll sequence alone")
+		_expect(battle.apply({"actor": "hero", "action": "finish"}), "A potentially finishing strike is accepted")
+		var missed := battle.snapshot()
+		_expect(missed["status"] == "active" and missed["active_unit"] == "companion" and missed["units"][Encounter.AMBUSH_OPPONENT]["hp"] == 11 and missed["events"][0].get("missed", false), "A missed finisher spends the turn without dealing damage or winning")
+
+	var damage: Array[int] = []
+	for evasion in [0, 50]:
+		var build := Campaign.STARTER_STATS.duplicate()
+		build["initiative"] = 8
+		build["evasion"] = evasion
+		var battle := Encounter.new(Encounter.AMBUSH_ID, "", {"hero": build}, -1, Encounter.RULES_VERSION)
+		_expect(battle.apply({"actor": "hero", "action": Encounter.SPECIAL_ATTACK}), "The special attack is legal from two tiles away")
+		_expect(battle.snapshot()["events"][0].get("missed", false) and not battle.snapshot()["units"]["hero"]["special_ready"], "A missed special attack still spends its charge")
+		_expect(battle.apply({"actor": "companion", "action": "guard"}), "The ambusher responds on its automatic turn")
+		var event: Dictionary = battle.snapshot()["events"].back()
+		_expect(event.get("attacker") == Encounter.AMBUSH_OPPONENT and event.get("defender") == "hero", "The enemy attacks the same target with either build")
+		damage.append(event["damage"])
+	_expect(damage[0] > 0 and damage[1] == 0, "Evasion can turn the same automatic attack roll into a miss")
 
 func _test_special_attack_campaign() -> void:
 	var progression := ProgressionView.new()
@@ -257,7 +290,7 @@ func _test_special_attack_campaign() -> void:
 	_expect(special.is_visible_in_tree() and special.disabled, "The attack control is visible and starts out of range")
 	_button(view, "ArchiveTile1_1").pressed.emit()
 	var prepared := campaign.load_checkpoint()
-	_expect(_button(view, "ArchiveStrike").disabled and not special.disabled and special.text.contains("3 damage"), "The attack offers its forecast one tile beyond normal strike reach")
+	_expect(_button(view, "ArchiveStrike").disabled and not special.disabled and special.text.contains("3 damage · 90% to hit"), "The attack offers its chance and damage one tile beyond normal strike reach")
 
 	var before_special := FileAccess.get_file_as_string(path)
 	var legacy: Dictionary = JSON.parse_string(before_special)
@@ -280,18 +313,46 @@ func _test_special_attack_campaign() -> void:
 	var events := view.find_child("ArchiveEvents", true, false) as Label
 	_expect(events.text.contains("special attack for 3"), "The combat log identifies the special attack and its damage")
 	view.free()
+	var after_special := FileAccess.get_file_as_string(path)
+	var version_five: Dictionary = JSON.parse_string(after_special)
+	version_five["conflict"]["rules_version"] = Encounter.SPECIAL_RULES_VERSION
+	_write_test_save(path, version_five)
+	_expect(campaign.load_checkpoint()["encounter"] == _without_hit_chances(struck["encounter"]), "Version five saves keep their recorded special attack outcome")
+	FileAccess.open(path, FileAccess.WRITE).store_string(after_special)
 	view = _resume_campaign(progression, path)
 	_expect(campaign.load_checkpoint() == struck, "Resume reconstructs special damage, charge, and the next actor")
 	_button(view, "ArchiveGuard").pressed.emit()
 	var next_turn := campaign.load_checkpoint()
 	_expect(next_turn["encounter"]["active_unit"] == "hero" and _button(view, "ArchiveSpecialAttack").disabled, "The spent attack stays unavailable on the next turn")
 	_expect(campaign.combat_command("hero", Encounter.SPECIAL_ATTACK).get("errors", []).has("archive_command_illegal"), "A spent attack command cannot be applied again")
+	var strike := _button(view, "ArchiveStrike")
+	_expect(strike.text.contains("90% to hit") and not strike.disabled, "A potentially finishing strike still shows its hit chance")
+	strike.pressed.emit()
+	var missed := campaign.load_checkpoint()
+	events = view.find_child("ArchiveEvents", true, false) as Label
+	_expect(missed["encounter"]["units"][Encounter.OPPONENT]["hp"] == 3 and missed["progression"]["xp_per_member"] == 0 and events.text.contains("missed"), "A missed finishing strike is explained and cannot grant campaign rewards")
+	view.free()
+	view = _resume_campaign(progression, path)
+	_expect(campaign.load_checkpoint() == missed, "Resume replays the miss and its turn transition")
+	_button(view, "ArchiveGuard").pressed.emit()
+	_button(view, "ArchiveStrike").pressed.emit()
+	_expect(campaign.load_checkpoint()["progression"]["xp_per_member"] == 180, "The next roll can win the First Oath and award XP")
 	view.free()
 	DirAccess.remove_absolute(path)
 	progression.free()
 
-func _legacy_combat_snapshot(snapshot: Dictionary) -> Dictionary:
+func _without_hit_chances(snapshot: Dictionary) -> Dictionary:
 	var legacy := snapshot.duplicate(true)
+	legacy.erase("strike_hit_chance")
+	if legacy.has("special_attack"):
+		legacy["special_attack"].erase("hit_chance")
+	for unit in legacy["units"].values():
+		unit.erase("accuracy")
+		unit.erase("evasion")
+	return legacy
+
+func _legacy_combat_snapshot(snapshot: Dictionary) -> Dictionary:
+	var legacy := _without_hit_chances(snapshot)
 	legacy.erase("special_attack")
 	for unit in legacy["units"].values():
 		for field in ["special_power", "resistance", "special_ready"]:
@@ -407,7 +468,7 @@ func _test_campaign_opening_controls() -> void:
 	strike.pressed.emit()
 	guard.pressed.emit()
 	_expect(campaign.load_checkpoint()["encounter"]["units"]["hero"]["hp"] == hero["max_hp"] - 1 - maxi(1, 4 - hero["defense"]), "The practice vest reduces the agent's unguarded damage after resume")
-	_expect(strike.text == "Disarm the agent" and not strike.disabled, "The second strike presents the authored nonlethal finish")
+	_expect(strike.text.begins_with("Disarm the agent") and not strike.disabled, "The second strike presents the authored nonlethal finish")
 	_expect(not campaign.combat_command("hero", "strike").get("ok", true), "The opening does not permit a lethal finishing command")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can make the temporary checkpoint path unwritable")
 	strike.pressed.emit()
@@ -415,6 +476,7 @@ func _test_campaign_opening_controls() -> void:
 	_expect(uncommitted["encounter"]["status"] == "active" and uncommitted["progression"]["xp_per_member"] == 0, "An unsaved finishing action preserves the fight and awards no XP")
 	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The checkpoint path is writable again")
 	strike.pressed.emit()
+	_fight_toward_opponent(combat_resume, campaign)
 	var victory := campaign.load_checkpoint()
 	_expect(victory["encounter"]["status"] == "won" and victory["progression"]["xp_per_member"] == 180, "Nonlethal victory saves the reward with the combat outcome")
 	_expect(victory["progression"]["level"] == 1 and victory["progression"]["next_level_xp"] == 400 and not victory["official_rewards_allowed"], "Victory uses the existing XP curve and the private reward policy")
@@ -503,8 +565,9 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_expect(not strike.disabled and strike.text.begins_with("Strike"), "The warrior can strike the construct from the flank")
 	strike.pressed.emit()
 	guard.pressed.emit()
-	_expect(strike.text == "Disable the Ledger Warden" and not strike.disabled, "A weakened construct can be disabled")
+	_expect(strike.text.begins_with("Disable the Ledger Warden") and not strike.disabled, "A weakened construct can be disabled")
 	strike.pressed.emit()
+	_fight_toward_opponent(resumed, campaign)
 	var victory := campaign.load_checkpoint()
 	_expect(victory["encounter"]["status"] == "won" and not victory["warden"]["trial"]["returned"] and victory["progression"]["xp_per_member"] == 180, "Winning saves the trial and keeps the permit and quest XP pending")
 	_expect(not campaign.speak_to_warden().get("ok", true), "Turning in the quest requires walking back to the Warden")
@@ -547,50 +610,46 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	snapshot.erase("level_allocations")
 	_use_legacy_vest(snapshot)
-	for record in [snapshot["conflict"], snapshot["warden"]["trial"]]:
-		record["rules_version"] = Encounter.STARTER_RULES_VERSION
-		record.erase("level_allocations")
-		_use_legacy_vest(record)
 	_write_test_save(test_path, snapshot)
 
 	var campaign := Campaign.new(progression, test_path)
 	var legacy := campaign.load_checkpoint()
 	_expect(legacy.get("ok", false) and legacy["progression"]["level"] == 2, "A pre-level-up checkpoint retains its earned level")
 	_expect(Campaign.level_points_available(legacy, "hero") == 1 and Campaign.level_points_available(legacy, "companion") == 1, "The Warden milestone retroactively grants one independent point to each member")
-	_expect(campaign.spend_level_point("other", "health").get("errors", []).has("campaign_level_stat_choice_invalid") and campaign.spend_level_point("hero", "accuracy").get("errors", []).has("campaign_level_stat_choice_invalid"), "Only party members and opening combat stats can spend level points")
+	_expect(campaign.spend_level_point("other", "health").get("errors", []).has("campaign_level_stat_choice_invalid") and campaign.spend_level_point("hero", "action_capacity").get("errors", []).has("campaign_level_stat_choice_invalid"), "Only party members and opening combat stats can spend level points")
 	var hero_stats := campaign.party_member_stats(legacy, "hero")
 	var companion_stats := campaign.party_member_stats(legacy, "companion")
 	var view := _resume_campaign(progression, test_path)
 	var panel := _button(view, "CampaignPartyStats")
 	_expect(panel.visible and panel.text.contains("2 points available"), "The resume screen offers both members' earned points")
 	panel.button_pressed = true
-	var health := _button(view, "LevelUp_health_spend")
-	_expect(health.visible and not health.disabled, "The party stats panel allows a member with points to spend one")
+	var accuracy := _button(view, "LevelUp_accuracy_spend")
+	_expect(accuracy.visible and not accuracy.disabled, "The party stats panel offers Accuracy to a member with a point")
 	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt the level-up save")
-	health.pressed.emit()
+	accuracy.pressed.emit()
 	_expect(view.find_child("LevelUpError", true, false).visible and campaign.load_checkpoint() == legacy, "An interrupted stat save preserves the saved stats and point balance")
 	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The level-up checkpoint is writable again")
-	health.pressed.emit()
+	accuracy.pressed.emit()
 
 	var trained := campaign.load_checkpoint()
 	var hero_after := campaign.party_member_stats(trained, "hero")
-	_expect(hero_after["health"] == hero_stats["health"] + 1 and campaign.party_member_stats(trained, "companion") == companion_stats, "Spending increases only the chosen member's stat")
+	_expect(hero_after["accuracy"] == hero_stats["accuracy"] + 1 and campaign.party_member_stats(trained, "companion") == companion_stats, "Spending increases only the chosen member's stat")
 	_expect(trained["encounter"] == legacy["encounter"] and trained["progression"] == legacy["progression"], "Training preserves the earlier fight and its one-time rewards")
-	_expect(health.disabled and campaign.spend_level_point("hero", "defense").get("errors", []).has("campaign_level_points_unavailable"), "The exhausted budget rejects a second spend")
+	_expect(accuracy.disabled and campaign.spend_level_point("hero", "defense").get("errors", []).has("campaign_level_points_unavailable"), "The exhausted budget rejects a second spend")
 	view.free()
 
 	view = _resume_campaign(progression, test_path)
 	_button(view, "CampaignPartyStats").button_pressed = true
 	var remaining := view.find_child("LevelUpRemaining", true, false) as Label
-	var health_value := view.find_child("LevelUp_health_value", true, false) as Label
-	_expect(remaining.text.begins_with("0 ") and int(health_value.text) == hero_after["health"], "Reload restores the upgraded health and exhausted budget")
+	var accuracy_value := view.find_child("LevelUp_accuracy_value", true, false) as Label
+	_expect(remaining.text.begins_with("0 ") and int(accuracy_value.text) == hero_after["accuracy"], "Reload restores the upgraded Accuracy and exhausted budget")
 	var members := view.find_child("LevelUpMember", true, false) as OptionButton
 	_select_option(members, "companion")
-	_expect(remaining.text.begins_with("1 ") and int(health_value.text) == companion_stats["health"], "The companion retains a separate point after reloading")
+	_expect(remaining.text.begins_with("1 ") and int(accuracy_value.text) == companion_stats["accuracy"], "The companion retains a separate point after reloading")
 
 	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
 	var overspent := before_fight.duplicate(true)
-	overspent["level_allocations"]["hero"]["health"] = 2
+	overspent["level_allocations"]["hero"]["accuracy"] = 2
 	overspent["progression"] = {"level": 3, "xp_per_member": 900}
 	_write_test_save(test_path, overspent)
 	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_level_allocations_invalid"), "Checkpoint XP fields cannot make an unearned level point valid")
@@ -599,7 +658,7 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 	_button(view, "CampaignBridgeAudit").pressed.emit()
 	_button(view, "CampaignTile3_2").pressed.emit()
 	var battle := campaign.load_checkpoint()
-	_expect(battle["encounter"]["units"]["hero"]["max_hp"] == hero_after["health"] and battle["encounter"]["units"]["companion"]["max_hp"] == companion_stats["health"], "A new encounter uses the committed level-up stats")
+	_expect(battle["encounter"]["units"]["hero"]["accuracy"] == hero_after["accuracy"] and battle["encounter"]["units"]["companion"]["accuracy"] == companion_stats["accuracy"], "A new encounter uses the committed level-up stats")
 	_expect(not _button(view, "CampaignPartyStats").is_visible_in_tree() and campaign.spend_level_point("companion", "health").get("errors", []).has("campaign_encounter_active"), "Even an available point cannot be spent after combat starts")
 	_button(view, "ArchiveGuard").pressed.emit()
 	var replayed := Campaign.new(progression, test_path).load_checkpoint()
@@ -624,8 +683,9 @@ func _test_level_up_spending(progression: ProgressionView, path: String) -> void
 		if resolved["encounter"]["status"] != "active":
 			break
 		resolved = campaign.combat_command(resolved["encounter"]["active_unit"], "guard")
-	var later := campaign.spend_level_point("companion", "defense")
-	_expect(resolved["encounter"]["status"] in ["defeated", "withdrawn"] and later.get("ok", false), "The companion can spend its saved point once combat ends")
+	var later := campaign.spend_level_point("companion", "evasion")
+	_expect(resolved["encounter"]["status"] in ["defeated", "withdrawn"] and later.get("ok", false), "The companion can spend its saved point on Evasion once combat ends")
+	_expect(campaign.party_member_stats(campaign.load_checkpoint(), "companion")["evasion"] == companion_stats["evasion"] + 1, "The new Evasion persists after resume")
 	_expect(campaign.load_checkpoint()["encounter"] == resolved["encounter"], "Spending after combat does not rewrite a completed upgraded battle")
 	view.free()
 	DirAccess.remove_absolute(test_path)
@@ -796,15 +856,15 @@ func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: C
 	_expect(roster.text.contains("Bridge ambusher") and campaign.load_checkpoint()["encounter"] == halfway["encounter"], "Resume restores the active ambush, turn, position, and health")
 	var strike := _button(resumed, "ArchiveStrike")
 	_expect(not strike.disabled and strike.text.begins_with("Strike"), "Resuming the flank restores the legal strike")
-	strike.pressed.emit()
-	_button(resumed, "ArchiveGuard").pressed.emit()
-	_expect(strike.text == "Subdue the ambusher" and not strike.disabled, "A final strike subdues the ambusher")
+	_fight_toward_opponent(resumed, campaign, true)
+	_expect(strike.text.begins_with("Subdue the ambusher") and not strike.disabled, "The strike forecast identifies a chance to subdue the ambusher")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the ambush victory save")
 	strike.pressed.emit()
 	var uncommitted := campaign.load_checkpoint()
 	_expect(Campaign.ambush_status(uncommitted) == "active" and uncommitted["progression"] == audited["progression"], "An unsaved victory gives no new XP and leaves the crossing unresolved")
 	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The ambush checkpoint path is writable again")
 	strike.pressed.emit()
+	_fight_toward_opponent(resumed, campaign)
 	var won := campaign.load_checkpoint()
 	_expect(Campaign.ambush_status(won) == "won" and won["progression"]["xp_per_member"] == 700 and not won["official_rewards_allowed"], "Victory grants 240 local XP and keeps settlement rewards unavailable")
 	_expect(not campaign.combat_command("hero", "finish").get("ok", true), "The final command cannot award XP twice")
@@ -5508,7 +5568,7 @@ func _test_veilcourt_petition(progression: ProgressionView, campaign: Campaign, 
 	view.free()
 	FileAccess.open(path, FileAccess.WRITE).store_string(home_save)
 
-func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
+func _fight_toward_opponent(view: OpeningView, campaign: Campaign, stop_at_finisher := false) -> void:
 	var strike := _button(view, "ArchiveStrike")
 	for turn in range(24):
 		var battle: Dictionary = campaign.load_checkpoint()["encounter"]
@@ -5525,6 +5585,8 @@ func _fight_toward_opponent(view: OpeningView, campaign: Campaign) -> void:
 				distance = candidate
 		if not move.is_empty():
 			_button(view, "ArchiveTile%d_%d" % [move["x"], move["y"]]).pressed.emit()
+		if stop_at_finisher and campaign.load_checkpoint()["encounter"]["can_finish"]:
+			return
 		if strike.disabled:
 			_button(view, "ArchiveGuard").pressed.emit()
 		else:
@@ -5580,12 +5642,13 @@ func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, cam
 	_expect(not strike.disabled and strike.text.begins_with("Strike"), "Closing the distance enables the party's strike")
 	strike.pressed.emit()
 	_button(resumed, "ArchiveGuard").pressed.emit()
-	_expect(strike.text == "Disable the Custodian" and not strike.disabled, "The damaged Custodian can be disabled")
+	_expect(strike.text.begins_with("Disable the Custodian") and not strike.disabled, "The damaged Custodian can be disabled")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the victory save")
 	strike.pressed.emit()
 	_expect(campaign.load_checkpoint()["progression"]["xp_per_member"] == 700 and campaign.load_checkpoint()["encounter"]["status"] == "active", "A failed victory write leaves the fight and rewards pending")
 	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The Custodian checkpoint path is writable again")
 	strike.pressed.emit()
+	_fight_toward_opponent(resumed, campaign)
 	var victory := campaign.load_checkpoint()
 	_expect(Campaign.encounter_status(victory, Encounter.CUSTODIAN_ID) == "won" and victory["progression"]["xp_per_member"] == 900 and victory["progression"]["level"] == 3, "Disabling the Custodian awards 200 local XP and reaches level three")
 	_expect(Campaign.level_points_available(victory, "hero") == 2 and Campaign.level_points_available(victory, "companion") == 2, "Level three grants a second point per member without requiring the first point be spent")

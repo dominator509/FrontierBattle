@@ -65,6 +65,8 @@ const COMBAT_STATS := {
 	"special_power": "Special power",
 	"defense": "Defense",
 	"resistance": "Resistance",
+	"accuracy": "Accuracy",
+	"evasion": "Evasion",
 	"initiative": "Initiative",
 	"focus": "Focus"
 }
@@ -3618,7 +3620,11 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
 	var version: Variant = record.get("rules_version")
-	var has_equipment: bool = version == ArchiveEncounter.EQUIPMENT_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION
+	var has_equipment: bool = (
+		version == ArchiveEncounter.EQUIPMENT_RULES_VERSION
+		or version == ArchiveEncounter.SPECIAL_RULES_VERSION
+		or version == ArchiveEncounter.RULES_VERSION
+	)
 	var locked_equipment: Variant
 	if has_equipment:
 		if record.has("vest_wearer"):
@@ -3663,7 +3669,13 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		return null
 	var party_stats := {}
 	var version: Variant = conflict.get("rules_version")
-	if version == ArchiveEncounter.STARTER_RULES_VERSION or version == ArchiveEncounter.LEVEL_RULES_VERSION or version == ArchiveEncounter.EQUIPMENT_RULES_VERSION or version == ArchiveEncounter.RULES_VERSION:
+	if (
+		version == ArchiveEncounter.STARTER_RULES_VERSION
+		or version == ArchiveEncounter.LEVEL_RULES_VERSION
+		or version == ArchiveEncounter.EQUIPMENT_RULES_VERSION
+		or version == ArchiveEncounter.SPECIAL_RULES_VERSION
+		or version == ArchiveEncounter.RULES_VERSION
+	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
 		if party_stats.is_empty():
 			return null

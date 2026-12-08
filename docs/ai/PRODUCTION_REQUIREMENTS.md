@@ -436,6 +436,15 @@ Calitha Array Guard can use the same attack. Starter and level-up Resistance
 reduce incoming special damage. Older command logs replay under their saved
 rules.
 
+Accuracy and Evasion apply to both strikes and special attacks in version six
+of campaign combat. The local starting balance is 90% plus two percentage
+points per point of Accuracy above the target’s Evasion, bounded to 5–95%.
+The action controls show the chance and damage if the attack lands. A miss
+ends the turn and spends a special attack’s charge if used. The encounter ID,
+wilderness spawn bucket, attacker, and that attacker’s previous attempts
+determine each roll. Replaying a checkpoint recovers the same outcome, and
+versions one through five retain their prior outcomes.
+
 The Godot phase check and the standalone pack check both exercise the campaign
 through the player controls, including equipment assignment, combat resume,
 permit turn-in, the bridge audit, defeat and re-audit, and travel to the
