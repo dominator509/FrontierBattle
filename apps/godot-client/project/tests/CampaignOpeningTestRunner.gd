@@ -66,6 +66,7 @@ func _run() -> void:
 	_test_engineer_relay_rules()
 	_test_guard_interception()
 	_test_guard_intercepts_special()
+	_test_interception_miss()
 	_test_scout_mark_rules()
 	_test_scout_mark_campaign()
 	_test_special_attack_rules()
@@ -383,6 +384,20 @@ func _test_guard_intercepts_special() -> void:
 		var event: Dictionary = state["events"].back()
 		_expect(event.get("intercepted_for") == "hero" and event.get("defender") == "companion" and event.get("special", false), "The guardian intercepts the special attack")
 		_expect(event.get("damage") == Encounter.CALITHA_ARRAY_SPECIAL_POWER - resistance and state["units"]["hero"]["hp"] == hero["health"], "The guardian’s Resistance controls special damage and protects the hero")
+
+func _test_interception_miss() -> void:
+	var hero := Campaign.STARTER_STATS.duplicate()
+	hero["initiative"] = 8
+	var companion := Campaign.STARTER_STATS.duplicate()
+	companion["initiative"] = 7
+	companion["evasion"] = 50
+	var fight := Encounter.new(Encounter.CUSTODIAN_ID, "", {"hero": hero, "companion": companion}, -1, Encounter.RULES_VERSION)
+	_expect(fight.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}) and fight.apply({"actor": "hero", "action": Encounter.END_TURN}), "The hero approaches the Custodian")
+	_expect(fight.apply({"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}}) and fight.apply({"actor": "companion", "action": "guard"}), "The companion guards beside the hero")
+	var outcome := fight.snapshot()
+	var hit: Dictionary = outcome["events"].back()
+	_expect(hit.get("intercepted_for") == "hero" and hit.get("missed", false) and hit["damage"] == 0, "The guardian’s Evasion applies to the intercepted attack")
+	_expect(not outcome["units"]["companion"]["guarding"] and outcome["units"]["hero"]["hp"] == hero["health"] and outcome["units"]["companion"]["hp"] == companion["health"], "A missed interception still consumes guard without damage")
 
 func _test_scout_mark_rules() -> void:
 	var scout := Campaign.STARTER_STATS.duplicate()
