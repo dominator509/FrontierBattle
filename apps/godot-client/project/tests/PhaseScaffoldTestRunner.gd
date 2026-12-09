@@ -4,6 +4,7 @@ var failures: Array[String] = []
 var checks_run := 0
 
 func _init() -> void:
+	_test_campaign_storage_boundaries()
 	_test_deterministic_clock()
 	_test_deterministic_random_is_seeded()
 	_test_state_hasher_canonicalizes_state()
@@ -52,6 +53,18 @@ func _finish() -> void:
 		for failure in failures:
 			push_error(failure)
 		quit(1)
+
+func _test_campaign_storage_boundaries() -> void:
+	var storage = load("res://src/runtime/CampaignStorage.gd")
+	_expect(storage.read_contents({}) == {}, "An empty locker is valid")
+	var source := {"practice_vest": 1.0, "canvas_offcuts": 2.0, "binding_cord": 1}
+	var contents: Variant = storage.read_contents(source)
+	_expect(contents == {"practice_vest": 1, "canvas_offcuts": 2, "binding_cord": 1} and contents["canvas_offcuts"] is int, "Valid locker quantities normalize to integers")
+	contents["canvas_offcuts"] = 1
+	_expect(source["canvas_offcuts"] == 2.0, "Restoring a locker does not mutate the input")
+	for invalid in [null, [], "locker", {"unknown": 1}, {"practice_vest": 2}, {"canvas_offcuts": 0}, {"canvas_offcuts": -1}, {"canvas_offcuts": 1.5}, {"canvas_offcuts": true}, {"canvas_offcuts": "1"}, {"canvas_offcuts": 2147483648}, {"canvas_offcuts": INF}, {"canvas_offcuts": NAN}]:
+		_expect(storage.read_contents(invalid) == null, "Malformed locker data is rejected: " + str(invalid))
+	_expect(storage.read_contents({"canvas_offcuts": 2147483647}) == {"canvas_offcuts": 2147483647}, "The maximum serialized material count remains representable")
 
 func _test_deterministic_clock() -> void:
 	var clock = load("res://src/simulation/DeterministicClock.gd").new()
