@@ -10,6 +10,7 @@ const StarterBuild = preload("res://src/runtime/CampaignStarterBuild.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const CraftingPanel = preload("res://src/runtime/CampaignCraftingPanel.gd")
 const ShopPanel = preload("res://src/runtime/CampaignShopPanel.gd")
+const StoragePanel = preload("res://src/runtime/CampaignStoragePanel.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -254,6 +255,7 @@ var _briefing: Label
 var _level_up: LevelUp
 var _crafting_panel: CraftingPanel
 var _shop_panel: ShopPanel
+var _storage_panel: StoragePanel
 var _starter_build: StarterBuild
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
@@ -621,6 +623,10 @@ func _ready() -> void:
 	_shop_panel.trade_requested.connect(_trade_material)
 	_shop_panel.training_requested.connect(_train_defense)
 	_shop_panel.rest_requested.connect(_purchase_rest)
+	_storage_panel = StoragePanel.new()
+	_storage_panel.hide()
+	_layout.add_child(_storage_panel)
+	_storage_panel.transfer_requested.connect(_transfer_storage)
 	_level_up = LevelUp.new()
 	_level_up.hide()
 	_level_up.point_requested.connect(_spend_level_point)
@@ -1005,6 +1011,7 @@ func _refresh_opening() -> void:
 	_level_up.show_party(_campaign, _checkpoint)
 	_crafting_panel.show_supply(_campaign, _checkpoint)
 	_shop_panel.show_shop(_campaign, _checkpoint)
+	_storage_panel.show_storage(_campaign, _checkpoint)
 	if active:
 		match _checkpoint["encounter"]["id"]:
 			ArchiveEncounter.TRIAL_ID:
@@ -1608,7 +1615,7 @@ func _refresh_map() -> void:
 	_activation.visible = at_console and not engine["active"]
 	_activation.text = "Activate the Celestial Engine" if engine["coolant_open"] else "Attempt activation (surge risk)"
 	_service_platform.visible = at_console and engine["active"]
-	_refresh_equipment(Campaign.owned_equipment(_checkpoint))
+	_refresh_equipment(Campaign.pack_equipment(_checkpoint))
 	if _lock_gate.visible:
 		_lock_gate.grab_focus()
 	elif _steam_control.visible:
@@ -2028,8 +2035,16 @@ func _trade_material(action: String, item: String) -> void:
 		_checkpoint = result
 		_crafting_panel.show_supply(_campaign, _checkpoint)
 		_shop_panel.show_shop(_campaign, _checkpoint)
+		_storage_panel.show_storage(_campaign, _checkpoint)
 		return
 	_shop_panel.show_notice("The trade could not be completed. Check the pack and try again.")
+
+func _transfer_storage(action: String, item: String) -> void:
+	var result := _campaign.transfer_storage(action, item)
+	if not result.get("ok", false):
+		_storage_panel.show_notice("The transfer could not be saved. Try again.")
+		return
+	_apply_campaign_result(result)
 
 func _apply_campaign_result(result: Dictionary) -> void:
 	if result.get("ok", false):
@@ -3017,8 +3032,9 @@ func _assign_equipment(_index: int, item: String) -> void:
 	var result := _campaign.equip_item(item, _choice(selector))
 	if result.get("ok", false):
 		_checkpoint = result
-		_refresh_equipment(Campaign.owned_equipment(_checkpoint))
+		_refresh_equipment(Campaign.pack_equipment(_checkpoint))
 		_level_up.show_party(_campaign, _checkpoint)
+		_storage_panel.show_storage(_campaign, _checkpoint)
 		_feedback.text = "Equipment saved."
 	else:
 		_select_choice(selector, _checkpoint["equipment"].get(item, ""))

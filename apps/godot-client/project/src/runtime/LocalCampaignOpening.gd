@@ -11,6 +11,7 @@ const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slo
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
+const Storage = preload("res://src/runtime/CampaignStorage.gd")
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
@@ -2840,6 +2841,12 @@ static func _crafting_supply(state: Dictionary) -> Dictionary:
 	return materials
 
 static func material_counts(state: Dictionary) -> Dictionary:
+	var materials := _owned_material_counts(state)
+	for material in Storage.MATERIALS:
+		materials[material] -= state["secure_storage"].get(material, 0)
+	return materials
+
+static func _owned_material_counts(state: Dictionary) -> Dictionary:
 	var materials := _crafting_supply(state)
 	if state["crafting"]["vest_crafted"]:
 		for material in Crafting.RECIPE_COST:
@@ -2972,6 +2979,45 @@ static func owned_equipment(state: Dictionary) -> Array[String]:
 		items.append(Equipment.REINFORCED_VEST)
 	return items
 
+static func pack_equipment(state: Dictionary) -> Array[String]:
+	var items := owned_equipment(state)
+	for item in state["secure_storage"]:
+		items.erase(item)
+	return items
+
+func transfer_storage(action: String, item: String, quantity: int = 1) -> Dictionary:
+	var gear := Equipment.ITEMS.has(item)
+	if action not in [Storage.DEPOSIT, Storage.WITHDRAW] or (not gear and not Storage.MATERIALS.has(item)):
+		return {"ok": false, "errors": ["campaign_storage_transfer_invalid"]}
+	if quantity < 1 or (gear and quantity != 1):
+		return {"ok": false, "errors": ["campaign_storage_quantity_invalid"]}
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not at_canal_shop(state):
+		return {"ok": false, "errors": ["campaign_storage_out_of_reach"]}
+	var contents: Dictionary = state["secure_storage"]
+	var stored: int = contents.get(item, 0)
+	if action == Storage.DEPOSIT:
+		var carried: int = int(item in pack_equipment(state)) if gear else material_counts(state)[item]
+		if quantity > carried:
+			return {"ok": false, "errors": ["campaign_storage_pack_insufficient"]}
+		if gear:
+			var equipped: Dictionary = state["equipment"]
+			equipped.erase(item)
+			_set_equipment(state, equipped)
+		contents[item] = stored + quantity
+	else:
+		if quantity > stored:
+			return {"ok": false, "errors": ["campaign_storage_contents_insufficient"]}
+		if quantity == stored:
+			contents.erase(item)
+		else:
+			contents[item] = stored - quantity
+	return _write_checkpoint(state)
+
 func equipment_fits(state: Dictionary, item: String, member: String) -> bool:
 	if not Equipment.ITEMS.has(item) or member not in ArchiveEncounter.PARTY:
 		return false
@@ -2986,6 +3032,8 @@ func equip_item(item: String, member: String) -> Dictionary:
 		return state
 	if item not in owned_equipment(state):
 		return {"ok": false, "errors": ["campaign_equipment_unowned"]}
+	if state["secure_storage"].has(item):
+		return {"ok": false, "errors": ["campaign_equipment_stored"]}
 	if state["encounter"].get("status") == "active":
 		return {"ok": false, "errors": ["campaign_encounter_active"]}
 	if not member.is_empty() and not equipment_fits(state, item, member):
@@ -3006,7 +3054,7 @@ func equip_item(item: String, member: String) -> Dictionary:
 func assign_practice_vest(wearer: String) -> Dictionary:
 	var result := equip_item(Equipment.PRACTICE_VEST, wearer)
 	for error in result.get("errors", []):
-		if error in ["campaign_equipment_unowned", "campaign_encounter_active", "campaign_equipment_incompatible"]:
+		if error in ["campaign_equipment_unowned", "campaign_equipment_stored", "campaign_encounter_active", "campaign_equipment_incompatible"]:
 			return {"ok": false, "errors": ["practice_vest_unavailable"]}
 	return result
 
@@ -3072,7 +3120,8 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"crafting": state["crafting"],
 		"shop_trades": state["shop_trades"],
 		"training": state["training"],
-		"rest": state["rest"]
+		"rest": state["rest"],
+		"secure_storage": state["secure_storage"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -3155,6 +3204,10 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["campaign_rest_checkpoint_invalid"]}
 	state["rest"] = {"used": int(rest["used"]), "pending": rest["pending"]}
 	state["_rest_seen"] = {}
+	var storage: Variant = Storage.read_contents(save.get("secure_storage", {}))
+	if storage == null:
+		return {"ok": false, "errors": ["campaign_storage_checkpoint_invalid"]}
+	state["secure_storage"] = storage
 	var equipped: Variant = save.get("equipment", _legacy_equipment(save))
 	if not _valid_equipment(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
@@ -3388,6 +3441,8 @@ func load_checkpoint() -> Dictionary:
 	if not _equipment_owned(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
 	state.erase("_rest_seen")
+	if not _valid_secure_storage(state):
+		return {"ok": false, "errors": ["campaign_storage_checkpoint_invalid"]}
 	for member in ArchiveEncounter.PARTY:
 		if level_points_available(state, member) < 0:
 			return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
@@ -3762,6 +3817,22 @@ static func _valid_rest_receipt(value: Variant) -> bool:
 static func _valid_rest(value: Variant) -> bool:
 	return value is Dictionary and value.size() == 2 and _valid_rest_receipt(value.get("used")) and value.get("pending") is bool and (not value["pending"] or int(value["used"]) < Shop.MAX_RESTS)
 
+static func _valid_secure_storage(state: Dictionary) -> bool:
+	var contents: Dictionary = state["secure_storage"]
+	if contents.is_empty():
+		return true
+	if not _warden_permit_earned(state):
+		return false
+	var owned_gear := owned_equipment(state)
+	var materials := _owned_material_counts(state)
+	for item in contents:
+		if Equipment.ITEMS.has(item):
+			if item not in owned_gear or state["equipment"].has(item):
+				return false
+		elif contents[item] > materials[item]:
+			return false
+	return true
+
 static func _valid_training(value: Variant) -> bool:
 	if not value is Dictionary or value.size() > ArchiveEncounter.PARTY.size():
 		return false
@@ -3776,7 +3847,7 @@ static func _valid_shop_balances(state: Dictionary) -> bool:
 		return false
 	if credit_balance(state) < 0:
 		return false
-	var materials := material_counts(state)
+	var materials := _owned_material_counts(state)
 	for item in Shop.OFFERS:
 		if materials[item] < 0 or Shop.stock(trades, item) < 0:
 			return false
@@ -4302,6 +4373,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"shop_trades": Shop.INITIAL_TRADES.duplicate(true),
 		"training": {},
 		"rest": {"used": 0, "pending": false},
+		"secure_storage": {},
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
