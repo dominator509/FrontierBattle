@@ -74,6 +74,7 @@ func _run() -> void:
 	_test_intercepted_radiant_status()
 	_test_interception_miss()
 	_test_psychic_guard()
+	_test_psychic_guard_damage_types()
 	_test_psychic_guard_campaign()
 	_test_witch_ritual_focus()
 	_test_ritual_attack_interactions()
@@ -634,6 +635,39 @@ func _test_psychic_guard() -> void:
 	defender["guarding"] = true
 	var guarded := unguarded._forecast(unguarded._opponent, "companion", true)
 	_expect(not normal.is_empty() and guarded["damage"] == normal["damage"] - 1, "The special Resistance bonus requires Guard")
+
+func _test_psychic_guard_damage_types() -> void:
+	var hero := Campaign.STARTER_STATS.duplicate()
+	hero["initiative"] = 8
+	var ally := Campaign.STARTER_STATS.duplicate()
+	ally["initiative"] = 7
+	ally["resistance"] = 1
+	var party := {"hero": hero, "companion": ally}
+	var physical_damage: Array[int] = []
+	for class_id in [Encounter.PSYCHIC_CLASS_ID, Encounter.ENGINEER_CLASS_ID]:
+		var battle := Encounter.new(Encounter.CUSTODIAN_ID, "", party, -1, Encounter.RULES_VERSION, {}, {"companion": class_id})
+		var commands := [
+			{"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}},
+			{"actor": "hero", "action": Encounter.END_TURN},
+			{"actor": "companion", "action": "move", "to": {"x": 2, "y": 1}},
+			{"actor": "companion", "action": "guard"}
+		]
+		for command in commands:
+			_expect(battle.apply(command), "The defender can intercept a physical attack")
+		var state := battle.snapshot()
+		var event: Dictionary = state["events"].back()
+		_expect(event.get("intercepted_for") == "hero" and not event.get("special", false), "The guardian intercepts physical damage")
+		physical_damage.append(event["damage"])
+	_expect(physical_damage[0] == physical_damage[1], "Psychic Guard does not alter physical damage for identical stats")
+
+	var special_damage: Array[int] = []
+	for class_id in [Encounter.PSYCHIC_CLASS_ID, Encounter.ENGINEER_CLASS_ID]:
+		var defender := Encounter.new(Encounter.CALITHA_ARRAY_GUARD_ID, "", party, -1, Encounter.RULES_VERSION, {}, {"hero": class_id})
+		_expect(defender.apply({"actor": "hero", "action": "move", "to": {"x": 3, "y": 1}}) and defender.apply({"actor": "hero", "action": "guard"}) and defender.apply({"actor": "companion", "action": "guard"}), "The hero can guard against a direct special attack")
+		var event: Dictionary = defender.snapshot()["events"].back()
+		_expect(event.get("defender") == "hero" and event.get("special", false) and not event.get("missed", false), "The special attack hits the guarding hero directly")
+		special_damage.append(event["damage"])
+	_expect(special_damage[0] == special_damage[1] - Encounter.PSYCHIC_GUARD_BONUS, "Psychic Guard reduces direct special damage as well as intercepted damage")
 
 func _test_psychic_guard_campaign() -> void:
 	var progression := ProgressionView.new()
