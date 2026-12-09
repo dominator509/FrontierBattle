@@ -65,6 +65,7 @@ func _run() -> void:
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
 	_test_body_equipment_matrix()
+	_test_equipment_stat_matrix()
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_medic_revive()
@@ -224,6 +225,34 @@ func _test_body_equipment_matrix() -> void:
 					body["origin_selection"] = {}
 					var body_state := {"hero": body, "companion": body}
 					_expect(vest == campaign.equipment_fits(body_state, Equipment.PRACTICE_VEST, "hero"), "A Starseed's physical species controls body-slot restrictions: " + label)
+	progression.free()
+
+func _test_equipment_stat_matrix() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var campaign := Campaign.new(progression, "user://unused-equipment-stat-matrix.json")
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for character_class in progression.get_available_class_ids():
+				var label := "%s / %s / %s" % [species, physical, character_class]
+				var selection := {} if physical.is_empty() else {"physical_species_id": physical}
+				var character := {"name": "Iri", "species_id": species, "class_id": character_class, "origin_selection": selection, "starter_allocation": {"health": 8}}
+				var state := {"hero": character, "companion": character.duplicate(true), "equipment": {}, "level_allocations": {"hero": {"defense": 1}, "companion": {}}}
+				var base := campaign.party_member_stats(state, "hero")
+				var other := campaign.party_member_stats(state, "companion")
+				for item in Equipment.ITEMS:
+					if not campaign.equipment_fits(state, item, "hero"):
+						continue
+					state["equipment"] = {item: "hero"}
+					var actual := campaign.party_member_stats(state, "hero")
+					var unaffected := campaign.party_member_stats(state, "companion")
+					var bonuses: Dictionary = Equipment.ITEMS[item]["bonuses"]
+					for stat in Campaign.STARTER_STATS:
+						_expect(actual[stat] == base[stat] + bonuses.get(stat, 0), "Equipment applies only its specified stat bonus: " + label + " / " + item + " / " + stat)
+						_expect(unaffected[stat] == other[stat], "Equipment does not change the other member: " + label + " / " + item + " / " + stat)
 	progression.free()
 
 func _test_starter_allocation_controls() -> void:
