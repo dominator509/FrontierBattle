@@ -10,6 +10,7 @@ const XpCurve = preload("res://src/runtime/EkurCampaignXp.gd")
 const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
+const Shop = preload("res://src/runtime/CampaignShop.gd")
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
@@ -2824,12 +2825,51 @@ static func _warden_permit_earned(state: Dictionary) -> bool:
 static func _earned_crafting_materials(state: Dictionary) -> Dictionary:
 	return Crafting.earned_materials(_warden_permit_earned(state), state["crafting"]["canvas_collected"], state["canal"]["audited"])
 
-static func material_counts(state: Dictionary) -> Dictionary:
+static func _crafting_supply(state: Dictionary) -> Dictionary:
 	var materials := _earned_crafting_materials(state)
+	for item in Shop.OFFERS:
+		materials[item] += Shop.material_delta(state["shop_trades"], item)
+	return materials
+
+static func material_counts(state: Dictionary) -> Dictionary:
+	var materials := _crafting_supply(state)
 	if state["crafting"]["vest_crafted"]:
 		for material in Crafting.RECIPE_COST:
 			materials[material] -= Crafting.RECIPE_COST[material]
 	return materials
+
+static func credit_balance(state: Dictionary) -> int:
+	var earned := Shop.OATH_CREDITS if state["conflict"].get("returned", false) else 0
+	if _warden_permit_earned(state):
+		earned += Shop.PERMIT_CREDITS
+	if state["canal"]["audited"]:
+		earned += Shop.AUDIT_CREDITS
+	return earned + Shop.credit_delta(state["shop_trades"])
+
+func at_canal_shop(state: Dictionary) -> bool:
+	return _at_zone_cell(state, CANAL_ZONE, CANAL_ENTRY) and _warden_permit_earned(state)
+
+func trade_material(action: String, item: String) -> Dictionary:
+	if action not in ["buy", "sell"] or not Shop.OFFERS.has(item):
+		return {"ok": false, "errors": ["campaign_shop_offer_invalid"]}
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not at_canal_shop(state):
+		return {"ok": false, "errors": ["campaign_shop_out_of_reach"]}
+	if state["shop_trades"][item][action] >= Shop.MAX_COUNT:
+		return {"ok": false, "errors": ["campaign_shop_trade_limit"]}
+	if action == "buy":
+		if Shop.stock(state["shop_trades"], item) == 0:
+			return {"ok": false, "errors": ["campaign_shop_sold_out"]}
+		if credit_balance(state) < Shop.OFFERS[item]["buy"]:
+			return {"ok": false, "errors": ["campaign_shop_credits_insufficient"]}
+	elif material_counts(state)[item] == 0:
+		return {"ok": false, "errors": ["campaign_shop_material_unavailable"]}
+	state["shop_trades"][item][action] += 1
+	return _write_checkpoint(state)
 
 func at_canvas_supply(state: Dictionary) -> bool:
 	return _at_zone_cell(state, CANAL_ZONE, CANAL_ENTRY) and _warden_permit_earned(state)
@@ -2865,6 +2905,9 @@ func craft_reinforced_vest() -> Dictionary:
 	state["crafting"]["vest_crafted"] = true
 	return _write_checkpoint(state)
 
+static func _crafted_vest_is_funded(state: Dictionary) -> bool:
+	return state["crafting"]["vest_crafted"] and state["canal"]["audited"] and Crafting.can_craft(_crafting_supply(state))
+
 static func owned_equipment(state: Dictionary) -> Array[String]:
 	# Private equipment is issued by completed milestones. Stowing it needs no separate grant record.
 	var items: Array[String] = []
@@ -2874,7 +2917,7 @@ static func owned_equipment(state: Dictionary) -> Array[String]:
 		items.append(Equipment.WARDEN_BUCKLER)
 	if state["canal"]["audited"]:
 		items.append(Equipment.CANAL_WORK_COAT)
-	if state["crafting"]["vest_crafted"] and Crafting.can_craft(_earned_crafting_materials(state)):
+	if _crafted_vest_is_funded(state):
 		items.append(Equipment.REINFORCED_VEST)
 	return items
 
@@ -2975,7 +3018,8 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"level_allocations": state["level_allocations"],
 		"zone": state["zone"],
 		"equipment": state["equipment"],
-		"crafting": state["crafting"]
+		"crafting": state["crafting"],
+		"shop_trades": state["shop_trades"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -3045,6 +3089,10 @@ func load_checkpoint() -> Dictionary:
 	if crafting.is_empty():
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
 	state["crafting"] = crafting
+	var shop_trades := Shop.read_trades(save.get("shop_trades", Shop.INITIAL_TRADES))
+	if shop_trades.is_empty():
+		return {"ok": false, "errors": ["campaign_shop_checkpoint_invalid"]}
+	state["shop_trades"] = shop_trades
 	var equipped: Variant = save.get("equipment", _legacy_equipment(save))
 	if not _valid_equipment(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
@@ -3072,8 +3120,10 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["canal_checkpoint_invalid"]}
 	if crafting["canvas_collected"] and not _warden_permit_earned(state):
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
-	if crafting["vest_crafted"] and not Crafting.can_craft(_earned_crafting_materials(state)):
+	if crafting["vest_crafted"] and not _crafted_vest_is_funded(state):
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
+	if not _valid_shop_balances(state):
+		return {"ok": false, "errors": ["campaign_shop_checkpoint_invalid"]}
 	if zone == CANAL_ZONE and position.x >= BRIDGE_CELL.x:
 		var status := ambush_status(state)
 		if status != "won" and (status != "active" or position != BRIDGE_CELL):
@@ -3637,6 +3687,18 @@ func _restore_counterseal(state: Dictionary, position: Vector2i, value: Variant)
 		_set_encounter(state, encounter)
 	return not visiting or counterseal_step_allowed(state, position)
 
+static func _valid_shop_balances(state: Dictionary) -> bool:
+	var trades: Dictionary = state["shop_trades"]
+	if trades != Shop.INITIAL_TRADES and not _warden_permit_earned(state):
+		return false
+	if credit_balance(state) < 0:
+		return false
+	var materials := material_counts(state)
+	for item in Shop.OFFERS:
+		if materials[item] < 0 or Shop.stock(trades, item) < 0:
+			return false
+	return true
+
 func _restore_summit(state: Dictionary, summit: Variant) -> bool:
 	if not summit is Dictionary or not summit.get("custodian") is Dictionary:
 		return false
@@ -4110,6 +4172,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"calitha_therapy_wards": Therapy.INITIAL_PROGRESS.duplicate(),
 		"level_allocations": EMPTY_LEVEL_ALLOCATIONS.duplicate(true),
 		"crafting": Crafting.INITIAL_PROGRESS.duplicate(),
+		"shop_trades": Shop.INITIAL_TRADES.duplicate(true),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),
