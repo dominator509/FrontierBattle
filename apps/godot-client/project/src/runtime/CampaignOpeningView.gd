@@ -619,6 +619,7 @@ func _ready() -> void:
 	_shop_panel.hide()
 	_layout.add_child(_shop_panel)
 	_shop_panel.trade_requested.connect(_trade_material)
+	_shop_panel.training_requested.connect(_train_defense)
 	_level_up = LevelUp.new()
 	_level_up.hide()
 	_level_up.point_requested.connect(_spend_level_point)
@@ -2003,6 +2004,14 @@ func _apply_crafting_result(result: Dictionary, message: String) -> void:
 		return
 	_apply_campaign_result(result)
 	_crafting_panel.show_feedback(message)
+
+func _train_defense(member: String) -> void:
+	var result := _campaign.train_defense(member)
+	if result.get("ok", false):
+		_apply_campaign_result(result)
+		_shop_panel.show_notice("Defense training saved.")
+		return
+	_shop_panel.show_notice("Training could not be completed. Check credits and try again.")
 
 func _trade_material(action: String, item: String) -> void:
 	var result := _campaign.trade_material(action, item)

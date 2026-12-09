@@ -489,6 +489,12 @@ its stock, material, and credit effects together; older saves default to no
 trades. This is a local campaign economy slice, pending balance review and
 authoritative online economy work.
 
+At the Canal provisioner, each member can spend five earned local credits
+once for one permanent Defense. The cost and training receipt commit together.
+Version-twenty encounters lock training with the existing build snapshots;
+earlier fights retain their original stats. The training cost and bonus are
+provisional, and rest remains unfinished.
+
 In version-eleven fights, the Medic / Healer starts with one Field Aid charge
 per encounter. Treat a living, injured party member on the medic’s tile or
 an orthogonally adjacent tile. Healing uses Special Power and stops at the

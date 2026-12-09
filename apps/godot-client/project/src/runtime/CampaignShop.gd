@@ -4,6 +4,8 @@ const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const OATH_CREDITS := 6
 const PERMIT_CREDITS := 6
 const AUDIT_CREDITS := 4
+const TRAINING_COST := 5
+const TRAINING_DEFENSE := 1
 
 const OFFERS := {
 	Crafting.CANVAS: {"name": "Canvas offcuts", "buy": 6, "sell": 2, "stock": 2},
