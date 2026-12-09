@@ -98,6 +98,7 @@ func _run() -> void:
 	_test_action_capacity_rules()
 	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
+	_test_starseed_companion_validation()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
 	for failure in _failures:
@@ -7672,6 +7673,31 @@ func _walk_campaign_tiles(view: Control, route: Array) -> void:
 		var tile := view.find_child("CampaignTile%d_%d" % [cell.x, cell.y], true, false) as Button
 		_expect(not tile.disabled, "The archive route has a walkable step at %s" % str(cell))
 		tile.pressed.emit()
+
+func _test_starseed_companion_validation() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://starseed-companion-validation-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "engineer", "origin_selection": {}}
+	for species_id in ["starseed", "StarSeed"]:
+		for selection in [{}, {"physical_species_id": ""}, {"physical_species_id": "StarSeed"}, {"physical_species_id": "unknown_species"}, {"physical_species_id": 12}]:
+			var invalid := {"name": "Tess", "species_id": species_id, "class_id": "scout", "origin_selection": selection}
+			var rejected := campaign.start(hero, invalid)
+			_expect(rejected.get("errors", []).has("companion_physical_species_required") and not FileAccess.file_exists(path), "A Starseed companion requires an incarnated physical species: " + str(invalid))
+	var companion := {"name": "Tess", "species_id": "StarSeed", "class_id": "scout", "origin_selection": {"physical_species_id": "Human_Terran"}}
+	var started := campaign.start(hero, companion)
+	_expect(started.get("ok", false), "A valid mixed-case Starseed companion starts the campaign")
+	if started.get("ok", false):
+		var stats := campaign.party_member_stats(started, "companion")
+		var resumed := Campaign.new(progression, path).load_checkpoint()
+		_expect(not stats.is_empty() and resumed.get("ok", false) and campaign.party_member_stats(resumed, "companion") == stats, "The physical body supplies usable starter stats after save and resume")
+		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		saved["companion"]["origin_selection"] = {"physical_species_id": "StarSeed"}
+		_write_test_save(path, saved)
+		_expect(campaign.load_checkpoint().get("errors", []).has("companion_physical_species_required"), "Reload rejects a companion whose physical body is another Starseed")
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_local_campaign_opening() -> void:
 	var progression := ProgressionView.new()
