@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
+	_test_body_equipment_matrix()
 	_test_starter_allocation_controls()
 	_test_field_aid_rules()
 	_test_medic_revive()
@@ -193,6 +194,35 @@ func _test_all_build_attack_replay() -> void:
 					_expect(event.get("attacker") == "hero" and event["damage"] == expected and event.get("special", false) == special, "The resolved attack follows its forecast: " + label)
 					if special:
 						_expect(not after["units"]["hero"]["special_ready"], "Special attacks spend their charge even on a miss: " + label)
+	progression.free()
+
+func _test_body_equipment_matrix() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var campaign := Campaign.new(progression, "user://unused-equipment-matrix.json")
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for character_class in progression.get_available_class_ids():
+				var label := "%s / %s / %s" % [species, physical, character_class]
+				var selection := {} if physical.is_empty() else {"physical_species_id": physical}
+				var character := {"name": "Iri", "species_id": species, "class_id": character_class, "origin_selection": selection}
+				var state := {"hero": character, "companion": character.duplicate(true)}
+				var vest := campaign.equipment_fits(state, Equipment.PRACTICE_VEST, "hero")
+				var coat := campaign.equipment_fits(state, Equipment.CANAL_WORK_COAT, "hero")
+				var reinforced := campaign.equipment_fits(state, Equipment.REINFORCED_VEST, "hero")
+				_expect(vest == coat and coat == reinforced, "Body equipment follows the same species and class slot rules: " + label)
+				if vest and coat:
+					_expect(not campaign._valid_equipment(state, {Equipment.PRACTICE_VEST: "hero", Equipment.CANAL_WORK_COAT: "hero"}), "Two body items cannot occupy the same character slot: " + label)
+					_expect(campaign._valid_equipment(state, {Equipment.PRACTICE_VEST: "hero", Equipment.CANAL_WORK_COAT: "companion"}), "Different party members can each use their own body slot: " + label)
+				if species == "starseed":
+					var body := character.duplicate(true)
+					body["species_id"] = physical
+					body["origin_selection"] = {}
+					var body_state := {"hero": body, "companion": body}
+					_expect(vest == campaign.equipment_fits(body_state, Equipment.PRACTICE_VEST, "hero"), "A Starseed's physical species controls body-slot restrictions: " + label)
 	progression.free()
 
 func _test_starter_allocation_controls() -> void:
