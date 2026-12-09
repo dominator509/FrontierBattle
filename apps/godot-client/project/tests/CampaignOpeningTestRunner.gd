@@ -1581,6 +1581,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_test_crafting(progression, path)
 	_test_trader_craft_credit(progression, path)
 	_test_canal_shop(progression, path)
+	_test_shop_no_arbitrage(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
 func _test_level_up_spending(progression: ProgressionView, path: String) -> void:
@@ -1961,6 +1962,35 @@ func _test_canal_shop(progression: ProgressionView, path: String) -> void:
 	var final := campaign.load_checkpoint()
 	_expect(Campaign.credit_balance(final) == 10 and Campaign.material_counts(final)[Crafting.CORD] == 0 and Shop.stock(final["shop_trades"], Crafting.CORD) == 2 and Equipment.REINFORCED_VEST in Campaign.owned_equipment(final), "Selling the spare material preserves the crafted output on reload")
 	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _test_shop_no_arbitrage(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".shop-roundtrip"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var view := _resume_campaign(progression, test_path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	view.free()
+	var initial := campaign.load_checkpoint()
+	var credits := Campaign.credit_balance(initial)
+	var materials := Campaign.material_counts(initial)
+	var stock := Shop.stock(initial["shop_trades"], Crafting.CANVAS)
+	for step in range(2):
+		var bought := campaign.trade_material("buy", Crafting.CANVAS)
+		_expect(bought.get("ok", false), "A funded round-trip purchase succeeds")
+		var sold := campaign.trade_material("sell", Crafting.CANVAS)
+		_expect(sold.get("ok", false) and campaign.load_checkpoint() == sold, "The sale and its checkpoint commit together")
+		credits -= Shop.OFFERS[Crafting.CANVAS]["buy"] - Shop.OFFERS[Crafting.CANVAS]["sell"]
+		_expect(Campaign.credit_balance(sold) == credits and Campaign.material_counts(sold) == materials and Shop.stock(sold["shop_trades"], Crafting.CANVAS) == stock, "Each round trip loses the spread and restores pack and stock")
+	var final := campaign.load_checkpoint()
+	var before := FileAccess.get_file_as_string(test_path)
+	_expect(credits == 4 and campaign.trade_material("buy", Crafting.CANVAS).get("errors", []).has("campaign_shop_credits_insufficient") and FileAccess.get_file_as_string(test_path) == before, "Round trips cannot create credits or mutate an unfunded checkpoint")
+	_expect(final["shop_trades"][Crafting.CANVAS]["buy"] == 2 and final["shop_trades"][Crafting.CANVAS]["sell"] == 2, "Reload retains the complete trade counts")
+	var malformed: Dictionary = JSON.parse_string(before)
+	malformed["shop_trades"][Crafting.CANVAS]["buy"] = Shop.MAX_COUNT + 1
+	_write_test_save(test_path, malformed)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_shop_checkpoint_invalid"), "A trade count above the supported limit is rejected")
 	DirAccess.remove_absolute(test_path)
 
 func _use_legacy_vest(record: Dictionary) -> void:
