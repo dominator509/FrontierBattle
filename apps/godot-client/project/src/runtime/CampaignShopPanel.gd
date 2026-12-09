@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 signal trade_requested(action: String, item: String)
+signal training_requested(member: String)
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
@@ -9,6 +10,7 @@ var _balance: Label
 var _stall: VBoxContainer
 var _notice: Label
 var _rows: Dictionary = {}
+var _training_buttons: Dictionary = {}
 
 func _ready() -> void:
 	_balance = Label.new()
@@ -28,6 +30,16 @@ func _ready() -> void:
 		var buy := _trade_button(actions, "Buy for %d" % offer["buy"], "buy", item)
 		var sell := _trade_button(actions, "Sell for %d" % offer["sell"], "sell", item)
 		_rows[item] = {"details": details, "buy": buy, "sell": sell}
+	var training_heading := Label.new()
+	training_heading.text = "Defense training · 5 credits per member"
+	_stall.add_child(training_heading)
+	for member in ["hero", "companion"]:
+		var train := Button.new()
+		train.name = "CampaignTrainDefense_" + member
+		train.custom_minimum_size.y = 44
+		train.pressed.connect(func(): training_requested.emit(member))
+		_training_buttons[member] = train
+		_stall.add_child(train)
 	_notice = Label.new()
 	_notice.name = "CampaignShopNotice"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -44,6 +56,15 @@ func show_shop(campaign: Campaign, checkpoint: Dictionary) -> void:
 	_stall.visible = campaign.at_canal_shop(checkpoint)
 	if not _stall.visible:
 		return
+	for member in _training_buttons:
+		var button: Button = _training_buttons[member]
+		var name: String = checkpoint[member]["name"]
+		if checkpoint["training"].has(member):
+			button.text = "%s · Defense training complete" % name
+			button.disabled = true
+		else:
+			button.text = "Train %s · +1 Defense · %d credits" % [name, Shop.TRAINING_COST]
+			button.disabled = credits < Shop.TRAINING_COST
 	var materials := Campaign.material_counts(checkpoint)
 	for item in _rows:
 		var row: Dictionary = _rows[item]
