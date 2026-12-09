@@ -119,6 +119,16 @@ func _test_invalid_stat_inputs() -> void:
 		_expect(not applied["valid"] and applied["stats"]["health"] == 10, "Invalid base values cannot crash a stat delta: " + str(invalid))
 		var allocation: Dictionary = StatBlock.allocate_points({"health": 10}, {"health": invalid}, 3)
 		_expect(not allocation["valid"] and allocation["stats"]["health"] == 10 and allocation["points_spent"] == 0, "Invalid allocation values cannot spend points: " + str(invalid))
+	for invalid_key in [12, true, Vector2i(1, 2)]:
+		var bad_stats := {invalid_key: 3, "focus": 4}
+		var normalized: Dictionary = StatBlock.normalize_checked(bad_stats)
+		_expect(not normalized["valid"] and normalized["errors"].has("stat_id_not_string") and normalized["stats"]["focus"] == 4, "A non-string base stat identifier is rejected safely: " + str(invalid_key))
+		var allocation: Dictionary = StatBlock.allocate_points({"health": 10}, {invalid_key: -1}, 3)
+		_expect(not allocation["valid"] and allocation["errors"].has("stat_id_not_string") and allocation["points_spent"] == 0 and allocation["stats"]["health"] == 10, "A non-string allocation identifier cannot spend points: " + str(invalid_key))
+		var suggested: Dictionary = StatBlock.suggest_point_allocation({"health": 10}, {invalid_key: 2}, 3)
+		_expect(not suggested["valid"] and suggested["errors"].has("stat_id_not_string") and suggested["allocation"].is_empty(), "A non-string tendency identifier cannot produce a recommendation: " + str(invalid_key))
+	var named_key: Dictionary = StatBlock.allocate_points({"health": 10}, {&"health": 1}, 3)
+	_expect(named_key["valid"] and named_key["stats"]["health"] == 11, "Valid StringName stat identifiers still work")
 	var valid: Dictionary = StatBlock.allocate_points({"health": 10}, {"health": 2.0}, 3)
 	_expect(valid["valid"] and valid["stats"]["health"] == 12 and valid["points_remaining"] == 1, "Valid integral stat inputs retain their existing behavior")
 

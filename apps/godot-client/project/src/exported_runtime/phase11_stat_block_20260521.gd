@@ -38,6 +38,9 @@ static func is_known_stat(stat_id: String) -> bool:
 static func validate_stat_block(input_stats: Dictionary, require_all_stats: bool = false) -> Dictionary:
 	var errors: Array[String] = []
 	for key in input_stats.keys():
+		if typeof(key) != TYPE_STRING and typeof(key) != TYPE_STRING_NAME:
+			errors.append("stat_id_not_string")
+			continue
 		var stat_id := String(key)
 		if not DEFAULT_STATS.has(stat_id):
 			errors.append("unknown_stat:" + stat_id)
@@ -62,6 +65,9 @@ static func validate_stat_block(input_stats: Dictionary, require_all_stats: bool
 static func validate_stat_delta(delta: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
 	for key in delta.keys():
+		if typeof(key) != TYPE_STRING and typeof(key) != TYPE_STRING_NAME:
+			errors.append("stat_id_not_string")
+			continue
 		var stat_id := String(key)
 		if not DEFAULT_STATS.has(stat_id):
 			errors.append("unknown_stat:" + stat_id)
@@ -122,6 +128,8 @@ static func allocate_points(base_stats: Dictionary, allocation: Dictionary, avai
 		errors.append(String(validation_error))
 	var points_spent := 0
 	for key in allocation.keys():
+		if typeof(key) != TYPE_STRING and typeof(key) != TYPE_STRING_NAME:
+			continue
 		var value: Variant = allocation[key]
 		if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
 			var numeric_value := float(value)
@@ -211,6 +219,9 @@ static func suggest_point_allocation(base_stats: Dictionary, stat_tendencies: Di
 	var weights: Dictionary = {}
 	var total_weight := 0.0
 	for stat_id in stat_tendencies.keys():
+		if typeof(stat_id) != TYPE_STRING and typeof(stat_id) != TYPE_STRING_NAME:
+			errors.append("stat_id_not_string")
+			continue
 		var normalized_stat_id := String(stat_id)
 		if not DEFAULT_STATS.has(normalized_stat_id):
 			errors.append("unknown_stat_tendency:" + normalized_stat_id)
