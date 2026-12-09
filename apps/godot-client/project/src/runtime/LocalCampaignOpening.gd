@@ -2844,6 +2844,8 @@ static func credit_balance(state: Dictionary) -> int:
 		earned += Shop.PERMIT_CREDITS
 	if state["canal"]["audited"]:
 		earned += Shop.AUDIT_CREDITS
+	if state["crafting"]["trader_credit"]:
+		earned += Crafting.TRADER_SALVAGE_CREDITS
 	return earned + Shop.credit_delta(state["shop_trades"])
 
 func at_canal_shop(state: Dictionary) -> bool:
@@ -2870,6 +2872,12 @@ func trade_material(action: String, item: String) -> Dictionary:
 		return {"ok": false, "errors": ["campaign_shop_material_unavailable"]}
 	state["shop_trades"][item][action] += 1
 	return _write_checkpoint(state)
+
+static func has_trader_craftsman(state: Dictionary) -> bool:
+	for member in ArchiveEncounter.PARTY:
+		if state[member]["class_id"] == Crafting.TRADER_CLASS_ID:
+			return true
+	return false
 
 func at_canvas_supply(state: Dictionary) -> bool:
 	return _at_zone_cell(state, CANAL_ZONE, CANAL_ENTRY) and _warden_permit_earned(state)
@@ -2903,6 +2911,7 @@ func craft_reinforced_vest() -> Dictionary:
 	if not Crafting.can_craft(material_counts(state)):
 		return {"ok": false, "errors": ["crafting_materials_insufficient"]}
 	state["crafting"]["vest_crafted"] = true
+	state["crafting"]["trader_credit"] = has_trader_craftsman(state)
 	return _write_checkpoint(state)
 
 static func _crafted_vest_is_funded(state: Dictionary) -> bool:
@@ -3119,6 +3128,8 @@ func load_checkpoint() -> Dictionary:
 	if not _restore_canal(state, save.get("canal", state["canal"])):
 		return {"ok": false, "errors": ["canal_checkpoint_invalid"]}
 	if crafting["canvas_collected"] and not _warden_permit_earned(state):
+		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
+	if crafting["trader_credit"] and (not crafting["vest_crafted"] or not has_trader_craftsman(state)):
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
 	if crafting["vest_crafted"] and not _crafted_vest_is_funded(state):
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}

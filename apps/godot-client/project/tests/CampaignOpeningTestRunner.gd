@@ -1579,6 +1579,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_test_level_up_spending(progression, path)
 	_test_party_inventory(progression, path)
 	_test_crafting(progression, path)
+	_test_trader_craft_credit(progression, path)
 	_test_canal_shop(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
@@ -1843,6 +1844,52 @@ func _test_crafting(progression: ProgressionView, path: String) -> void:
 	var resumed := campaign.load_checkpoint()
 	_expect(_button(view, "ArchiveGuard").visible and resumed["encounter"] == guarded["encounter"] and Campaign.material_counts(resumed) == {Crafting.CANVAS: 1, Crafting.CORD: 1}, "Mid-fight resume preserves the crafted loadout, command log, and remaining materials")
 	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _test_trader_craft_credit(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".trader-craft"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	snapshot["companion"]["class_id"] = Crafting.TRADER_CLASS_ID
+	snapshot["conflict"]["party_classes"]["companion"] = Crafting.TRADER_CLASS_ID
+	snapshot["warden"]["trial"]["party_classes"]["companion"] = Crafting.TRADER_CLASS_ID
+	snapshot["crafting"] = {"canvas_collected": false, "vest_crafted": false}
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var old := campaign.load_checkpoint()
+	_expect(old.get("ok", false) and not old["crafting"]["trader_credit"] and Campaign.credit_balance(old) == 12, "An older Trader save migrates without a credit")
+	var view := _resume_campaign(progression, test_path)
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	_button(view, "CampaignCollectCanvas").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	var recipe := view.find_child("CampaignVestRecipe", true, false) as Label
+	_expect(recipe.text.contains("recovers 1 credit"), "The workbench explains the Trader benefit")
+	var before := FileAccess.get_file_as_string(test_path)
+	var balance := Campaign.credit_balance(campaign.load_checkpoint())
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The Trader recipe write can be interrupted")
+	_button(view, "CampaignCraftVest").pressed.emit()
+	_expect(FileAccess.get_file_as_string(test_path) == before and Campaign.credit_balance(campaign.load_checkpoint()) == balance, "A failed recipe grants no Trader credit")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The Trader recipe can be retried")
+	_button(view, "CampaignCraftVest").pressed.emit()
+	var crafted := campaign.load_checkpoint()
+	_expect(crafted.get("ok", false) and crafted["crafting"]["trader_credit"] and Campaign.credit_balance(crafted) == balance + 1 and Equipment.REINFORCED_VEST in Campaign.owned_equipment(crafted), "Crafting grants exactly one credit and the vest together")
+	var saved := FileAccess.get_file_as_string(test_path)
+	_expect(campaign.craft_reinforced_vest().get("errors", []).has("reinforced_vest_already_crafted") and FileAccess.get_file_as_string(test_path) == saved, "Repeating the recipe cannot duplicate the credit")
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_expect(campaign.load_checkpoint() == crafted, "Resume restores the Trader credit and recipe")
+	view.free()
+	var legacy: Dictionary = JSON.parse_string(saved)
+	legacy["crafting"].erase("trader_credit")
+	_write_test_save(test_path, legacy)
+	var old_receipt := campaign.load_checkpoint()
+	_expect(old_receipt.get("ok", false) and Campaign.credit_balance(old_receipt) == balance and not old_receipt["crafting"]["trader_credit"], "Older completed recipes do not receive a retroactive credit")
+	var invalid: Dictionary = JSON.parse_string(saved)
+	invalid["companion"]["class_id"] = "engineer"
+	invalid["conflict"]["party_classes"]["companion"] = "engineer"
+	invalid["warden"]["trial"]["party_classes"]["companion"] = "engineer"
+	_write_test_save(test_path, invalid)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_crafting_invalid"), "A non-Trader receipt cannot claim the class credit")
 	DirAccess.remove_absolute(test_path)
 
 func _test_canal_shop(progression: ProgressionView, path: String) -> void:

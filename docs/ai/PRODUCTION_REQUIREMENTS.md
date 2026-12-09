@@ -478,6 +478,11 @@ canvas and one cord in the same checkpoint that grants the vest. Older saves
 receive the initial crafting state, and combat locks crafting. This is a
 local campaign recipe, not the complete documented economy or crafting system.
 
+A party with a Trader / Craftsman recovers one local credit when it crafts
+the reinforced vest. The one-time receipt is saved atomically with the
+recipe; older crafting receipts do not retroactively grant the credit.
+This class bonus is provisional pending gameplay and economy review.
+
 The local Canal provisioner buys and sells canvas and cord using credits
 earned from the First Oath, Warden permit, and bridge audit. Each trade saves
 its stock, material, and credit effects together; older saves default to no

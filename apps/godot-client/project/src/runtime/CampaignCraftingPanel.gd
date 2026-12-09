@@ -41,6 +41,8 @@ func show_supply(campaign: Campaign, checkpoint: Dictionary) -> void:
 		var enough := Crafting.can_craft(materials)
 		_craft.disabled = not enough
 		var cost := "Requires %d canvas offcuts and %d binding cord." % [Crafting.RECIPE_COST[Crafting.CANVAS], Crafting.RECIPE_COST[Crafting.CORD]]
+		if Campaign.has_trader_craftsman(checkpoint):
+			cost += " A Trader / Craftsman recovers 1 credit from the offcuts."
 		_recipe.text = cost if enough else cost + " Collect spare canvas at the canal stair."
 
 func _label(id: String) -> Label:

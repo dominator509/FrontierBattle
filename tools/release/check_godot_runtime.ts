@@ -7,8 +7,8 @@ async function main() {
   const project = resolve("apps/godot-client/project");
   const projectArgs = ["--headless", "--path", project];
   const campaignScript = ["--script", "res://tests/CampaignOpeningTestRunner.gd"];
-  // The full campaign replay can exceed the default three-minute limit.
-  const campaignCheck = { successMarker: "Godot campaign opening tests passed:", timeoutMs: 300_000 };
+  // Full campaign and roster replay can exceed five minutes on reference development machines.
+  const campaignCheck = { successMarker: "Godot campaign opening tests passed:", timeoutMs: 600_000 };
   const mode = process.argv[2];
 
   if (mode === "phase") {
