@@ -86,8 +86,15 @@ static func normalize_checked(input_stats: Dictionary, require_all_stats: bool =
 static func normalized(input_stats: Dictionary) -> Dictionary:
 	var out := DEFAULT_STATS.duplicate(true)
 	for key in input_stats.keys():
-		if out.has(key):
-			out[key] = int(input_stats[key])
+		if not out.has(key):
+			continue
+		var value: Variant = input_stats[key]
+		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+			continue
+		var numeric_value := float(value)
+		if not is_finite(numeric_value) or abs(numeric_value) > 2147483647.0 or float(int(numeric_value)) != numeric_value:
+			continue
+		out[key] = int(value)
 	return out
 
 static func apply_delta_checked(base_stats: Dictionary, delta: Dictionary) -> Dictionary:
@@ -117,6 +124,9 @@ static func allocate_points(base_stats: Dictionary, allocation: Dictionary, avai
 	for key in allocation.keys():
 		var value: Variant = allocation[key]
 		if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+			var numeric_value := float(value)
+			if not is_finite(numeric_value) or abs(numeric_value) > 2147483647.0 or float(int(numeric_value)) != numeric_value:
+				continue
 			if int(value) < 0:
 				errors.append("stat_allocation_negative:" + String(key))
 			else:

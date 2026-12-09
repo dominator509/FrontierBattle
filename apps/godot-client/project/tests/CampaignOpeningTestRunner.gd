@@ -5,6 +5,7 @@ const OpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
+const StatBlock = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
 const Storage = preload("res://src/runtime/CampaignStorage.gd")
@@ -62,6 +63,7 @@ func _init() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	_test_invalid_stat_inputs()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
@@ -108,6 +110,17 @@ func _expect(condition: bool, message: String) -> void:
 	_checks += 1
 	if not condition:
 		_failures.append(message)
+
+func _test_invalid_stat_inputs() -> void:
+	for invalid in [{"bad": true}, [1], "ten", true, INF, NAN, 2147483648.0, 1.5]:
+		var normalized: Dictionary = StatBlock.normalize_checked({"health": invalid, "focus": 4})
+		_expect(not normalized["valid"] and not normalized["errors"].is_empty() and normalized["stats"]["health"] == 10 and normalized["stats"]["focus"] == 4, "Malformed stat values are rejected with safe defaults: " + str(invalid))
+		var applied: Dictionary = StatBlock.apply_delta_checked({"health": invalid}, {"focus": 1})
+		_expect(not applied["valid"] and applied["stats"]["health"] == 10, "Invalid base values cannot crash a stat delta: " + str(invalid))
+		var allocation: Dictionary = StatBlock.allocate_points({"health": 10}, {"health": invalid}, 3)
+		_expect(not allocation["valid"] and allocation["stats"]["health"] == 10 and allocation["points_spent"] == 0, "Invalid allocation values cannot spend points: " + str(invalid))
+	var valid: Dictionary = StatBlock.allocate_points({"health": 10}, {"health": 2.0}, 3)
+	_expect(valid["valid"] and valid["stats"]["health"] == 12 and valid["points_remaining"] == 1, "Valid integral stat inputs retain their existing behavior")
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
