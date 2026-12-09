@@ -4292,9 +4292,12 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 	var companion_selection: Variant = companion.get("origin_selection", {})
 	if not companion_selection is Dictionary:
 		return {"ok": false, "errors": ["companion_invalid"]}
-	if companion["species_id"] == "starseed":
+	if SpeciesModel.canonical_species_id(companion["species_id"]) == "starseed":
 		var physical: Variant = companion_selection.get("physical_species_id")
-		if not physical is String or physical == "starseed" or _catalog.get_species_spec(physical).is_empty():
+		if not physical is String:
+			return {"ok": false, "errors": ["companion_physical_species_required"]}
+		var physical_id := SpeciesModel.canonical_species_id(physical)
+		if physical_id.is_empty() or physical_id == "starseed" or _catalog.get_species_spec(physical_id).is_empty():
 			return {"ok": false, "errors": ["companion_physical_species_required"]}
 	for character in [hero, companion]:
 		if not character.has("starter_allocation"):
