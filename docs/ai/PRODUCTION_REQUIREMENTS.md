@@ -501,6 +501,12 @@ twenty-one fights lock the consumed rest receipt; it cannot be reused across
 saved encounters. An interrupted save cannot spend the credit or consume rest.
 Earlier saves default to no rest. The cost and bonus are provisional.
 
+The Canal provisioner also has a private local locker for earned gear and
+materials. Deposits and withdrawals commit atomically; storing equipped gear
+unequips it, and stored materials are unavailable for crafting or sale.
+Older saves start with an empty locker. Authoritative online storage remains
+unfinished.
+
 In version-eleven fights, the Medic / Healer starts with one Field Aid charge
 per encounter. Treat a living, injured party member on the medic’s tile or
 an orthogonally adjacent tile. Healing uses Special Power and stops at the
