@@ -6,6 +6,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
+const Shop = preload("res://src/runtime/CampaignShop.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -1548,6 +1549,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_test_level_up_spending(progression, path)
 	_test_party_inventory(progression, path)
 	_test_crafting(progression, path)
+	_test_canal_shop(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
 func _test_level_up_spending(progression: ProgressionView, path: String) -> void:
@@ -1810,6 +1812,77 @@ func _test_crafting(progression: ProgressionView, path: String) -> void:
 	view = _resume_campaign(progression, test_path)
 	var resumed := campaign.load_checkpoint()
 	_expect(_button(view, "ArchiveGuard").visible and resumed["encounter"] == guarded["encounter"] and Campaign.material_counts(resumed) == {Crafting.CANVAS: 1, Crafting.CORD: 1}, "Mid-fight resume preserves the crafted loadout, command log, and remaining materials")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _test_canal_shop(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".shop"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	snapshot.erase("shop_trades")
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var migrated := campaign.load_checkpoint()
+	_expect(migrated["shop_trades"] == Shop.INITIAL_TRADES and Campaign.credit_balance(migrated) == 12, "An older save reconstructs the First Oath and permit credits and starts with untouched stock")
+	_expect(campaign.trade_material("buy", Crafting.CANVAS).get("errors", []).has("campaign_shop_out_of_reach"), "The provisioner trades only at the canal stair")
+	_expect(campaign.trade_material("buy", "item_celestial_engine_shard").get("errors", []).has("campaign_shop_offer_invalid"), "The local shop cannot grant settlement loot")
+
+	var view := _resume_campaign(progression, test_path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	var buy_canvas := _button(view, "CampaignShop_buy_canvas_offcuts")
+	var buy_cord := _button(view, "CampaignShop_buy_binding_cord")
+	var sell_canvas := _button(view, "CampaignShop_sell_canvas_offcuts")
+	var sell_cord := _button(view, "CampaignShop_sell_binding_cord")
+	var credits := view.find_child("CampaignCreditBalance", true, false) as Label
+	var notice := view.find_child("CampaignShopNotice", true, false) as Label
+	_expect(buy_canvas.is_visible_in_tree() and not buy_canvas.disabled and credits.text == "Credits  12" and sell_cord.disabled, "The stall shows earned credits and its available offers")
+	_expect(campaign.trade_material("sell", Crafting.CORD).get("errors", []).has("campaign_shop_material_unavailable"), "Selling an absent material is rejected")
+
+	var before_buy := FileAccess.get_file_as_string(test_path)
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt the buy checkpoint")
+	buy_canvas.pressed.emit()
+	_expect(notice.is_visible_in_tree() and FileAccess.get_file_as_string(test_path) == before_buy, "A failed purchase leaves the currency, merchant stock, and pack unchanged")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The purchase checkpoint becomes writable")
+	buy_canvas.pressed.emit()
+	var bought := campaign.load_checkpoint()
+	_expect(Campaign.credit_balance(bought) == 6 and Campaign.material_counts(bought)[Crafting.CANVAS] == 2 and Shop.stock(bought["shop_trades"], Crafting.CANVAS) == 1, "One buy atomically debits six credits and moves one unit to the pack")
+	_expect(buy_cord.disabled and campaign.trade_material("buy", Crafting.CORD).get("errors", []).has("campaign_shop_credits_insufficient"), "A purchase cannot overdraw the wallet")
+	buy_canvas.pressed.emit()
+	var sold_out := campaign.load_checkpoint()
+	_expect(Campaign.credit_balance(sold_out) == 0 and Campaign.material_counts(sold_out)[Crafting.CANVAS] == 3 and buy_canvas.disabled, "The second purchase consumes the remaining credits and finite stock")
+	_expect(campaign.trade_material("buy", Crafting.CANVAS).get("errors", []).has("campaign_shop_sold_out"), "The model refuses to sell an out-of-stock item")
+
+	var before_sell := FileAccess.get_file_as_string(test_path)
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The test can interrupt the sell checkpoint")
+	sell_canvas.pressed.emit()
+	_expect(notice.is_visible_in_tree() and FileAccess.get_file_as_string(test_path) == before_sell, "A failed sale leaves the same saved balance, pack, and stock")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The sale checkpoint becomes writable")
+	sell_canvas.pressed.emit()
+	var sold := campaign.load_checkpoint()
+	_expect(Campaign.credit_balance(sold) == 2 and Campaign.material_counts(sold)[Crafting.CANVAS] == 2 and Shop.stock(sold["shop_trades"], Crafting.CANVAS) == 1, "A sale atomically adds two credits, removes the item, and restocks the shop")
+	view.free()
+
+	view = _resume_campaign(progression, test_path)
+	credits = view.find_child("CampaignCreditBalance", true, false) as Label
+	var materials := view.find_child("CampaignMaterialStacks", true, false) as Label
+	_expect(credits.text == "Credits  2" and materials.text.contains("Canvas offcuts  2") and _button(view, "CampaignShop_buy_canvas_offcuts").disabled, "Resume restores the pack and visible credit balance after both trades")
+	var invalid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	invalid["shop_trades"][Crafting.CORD]["buy"] = 2
+	_write_test_save(test_path, invalid)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_shop_checkpoint_invalid"), "A checkpoint cannot overdraw merchant stock or create unfunded purchases")
+	_write_test_save(test_path, JSON.parse_string(before_sell))
+	_expect(campaign.trade_material("sell", Crafting.CANVAS) == sold, "Restoring the pre-sale checkpoint allows the same complete sale")
+
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	var audited := campaign.load_checkpoint()
+	_expect(Campaign.credit_balance(audited) == 6 and Campaign.credit_balance(campaign.present_bridge_permit()) == 6, "The audit issues four earned credits once")
+	_button(view, "CampaignCraftVest").pressed.emit()
+	var crafted := campaign.load_checkpoint()
+	_expect(Equipment.REINFORCED_VEST in Campaign.owned_equipment(crafted) and Campaign.material_counts(crafted) == {Crafting.CANVAS: 0, Crafting.CORD: 1}, "Bought materials fund the recipe and restore the crafted equipment without a rack claim")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	_button(view, "CampaignShop_sell_binding_cord").pressed.emit()
+	var final := campaign.load_checkpoint()
+	_expect(Campaign.credit_balance(final) == 10 and Campaign.material_counts(final)[Crafting.CORD] == 0 and Shop.stock(final["shop_trades"], Crafting.CORD) == 2 and Equipment.REINFORCED_VEST in Campaign.owned_equipment(final), "Selling the spare material preserves the crafted output on reload")
 	view.free()
 	DirAccess.remove_absolute(test_path)
 

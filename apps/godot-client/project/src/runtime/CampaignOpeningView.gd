@@ -9,6 +9,7 @@ const LevelUp = preload("res://src/runtime/CampaignLevelUp.gd")
 const StarterBuild = preload("res://src/runtime/CampaignStarterBuild.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const CraftingPanel = preload("res://src/runtime/CampaignCraftingPanel.gd")
+const ShopPanel = preload("res://src/runtime/CampaignShopPanel.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -252,6 +253,7 @@ var _equipment_rows: Dictionary = {}
 var _briefing: Label
 var _level_up: LevelUp
 var _crafting_panel: CraftingPanel
+var _shop_panel: ShopPanel
 var _starter_build: StarterBuild
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
@@ -613,6 +615,10 @@ func _ready() -> void:
 	_layout.add_child(_crafting_panel)
 	_crafting_panel.canvas_requested.connect(_collect_canvas)
 	_crafting_panel.craft_requested.connect(_craft_vest)
+	_shop_panel = ShopPanel.new()
+	_shop_panel.hide()
+	_layout.add_child(_shop_panel)
+	_shop_panel.trade_requested.connect(_trade_material)
 	_level_up = LevelUp.new()
 	_level_up.hide()
 	_level_up.point_requested.connect(_spend_level_point)
@@ -996,6 +1002,7 @@ func _refresh_opening() -> void:
 	_combat.visible = active
 	_level_up.show_party(_campaign, _checkpoint)
 	_crafting_panel.show_supply(_campaign, _checkpoint)
+	_shop_panel.show_shop(_campaign, _checkpoint)
 	if active:
 		match _checkpoint["encounter"]["id"]:
 			ArchiveEncounter.TRIAL_ID:
@@ -1997,6 +2004,15 @@ func _apply_crafting_result(result: Dictionary, message: String) -> void:
 	_apply_campaign_result(result)
 	_crafting_panel.show_feedback(message)
 
+func _trade_material(action: String, item: String) -> void:
+	var result := _campaign.trade_material(action, item)
+	if result.get("ok", false):
+		_checkpoint = result
+		_crafting_panel.show_supply(_campaign, _checkpoint)
+		_shop_panel.show_shop(_campaign, _checkpoint)
+		return
+	_shop_panel.show_notice("The trade could not be completed. Check the pack and try again.")
+
 func _apply_campaign_result(result: Dictionary) -> void:
 	if result.get("ok", false):
 		_checkpoint = result
@@ -2810,7 +2826,7 @@ func _canal_journal() -> String:
 		return "The Ledger Warden cleared the crossing and issued a work coat and binding cord. The bridge workbench is ready. Watch the blind turn by the bridge pier."
 	if bridge["failed_crossings"] > 0:
 		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
-	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
+	return "Present your permit at the bridge approach before crossing. The Canal provisioner trades materials at the stair."
 
 func _lockkeeper_journal(zone: String) -> String:
 	match _checkpoint["missing_lockkeeper"]:
