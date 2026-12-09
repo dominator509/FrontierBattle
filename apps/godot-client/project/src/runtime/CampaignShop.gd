@@ -6,6 +6,9 @@ const PERMIT_CREDITS := 6
 const AUDIT_CREDITS := 4
 const TRAINING_COST := 5
 const TRAINING_DEFENSE := 1
+const REST_COST := 3
+const REST_HEALTH := 2
+const MAX_RESTS := 32
 
 const OFFERS := {
 	Crafting.CANVAS: {"name": "Canvas offcuts", "buy": 6, "sell": 2, "stock": 2},

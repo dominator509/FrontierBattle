@@ -2756,12 +2756,14 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 		if stats.is_empty():
 			return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
 		party_stats[id] = stats
+	var rest_receipt: int = state["rest"]["used"] + 1 if state["rest"]["pending"] else 0
 	var record := {
 		"id": encounter_id, "rules_version": ArchiveEncounter.RULES_VERSION, "commands": [],
 		"returned": false, "party_stats": party_stats, "party_classes": _party_classes(state),
 		"level_allocations": state["level_allocations"].duplicate(true),
 		"equipment": state["equipment"].duplicate(),
-		"training": state["training"].duplicate()
+		"training": state["training"].duplicate(),
+		"rest_receipt": rest_receipt
 	}
 	var hazard := _encounter_hazard(encounter_id, record["rules_version"])
 	if not hazard.is_empty():
@@ -2799,6 +2801,9 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 	var encounter := _replay_conflict(record, record["level_allocations"], record["equipment"])
 	if encounter == null:
 		return {"ok": false, "errors": ["campaign_combat_profile_unavailable"]}
+	if rest_receipt > 0:
+		state["rest"]["used"] = rest_receipt
+		state["rest"]["pending"] = false
 	_set_encounter(state, encounter)
 	return _write_checkpoint(state)
 
@@ -2849,10 +2854,27 @@ static func credit_balance(state: Dictionary) -> int:
 		earned += Shop.AUDIT_CREDITS
 	if state["crafting"]["trader_credit"]:
 		earned += Crafting.TRADER_SALVAGE_CREDITS
-	return earned + Shop.credit_delta(state["shop_trades"]) - state["training"].size() * Shop.TRAINING_COST
+	return earned + Shop.credit_delta(state["shop_trades"]) - state["training"].size() * Shop.TRAINING_COST - (state["rest"]["used"] + int(state["rest"]["pending"])) * Shop.REST_COST
 
 func at_canal_shop(state: Dictionary) -> bool:
 	return _at_zone_cell(state, CANAL_ZONE, CANAL_ENTRY) and _warden_permit_earned(state)
+
+func purchase_rest() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not at_canal_shop(state):
+		return {"ok": false, "errors": ["campaign_rest_out_of_reach"]}
+	if state["rest"]["pending"]:
+		return {"ok": false, "errors": ["campaign_rest_already_pending"]}
+	if state["rest"]["used"] >= Shop.MAX_RESTS:
+		return {"ok": false, "errors": ["campaign_rest_limit"]}
+	if credit_balance(state) < Shop.REST_COST:
+		return {"ok": false, "errors": ["campaign_rest_credits_insufficient"]}
+	state["rest"]["pending"] = true
+	return _write_checkpoint(state)
 
 func train_defense(member: String) -> Dictionary:
 	if member not in ArchiveEncounter.PARTY:
@@ -3049,7 +3071,8 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"equipment": state["equipment"],
 		"crafting": state["crafting"],
 		"shop_trades": state["shop_trades"],
-		"training": state["training"]
+		"training": state["training"],
+		"rest": state["rest"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -3127,6 +3150,11 @@ func load_checkpoint() -> Dictionary:
 	if not _valid_training(training):
 		return {"ok": false, "errors": ["campaign_training_checkpoint_invalid"]}
 	state["training"] = training.duplicate()
+	var rest: Variant = save.get("rest", {"used": 0, "pending": false})
+	if not _valid_rest(rest):
+		return {"ok": false, "errors": ["campaign_rest_checkpoint_invalid"]}
+	state["rest"] = {"used": int(rest["used"]), "pending": rest["pending"]}
+	state["_rest_seen"] = {}
 	var equipped: Variant = save.get("equipment", _legacy_equipment(save))
 	if not _valid_equipment(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
@@ -3158,6 +3186,8 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
 	if crafting["vest_crafted"] and not _crafted_vest_is_funded(state):
 		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
+	if (state["rest"]["used"] > 0 or state["rest"]["pending"]) and not _warden_permit_earned(state):
+		return {"ok": false, "errors": ["campaign_rest_checkpoint_invalid"]}
 	if not state["training"].is_empty() and not _warden_permit_earned(state):
 		return {"ok": false, "errors": ["campaign_training_checkpoint_invalid"]}
 	if not _valid_shop_balances(state):
@@ -3357,6 +3387,7 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["calitha_therapy_wards_checkpoint_invalid"]}
 	if not _equipment_owned(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
+	state.erase("_rest_seen")
 	for member in ArchiveEncounter.PARTY:
 		if level_points_available(state, member) < 0:
 			return {"ok": false, "errors": ["campaign_level_allocations_invalid"]}
@@ -3725,6 +3756,12 @@ func _restore_counterseal(state: Dictionary, position: Vector2i, value: Variant)
 		_set_encounter(state, encounter)
 	return not visiting or counterseal_step_allowed(state, position)
 
+static func _valid_rest_receipt(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= Shop.MAX_RESTS and int(value) == value
+
+static func _valid_rest(value: Variant) -> bool:
+	return value is Dictionary and value.size() == 2 and _valid_rest_receipt(value.get("used")) and value.get("pending") is bool and (not value["pending"] or int(value["used"]) < Shop.MAX_RESTS)
+
 static func _valid_training(value: Variant) -> bool:
 	if not value is Dictionary or value.size() > ArchiveEncounter.PARTY.size():
 		return false
@@ -3825,6 +3862,8 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	if record.get("id") != expected_id or not record.get("returned") is bool:
 		return null
 	var version: Variant = record.get("rules_version")
+	if not (version is int or version is float) or not is_finite(float(version)) or int(version) != version:
+		return null
 	var has_classes: bool = (
 		version == ArchiveEncounter.CLASS_ABILITY_RULES_VERSION
 		or version == ArchiveEncounter.ENGINEER_REROUTE_RULES_VERSION
@@ -3835,6 +3874,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.COMMANDER_RALLY_RULES_VERSION
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	if has_classes and record.get("party_classes") != _party_classes(state):
@@ -3863,6 +3903,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.COMMANDER_RALLY_RULES_VERSION
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -3891,23 +3932,38 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	var locked_training: Variant = record.get("training", {})
 	if not _valid_training(locked_training):
 		return null
-	if version == ArchiveEncounter.TRAINING_RULES_VERSION and not record.has("training"):
+	if version >= ArchiveEncounter.TRAINING_RULES_VERSION and not record.has("training"):
 		return null
-	if version != ArchiveEncounter.TRAINING_RULES_VERSION and not locked_training.is_empty():
+	if version < ArchiveEncounter.TRAINING_RULES_VERSION and not locked_training.is_empty():
 		return null
 	if expected_id in [ArchiveEncounter.ID, ArchiveEncounter.TRIAL_ID] and not locked_training.is_empty():
 		return null
 	for member in locked_training:
 		if not state["training"].has(member):
 			return null
+	var rest_receipt: Variant = record.get("rest_receipt", 0)
+	if not _valid_rest_receipt(rest_receipt):
+		return null
+	if version == ArchiveEncounter.REST_RULES_VERSION and not record.has("rest_receipt"):
+		return null
+	if version != ArchiveEncounter.REST_RULES_VERSION and int(rest_receipt) != 0:
+		return null
+	if int(rest_receipt) > state["rest"]["used"] or (expected_id in [ArchiveEncounter.ID, ArchiveEncounter.TRIAL_ID] and int(rest_receipt) != 0):
+		return null
+	if int(rest_receipt) > 0 and state.has("_rest_seen"):
+		if state["_rest_seen"].has(int(rest_receipt)):
+			return null
+		state["_rest_seen"][int(rest_receipt)] = true
 	var encounter := _replay_conflict(record, locked_allocations, locked_equipment)
 	if encounter == null:
 		return null
 	var status: String = encounter.snapshot()["status"]
 	if status == "active":
+		if state["rest"]["pending"] or (int(rest_receipt) > 0 and int(rest_receipt) != state["rest"]["used"]):
+			return null
 		if not at_battle_cell or locked_equipment != state["equipment"] or locked_allocations != state["level_allocations"]:
 			return null
-		if version == ArchiveEncounter.TRAINING_RULES_VERSION and locked_training != state["training"]:
+		if version >= ArchiveEncounter.TRAINING_RULES_VERSION and locked_training != state["training"]:
 			return null
 		if record.has("party_stats"):
 			for member in ArchiveEncounter.PARTY:
@@ -3924,7 +3980,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 	var party_stats := {}
 	var version: Variant = conflict.get("rules_version")
 	var locked_training: Variant = conflict.get("training", {})
-	if not _valid_training(locked_training):
+	if not _valid_training(locked_training) or not _valid_rest_receipt(conflict.get("rest_receipt", 0)):
 		return null
 	if (
 		version == ArchiveEncounter.STARTER_RULES_VERSION
@@ -3945,6 +4001,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.COMMANDER_RALLY_RULES_VERSION
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
+		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
@@ -3952,8 +4009,10 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 			return null
 		for member in ArchiveEncounter.PARTY:
 			var stats := StatModel.apply_delta(party_stats[member], level_allocations[member])
-			if version == ArchiveEncounter.TRAINING_RULES_VERSION and locked_training.has(member):
+			if version >= ArchiveEncounter.TRAINING_RULES_VERSION and locked_training.has(member):
 				stats["defense"] += Shop.TRAINING_DEFENSE
+			if version == ArchiveEncounter.REST_RULES_VERSION and int(conflict.get("rest_receipt", 0)) > 0:
+				stats["health"] += Shop.REST_HEALTH
 			party_stats[member] = StatModel.apply_delta(stats, Equipment.stat_bonus(equipped, member))
 	elif version == ArchiveEncounter.LEGACY_RULES_VERSION:
 		if conflict["id"] != ArchiveEncounter.ID or conflict.has("party_stats"):
@@ -4242,6 +4301,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"crafting": Crafting.INITIAL_PROGRESS.duplicate(),
 		"shop_trades": Shop.INITIAL_TRADES.duplicate(true),
 		"training": {},
+		"rest": {"used": 0, "pending": false},
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

@@ -1612,6 +1612,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_test_canal_shop(progression, path)
 	_test_defense_training(progression, path)
 	_test_training_receipt_integrity(progression, path)
+	_test_paid_rest(progression, path)
 	_test_shop_no_arbitrage(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
@@ -2069,7 +2070,7 @@ func _test_defense_training(progression: ProgressionView, path: String) -> void:
 	_button(view, "CampaignTile3_2").pressed.emit()
 	var fighting := campaign.load_checkpoint()
 	var record: Dictionary = fighting["canal"]["ambush"]
-	_expect(record["rules_version"] == Encounter.TRAINING_RULES_VERSION and record["training"] == both["training"] and fighting["encounter"]["units"]["hero"]["defense"] == campaign.party_member_stats(fighting, "hero")["defense"], "New fights lock the purchased Defense bonus")
+	_expect(record["rules_version"] == Encounter.RULES_VERSION and record["training"] == both["training"] and fighting["encounter"]["units"]["hero"]["defense"] == campaign.party_member_stats(fighting, "hero")["defense"], "New fights lock the purchased Defense bonus")
 	_expect(campaign.train_defense("hero").get("errors", []).has("campaign_encounter_active"), "Training is unavailable during combat")
 	_button(view, "ArchiveGuard").pressed.emit()
 	var guarded := campaign.load_checkpoint()
@@ -2113,6 +2114,74 @@ func _test_training_receipt_integrity(progression: ProgressionView, path: String
 	FileAccess.open(test_path, FileAccess.WRITE).store_string(valid)
 	_expect(campaign.load_checkpoint() == active, "Restoring the saved receipt restores the encounter")
 	view.free()
+	DirAccess.remove_absolute(test_path)
+
+func _test_paid_rest(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".rest"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	snapshot.erase("rest")
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var old := campaign.load_checkpoint()
+	_expect(old.get("ok", false) and old["rest"] == {"used": 0, "pending": false} and Campaign.credit_balance(old) == 12, "Older saves begin without a rest receipt")
+	_expect(campaign.purchase_rest().get("errors", []).has("campaign_rest_out_of_reach"), "Rest is available only at the Canal provisioner")
+	var invalid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	invalid["rest"] = {"used": -1, "pending": false}
+	_write_test_save(test_path, invalid)
+	_expect(campaign.load_checkpoint().get("errors", []).has("campaign_rest_checkpoint_invalid"), "Invalid rest counts are rejected")
+	_write_test_save(test_path, snapshot)
+	var view := _resume_campaign(progression, test_path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	var button := _button(view, "CampaignPurchaseRest")
+	_expect(button.visible and not button.disabled and button.text.contains("+2 Health"), "The provisioner explains the next-encounter rest")
+	var before := FileAccess.get_file_as_string(test_path)
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "The rest purchase can be interrupted")
+	button.pressed.emit()
+	_expect(FileAccess.get_file_as_string(test_path) == before and not button.disabled, "An interrupted rest purchase spends nothing")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "The rest purchase can be retried")
+	button.pressed.emit()
+	var pending := campaign.load_checkpoint()
+	_expect(pending.get("ok", false) and pending["rest"] == {"used": 0, "pending": true} and Campaign.credit_balance(pending) == 9 and button.disabled, "Rest and its cost save atomically")
+	_expect(campaign.purchase_rest().get("errors", []).has("campaign_rest_already_pending") and campaign.load_checkpoint() == pending, "Pending rest cannot be bought twice")
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_expect(campaign.load_checkpoint() == pending and _button(view, "CampaignPurchaseRest").disabled, "Resume retains the paid rest")
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	var before_encounter := FileAccess.get_file_as_string(test_path)
+	_expect(DirAccess.make_dir_absolute(test_path + ".tmp") == OK, "Encounter creation can be interrupted")
+	_button(view, "CampaignTile3_2").pressed.emit()
+	_expect(FileAccess.get_file_as_string(test_path) == before_encounter and campaign.load_checkpoint()["rest"]["pending"], "An interrupted encounter does not consume rest")
+	_expect(DirAccess.remove_absolute(test_path + ".tmp") == OK, "Encounter creation can be retried")
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var fighting := campaign.load_checkpoint()
+	var record: Dictionary = fighting["canal"]["ambush"]
+	_expect(fighting.get("ok", false) and fighting["rest"] == {"used": 1, "pending": false} and record["rest_receipt"] == 1 and record["rules_version"] == Encounter.REST_RULES_VERSION, "Starting the next encounter consumes one rest receipt")
+	for member in Encounter.PARTY:
+		_expect(fighting["encounter"]["units"][member]["max_hp"] == campaign.party_member_stats(fighting, member)["health"] + Shop.REST_HEALTH, "Rest increases each member's next-encounter Health")
+	var restore_state := fighting.duplicate(true)
+	restore_state["_rest_seen"] = {}
+	_expect(campaign._restore_encounter(restore_state, record, Encounter.AMBUSH_ID, true) != null, "A valid rest receipt can be restored once")
+	_expect(campaign._restore_encounter(restore_state, record, Encounter.AMBUSH_ID, true) == null, "A rest receipt cannot be reused by another saved encounter")
+	_expect(campaign.purchase_rest().get("errors", []).has("campaign_encounter_active"), "Rest cannot be purchased during combat")
+	_button(view, "ArchiveGuard").pressed.emit()
+	var guarded := campaign.load_checkpoint()
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_expect(campaign.load_checkpoint() == guarded, "Mid-combat resume restores the consumed rest and battle")
+	view.free()
+	var tampered: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	tampered["canal"]["ambush"]["rules_version"] = "invalid"
+	_write_test_save(test_path, tampered)
+	_expect(campaign.load_checkpoint().get("errors", []).has("canal_checkpoint_invalid"), "A malformed encounter version is rejected without a runtime error")
+	tampered["canal"]["ambush"]["rules_version"] = Encounter.REST_RULES_VERSION
+	tampered["canal"]["ambush"]["rest_receipt"] = 2
+	_write_test_save(test_path, tampered)
+	_expect(campaign.load_checkpoint().get("errors", []).has("canal_checkpoint_invalid"), "An encounter cannot claim a future rest receipt")
+	tampered["canal"]["ambush"]["rest_receipt"] = 1
+	tampered["rest"]["pending"] = true
+	_write_test_save(test_path, tampered)
+	_expect(campaign.load_checkpoint().get("errors", []).has("canal_checkpoint_invalid"), "An active encounter cannot also keep a pending rest")
 	DirAccess.remove_absolute(test_path)
 
 func _use_legacy_vest(record: Dictionary) -> void:
