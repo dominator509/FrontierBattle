@@ -2373,6 +2373,14 @@ func _test_phase11_race_class_and_stat_engines() -> void:
 	})
 	var combined_allocation: Dictionary = progression_view.preview_build_stat_allocation("engineer", "human_terran", {"health": 10}, 5)
 	_expect(combined_allocation.get("valid") == true, "Progression view combines class and race stat tendencies")
+	var missing_body: Dictionary = progression_view.preview_build_stat_allocation("engineer", "starseed", {"health": 10}, 5)
+	_expect(not missing_body.get("valid", true) and missing_body.get("errors", []).has("physical_species_required_for_starseed_overlay") and missing_body.get("allocation", {}).is_empty(), "Starseed stat previews require a physical body")
+	var canonical_body: Dictionary = progression_view.preview_build_stat_allocation("engineer", "starseed", {"health": 10}, 5, "human_terran")
+	var mixed_case_body: Dictionary = progression_view.preview_build_stat_allocation("engineer", "StarSeed", {"health": 10}, 5, "Human_Terran")
+	_expect(canonical_body.get("valid", false) and mixed_case_body.get("valid", false) and canonical_body.get("allocation") == mixed_case_body.get("allocation") and mixed_case_body.get("physical_species_id") == "human_terran", "Starseed stat previews canonicalize both species identifiers and include the physical contribution")
+	for invalid_body in ["starseed", "StarSeed", "unknown_species"]:
+		var invalid_preview: Dictionary = progression_view.preview_build_stat_allocation("engineer", "StarSeed", {"health": 10}, 5, invalid_body)
+		_expect(not invalid_preview.get("valid", true) and invalid_preview.get("allocation", {}).is_empty(), "Starseed stat previews reject invalid bodies: " + invalid_body)
 	_expect(progression_view.get_available_species_ids().size() == 18, "Progression view exposes all playable species")
 	_expect(progression_view.get_available_class_ids().size() == 8, "Progression view exposes all starter classes")
 	_expect(
