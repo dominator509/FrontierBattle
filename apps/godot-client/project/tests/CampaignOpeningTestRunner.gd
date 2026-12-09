@@ -1616,6 +1616,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	_test_rest_with_secure_storage(progression, path)
 	_test_training_receipt_integrity(progression, path)
 	_test_paid_rest(progression, path)
+	_test_rest_retry_integrity(progression, path)
 	_test_shop_no_arbitrage(progression, path)
 	await _test_canal_bridge(canal, progression, campaign, path)
 
@@ -2310,6 +2311,55 @@ func _test_rest_with_secure_storage(progression: ProgressionView, path: String) 
 	_expect(campaign.load_checkpoint() == fight, "Mid-fight resume preserves both systems")
 	view.free()
 	DirAccess.remove_absolute(test_path)
+
+func _test_rest_retry_integrity(progression: ProgressionView, path: String) -> void:
+	var test_path := path + ".rest-retry"
+	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_write_test_save(test_path, snapshot)
+	var campaign := Campaign.new(progression, test_path)
+	var view := _resume_campaign(progression, test_path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.CANAL_ENTRY])
+	_button(view, "CampaignPurchaseRest").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var fight := campaign.load_checkpoint()
+	_expect(fight.get("ok", false) and fight["canal"]["ambush"]["rest_receipt"] == 1 and fight["rest"]["used"] == 1, "The first encounter consumes the first rest")
+	for turn in range(48):
+		if fight["encounter"]["status"] != "active":
+			break
+		fight = campaign.combat_command(fight["encounter"]["active_unit"], "guard")
+	_expect(fight.get("ok", false) and fight["encounter"]["status"] == "defeated" and fight["rest"] == {"used": 1, "pending": false}, "Defeat preserves the consumed rest")
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var retry := campaign.load_checkpoint()
+	_expect(retry.get("ok", false) and retry["canal"]["ambush"]["rest_receipt"] == 0 and retry["rest"]["used"] == 1, "An unpaid retry does not reuse the old receipt")
+	for member in Encounter.PARTY:
+		_expect(retry["encounter"]["units"][member]["max_hp"] == campaign.party_member_stats(retry, member)["health"], "An unpaid retry has no rest Health bonus")
+	for turn in range(48):
+		if retry["encounter"]["status"] != "active":
+			break
+		retry = campaign.combat_command(retry["encounter"]["active_unit"], "guard")
+	_expect(retry.get("ok", false) and retry["encounter"]["status"] == "defeated", "The party can regroup after another defeat")
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_button(view, "CampaignPurchaseRest").pressed.emit()
+	_walk_campaign_tiles(view, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
+	_button(view, "CampaignBridgeAudit").pressed.emit()
+	_button(view, "CampaignTile3_2").pressed.emit()
+	var rested_again := campaign.load_checkpoint()
+	_expect(rested_again.get("ok", false) and rested_again["rest"] == {"used": 2, "pending": false} and rested_again["canal"]["ambush"]["rest_receipt"] == 2, "A second paid rest receives a new receipt")
+	for member in Encounter.PARTY:
+		_expect(rested_again["encounter"]["units"][member]["max_hp"] == campaign.party_member_stats(rested_again, member)["health"] + Shop.REST_HEALTH, "The new receipt grants the next-encounter Health bonus")
+	view.free()
+	view = _resume_campaign(progression, test_path)
+	_expect(campaign.load_checkpoint() == rested_again, "Resume reconstructs the second rested encounter")
+	view.free()
+	DirAccess.remove_absolute(test_path)
+
 
 func _use_legacy_vest(record: Dictionary) -> void:
 	record["vest_wearer"] = record["equipment"].get(Equipment.PRACTICE_VEST, "")
