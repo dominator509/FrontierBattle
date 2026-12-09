@@ -2243,6 +2243,33 @@ func _test_phase11_race_class_and_stat_engines() -> void:
 		"Main-character-first origin resolution supplies the prologue Halls context and party start"
 	)
 	var starseed_definition: Dictionary = species_model.get_species_definition(species_catalog, "starseed")
+	# Every physical species must keep its own origin and slot restrictions under the soul overlay.
+	for physical_id_value in species_catalog.get("species_ids", []):
+		var physical_id := String(physical_id_value)
+		if physical_id == "starseed":
+			continue
+		var choice := {"physical_species_id": physical_id}
+		if physical_id == "pleiadian":
+			choice["sub_origin_world_id"] = "pleiades_temmer"
+		elif physical_id == "nephilim":
+			choice["lineage_branch"] = "fallen"
+		var physical: Dictionary = species_model.get_species_definition(species_catalog, physical_id)
+		var direct: Dictionary = species_model.resolve_starting_origin(species_catalog, physical_id, choice)
+		var overlay: Dictionary = species_model.resolve_starting_origin(species_catalog, "starseed", choice)
+		_expect(direct.get("ok", false) and overlay.get("ok", false) and overlay.get("physical_species_id") == physical_id and overlay.get("selected_species_id") == "starseed" and overlay.get("soul_origin_overlay") == true and overlay.get("resolved_world_id") == direct.get("resolved_world_id") and overlay.get("resolved_starting_area_id") == direct.get("resolved_starting_area_id") and overlay.get("official_rewards_allowed") == false, "Starseed inherits the physical origin without local authority: " + physical_id)
+		for slot in ["primary", "secondary", "body", "utility", "accessory"]:
+			var base_result: Dictionary = species_model.check_equipment_slot(physical, slot)
+			var overlay_result: Dictionary = species_model.check_equipment_slot(starseed_definition, slot, physical)
+			_expect(overlay_result.get("allowed") == base_result.get("allowed"), "Starseed inherits the physical equipment slot " + physical_id + ":" + slot)
+	for branch_choice in [{"physical_species_id": "pleiadian", "sub_origin_world_id": "pleiades_erra"}, {"physical_species_id": "pleiadian", "sub_origin_world_id": "pleiades_temmer"}, {"physical_species_id": "nephilim", "lineage_branch": "fallen"}, {"physical_species_id": "nephilim", "lineage_branch": "source_aligned"}, {"physical_species_id": "nephilim", "lineage_branch": "original"}]:
+		var branch_direct: Dictionary = species_model.resolve_starting_origin(species_catalog, branch_choice["physical_species_id"], branch_choice)
+		var branch_overlay: Dictionary = species_model.resolve_starting_origin(species_catalog, "starseed", branch_choice)
+		_expect(branch_direct.get("ok", false) and branch_overlay.get("ok", false) and branch_direct.get("resolved_world_id") == branch_overlay.get("resolved_world_id") and branch_direct.get("resolved_starting_area_id") == branch_overlay.get("resolved_starting_area_id"), "Starseed preserves each physical origin branch: " + str(branch_choice))
+	for missing_choice in [{"physical_species_id": "pleiadian"}, {"physical_species_id": "nephilim"}]:
+		var unresolved: Dictionary = species_model.resolve_starting_origin(species_catalog, "starseed", missing_choice)
+		_expect(not unresolved.get("ok", true) and unresolved.get("selection_required", false), "Starseed still requires physical origin choices: " + str(missing_choice))
+	var recursive_overlay: Dictionary = species_model.resolve_starting_origin(species_catalog, "starseed", {"physical_species_id": "starseed"})
+	_expect(not recursive_overlay.get("ok", true) and recursive_overlay.get("errors", []).has("physical_species_must_be_incarnated_species"), "A soul overlay cannot be its own physical species")
 	var inherited_slot: Dictionary = species_model.check_equipment_slot(starseed_definition, "body", human_definition)
 	_expect(inherited_slot.get("allowed") == true, "Starseed equipment compatibility inherits its physical species")
 	var missing_physical_slot: Dictionary = species_model.check_equipment_slot(starseed_definition, "body")
