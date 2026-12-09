@@ -472,6 +472,12 @@ player ends it. Starter and level-up allocation set the budget, and replay
 reconstructs remaining points from the fight’s locked build and commands.
 Existing fights keep their original turn rules.
 
+The Canal Rings workbench offers one local reinforced vest recipe. Earned
+canvas and binding cord stack in the party pack; the recipe consumes two
+canvas and one cord in the same checkpoint that grants the vest. Older saves
+receive the initial crafting state, and combat locks crafting. This is a
+local campaign recipe, not the complete documented economy or crafting system.
+
 In version-eleven fights, the Medic / Healer starts with one Field Aid charge
 per encounter. Treat a living, injured party member on the medic’s tile or
 an orthogonally adjacent tile. Healing uses Special Power and stops at the
