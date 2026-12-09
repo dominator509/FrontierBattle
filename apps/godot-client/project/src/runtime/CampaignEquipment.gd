@@ -5,6 +5,7 @@ const Slots = preload("res://src/exported_runtime/phase11_equipment_slot_model_2
 const PRACTICE_VEST := "practice_vest"
 const WARDEN_BUCKLER := "warden_buckler"
 const CANAL_WORK_COAT := "canal_work_coat"
+const REINFORCED_VEST := "reinforced_vest"
 const PRACTICE_VEST_DEFENSE := 1
 
 const ITEMS := {
@@ -19,6 +20,9 @@ const ITEMS := {
 	CANAL_WORK_COAT: {
 		"name": "Canal work coat", "slot": Slots.SLOT_BODY,
 		"bonuses": {"health": 2}
+	},
+	REINFORCED_VEST: {
+		"name": "Reinforced vest", "slot": Slots.SLOT_BODY, "bonuses": {"defense": 2}
 	}
 }
 

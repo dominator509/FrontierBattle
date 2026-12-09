@@ -9,6 +9,7 @@ const ArchiveEncounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const XpCurve = preload("res://src/runtime/EkurCampaignXp.gd")
 const EquipmentModel = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
+const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const SpeciesModel = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const StatModel = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
@@ -2817,6 +2818,53 @@ func _species_hazard_resistance(state: Dictionary, hazard_tag: String) -> Dictio
 		resistance[member] = profile.get("hazard_resistant", false)
 	return resistance
 
+static func _warden_permit_earned(state: Dictionary) -> bool:
+	return encounter_status(state, ArchiveEncounter.TRIAL_ID) == "won" and state["warden"]["trial"].get("returned", false)
+
+static func _earned_crafting_materials(state: Dictionary) -> Dictionary:
+	return Crafting.earned_materials(_warden_permit_earned(state), state["crafting"]["canvas_collected"], state["canal"]["audited"])
+
+static func material_counts(state: Dictionary) -> Dictionary:
+	var materials := _earned_crafting_materials(state)
+	if state["crafting"]["vest_crafted"]:
+		for material in Crafting.RECIPE_COST:
+			materials[material] -= Crafting.RECIPE_COST[material]
+	return materials
+
+func at_canvas_supply(state: Dictionary) -> bool:
+	return _at_zone_cell(state, CANAL_ZONE, CANAL_ENTRY) and _warden_permit_earned(state)
+
+func at_bridge_workbench(state: Dictionary) -> bool:
+	return _at_zone_cell(state, CANAL_ZONE, BRIDGE_AUDIT_CELL) and state["canal"]["audited"]
+
+func collect_spare_canvas() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not at_canvas_supply(state):
+		return {"ok": false, "errors": ["canvas_supply_out_of_reach"]}
+	if state["crafting"]["canvas_collected"]:
+		return state
+	state["crafting"]["canvas_collected"] = true
+	return _write_checkpoint(state)
+
+func craft_reinforced_vest() -> Dictionary:
+	var state := load_checkpoint()
+	if not state.get("ok", false):
+		return state
+	if state["encounter"].get("status") == "active":
+		return {"ok": false, "errors": ["campaign_encounter_active"]}
+	if not at_bridge_workbench(state):
+		return {"ok": false, "errors": ["bridge_workbench_unavailable"]}
+	if state["crafting"]["vest_crafted"]:
+		return {"ok": false, "errors": ["reinforced_vest_already_crafted"]}
+	if not Crafting.can_craft(material_counts(state)):
+		return {"ok": false, "errors": ["crafting_materials_insufficient"]}
+	state["crafting"]["vest_crafted"] = true
+	return _write_checkpoint(state)
+
 static func owned_equipment(state: Dictionary) -> Array[String]:
 	# Private equipment is issued by completed milestones. Stowing it needs no separate grant record.
 	var items: Array[String] = []
@@ -2826,6 +2874,8 @@ static func owned_equipment(state: Dictionary) -> Array[String]:
 		items.append(Equipment.WARDEN_BUCKLER)
 	if state["canal"]["audited"]:
 		items.append(Equipment.CANAL_WORK_COAT)
+	if state["crafting"]["vest_crafted"] and Crafting.can_craft(_earned_crafting_materials(state)):
+		items.append(Equipment.REINFORCED_VEST)
 	return items
 
 func equipment_fits(state: Dictionary, item: String, member: String) -> bool:
@@ -2924,7 +2974,8 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		"calitha_therapy_wards": state["calitha_therapy_wards"],
 		"level_allocations": state["level_allocations"],
 		"zone": state["zone"],
-		"equipment": state["equipment"]
+		"equipment": state["equipment"],
+		"crafting": state["crafting"]
 	}
 	var temporary_path := _save_path + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
@@ -2990,6 +3041,10 @@ func load_checkpoint() -> Dictionary:
 	}
 	if save.has("equipment") and save.has("vest_wearer"):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
+	var crafting := Crafting.read_progress(save.get("crafting", Crafting.INITIAL_PROGRESS))
+	if crafting.is_empty():
+		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
+	state["crafting"] = crafting
 	var equipped: Variant = save.get("equipment", _legacy_equipment(save))
 	if not _valid_equipment(state, equipped):
 		return {"ok": false, "errors": ["campaign_loadout_invalid"]}
@@ -3015,6 +3070,10 @@ func load_checkpoint() -> Dictionary:
 		return {"ok": false, "errors": ["warden_permit_required"]}
 	if not _restore_canal(state, save.get("canal", state["canal"])):
 		return {"ok": false, "errors": ["canal_checkpoint_invalid"]}
+	if crafting["canvas_collected"] and not _warden_permit_earned(state):
+		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
+	if crafting["vest_crafted"] and not Crafting.can_craft(_earned_crafting_materials(state)):
+		return {"ok": false, "errors": ["campaign_crafting_invalid"]}
 	if zone == CANAL_ZONE and position.x >= BRIDGE_CELL.x:
 		var status := ambush_status(state)
 		if status != "won" and (status != "active" or position != BRIDGE_CELL):
@@ -4050,6 +4109,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 		"calitha_spare_array": SpareArray.INITIAL_PROGRESS.duplicate(true),
 		"calitha_therapy_wards": Therapy.INITIAL_PROGRESS.duplicate(),
 		"level_allocations": EMPTY_LEVEL_ALLOCATIONS.duplicate(true),
+		"crafting": Crafting.INITIAL_PROGRESS.duplicate(),
 		"zone": "origin",
 		"encounter": {},
 		"progression": _progression(0),

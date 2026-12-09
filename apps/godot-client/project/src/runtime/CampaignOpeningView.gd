@@ -8,6 +8,7 @@ const CombatView = preload("res://src/combat/CampaignCombatView.gd")
 const LevelUp = preload("res://src/runtime/CampaignLevelUp.gd")
 const StarterBuild = preload("res://src/runtime/CampaignStarterBuild.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
+const CraftingPanel = preload("res://src/runtime/CampaignCraftingPanel.gd")
 const SummitRoute = preload("res://src/runtime/EkurSummitRoute.gd")
 const ReturnCurrent = preload("res://src/runtime/EkurReturnCurrent.gd")
 const Lockkeeper = preload("res://src/runtime/EkurMissingLockkeeper.gd")
@@ -250,6 +251,7 @@ var _pack_heading: Label
 var _equipment_rows: Dictionary = {}
 var _briefing: Label
 var _level_up: LevelUp
+var _crafting_panel: CraftingPanel
 var _starter_build: StarterBuild
 var _tiles: Dictionary = {}
 var _origin_map: Dictionary = {}
@@ -606,6 +608,11 @@ func _ready() -> void:
 		selector.hide()
 		selector.item_selected.connect(_assign_equipment.bind(item))
 		_equipment_rows[item] = {"label": label, "selector": selector}
+	_crafting_panel = CraftingPanel.new()
+	_crafting_panel.hide()
+	_layout.add_child(_crafting_panel)
+	_crafting_panel.canvas_requested.connect(_collect_canvas)
+	_crafting_panel.craft_requested.connect(_craft_vest)
 	_level_up = LevelUp.new()
 	_level_up.hide()
 	_level_up.point_requested.connect(_spend_level_point)
@@ -988,6 +995,7 @@ func _refresh_opening() -> void:
 	_return.visible = not active
 	_combat.visible = active
 	_level_up.show_party(_campaign, _checkpoint)
+	_crafting_panel.show_supply(_campaign, _checkpoint)
 	if active:
 		match _checkpoint["encounter"]["id"]:
 			ArchiveEncounter.TRIAL_ID:
@@ -1976,6 +1984,19 @@ func _confirm_dry_start() -> void:
 func _use_service_platform() -> void:
 	_apply_campaign_result(_campaign.use_engine_service_platform())
 
+func _collect_canvas() -> void:
+	_apply_crafting_result(_campaign.collect_spare_canvas(), "Spare canvas added to the party pack.")
+
+func _craft_vest() -> void:
+	_apply_crafting_result(_campaign.craft_reinforced_vest(), "Reinforced vest added to the party pack.")
+
+func _apply_crafting_result(result: Dictionary, message: String) -> void:
+	if not result.get("ok", false):
+		_crafting_panel.show_feedback("The crafting progress could not be saved. Try again.")
+		return
+	_apply_campaign_result(result)
+	_crafting_panel.show_feedback(message)
+
 func _apply_campaign_result(result: Dictionary) -> void:
 	if result.get("ok", false):
 		_checkpoint = result
@@ -2149,7 +2170,7 @@ func _route_journal(zone: String) -> String:
 		return _sink_journal(zone)
 	var quest: Dictionary = _checkpoint["warden"]
 	if quest["trial"].get("returned", false):
-		return "The Warden issued your tier permit and a practice buckler. Take the stair north of the practice court into the Canal Rings."
+		return "The Warden issued your tier permit, practice buckler, and canvas. Take the stair north of the practice court into the Canal Rings."
 	if _trial_status() == "won":
 		return "The Ledger Warden is disabled. Report to the Warden for your tier permit."
 	if _trial_status() in ["defeated", "withdrawn"]:
@@ -2786,7 +2807,7 @@ func _canal_journal() -> String:
 			return "Live steam drove the party back to the lock gate. Divert it at the pressure wheel before stepping onto the lift."
 		return "Follow the gantry to the pressure wheel. Live steam will force a retreat to the lock gate if you try to reach the lift before diverting it."
 	if bridge["clearance"]:
-		return "The Ledger Warden cleared the crossing and issued a work coat. Watch the blind turn by the bridge pier."
+		return "The Ledger Warden cleared the crossing and issued a work coat and binding cord. The bridge workbench is ready. Watch the blind turn by the bridge pier."
 	if bridge["failed_crossings"] > 0:
 		return "Your party regrouped at the lower stair. The Ledger Warden suspended bridge clearance. Present the permit again to retry."
 	return "The Ledger Warden checks permits at the bridge approach. Present your permit before crossing."
