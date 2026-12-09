@@ -2,6 +2,7 @@ extends VBoxContainer
 
 signal trade_requested(action: String, item: String)
 signal training_requested(member: String)
+signal rest_requested
 
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
@@ -11,6 +12,7 @@ var _stall: VBoxContainer
 var _notice: Label
 var _rows: Dictionary = {}
 var _training_buttons: Dictionary = {}
+var _rest: Button
 
 func _ready() -> void:
 	_balance = Label.new()
@@ -40,6 +42,11 @@ func _ready() -> void:
 		train.pressed.connect(func(): training_requested.emit(member))
 		_training_buttons[member] = train
 		_stall.add_child(train)
+	_rest = Button.new()
+	_rest.name = "CampaignPurchaseRest"
+	_rest.custom_minimum_size.y = 44
+	_rest.pressed.connect(func(): rest_requested.emit())
+	_stall.add_child(_rest)
 	_notice = Label.new()
 	_notice.name = "CampaignShopNotice"
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -65,6 +72,12 @@ func show_shop(campaign: Campaign, checkpoint: Dictionary) -> void:
 		else:
 			button.text = "Train %s · +1 Defense · %d credits" % [name, Shop.TRAINING_COST]
 			button.disabled = credits < Shop.TRAINING_COST
+	if checkpoint["rest"]["pending"]:
+		_rest.text = "Rest ready for the next encounter"
+		_rest.disabled = true
+	else:
+		_rest.text = "Rest · +2 Health next encounter · %d credits" % Shop.REST_COST
+		_rest.disabled = credits < Shop.REST_COST or checkpoint["rest"]["used"] >= Shop.MAX_RESTS
 	var materials := Campaign.material_counts(checkpoint)
 	for item in _rows:
 		var row: Dictionary = _rows[item]

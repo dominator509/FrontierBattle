@@ -493,7 +493,13 @@ At the Canal provisioner, each member can spend five earned local credits
 once for one permanent Defense. The cost and training receipt commit together.
 Version-twenty encounters lock training with the existing build snapshots;
 earlier fights retain their original stats. The training cost and bonus are
-provisional, and rest remains unfinished.
+provisional.
+
+At the Canal provisioner, a party may spend three earned local credits for
+rest, granting each member two extra Health for the next encounter. Version-
+twenty-one fights lock the consumed rest receipt; it cannot be reused across
+saved encounters. An interrupted save cannot spend the credit or consume rest.
+Earlier saves default to no rest. The cost and bonus are provisional.
 
 In version-eleven fights, the Medic / Healer starts with one Field Aid charge
 per encounter. Treat a living, injured party member on the medic’s tile or
