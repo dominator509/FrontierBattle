@@ -266,7 +266,10 @@ func preview_build_stat_allocation(class_id: String, species_id: String, base_st
 
 	var profiles := [class_tendencies, species_tendencies]
 	var profile_shares: Array[float] = [1.0, 1.0]
-	if species_id == "starseed" and not physical_species_id.is_empty():
+	if _species_model.canonical_species_id(species_id) == "starseed":
+		physical_species_id = _species_model.canonical_species_id(physical_species_id)
+		if physical_species_id.is_empty():
+			return {"valid": false, "errors": ["physical_species_required_for_starseed_overlay"], "allocation": {}}
 		var physical_definition := get_species_spec(physical_species_id)
 		var physical_tendencies: Variant = physical_definition.get("stat_tendencies", {})
 		if physical_species_id == "starseed" or not physical_definition.get("stat_tendencies_profiled", false) or not physical_tendencies is Dictionary or physical_tendencies.is_empty():
