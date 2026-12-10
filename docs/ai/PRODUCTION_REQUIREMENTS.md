@@ -432,6 +432,10 @@ encounter’s command history. Earlier saves retain their recommended builds,
 and earlier fights replay with their original stats. Local campaign saves
 carry no official progression or settlement authority.
 
+Version-twenty-two encounters canonicalize Starseed IDs before resolving the
+physical body's hazard resistance. Earlier encounters retain their original
+recorded behavior, including mixed-case IDs, so their command logs still replay.
+
 Each party member earns one stat point per campaign level after level one.
 The Party Stats panel spends points outside combat on top of each member’s
 species and class build. New encounters lock those allocations alongside

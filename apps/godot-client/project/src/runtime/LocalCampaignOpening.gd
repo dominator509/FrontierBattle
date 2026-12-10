@@ -2768,7 +2768,7 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 	}
 	var hazard := _encounter_hazard(encounter_id, record["rules_version"])
 	if not hazard.is_empty():
-		record[hazard["field"]] = _species_hazard_resistance(state, hazard["tag"])
+		record[hazard["field"]] = _species_hazard_resistance(state, hazard["tag"], record["rules_version"])
 	match encounter_id:
 		ArchiveEncounter.CUSTODIAN_ID:
 			state["summit"]["custodian"] = record
@@ -2817,12 +2817,12 @@ static func _encounter_hazard(encounter_id: String, version: Variant) -> Diction
 		return {}
 	return hazard if version >= hazard["version"] else {}
 
-func _species_hazard_resistance(state: Dictionary, hazard_tag: String) -> Dictionary:
+func _species_hazard_resistance(state: Dictionary, hazard_tag: String, rules_version: int) -> Dictionary:
 	var resistance := {}
 	for member in ArchiveEncounter.PARTY:
 		var character: Dictionary = state[member]
 		var species_id: String = character["species_id"]
-		if species_id == "starseed":
+		if species_id == "starseed" or (rules_version >= ArchiveEncounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION and SpeciesModel.canonical_species_id(species_id) == "starseed"):
 			species_id = character["origin_selection"]["physical_species_id"]
 		var profile := SpeciesModel.check_environment_tag(_catalog.get_species_spec(species_id), hazard_tag)
 		resistance[member] = profile.get("hazard_resistant", false)
@@ -3946,13 +3946,14 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
+		or version == ArchiveEncounter.REST_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	if has_classes and record.get("party_classes") != _party_classes(state):
 		return null
 	var hazard := _encounter_hazard(expected_id, version)
 	var hazard_field: String = hazard.get("field", "")
-	if not hazard.is_empty() and record.get(hazard_field) != _species_hazard_resistance(state, hazard["tag"]):
+	if not hazard.is_empty() and record.get(hazard_field) != _species_hazard_resistance(state, hazard["tag"], int(version)):
 		return null
 	for rule: Dictionary in ENCOUNTER_HAZARDS.values():
 		if rule["field"] != hazard_field and record.has(rule["field"]):
@@ -3975,6 +3976,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
+		or version == ArchiveEncounter.REST_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -4015,9 +4017,9 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 	var rest_receipt: Variant = record.get("rest_receipt", 0)
 	if not _valid_rest_receipt(rest_receipt):
 		return null
-	if version == ArchiveEncounter.REST_RULES_VERSION and not record.has("rest_receipt"):
+	if version >= ArchiveEncounter.REST_RULES_VERSION and not record.has("rest_receipt"):
 		return null
-	if version != ArchiveEncounter.REST_RULES_VERSION and int(rest_receipt) != 0:
+	if version < ArchiveEncounter.REST_RULES_VERSION and int(rest_receipt) != 0:
 		return null
 	if int(rest_receipt) > state["rest"]["used"] or (expected_id in [ArchiveEncounter.ID, ArchiveEncounter.TRIAL_ID] and int(rest_receipt) != 0):
 		return null
@@ -4073,6 +4075,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.WITCH_RITUAL_RULES_VERSION
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
+		or version == ArchiveEncounter.REST_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
@@ -4082,7 +4085,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 			var stats := StatModel.apply_delta(party_stats[member], level_allocations[member])
 			if version >= ArchiveEncounter.TRAINING_RULES_VERSION and locked_training.has(member):
 				stats["defense"] += Shop.TRAINING_DEFENSE
-			if version == ArchiveEncounter.REST_RULES_VERSION and int(conflict.get("rest_receipt", 0)) > 0:
+			if version >= ArchiveEncounter.REST_RULES_VERSION and int(conflict.get("rest_receipt", 0)) > 0:
 				stats["health"] += Shop.REST_HEALTH
 			party_stats[member] = StatModel.apply_delta(stats, Equipment.stat_bonus(equipped, member))
 	elif version == ArchiveEncounter.LEGACY_RULES_VERSION:
