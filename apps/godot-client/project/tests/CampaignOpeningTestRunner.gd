@@ -2184,13 +2184,19 @@ func _test_paid_rest(progression: ProgressionView, path: String) -> void:
 	_button(view, "CampaignTile3_2").pressed.emit()
 	var fighting := campaign.load_checkpoint()
 	var record: Dictionary = fighting["canal"]["ambush"]
-	_expect(fighting.get("ok", false) and fighting["rest"] == {"used": 1, "pending": false} and record["rest_receipt"] == 1 and record["rules_version"] == Encounter.REST_RULES_VERSION, "Starting the next encounter consumes one rest receipt")
+	_expect(fighting.get("ok", false) and fighting["rest"] == {"used": 1, "pending": false} and record["rest_receipt"] == 1 and record["rules_version"] == Encounter.RULES_VERSION, "Starting the next encounter consumes one rest receipt")
 	for member in Encounter.PARTY:
 		_expect(fighting["encounter"]["units"][member]["max_hp"] == campaign.party_member_stats(fighting, member)["health"] + Shop.REST_HEALTH, "Rest increases each member's next-encounter Health")
 	var restore_state := fighting.duplicate(true)
 	restore_state["_rest_seen"] = {}
 	_expect(campaign._restore_encounter(restore_state, record, Encounter.AMBUSH_ID, true) != null, "A valid rest receipt can be restored once")
 	_expect(campaign._restore_encounter(restore_state, record, Encounter.AMBUSH_ID, true) == null, "A rest receipt cannot be reused by another saved encounter")
+	var old_rest := record.duplicate(true)
+	old_rest["rules_version"] = Encounter.REST_RULES_VERSION
+	var old_rest_state := fighting.duplicate(true)
+	old_rest_state["_rest_seen"] = {}
+	var old_rest_encounter = campaign._restore_encounter(old_rest_state, old_rest, Encounter.AMBUSH_ID, true)
+	_expect(old_rest_encounter != null and old_rest_encounter.snapshot()["units"]["hero"]["max_hp"] == fighting["encounter"]["units"]["hero"]["max_hp"], "Version 21 still restores its paid rest receipt and Health bonus")
 	_expect(campaign.purchase_rest().get("errors", []).has("campaign_encounter_active"), "Rest cannot be purchased during combat")
 	_button(view, "ArchiveGuard").pressed.emit()
 	var guarded := campaign.load_checkpoint()
@@ -3255,7 +3261,7 @@ func _test_sink_species_fear(progression: ProgressionView, path: String) -> void
 	var test_path := path + ".fear"
 	for profile in [
 		["human_terran", "", 0, ""], ["human_terran", "", 4, "focus"],
-		["pleiadian", "", 0, "species"], ["starseed", "mantid", 0, "species"]
+		["pleiadian", "", 0, "species"], ["starseed", "mantid", 0, "species"], ["StarSeed", "Mantid", 0, "species"]
 	]:
 		var draft := before_fight.duplicate(true)
 		draft["hero"]["starter_allocation"] = {"initiative": 6, "health": 2}
@@ -4073,7 +4079,7 @@ func _test_ekur_act_two_signal(progression: ProgressionView, campaign: Campaign,
 func _test_breakwater_species_pressure(progression: ProgressionView, path: String) -> void:
 	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var test_path := path + ".pressure"
-	for profile in [["sirian", "", true], ["starseed", "sirian", true], ["starseed", "human_terran", false]]:
+	for profile in [["sirian", "", true], ["starseed", "sirian", true], ["starseed", "human_terran", false], ["StarSeed", "Sirian", true], ["StarSeed", "Human_Terran", false]]:
 		var draft := before_fight.duplicate(true)
 		var companion: Dictionary = draft["companion"]
 		companion["species_id"] = profile[0]
@@ -4092,6 +4098,19 @@ func _test_breakwater_species_pressure(progression: ProgressionView, path: Strin
 			view.free()
 			continue
 		_expect(started["breakwater"]["sentry"].get("tide_resistance") == {"hero": false, "companion": resistant}, "The deployed encounter locks the physical species’ pressure resistance")
+		if profile[0] == "StarSeed" and profile[1] == "Sirian":
+			var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			var old_fight := fresh.duplicate(true)
+			old_fight["breakwater"]["sentry"]["rules_version"] = Encounter.REST_RULES_VERSION
+			old_fight["breakwater"]["sentry"]["tide_resistance"]["companion"] = false
+			_write_test_save(test_path, old_fight)
+			var old_loaded := campaign.load_checkpoint()
+			_expect(old_loaded.get("ok", false) and old_loaded["encounter"]["tide"]["damage_by_unit"]["companion"] == 2, "Version 21 mixed-case Starseed replays its original unprotected surge")
+			old_fight["breakwater"]["sentry"]["rules_version"] = Encounter.RULES_VERSION
+			_write_test_save(test_path, old_fight)
+			_expect(campaign.load_checkpoint().get("errors", []).has("breakwater_checkpoint_invalid"), "Version 22 rejects a forged legacy resistance result")
+			_write_test_save(test_path, fresh)
+			_expect(campaign.load_checkpoint() == started, "The corrected encounter resumes with its physical resistance")
 		_expect(battle["tide"]["damage_by_unit"] == {"hero": 2, "companion": expected, Encounter.BREAKWATER_OPPONENT: 2}, "The tide forecast is specific to the party member")
 		var channel := _button(view, "ArchiveTile2_2")
 		var roster := view.find_child("ArchiveRoster", true, false) as Label
@@ -4111,6 +4130,13 @@ func _test_breakwater_species_pressure(progression: ProgressionView, path: Strin
 		var log_text := "resisted the tide pressure and took 1 damage" if resistant else "The tide hit"
 		_expect(campaign.load_checkpoint() == wet and events.text.contains(log_text), "Resume restores the same health, tide phase, and event text")
 		view.free()
+		if profile[0] == "StarSeed" and profile[1] == "Sirian":
+			var old_surge: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			old_surge["breakwater"]["sentry"]["rules_version"] = Encounter.REST_RULES_VERSION
+			old_surge["breakwater"]["sentry"]["tide_resistance"]["companion"] = false
+			_write_test_save(test_path, old_surge)
+			var old_resumed := campaign.load_checkpoint()
+			_expect(old_resumed.get("ok", false) and old_resumed["encounter"]["events"].has({"tide_target": "companion", "damage": 2}) and campaign.load_checkpoint() == old_resumed, "Version 21 replays recorded commands with its original mixed-case surge outcome")
 		if profile[1] == "sirian":
 			var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
 			var forged := saved.duplicate(true)
@@ -6742,7 +6768,7 @@ func _test_calitha_relief(progression: ProgressionView, campaign: Campaign, path
 func _test_calitha_species_overload(progression: ProgressionView, path: String) -> void:
 	var before_fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var test_path := path + ".overload"
-	for profile in [["arcturian", "", true], ["starseed", "arcturian", true], ["starseed", "human_terran", false]]:
+	for profile in [["arcturian", "", true], ["starseed", "arcturian", true], ["starseed", "human_terran", false], ["StarSeed", "Arcturian", true]]:
 		var draft := before_fight.duplicate(true)
 		var companion: Dictionary = draft["companion"]
 		companion["species_id"] = profile[0]
