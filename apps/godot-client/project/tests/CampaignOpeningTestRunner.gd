@@ -99,6 +99,7 @@ func _run() -> void:
 	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
 	_test_starseed_companion_validation()
+	_test_mixed_case_class_replay()
 	_test_local_campaign_opening()
 	await _test_campaign_opening_controls()
 	for failure in _failures:
@@ -4100,6 +4101,11 @@ func _test_breakwater_species_pressure(progression: ProgressionView, path: Strin
 		_expect(started["breakwater"]["sentry"].get("tide_resistance") == {"hero": false, "companion": resistant}, "The deployed encounter locks the physical species’ pressure resistance")
 		if profile[0] == "StarSeed" and profile[1] == "Sirian":
 			var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+			var version_twenty_two := fresh.duplicate(true)
+			version_twenty_two["breakwater"]["sentry"]["rules_version"] = Encounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION
+			_write_test_save(test_path, version_twenty_two)
+			var v22_resumed := campaign.load_checkpoint()
+			_expect(v22_resumed.get("ok", false) and v22_resumed["encounter"]["tide"]["damage_by_unit"]["companion"] == 1, "Version 22 retains canonical Starseed hazard protection after the class rules upgrade")
 			var old_fight := fresh.duplicate(true)
 			old_fight["breakwater"]["sentry"]["rules_version"] = Encounter.REST_RULES_VERSION
 			old_fight["breakwater"]["sentry"]["tide_resistance"]["companion"] = false
@@ -7699,6 +7705,45 @@ func _walk_campaign_tiles(view: Control, route: Array) -> void:
 		var tile := view.find_child("CampaignTile%d_%d" % [cell.x, cell.y], true, false) as Button
 		_expect(not tile.disabled, "The archive route has a walkable step at %s" % str(cell))
 		tile.pressed.emit()
+
+func _test_mixed_case_class_replay() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://class-replay-test-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	for class_id in progression.get_available_class_ids():
+		var case_state := {"hero": {"class_id": " " + String(class_id).to_upper() + " "}, "companion": {"class_id": String(class_id).to_upper()}}
+		var current := Campaign._party_classes(case_state, Encounter.RULES_VERSION)
+		var previous := Campaign._party_classes(case_state, Encounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION)
+		_expect(current == {"hero": class_id, "companion": class_id} and previous["hero"] == case_state["hero"]["class_id"] and previous["companion"] == case_state["companion"]["class_id"], "Every starter class normalizes only in new encounter rules: " + String(class_id))
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": " Warrior ", "origin_selection": {}}
+	var companion := {"name": "Tess", "species_id": "human_terran", "class_id": "ScOuT", "origin_selection": {}}
+	_expect(campaign.start(hero, companion).get("ok", false), "Mixed-case classes can start a campaign")
+	_expect(campaign.move_to(Vector2i(1, 2)).get("ok", false) and campaign.meet_mentor().get("ok", false), "The party reaches the mentor")
+	for cell in [Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)]:
+		_expect(campaign.move_to(cell).get("ok", false), "The party reaches the return anchor")
+	_expect(campaign.mark_safe_return().get("ok", false), "The party marks the return anchor")
+	for cell in ROUTE:
+		_expect(campaign.move_to(cell).get("ok", false), "The party reaches the archive encounter")
+	var started := campaign.enter_archive_conflict()
+	_expect(started.get("ok", false) and started["conflict"]["party_classes"] == {"hero": "warrior", "companion": "scout"} and started["encounter"]["units"]["companion"].get("scout_mark_ready", false), "New fights lock canonical classes and enable their abilities")
+	var actor: String = started["encounter"]["active_unit"]
+	var guarded := campaign.combat_command(actor, "guard")
+	_expect(guarded.get("ok", false) and not guarded["conflict"]["commands"].is_empty(), "The encounter records a combat command")
+	var resumed := Campaign.new(progression, path).load_checkpoint()
+	_expect(resumed == guarded and resumed["encounter"]["units"]["companion"].get("scout_mark_ready", false), "Save and resume preserve the canonical class ability and commands")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var legacy := saved.duplicate(true)
+	legacy["conflict"]["rules_version"] = Encounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION
+	legacy["conflict"]["party_classes"] = {"hero": " Warrior ", "companion": "ScOuT"}
+	_write_test_save(path, legacy)
+	var old_replay := campaign.load_checkpoint()
+	_expect(old_replay.get("ok", false) and old_replay["conflict"]["commands"] == guarded["conflict"]["commands"] and not old_replay["encounter"]["units"]["companion"].has("scout_mark_ready") and campaign.load_checkpoint() == old_replay, "Version 22 replays mixed-case classes with their original ability behavior")
+	legacy["conflict"]["rules_version"] = Encounter.RULES_VERSION
+	_write_test_save(path, legacy)
+	_expect(campaign.load_checkpoint().get("errors", []).has("archive_checkpoint_invalid"), "The current rules reject a noncanonical locked class snapshot")
+	DirAccess.remove_absolute(path)
+	progression.free()
 
 func _test_starseed_companion_validation() -> void:
 	var progression := ProgressionView.new()
