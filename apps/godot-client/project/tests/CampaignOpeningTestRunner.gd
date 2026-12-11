@@ -1911,12 +1911,13 @@ func _test_crafting(progression: ProgressionView, path: String) -> void:
 func _test_trader_craft_credit(progression: ProgressionView, path: String) -> void:
 	var test_path := path + ".trader-craft"
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	snapshot["companion"]["class_id"] = Crafting.TRADER_CLASS_ID
+	snapshot["companion"]["class_id"] = "  TrAdEr_CrAfTsMaN  "
 	snapshot["conflict"]["party_classes"]["companion"] = Crafting.TRADER_CLASS_ID
 	snapshot["warden"]["trial"]["party_classes"]["companion"] = Crafting.TRADER_CLASS_ID
 	snapshot["crafting"] = {"canvas_collected": false, "vest_crafted": false}
 	_write_test_save(test_path, snapshot)
 	var campaign := Campaign.new(progression, test_path)
+	_expect(Campaign.has_trader_craftsman({"hero": {"class_id": "  TRADER_CRAFTSMAN "}, "companion": {"class_id": "scout"}}) and not Campaign.has_trader_craftsman({"hero": {"class_id": "trader_craftsman_extra"}, "companion": {"class_id": "scout"}}), "Trader eligibility recognizes canonical class IDs without matching other classes")
 	var old := campaign.load_checkpoint()
 	_expect(old.get("ok", false) and not old["crafting"]["trader_credit"] and Campaign.credit_balance(old) == 12, "An older Trader save migrates without a credit")
 	var view := _resume_campaign(progression, test_path)
@@ -1946,6 +1947,11 @@ func _test_trader_craft_credit(progression: ProgressionView, path: String) -> vo
 	_write_test_save(test_path, legacy)
 	var old_receipt := campaign.load_checkpoint()
 	_expect(old_receipt.get("ok", false) and Campaign.credit_balance(old_receipt) == balance and not old_receipt["crafting"]["trader_credit"], "Older completed recipes do not receive a retroactive credit")
+	_expect(campaign.craft_reinforced_vest().get("errors", []).has("reinforced_vest_already_crafted") and Campaign.credit_balance(campaign.load_checkpoint()) == balance, "An older completed mixed-case Trader recipe cannot be retried for a credit")
+	legacy["crafting"]["trader_credit"] = false
+	_write_test_save(test_path, legacy)
+	var old_explicit := campaign.load_checkpoint()
+	_expect(old_explicit.get("ok", false) and Campaign.credit_balance(old_explicit) == balance and not old_explicit["crafting"]["trader_credit"], "An explicitly uncredited older receipt remains uncredited")
 	var invalid: Dictionary = JSON.parse_string(saved)
 	invalid["companion"]["class_id"] = "engineer"
 	invalid["conflict"]["party_classes"]["companion"] = "engineer"
