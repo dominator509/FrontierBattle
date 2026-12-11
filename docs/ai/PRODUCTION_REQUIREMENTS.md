@@ -436,6 +436,10 @@ Version-twenty-two encounters canonicalize Starseed IDs before resolving the
 physical body's hazard resistance. Earlier encounters retain their original
 recorded behavior, including mixed-case IDs, so their command logs still replay.
 
+Version-twenty-three encounters normalize class IDs before locking party
+abilities. Older encounters preserve their recorded class IDs and ability
+behavior when replayed.
+
 Each party member earns one stat point per campaign level after level one.
 The Party Stats panel spends points outside combat on top of each member’s
 species and class build. New encounters lock those allocations alongside

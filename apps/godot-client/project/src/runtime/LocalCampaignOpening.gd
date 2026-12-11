@@ -2760,7 +2760,7 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 	var rest_receipt: int = state["rest"]["used"] + 1 if state["rest"]["pending"] else 0
 	var record := {
 		"id": encounter_id, "rules_version": ArchiveEncounter.RULES_VERSION, "commands": [],
-		"returned": false, "party_stats": party_stats, "party_classes": _party_classes(state),
+		"returned": false, "party_stats": party_stats, "party_classes": _party_classes(state, ArchiveEncounter.RULES_VERSION),
 		"level_allocations": state["level_allocations"].duplicate(true),
 		"equipment": state["equipment"].duplicate(),
 		"training": state["training"].duplicate(),
@@ -2808,8 +2808,12 @@ func _start_encounter(state: Dictionary, encounter_id: String, spawn_bucket := -
 	_set_encounter(state, encounter)
 	return _write_checkpoint(state)
 
-static func _party_classes(state: Dictionary) -> Dictionary:
-	return {"hero": state["hero"]["class_id"], "companion": state["companion"]["class_id"]}
+static func _party_classes(state: Dictionary, rules_version: int) -> Dictionary:
+	var classes := {"hero": state["hero"]["class_id"], "companion": state["companion"]["class_id"]}
+	if rules_version >= ArchiveEncounter.CANONICAL_PARTY_CLASS_RULES_VERSION:
+		for member in ArchiveEncounter.PARTY:
+			classes[member] = classes[member].strip_edges().to_lower()
+	return classes
 
 static func _encounter_hazard(encounter_id: String, version: Variant) -> Dictionary:
 	var hazard: Dictionary = ENCOUNTER_HAZARDS.get(encounter_id, {})
@@ -3947,9 +3951,10 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.REST_RULES_VERSION
+		or version == ArchiveEncounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
-	if has_classes and record.get("party_classes") != _party_classes(state):
+	if has_classes and record.get("party_classes") != _party_classes(state, int(version)):
 		return null
 	var hazard := _encounter_hazard(expected_id, version)
 	var hazard_field: String = hazard.get("field", "")
@@ -3977,6 +3982,7 @@ func _restore_encounter(state: Dictionary, record: Dictionary, expected_id: Stri
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.REST_RULES_VERSION
+		or version == ArchiveEncounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	)
 	var locked_equipment: Variant
@@ -4076,6 +4082,7 @@ func _replay_conflict(conflict: Dictionary, level_allocations: Dictionary, equip
 		or version == ArchiveEncounter.PSYCHIC_GUARD_RULES_VERSION
 		or version == ArchiveEncounter.TRAINING_RULES_VERSION
 		or version == ArchiveEncounter.REST_RULES_VERSION
+		or version == ArchiveEncounter.CANONICAL_SPECIES_HAZARD_RULES_VERSION
 		or version == ArchiveEncounter.RULES_VERSION
 	):
 		party_stats = _restore_party_stats(conflict.get("party_stats"))
