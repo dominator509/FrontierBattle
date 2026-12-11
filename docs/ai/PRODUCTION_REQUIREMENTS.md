@@ -487,8 +487,9 @@ receive the initial crafting state, and combat locks crafting. This is a
 local campaign recipe, not the complete documented economy or crafting system.
 
 A party with a Trader / Craftsman recovers one local credit when it crafts
-the reinforced vest. The one-time receipt is saved atomically with the
-recipe; older crafting receipts do not retroactively grant the credit.
+the reinforced vest. Class matching ignores case and surrounding whitespace.
+The one-time receipt is saved atomically with the recipe; older crafting
+receipts do not retroactively grant the credit.
 This class bonus is provisional pending gameplay and economy review.
 
 The local Canal provisioner buys and sells canvas and cord using credits

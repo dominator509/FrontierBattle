@@ -2928,7 +2928,7 @@ func trade_material(action: String, item: String) -> Dictionary:
 
 static func has_trader_craftsman(state: Dictionary) -> bool:
 	for member in ArchiveEncounter.PARTY:
-		if state[member]["class_id"] == Crafting.TRADER_CLASS_ID:
+		if String(state[member]["class_id"]).strip_edges().to_lower() == Crafting.TRADER_CLASS_ID:
 			return true
 	return false
 
