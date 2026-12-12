@@ -67,6 +67,7 @@ func _run() -> void:
 	_test_invalid_stat_inputs()
 	_test_stat_allocation_atomicity()
 	_test_build_identity_validation()
+	_test_build_preview_identities()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
@@ -194,6 +195,40 @@ func _test_build_identity_validation() -> void:
 	var integral_float := character.duplicate(true)
 	integral_float["level"] = 2.0
 	_expect(BuildValidator.validate_build(integral_float, class_spec, species_spec, [], [])["legal"], "An integral level restored from JSON remains legal")
+
+func _test_build_preview_identities() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var base := {"species_id": "human_terran", "class_id": "engineer", "level": 1}
+	var valid := progression.preview_character_build(base)
+	_expect(valid.get("legal", false) and not valid.get("official_rewards_allowed", true), "A valid character preview remains legal and local")
+	for bad in [12, true, [], {}, null]:
+		for species_key in ["species_id", "speciesId"]:
+			var character := {"class_id": "engineer", species_key: bad}
+			var result := progression.preview_character_build(character)
+			_expect(not result.get("legal", true) and result.get("errors", []).has("species_id_required") and not result.get("official_rewards_allowed", true), "A malformed species identity reaches validation: " + species_key + " / " + str(bad))
+		for class_key in ["class_id", "classId"]:
+			var character := {"species_id": "human_terran", class_key: bad}
+			var result := progression.preview_character_build(character)
+			_expect(not result.get("legal", true) and result.get("errors", []).has("class_id_required") and not result.get("official_rewards_allowed", true), "A malformed class identity reaches validation: " + class_key + " / " + str(bad))
+		for physical_key in ["physical_species_id", "physicalSpeciesId"]:
+			var top_level := {"species_id": "starseed", "class_id": "engineer", physical_key: bad}
+			var top_result := progression.preview_character_build(top_level)
+			_expect(not top_result.get("legal", true) and top_result.get("errors", []).has("physical_species_required_for_starseed_overlay"), "A malformed top-level body is rejected: " + physical_key + " / " + str(bad))
+			var nested := {"species_id": "starseed", "class_id": "engineer", "origin_selection": {physical_key: bad}}
+			var nested_result := progression.preview_character_build(nested)
+			_expect(not nested_result.get("legal", true) and nested_result.get("errors", []).has("physical_species_required_for_starseed_overlay"), "A malformed nested body is rejected: " + physical_key + " / " + str(bad))
+	var overlay := {"speciesId": "StarSeed", "classId": "Engineer", "originSelection": {"physicalSpeciesId": "Human_Terran"}}
+	var overlay_result := progression.preview_character_build(overlay)
+	_expect(overlay_result.get("legal", false) and not overlay_result.get("official_rewards_allowed", true), "Valid mixed-case camel-case Starseed previews still work")
+	overlay["originSelection"]["physicalSpeciesId"] = "human_terran_baseline"
+	_expect(progression.preview_character_build(overlay).get("legal", false), "The legacy human body alias resolves to the canonical species")
+	var overlay_spec := progression.get_species_spec("starseed")
+	var class_spec := progression.get_class_spec("engineer")
+	var wrong_body := progression.get_species_spec("sirian")
+	var mismatch: Dictionary = BuildValidator.validate_build({"species_id": "starseed", "class_id": "engineer", "physical_species_id": "Human_Terran"}, class_spec, overlay_spec, [], [], true, wrong_body)
+	_expect(not mismatch.get("legal", true) and mismatch.get("errors", []).has("physical_species_definition_mismatch"), "Canonicalization cannot hide a different physical species")
+	progression.free()
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
