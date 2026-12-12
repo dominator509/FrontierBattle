@@ -13,8 +13,23 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 	var character_class_id := _read_string(character_state, "class_id", "classId").strip_edges().to_lower()
 	var definition_class_id := _read_string(class_definition, "class_id", "classId").strip_edges().to_lower()
 	var class_specification_complete := bool(class_definition.get("specification_complete", false))
-	var character_level := int(character_state.get("level", character_state.get("characterLevel", 1)))
-	var class_minimum_level := int(class_definition.get("minimum_level", class_definition.get("minimumLevel", 1)))
+	var character_level_value: Variant = character_state.get("level", character_state.get("characterLevel", 1))
+	var class_minimum_value: Variant = class_definition.get("minimum_level", class_definition.get("minimumLevel", 1))
+	var levels_valid := _valid_level(character_level_value) and _valid_level(class_minimum_value)
+	if not _valid_level(character_level_value):
+		_append_unique(errors, "character_level_invalid")
+	if not _valid_level(class_minimum_value):
+		_append_unique(errors, "class_minimum_level_invalid")
+	var character_level := int(character_level_value) if _valid_level(character_level_value) else 0
+	var class_minimum_level := int(class_minimum_value) if _valid_level(class_minimum_value) else 0
+	if character_species_id.is_empty():
+		_append_unique(errors, "species_id_required")
+	if definition_species_id.is_empty():
+		_append_unique(errors, "species_definition_id_required")
+	if character_class_id.is_empty():
+		_append_unique(errors, "class_id_required")
+	if definition_class_id.is_empty():
+		_append_unique(errors, "class_definition_id_required")
 	var species_class_compatibility := {"allowed": true, "compatibility_declared": false, "review_required": false, "errors": []}
 	if character_species_id != definition_species_id:
 		_append_unique(errors, "species_definition_mismatch")
@@ -65,7 +80,7 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 		)
 	if require_complete_class_spec and not class_specification_complete:
 		_append_unique(errors, "class_specification_incomplete")
-	if character_level < class_minimum_level:
+	if levels_valid and character_level < class_minimum_level:
 		_append_unique(errors, "class_level_requirement_not_met")
 	if species_definition.has("playable") and not bool(species_definition.get("playable", false)):
 		_append_unique(errors, "species_not_playable")
@@ -174,7 +189,7 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 		"stat_block_valid": stat_block_valid,
 		"stat_block_preview": stat_preview,
 		"class_specification_complete": class_specification_complete,
-		"class_level_ok": character_level >= class_minimum_level,
+		"class_level_ok": levels_valid and character_level >= class_minimum_level,
 		"species_class_compatibility": species_class_compatibility,
 		"species_faction_law_preview": faction_law_preview,
 		"equipment_review_required_tags": review_required_tags,
@@ -282,7 +297,14 @@ static func _canonical_species_id(species_id: String) -> String:
 	return "human_terran" if normalized == "human_terran_baseline" else normalized
 
 static func _read_string(source: Dictionary, snake_key: String, camel_key: String) -> String:
-	return String(source.get(snake_key, source.get(camel_key, "")))
+	var value: Variant = source.get(snake_key, source.get(camel_key, ""))
+	return String(value) if typeof(value) == TYPE_STRING or typeof(value) == TYPE_STRING_NAME else ""
+
+static func _valid_level(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var number := float(value)
+	return is_finite(number) and number >= 1.0 and number <= 2147483647.0 and float(int(number)) == number
 
 static func _string_array(value: Variant) -> Array[String]:
 	var result: Array[String] = []

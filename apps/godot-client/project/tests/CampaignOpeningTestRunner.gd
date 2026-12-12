@@ -5,6 +5,7 @@ const OpeningView = preload("res://src/runtime/CampaignOpeningView.gd")
 const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
+const BuildValidator = preload("res://src/exported_runtime/phase11_build_validator_20260521.gd")
 const StatBlock = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
@@ -65,6 +66,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_invalid_stat_inputs()
 	_test_stat_allocation_atomicity()
+	_test_build_identity_validation()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
@@ -150,6 +152,48 @@ func _test_stat_allocation_atomicity() -> void:
 	_expect(not suggestion["valid"] and suggestion["stats"]["health"] == base["health"] and suggestion["points_spent"] == 0 and suggestion["points_remaining"] == 2, "An invalid recommendation cannot consume points or change stats")
 	var valid: Dictionary = StatBlock.allocate_points({"health": 2147483646, "focus": 4}, {"health": 1, "focus": 1}, 2)
 	_expect(valid["valid"] and valid["stats"]["health"] == 2147483647 and valid["stats"]["focus"] == 5 and valid["points_spent"] == 2 and valid["points_remaining"] == 0, "A valid allocation at the stat boundary still applies in full")
+
+func _test_build_identity_validation() -> void:
+	var empty: Dictionary = BuildValidator.validate_build({}, {}, {}, [], [])
+	_expect(not empty["legal"] and empty["errors"].has("species_id_required") and empty["errors"].has("species_definition_id_required") and empty["errors"].has("class_id_required") and empty["errors"].has("class_definition_id_required") and not empty["official_rewards_allowed"], "A build without species or class identities is not legal")
+	var character := {"species_id": "human_terran", "class_id": "engineer", "level": 2}
+	var class_spec := {"class_id": "engineer", "minimum_level": 2}
+	var species_spec := {"species_id": "human_terran"}
+	var valid: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [], [])
+	_expect(valid["legal"] and valid["class_level_ok"], "A matching build at the class minimum remains legal")
+	var below := character.duplicate(true)
+	below["level"] = 1
+	var denied: Dictionary = BuildValidator.validate_build(below, class_spec, species_spec, [], [])
+	_expect(not denied["legal"] and not denied["class_level_ok"] and denied["errors"].has("class_level_requirement_not_met"), "A build below its class minimum remains rejected")
+	for bad in [12, true, [], {}, null]:
+		var bad_species := character.duplicate(true)
+		bad_species["species_id"] = bad
+		var species_result: Dictionary = BuildValidator.validate_build(bad_species, class_spec, species_spec, [], [])
+		_expect(not species_result["legal"] and species_result["errors"].has("species_id_required"), "A non-text species identity is rejected safely: " + str(bad))
+		var bad_class := character.duplicate(true)
+		bad_class["class_id"] = bad
+		var class_result: Dictionary = BuildValidator.validate_build(bad_class, class_spec, species_spec, [], [])
+		_expect(not class_result["legal"] and class_result["errors"].has("class_id_required"), "A non-text class identity is rejected safely: " + str(bad))
+		var bad_species_spec := species_spec.duplicate(true)
+		bad_species_spec["species_id"] = bad
+		var species_spec_result: Dictionary = BuildValidator.validate_build(character, class_spec, bad_species_spec, [], [])
+		_expect(not species_spec_result["legal"] and species_spec_result["errors"].has("species_definition_id_required"), "A non-text species definition identity is rejected safely: " + str(bad))
+		var bad_class_spec := class_spec.duplicate(true)
+		bad_class_spec["class_id"] = bad
+		var class_spec_result: Dictionary = BuildValidator.validate_build(character, bad_class_spec, species_spec, [], [])
+		_expect(not class_spec_result["legal"] and class_spec_result["errors"].has("class_definition_id_required"), "A non-text class definition identity is rejected safely: " + str(bad))
+	for bad in [0, -1, 1.5, "2", true, [], {}, null, INF, NAN, 2147483648.0]:
+		var bad_character := character.duplicate(true)
+		bad_character["level"] = bad
+		var level_result: Dictionary = BuildValidator.validate_build(bad_character, class_spec, species_spec, [], [])
+		_expect(not level_result["legal"] and not level_result["class_level_ok"] and level_result["errors"].has("character_level_invalid"), "Malformed character level is rejected safely: " + str(bad))
+		var bad_minimum := class_spec.duplicate(true)
+		bad_minimum["minimum_level"] = bad
+		var minimum_result: Dictionary = BuildValidator.validate_build(character, bad_minimum, species_spec, [], [])
+		_expect(not minimum_result["legal"] and not minimum_result["class_level_ok"] and minimum_result["errors"].has("class_minimum_level_invalid"), "Malformed class minimum is rejected safely: " + str(bad))
+	var integral_float := character.duplicate(true)
+	integral_float["level"] = 2.0
+	_expect(BuildValidator.validate_build(integral_float, class_spec, species_spec, [], [])["legal"], "An integral level restored from JSON remains legal")
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
