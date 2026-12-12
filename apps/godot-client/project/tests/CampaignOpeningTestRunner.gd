@@ -64,6 +64,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_invalid_stat_inputs()
+	_test_stat_allocation_atomicity()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
 	_test_all_build_attack_replay()
@@ -133,6 +134,21 @@ func _test_invalid_stat_inputs() -> void:
 	_expect(named_key["valid"] and named_key["stats"]["health"] == 11, "Valid StringName stat identifiers still work")
 	var valid: Dictionary = StatBlock.allocate_points({"health": 10}, {"health": 2.0}, 3)
 	_expect(valid["valid"] and valid["stats"]["health"] == 12 and valid["points_remaining"] == 1, "Valid integral stat inputs retain their existing behavior")
+
+func _test_stat_allocation_atomicity() -> void:
+	var base := {"health": 2147483647, "focus": 4}
+	var original := base.duplicate(true)
+	var failed: Dictionary = StatBlock.allocate_points(base, {"health": 1, "focus": 1}, 2)
+	_expect(not failed["valid"] and failed["errors"].has("stat_value_not_integer:health") and failed["stats"]["health"] == base["health"] and failed["stats"]["focus"] == base["focus"], "An overflowing allocation leaves every stat unchanged")
+	_expect(failed["points_spent"] == 0 and failed["points_remaining"] == 2 and base == original, "An overflowing allocation spends no points or mutates its input")
+	var over_budget: Dictionary = StatBlock.allocate_points({"health": 10, "focus": 4}, {"health": 2, "focus": 1}, 2)
+	_expect(not over_budget["valid"] and over_budget["errors"].has("stat_point_budget_exceeded") and over_budget["stats"]["health"] == 10 and over_budget["stats"]["focus"] == 4 and over_budget["points_spent"] == 0 and over_budget["points_remaining"] == 2, "An over-budget allocation spends no points or changes stats")
+	var below_minimum: Dictionary = StatBlock.apply_delta_checked({"health": 1, "focus": 4}, {"health": -1, "focus": 1})
+	_expect(not below_minimum["valid"] and below_minimum["errors"].has("stat_below_minimum:health") and below_minimum["stats"]["health"] == 1 and below_minimum["stats"]["focus"] == 4, "A delta below a stat minimum leaves the whole block unchanged")
+	var suggestion: Dictionary = StatBlock.suggest_point_allocation(base, {"health": 1}, 2)
+	_expect(not suggestion["valid"] and suggestion["stats"]["health"] == base["health"] and suggestion["points_spent"] == 0 and suggestion["points_remaining"] == 2, "An invalid recommendation cannot consume points or change stats")
+	var valid: Dictionary = StatBlock.allocate_points({"health": 2147483646, "focus": 4}, {"health": 1, "focus": 1}, 2)
+	_expect(valid["valid"] and valid["stats"]["health"] == 2147483647 and valid["stats"]["focus"] == 5 and valid["points_spent"] == 2 and valid["points_remaining"] == 0, "A valid allocation at the stat boundary still applies in full")
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()

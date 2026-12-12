@@ -117,7 +117,9 @@ static func apply_delta_checked(base_stats: Dictionary, delta: Dictionary) -> Di
 	var result_validation := validate_stat_block(result, true)
 	for validation_error in result_validation.get("errors", []):
 		errors.append(String(validation_error))
-	return {"valid": errors.is_empty(), "errors": errors, "stats": result}
+	if not errors.is_empty():
+		return {"valid": false, "errors": errors, "stats": normalized(base_stats)}
+	return {"valid": true, "errors": [], "stats": result}
 
 static func allocate_points(base_stats: Dictionary, allocation: Dictionary, available_points: int) -> Dictionary:
 	var errors: Array[String] = []
@@ -146,14 +148,22 @@ static func allocate_points(base_stats: Dictionary, allocation: Dictionary, avai
 			"valid": false,
 			"errors": errors,
 			"stats": normalized(base_stats),
-			"points_spent": points_spent,
+			"points_spent": 0,
 			"points_remaining": max(0, available_points)
 		}
 	var candidate := apply_delta_checked(base_stats, allocation)
 	for validation_error in candidate.get("errors", []):
 		errors.append(String(validation_error))
+	if not errors.is_empty():
+		return {
+			"valid": false,
+			"errors": errors,
+			"stats": normalized(base_stats),
+			"points_spent": 0,
+			"points_remaining": max(0, available_points)
+		}
 	return {
-		"valid": errors.is_empty(),
+		"valid": true,
 		"errors": errors,
 		"stats": candidate.get("stats", normalized(base_stats)),
 		"points_spent": points_spent,
