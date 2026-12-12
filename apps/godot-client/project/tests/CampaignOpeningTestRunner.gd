@@ -6,6 +6,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const BuildValidator = preload("res://src/exported_runtime/phase11_build_validator_20260521.gd")
+const SkillTreeModel = preload("res://src/exported_runtime/phase11_skill_tree_model_20260521.gd")
 const SlotValidator = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
 const StatBlock = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
@@ -69,6 +70,7 @@ func _run() -> void:
 	_test_stat_allocation_atomicity()
 	_test_build_identity_validation()
 	_test_build_entry_validation()
+	_test_skill_tree_gating()
 	_test_build_slot_occupancy()
 	_test_build_preview_identities()
 	_test_starter_build_matrix()
@@ -298,6 +300,32 @@ func _test_build_slot_occupancy() -> void:
 					build["physical_species_id"] = physical
 				var result := progression.preview_character_build(build, [{"slot": "body"}, {"slotId": "body"}])
 				_expect(not result.get("legal", true) and result.get("errors", []).has("equipment_slot_occupied:body"), "Duplicate body slots are rejected for the starter build: " + species + " / " + physical + " / " + class_id)
+	progression.free()
+
+func _test_skill_tree_gating() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	for class_id in progression.get_available_class_ids():
+		var spec := progression.get_class_spec(class_id)
+		var state := {"level": 2, "skill_points": 3, "class_id": class_id, "class_definition": spec}
+		var missing: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill"}, state)
+		_expect(not missing["can_unlock"] and not missing["tree_compatibility_ok"] and missing["errors"].has("skill_tree_required") and missing["skill_points_remaining_candidate"] == 3, "A declared class restriction requires a skill tree: " + class_id)
+		var denied: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill", "tree_id": "unknown_tree"}, state)
+		_expect(not denied["can_unlock"] and denied["errors"].has("skill_tree_not_allowed:unknown_tree") and denied["skill_points_remaining_candidate"] == 3, "A class cannot unlock an undeclared tree: " + class_id)
+		for tree in spec.get("allowed_skill_trees", []):
+			var allowed: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill", "tree_id": tree}, state)
+			_expect(allowed["can_unlock"] and allowed["tree_compatibility_ok"] and allowed["skill_points_remaining_candidate"] == 2, "An allowed tree remains available: " + class_id + " / " + tree)
+	var restricted := {"level": 2, "skill_points": 3, "allowed_skill_trees": ["systems"]}
+	for key in ["tree_id", "treeId"]:
+		for bad in [12, true, [], {}, null]:
+			var invalid: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill", key: bad}, restricted)
+			_expect(not invalid["can_unlock"] and not invalid["tree_compatibility_ok"] and invalid["errors"].has("skill_tree_id_invalid") and invalid["skill_points_remaining_candidate"] == 3, "A non-text tree is rejected without spending points: " + key + " / " + str(bad))
+	var whitespace: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill", "tree_id": " "}, restricted)
+	_expect(not whitespace["can_unlock"] and whitespace["errors"].has("skill_tree_required"), "An empty tree cannot bypass a restriction")
+	var legacy: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "legacy_skill"}, {"level": 2, "skill_points": 3})
+	_expect(legacy["can_unlock"] and legacy["skill_points_remaining_candidate"] == 2, "Legacy previews with no declared tree restriction remain supported")
+	var named: Dictionary = SkillTreeModel.can_unlock_skill({"skill_id": "test_skill", "treeId": &"systems"}, restricted)
+	_expect(named["can_unlock"] and named["tree_compatibility_ok"], "A valid StringName camel-case tree remains supported")
 	progression.free()
 
 func _test_starter_build_matrix() -> void:
