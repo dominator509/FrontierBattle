@@ -99,6 +99,7 @@ func _run() -> void:
 	_test_action_capacity_rules()
 	_test_action_capacity_campaign()
 	_test_special_attack_campaign()
+	_test_origin_choice_validation()
 	_test_starseed_companion_validation()
 	_test_mixed_case_class_replay()
 	_test_local_campaign_opening()
@@ -7765,6 +7766,56 @@ func _test_mixed_case_class_replay() -> void:
 	_write_test_save(path, legacy)
 	_expect(campaign.load_checkpoint().get("errors", []).has("archive_checkpoint_invalid"), "The current rules reject a noncanonical locked class snapshot")
 	DirAccess.remove_absolute(path)
+	progression.free()
+
+func _test_origin_choice_validation() -> void:
+	var progression := ProgressionView.new()
+	progression._ready()
+	var path := "user://origin-choice-validation-%s-%s.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var campaign := Campaign.new(progression, path)
+	var companion := {"name": "Tess", "species_id": "human_terran", "class_id": "scout", "origin_selection": {}}
+	for entry in [["starseed", "physical_species_id"], ["starseed", "physicalSpeciesId"], ["pleiadian", "sub_origin_world_id"], ["pleiadian", "subOriginWorldId"], ["nephilim", "lineage_branch"], ["nephilim", "lineageBranch"]]:
+		for bad in [12, true, [], {}, null]:
+			var selection := {entry[1]: bad}
+			var resolved := progression.preview_species_origin(entry[0], selection)
+			_expect(not resolved.get("ok", true) and resolved.get("errors", []).has("origin_selection_not_string:" + entry[1]) and not resolved.get("official_rewards_allowed", false), "Malformed origin choice is rejected without authority: " + str(entry) + " / " + str(bad))
+			var hero := {"name": "Iri", "species_id": entry[0], "class_id": "engineer", "origin_selection": selection}
+			_expect(campaign.start(hero, companion).get("errors", []).has("origin_selection_not_string:" + entry[1]) and not FileAccess.file_exists(path), "Malformed origin choice cannot start a campaign: " + str(entry))
+	var hero := {"name": "Iri", "species_id": "anunnaki", "class_id": "engineer", "origin_selection": {}}
+	var started := campaign.start(hero, companion)
+	_expect(started.get("ok", false), "A valid origin starts the campaign")
+	if started.get("ok", false):
+		_expect(Campaign.new(progression, path).load_checkpoint() == started, "A valid origin still resumes unchanged")
+		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		saved["hero"]["origin_selection"] = {"lineage_branch": []}
+		_write_test_save(path, saved)
+		_expect(campaign.load_checkpoint().get("errors", []).has("origin_selection_not_string:lineage_branch"), "A malformed saved origin is rejected without a runtime error")
+	DirAccess.remove_absolute(path)
+	for entry in [["starseed", "physicalSpeciesId", "human_terran", "physical_species_id"], ["pleiadian", "subOriginWorldId", "pleiades_temmer", "sub_origin_world_id"], ["nephilim", "lineageBranch", "fallen", "lineage_branch"]]:
+		var alternate_path: String = path + "." + String(entry[0])
+		var alternate_campaign := Campaign.new(progression, alternate_path)
+		var alternate_hero := {"name": "Iri", "species_id": entry[0], "class_id": "engineer", "origin_selection": {entry[1]: entry[2]}}
+		var alternate_started := alternate_campaign.start(alternate_hero, companion)
+		_expect(alternate_started.get("ok", false) and alternate_started.get("hero", {}).get("origin_selection", {}).get(entry[3]) == entry[2], "A valid camel-case hero choice is stored canonically: " + entry[0])
+		if alternate_started.get("ok", false):
+			_expect(Campaign.new(progression, alternate_path).load_checkpoint() == alternate_started, "A valid camel-case hero origin survives save and resume: " + entry[0])
+			var old_save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(alternate_path))
+			old_save["hero"]["origin_selection"] = {entry[1]: entry[2]}
+			_write_test_save(alternate_path, old_save)
+			_expect(Campaign.new(progression, alternate_path).load_checkpoint() == alternate_started, "A legacy camel-case hero choice migrates on load: " + entry[0])
+		DirAccess.remove_absolute(alternate_path)
+	var companion_path := path + ".companion"
+	var companion_campaign := Campaign.new(progression, companion_path)
+	var overlay := {"name": "Tess", "species_id": "StarSeed", "class_id": "scout", "origin_selection": {"physicalSpeciesId": "human_terran"}}
+	var companion_started := companion_campaign.start(hero, overlay)
+	_expect(companion_started.get("ok", false) and companion_started.get("companion", {}).get("origin_selection", {}).get("physical_species_id") == "human_terran", "A valid camel-case companion body is stored canonically")
+	if companion_started.get("ok", false):
+		_expect(Campaign.new(progression, companion_path).load_checkpoint() == companion_started and not companion_campaign.party_member_stats(companion_started, "companion").is_empty(), "A camel-case companion body survives resume with usable stats")
+		var old_companion: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(companion_path))
+		old_companion["companion"]["origin_selection"] = {"physicalSpeciesId": "human_terran"}
+		_write_test_save(companion_path, old_companion)
+		_expect(Campaign.new(progression, companion_path).load_checkpoint() == companion_started, "A legacy camel-case companion body migrates on load")
+	DirAccess.remove_absolute(companion_path)
 	progression.free()
 
 func _test_starseed_companion_validation() -> void:

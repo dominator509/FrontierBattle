@@ -613,6 +613,9 @@ static func resolve_starting_origin(catalog: Dictionary, species_id: String, sel
 	var selected_definition := get_species_definition(catalog, selected_species_id)
 	if selected_definition.is_empty():
 		return _with_origin_creation_context(catalog, _origin_resolution_failure(selected_species_id, "", ["unknown_species:" + selected_species_id]))
+	for key in ["physical_species_id", "physicalSpeciesId", "sub_origin_world_id", "subOriginWorldId", "lineage_branch", "lineageBranch"]:
+		if selection.has(key) and typeof(selection[key]) != TYPE_STRING and typeof(selection[key]) != TYPE_STRING_NAME:
+			return _with_origin_creation_context(catalog, _origin_resolution_failure(selected_species_id, "", ["origin_selection_not_string:" + key]))
 	var origin_value: Variant = selected_definition.get("origin_resolver", {})
 	var origin: Dictionary = origin_value if typeof(origin_value) == TYPE_DICTIONARY else {}
 	var overlay_rule := String(origin.get("overlay_rule", origin.get("overlayRule", ""))).strip_edges()
