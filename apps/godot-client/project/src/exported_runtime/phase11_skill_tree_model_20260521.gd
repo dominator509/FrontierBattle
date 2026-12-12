@@ -35,8 +35,11 @@ static func can_unlock_skill(skill_definition: Dictionary, character_state: Dict
 	else:
 		tree_restrictions_declared = character_state.has("allowed_skill_trees") or character_state.has("allowedSkillTrees")
 		allowed_trees = _string_array(character_state.get("allowed_skill_trees", character_state.get("allowedSkillTrees", [])))
-	var tree_id := String(skill_definition.get("tree_id", skill_definition.get("treeId", "")))
-	var tree_ok := tree_id.is_empty() or not tree_restrictions_declared or tree_id in allowed_trees
+	var tree_value: Variant = skill_definition.get("tree_id", skill_definition.get("treeId", ""))
+	var tree_value_valid := typeof(tree_value) == TYPE_STRING or typeof(tree_value) == TYPE_STRING_NAME
+	var tree_id := String(tree_value) if tree_value_valid else ""
+	var tree_missing := tree_id.strip_edges().is_empty()
+	var tree_ok := tree_value_valid and (not tree_restrictions_declared or (not tree_missing and tree_id in allowed_trees))
 	var allowed_classes := _string_array(skill_definition.get("allowed_classes", skill_definition.get("allowedClasses", skill_definition.get("classIds", []))))
 	var class_id := String(character_state.get("class_id", character_state.get("classId", "")))
 	var class_ok := allowed_classes.is_empty() or class_id in allowed_classes
@@ -83,7 +86,11 @@ static func can_unlock_skill(skill_definition: Dictionary, character_state: Dict
 		errors.append("skill_prerequisite_missing")
 	if already_learned:
 		errors.append("skill_already_learned")
-	if not tree_ok:
+	if not tree_value_valid:
+		errors.append("skill_tree_id_invalid")
+	elif tree_restrictions_declared and tree_missing:
+		errors.append("skill_tree_required")
+	elif not tree_ok:
 		errors.append("skill_tree_not_allowed:" + tree_id)
 	if not class_ok:
 		errors.append("skill_class_not_allowed:" + class_id)
