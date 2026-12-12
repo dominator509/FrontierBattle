@@ -136,6 +136,7 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 	var species_allowed_slots := _string_array(equipment_policy.get("allowed_slots", []))
 	var species_restricted_slots := _string_array(equipment_policy.get("restricted_slots", []))
 	var species_slot_restrictions_declared := not species_allowed_slots.is_empty() or not species_restricted_slots.is_empty()
+	var occupied_slots := {}
 	for item in equipped_items:
 		if typeof(item) == TYPE_STRING:
 			if String(item).strip_edges().is_empty():
@@ -161,6 +162,10 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 			_append_unique(errors, "equipment_slot_missing")
 		elif not EquipmentModel.is_known_slot(equipment_slot):
 			_append_unique(errors, "equipment_slot_invalid:" + equipment_slot)
+		elif occupied_slots.has(equipment_slot):
+			_append_unique(errors, "equipment_slot_occupied:" + equipment_slot)
+		else:
+			occupied_slots[equipment_slot] = true
 		if class_slot_restrictions_declared:
 			if EquipmentModel == null:
 				_append_unique(errors, "equipment_slot_engine_unavailable")
