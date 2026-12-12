@@ -4303,7 +4303,7 @@ func _validate_campaign(hero: Dictionary, companion: Dictionary) -> Dictionary:
 	if not companion_selection is Dictionary:
 		return {"ok": false, "errors": ["companion_invalid"]}
 	if SpeciesModel.canonical_species_id(companion["species_id"]) == "starseed":
-		var physical: Variant = companion_selection.get("physical_species_id")
+		var physical: Variant = companion_selection.get("physical_species_id", companion_selection.get("physicalSpeciesId"))
 		if not physical is String:
 			return {"ok": false, "errors": ["companion_physical_species_required"]}
 		var physical_id := SpeciesModel.canonical_species_id(physical)
@@ -4503,9 +4503,10 @@ func _character_is_valid(character: Dictionary) -> bool:
 func _save_character(character: Dictionary) -> Dictionary:
 	var selection: Dictionary = character.get("origin_selection", {})
 	var origin_selection := {}
-	for key in ["physical_species_id", "sub_origin_world_id", "lineage_branch"]:
-		if selection.get(key) is String:
-			origin_selection[key] = selection[key]
+	for keys in [["physical_species_id", "physicalSpeciesId"], ["sub_origin_world_id", "subOriginWorldId"], ["lineage_branch", "lineageBranch"]]:
+		var value: Variant = selection.get(keys[0], selection.get(keys[1]))
+		if value is String or value is StringName:
+			origin_selection[keys[0]] = String(value)
 	var saved := {
 		"name": character["name"].strip_edges(),
 		"species_id": character["species_id"],
