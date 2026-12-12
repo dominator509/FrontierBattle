@@ -69,6 +69,7 @@ func _run() -> void:
 	_test_stat_allocation_atomicity()
 	_test_build_identity_validation()
 	_test_build_entry_validation()
+	_test_build_slot_occupancy()
 	_test_build_preview_identities()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
@@ -270,6 +271,34 @@ func _test_build_entry_validation() -> void:
 	_expect(not missing["legal"] and missing["errors"].has("equipment_slot_missing") and missing["errors"].has("skill_tree_id_required"), "Equipment and skills require their slot and tree identifiers")
 	var denied: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "body"}], ["ritual"])
 	_expect(not denied["legal"] and denied["errors"].has("class_equipment_slot_not_allowed:body") and denied["errors"].has("skill_tree_not_allowed:ritual"), "Known forbidden slots and trees remain rejected")
+
+func _test_build_slot_occupancy() -> void:
+	var character := {"species_id": "human_terran", "class_id": "engineer", "level": 2}
+	var slots := ["primary", "secondary", "body", "utility", "accessory"]
+	var class_spec := {"class_id": "engineer", "equipment_slot_permissions": slots}
+	var species_spec := {"species_id": "human_terran", "equipment_compatibility": {"allowed_slots": slots}}
+	for slot in slots:
+		for alias_key in ["slot", "slotId", "slot_id"]:
+			var duplicate: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": slot}, {alias_key: slot}], [])
+			_expect(not duplicate["legal"] and duplicate["errors"].has("equipment_slot_occupied:" + slot), "Two items cannot occupy the same slot: " + slot + " / " + alias_key)
+	var distinct: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "primary"}, {"slotId": "body"}, {"slot_id": "accessory"}], [])
+	_expect(distinct["legal"], "Different permitted slots remain legal")
+	var tag_only: Dictionary = BuildValidator.validate_build(character, class_spec, {"species_id": "human_terran"}, ["standard_weapon", {"slot": "primary"}], [])
+	_expect(tag_only["legal"], "A tag-only equipment entry does not occupy a slot")
+	var progression := ProgressionView.new()
+	progression._ready()
+	var species_ids := progression.get_available_species_ids()
+	for species in species_ids:
+		var bodies := species_ids.duplicate() if species == "starseed" else [""]
+		bodies.erase("starseed")
+		for physical in bodies:
+			for class_id in progression.get_available_class_ids():
+				var build := {"species_id": species, "class_id": class_id, "level": 1}
+				if species == "starseed":
+					build["physical_species_id"] = physical
+				var result := progression.preview_character_build(build, [{"slot": "body"}, {"slotId": "body"}])
+				_expect(not result.get("legal", true) and result.get("errors", []).has("equipment_slot_occupied:body"), "Duplicate body slots are rejected for the starter build: " + species + " / " + physical + " / " + class_id)
+	progression.free()
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
