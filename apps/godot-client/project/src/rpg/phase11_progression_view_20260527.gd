@@ -311,21 +311,24 @@ func preview_derived_stats(base_stats: Dictionary, target_stats: Dictionary = {}
 func preview_character_build(state: Dictionary, equipped_items: Array = [], skill_defs: Array = []) -> Dictionary:
 	if not _species_catalog.get("valid", false) or not _class_catalog.get("valid", false):
 		return {"legal": false, "errors": ["packaged_rpg_catalog_unavailable"], "official_rewards_allowed": false}
-	var species_id := _species_model.canonical_species_id(String(state.get("species_id", state.get("speciesId", ""))))
+	var species_id := _species_model.canonical_species_id(_safe_identity(state.get("species_id", state.get("speciesId", ""))))
 	var origin_selection := _origin_selection_from_state(state)
 	var physical_species_definition: Dictionary = {}
 	if species_id == "starseed":
-		var physical_species_id := String(origin_selection.get("physical_species_id", origin_selection.get("physicalSpeciesId", "")))
+		var physical_species_id := _safe_identity(origin_selection.get("physical_species_id", origin_selection.get("physicalSpeciesId", "")))
 		physical_species_definition = get_species_spec(physical_species_id)
 	return _build_validator.validate_build(
 		state,
-		get_class_spec(String(state.get("class_id", state.get("classId", "")))),
+		get_class_spec(_safe_identity(state.get("class_id", state.get("classId", "")))),
 		get_species_spec(species_id),
 		equipped_items,
 		skill_defs,
 		true,
 		physical_species_definition
 	)
+
+static func _safe_identity(value: Variant) -> String:
+	return String(value) if typeof(value) == TYPE_STRING or typeof(value) == TYPE_STRING_NAME else ""
 
 func _origin_selection_from_state(state: Dictionary) -> Dictionary:
 	var origin_value: Variant = state.get("origin_selection", state.get("originSelection", {}))

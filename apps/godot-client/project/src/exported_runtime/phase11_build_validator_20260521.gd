@@ -52,6 +52,7 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 		var physical_species_id := _read_string(character_state, "physical_species_id", "physicalSpeciesId")
 		if physical_species_id.is_empty():
 			physical_species_id = _read_string(origin_selection, "physical_species_id", "physicalSpeciesId")
+		physical_species_id = _canonical_species_id(physical_species_id)
 		var physical_definition_id := _canonical_species_id(_read_string(physical_species_definition, "species_id", "speciesId"))
 		if physical_species_id.is_empty():
 			_append_unique(errors, "physical_species_required_for_starseed_overlay")
