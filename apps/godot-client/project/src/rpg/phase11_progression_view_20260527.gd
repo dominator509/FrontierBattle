@@ -45,6 +45,7 @@ const DEFAULT_LEVEL_THRESHOLDS := [
 
 const DEFAULT_SKILL := {
 	"skill_id": "field_repair",
+	"tree_id": "systems",
 	"level_required": 2,
 	"skill_point_cost": 1,
 	"prerequisites": ["systems_basics"]

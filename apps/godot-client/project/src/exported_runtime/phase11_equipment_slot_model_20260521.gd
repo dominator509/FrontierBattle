@@ -15,7 +15,10 @@ static func is_allowed_slot(slot_id: String, allowed_slots: Array) -> bool:
 	return slot_id in allowed_slots
 
 static func validate_equipment_slot(item_ref: Dictionary, allowed_slots: Array) -> Dictionary:
-	var slot_id := String(item_ref.get("slot", item_ref.get("slotId", item_ref.get("slot_id", ""))))
+	var slot_value: Variant = item_ref.get("slot", item_ref.get("slotId", item_ref.get("slot_id", "")))
+	if typeof(slot_value) != TYPE_STRING and typeof(slot_value) != TYPE_STRING_NAME:
+		return {"valid": false, "slot": "", "errors": ["slot_not_string"]}
+	var slot_id := String(slot_value)
 	var errors: Array[String] = []
 	if slot_id.is_empty():
 		errors.append("missing_slot")

@@ -6,6 +6,7 @@ const ProgressionView = preload("res://src/rpg/phase11_progression_view_20260527
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
 const BuildValidator = preload("res://src/exported_runtime/phase11_build_validator_20260521.gd")
+const SlotValidator = preload("res://src/exported_runtime/phase11_equipment_slot_model_20260521.gd")
 const StatBlock = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
 const Crafting = preload("res://src/runtime/CampaignCrafting.gd")
 const Shop = preload("res://src/runtime/CampaignShop.gd")
@@ -67,6 +68,7 @@ func _run() -> void:
 	_test_invalid_stat_inputs()
 	_test_stat_allocation_atomicity()
 	_test_build_identity_validation()
+	_test_build_entry_validation()
 	_test_build_preview_identities()
 	_test_starter_build_matrix()
 	_test_all_build_combat_replay()
@@ -229,6 +231,45 @@ func _test_build_preview_identities() -> void:
 	var mismatch: Dictionary = BuildValidator.validate_build({"species_id": "starseed", "class_id": "engineer", "physical_species_id": "Human_Terran"}, class_spec, overlay_spec, [], [], true, wrong_body)
 	_expect(not mismatch.get("legal", true) and mismatch.get("errors", []).has("physical_species_definition_mismatch"), "Canonicalization cannot hide a different physical species")
 	progression.free()
+
+func _test_build_entry_validation() -> void:
+	var character := {"species_id": "human_terran", "class_id": "engineer", "level": 2}
+	var class_spec := {"class_id": "engineer", "equipment_slot_permissions": ["primary"], "allowed_skill_trees": ["systems"]}
+	var species_spec := {"species_id": "human_terran", "equipment_compatibility": {"allowed_slots": ["primary"]}}
+	var valid: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "primary"}], [{"tree_id": "systems"}])
+	_expect(valid["legal"], "A valid equipment slot and skill tree remain legal")
+	_expect(BuildValidator.validate_build(character, class_spec, species_spec, [], [ProgressionView.DEFAULT_SKILL])["legal"], "The built-in Engineer skill declares its allowed Systems tree")
+	_expect(BuildValidator.validate_build(character, class_spec, species_spec, [{"slot_id": "primary"}], ["systems"])["legal"], "The slot_id alias and string skill trees remain legal")
+	_expect(BuildValidator.validate_build(character, class_spec, {"species_id": "human_terran"}, ["standard_weapon"], [])["legal"], "Tag-only equipment entries remain supported")
+	for bad in [12, true, [], null]:
+		var equipment: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [bad], [])
+		_expect(not equipment["legal"] and equipment["errors"].has("equipment_entry_invalid"), "Malformed equipment cannot be silently accepted: " + str(bad))
+		var skill: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [], [bad])
+		_expect(not skill["legal"] and skill["errors"].has("skill_entry_invalid"), "Malformed skills cannot be silently accepted: " + str(bad))
+		var slot: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": bad}], [])
+		_expect(not slot["legal"] and slot["errors"].has("equipment_slot_not_string"), "A non-text equipment slot is rejected safely: " + str(bad))
+		var direct: Dictionary = SlotValidator.validate_equipment_slot({"slot": bad}, ["primary"])
+		_expect(not direct["valid"] and direct["errors"].has("slot_not_string"), "The slot model rejects non-text slots without runtime errors: " + str(bad))
+		var tree: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [], [{"tree_id": bad}])
+		_expect(not tree["legal"] and tree["errors"].has("skill_tree_id_required"), "A non-text skill tree is rejected: " + str(bad))
+	for bad_tags in [12, [true], [""], {}]:
+		var tagged: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "primary", "equipment_tags": bad_tags}], [])
+		_expect(not tagged["legal"] and tagged["errors"].has("equipment_tags_invalid"), "Malformed equipment tags cannot bypass restrictions: " + str(bad_tags))
+	var malformed_state := character.duplicate(true)
+	malformed_state["equipment_tags"] = [true]
+	_expect(BuildValidator.validate_build(malformed_state, class_spec, species_spec, [], [])["errors"].has("equipment_tags_invalid"), "Malformed character-level equipment tags are rejected")
+	var nested: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "primary", "item_definition": {"equipment_tags": [true]}}], [])
+	_expect(not nested["legal"] and nested["errors"].has("equipment_tags_invalid"), "Malformed nested item tags cannot bypass restrictions")
+	var single: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "primary", "tag": 12}], [])
+	_expect(not single["legal"] and single["errors"].has("equipment_tags_invalid"), "A non-text single equipment tag is rejected")
+	var bare_slot: Dictionary = BuildValidator.validate_build(character, {"class_id": "engineer"}, {"species_id": "human_terran"}, [{"slot": "helmet"}], [])
+	_expect(not bare_slot["legal"] and bare_slot["errors"].has("equipment_slot_invalid:helmet"), "Unknown slots are rejected even without declared restrictions")
+	var blank: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [""], [" "])
+	_expect(not blank["legal"] and blank["errors"].has("equipment_tag_empty") and blank["errors"].has("skill_tree_id_required"), "Empty tag and tree entries are rejected")
+	var missing: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{}], [{}])
+	_expect(not missing["legal"] and missing["errors"].has("equipment_slot_missing") and missing["errors"].has("skill_tree_id_required"), "Equipment and skills require their slot and tree identifiers")
+	var denied: Dictionary = BuildValidator.validate_build(character, class_spec, species_spec, [{"slot": "body"}], ["ritual"])
+	_expect(not denied["legal"] and denied["errors"].has("class_equipment_slot_not_allowed:body") and denied["errors"].has("skill_tree_not_allowed:ritual"), "Known forbidden slots and trees remain rejected")
 
 func _test_starter_build_matrix() -> void:
 	var progression := ProgressionView.new()
