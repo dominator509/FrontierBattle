@@ -109,6 +109,8 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 	var equipment_policy := _species_equipment_policy(species_definition, physical_species_definition)
 	for policy_error in equipment_policy.get("inheritance_errors", []):
 		_append_unique(errors, String(policy_error))
+	if not _valid_equipment_tags(character_state, ["equipment_tags", "equipmentTags"]):
+		_append_unique(errors, "equipment_tags_invalid")
 	var equipment_tags := _collect_equipment_tags(character_state, equipped_items)
 	var class_allowed_equipment_tags := _string_array(class_definition.get("allowed_equipment_tags", class_definition.get("allowedEquipmentTags", [])))
 	var class_tag_restrictions_declared := bool(class_definition.get(
@@ -135,9 +137,30 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 	var species_restricted_slots := _string_array(equipment_policy.get("restricted_slots", []))
 	var species_slot_restrictions_declared := not species_allowed_slots.is_empty() or not species_restricted_slots.is_empty()
 	for item in equipped_items:
-		if typeof(item) != TYPE_DICTIONARY:
+		if typeof(item) == TYPE_STRING:
+			if String(item).strip_edges().is_empty():
+				_append_unique(errors, "equipment_tag_empty")
 			continue
-		var equipment_slot := _read_string(item, "slot", "slotId")
+		if typeof(item) != TYPE_DICTIONARY:
+			_append_unique(errors, "equipment_entry_invalid")
+			continue
+		if not _valid_equipment_tags(item, ["equipment_tags", "equipmentTags", "tags"]):
+			_append_unique(errors, "equipment_tags_invalid")
+		for single_key in ["equipment_tag", "equipmentTag", "tag"]:
+			if item.has(single_key) and typeof(item[single_key]) != TYPE_STRING:
+				_append_unique(errors, "equipment_tags_invalid")
+		for definition_key in ["item_definition", "itemDefinition"]:
+			if item.has(definition_key) and (typeof(item[definition_key]) != TYPE_DICTIONARY or not _valid_equipment_tags(item[definition_key], ["equipment_tags", "equipmentTags", "tags"])):
+				_append_unique(errors, "equipment_tags_invalid")
+		var slot_value: Variant = item.get("slot", item.get("slotId", item.get("slot_id", "")))
+		if typeof(slot_value) != TYPE_STRING and typeof(slot_value) != TYPE_STRING_NAME:
+			_append_unique(errors, "equipment_slot_not_string")
+			continue
+		var equipment_slot := String(slot_value)
+		if equipment_slot.is_empty():
+			_append_unique(errors, "equipment_slot_missing")
+		elif not EquipmentModel.is_known_slot(equipment_slot):
+			_append_unique(errors, "equipment_slot_invalid:" + equipment_slot)
 		if class_slot_restrictions_declared:
 			if EquipmentModel == null:
 				_append_unique(errors, "equipment_slot_engine_unavailable")
@@ -173,11 +196,17 @@ static func validate_build(character_state: Dictionary, class_definition: Dictio
 	))
 	for skill in skill_defs:
 		var tree_id := ""
-		if typeof(skill) == TYPE_STRING:
+		if typeof(skill) == TYPE_STRING or typeof(skill) == TYPE_STRING_NAME:
 			tree_id = String(skill)
 		elif typeof(skill) == TYPE_DICTIONARY:
 			tree_id = _read_string(skill, "tree_id", "treeId")
-		if tree_restrictions_declared and not tree_id.is_empty() and not tree_id in allowed_skill_trees:
+		else:
+			_append_unique(errors, "skill_entry_invalid")
+			continue
+		if tree_id.strip_edges().is_empty():
+			_append_unique(errors, "skill_tree_id_required")
+			continue
+		if tree_restrictions_declared and not tree_id in allowed_skill_trees:
 			_append_unique(errors, "skill_tree_not_allowed:" + tree_id)
 
 	var authority_classification := String(character_state.get("authority_classification", character_state.get("authorityClassification", "local_only")))
@@ -265,6 +294,17 @@ static func _species_equipment_policy(species_definition: Dictionary, physical_s
 		"restricted_slots": restricted_slots,
 		"inheritance_errors": inheritance_errors
 	}
+
+static func _valid_equipment_tags(source: Dictionary, keys: Array) -> bool:
+	for key in keys:
+		if not source.has(key):
+			continue
+		if typeof(source[key]) != TYPE_ARRAY:
+			return false
+		for tag in source[key]:
+			if typeof(tag) != TYPE_STRING or String(tag).strip_edges().is_empty():
+				return false
+	return true
 
 static func _collect_equipment_tags(character_state: Dictionary, equipped_items: Array) -> Array[String]:
 	var tags: Array[String] = []
