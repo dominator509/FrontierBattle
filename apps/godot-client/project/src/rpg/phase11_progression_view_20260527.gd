@@ -59,6 +59,7 @@ const CLASS_READINESS_REPO_PATH := "content/rpg-fixtures/phase11_class_archetype
 const _species_model = preload("res://src/exported_runtime/phase11_species_trait_model_20260521.gd")
 const _class_model = preload("res://src/exported_runtime/phase11_class_archetype_model_20260521.gd")
 const _stat_model = preload("res://src/exported_runtime/phase11_stat_block_20260521.gd")
+const _campaign_encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const _skill_model = preload("res://src/exported_runtime/phase11_skill_tree_model_20260521.gd")
 const _build_validator = preload("res://src/exported_runtime/phase11_build_validator_20260521.gd")
 
@@ -309,6 +310,28 @@ func preview_build_stat_allocation(class_id: String, species_id: String, base_st
 func preview_derived_stats(base_stats: Dictionary, target_stats: Dictionary = {}) -> Dictionary:
 	return _stat_model.derive_preview_stats(base_stats, target_stats)
 
+# Unmodified campaign forecast; encounter statuses and abilities are intentionally excluded.
+func preview_campaign_hit_chance(attacker_stats: Dictionary, target_stats: Dictionary = {}) -> Dictionary:
+	var errors: Array[String] = []
+	for error in _stat_model.validate_stat_block(attacker_stats).get("errors", []):
+		errors.append("attacker_" + String(error))
+	for error in _stat_model.validate_stat_block(target_stats).get("errors", []):
+		errors.append("target_" + String(error))
+	if not errors.is_empty():
+		return {"valid": false, "errors": errors, "authority": "CLIENT_PREVIEW_NOT_CANONICAL", "official_rewards_allowed": false}
+	var attacker := _stat_model.normalized(attacker_stats)
+	var target := _stat_model.normalized(target_stats)
+	var aim: int = attacker["accuracy"] - target["evasion"]
+	return {
+		"valid": true,
+		"errors": [],
+		"hit_chance_percent": clampi(_campaign_encounter.BASE_HIT_CHANCE + aim * _campaign_encounter.HIT_CHANCE_PER_POINT, 5, 95),
+		"target_evasion": target["evasion"],
+		"temporary_encounter_effects_included": false,
+		"authority": "CLIENT_PREVIEW_NOT_CANONICAL",
+		"official_rewards_allowed": false
+	}
+
 func preview_character_build(state: Dictionary, equipped_items: Array = [], skill_defs: Array = []) -> Dictionary:
 	if not _species_catalog.get("valid", false) or not _class_catalog.get("valid", false):
 		return {"legal": false, "errors": ["packaged_rpg_catalog_unavailable"], "official_rewards_allowed": false}
@@ -414,6 +437,9 @@ func _redraw() -> void:
 		_localized("phase11.rpg.complete", "complete") if class_spec_complete else _localized("phase11.rpg.incomplete", "incomplete"),
 		_species_catalog.get("species_ids", []).size(), _class_catalog.get("class_ids", []).size()
 	]
+	var campaign_hit: Dictionary = last_character_spec_preview.get("campaign_hit_preview", {})
+	if campaign_hit.get("valid", false):
+		_spec_label.text += "\nCampaign hit preview vs 0 Evasion: %d%% (before encounter effects)" % campaign_hit["hit_chance_percent"]
 	_xp_label.text = "%s: %d -> %d | %d -> %d" % [
 		_localized("phase11.rpg.xp_level", "XP and level"),
 		int(last_progression_candidate.get("before_experience", character_state.get("experience", 0))),
@@ -483,6 +509,7 @@ func _build_character_spec_preview(state: Dictionary) -> Dictionary:
 		"stat_validation": stat_validation,
 		"stat_allocation_preview": stat_allocation_preview,
 		"derived_stat_preview": derived_stat_preview,
+		"campaign_hit_preview": preview_campaign_hit_chance(stat_block) if raw_stats is Dictionary else {"valid": false, "errors": ["attacker_stat_block_not_dictionary"], "authority": "CLIENT_PREVIEW_NOT_CANONICAL", "official_rewards_allowed": false},
 		"build_validation": build_validation,
 		"species_catalog_valid": bool(_species_catalog.get("valid", false)),
 		"class_catalog_valid": bool(_class_catalog.get("valid", false)),

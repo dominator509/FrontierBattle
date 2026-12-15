@@ -15,6 +15,9 @@ async function main() {
     await runCheckedGodot([...projectArgs, "--script", "res://tests/PhaseScaffoldTestRunner.gd"], {
       successMarker: "Godot phase scaffold tests passed:",
     });
+    await runCheckedGodot([...projectArgs, "--script", "res://tests/CampaignHitPreviewTest.gd"], {
+      successMarker: "Campaign hit preview passed:",
+    });
     await runCheckedGodot([...projectArgs, ...campaignScript], campaignCheck);
   } else if (mode === "bootstrap") {
     await runCheckedGodot([...projectArgs, "--", "--verify-packaged-runtime"], {
