@@ -314,6 +314,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 		var id: String = occupied.get(cell, "")
 		var blocked: bool = state["blocked_cells"].has(coordinate)
 		tile.disabled = not state["moves"].has(coordinate)
+		tile.focus_mode = Control.FOCUS_NONE if tile.disabled else Control.FOCUS_ALL
 		tile.text = "×" if blocked else captions.get(id, "·")
 		tile.tooltip_text = names.get(id, "Crates" if blocked else "Tile %d, %d" % [cell.x + 1, cell.y + 1])
 		if tide.get("cells", []).has(coordinate):

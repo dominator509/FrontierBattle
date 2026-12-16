@@ -1660,9 +1660,12 @@ func _test_campaign_opening_controls() -> void:
 	var crate := resumed.find_child("ArchiveTile2_2", true, false) as Button
 	var ally := resumed.find_child("ArchiveTile0_2", true, false) as Button
 	_expect(not hero_move.disabled and crate.disabled and ally.disabled, "Movement shows reachable cells and excludes cover and occupied cells")
+	_expect(hero_move.focus_mode == Control.FOCUS_ALL, "A reachable tactical tile receives keyboard focus")
+	_expect(crate.focus_mode == Control.FOCUS_NONE and ally.focus_mode == Control.FOCUS_NONE, "Blocked and occupied tactical tiles are not keyboard stops")
 	hero_move.pressed.emit()
 	var campaign := preload("res://src/runtime/LocalCampaignOpening.gd").new(progression, path)
 	var moving := campaign.load_checkpoint()
+	_expect(hero_move.disabled and hero_move.focus_mode == Control.FOCUS_NONE, "The destination stops taking focus after the move occupies it")
 	var hero_stats: Dictionary = moving["conflict"]["party_stats"]["hero"]
 	var ally_stats: Dictionary = moving["conflict"]["party_stats"]["companion"]
 	var hero: Dictionary = moving["encounter"]["units"]["hero"]
