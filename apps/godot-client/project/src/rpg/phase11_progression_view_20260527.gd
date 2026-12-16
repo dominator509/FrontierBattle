@@ -419,10 +419,14 @@ func _redraw() -> void:
 	var build_validation: Dictionary = last_character_spec_preview.get("build_validation", {})
 	var build_is_legal := bool(build_validation.get("legal", build_validation.get("valid", false)))
 	var class_spec_complete := bool(last_character_spec_preview.get("class_specification_complete", false))
-	var species_id := String(character_state.get("species_id", ""))
-	var class_id := String(character_state.get("class_id", ""))
+	var species_id := _safe_identity(character_state.get("species_id", ""))
+	var class_id := _safe_identity(character_state.get("class_id", ""))
 	var species_name := String(species_definition.get("display_name", species_definition.get("name", species_id)))
 	var class_display_name := String(class_definition.get("display_name", class_definition.get("name", class_id)))
+	if species_id.is_empty():
+		species_name = _localized("phase11.rpg.review_required", "review required")
+	if class_id.is_empty():
+		class_display_name = _localized("phase11.rpg.review_required", "review required")
 	_character_label.text = "%s: %s | %s (%s) / %s (%s)" % [
 		_localized("phase11.rpg.character", "Character"), character_state.get("character_id", "unloaded"),
 		_localized("phase11.rpg.species", "Species"), species_name,
@@ -473,8 +477,8 @@ func _load_rpg_catalogs() -> void:
 		_record_catalog_errors("class", _class_catalog)
 
 func _build_character_spec_preview(state: Dictionary) -> Dictionary:
-	var species_id := String(state.get("species_id", ""))
-	var class_id := String(state.get("class_id", ""))
+	var species_id := _safe_identity(state.get("species_id", ""))
+	var class_id := _safe_identity(state.get("class_id", ""))
 	var origin_selection := _origin_selection_from_state(state)
 	var origin_preview := preview_species_origin(species_id, origin_selection)
 	var species_definition := get_species_spec(species_id)
@@ -554,7 +558,7 @@ func _candidate_character_state() -> Dictionary:
 
 func _can_unlock_skill(skill_definition: Dictionary, state: Dictionary) -> Dictionary:
 	var skill_state := state.duplicate(true)
-	var class_definition := get_class_spec(String(state.get("class_id", "")))
+	var class_definition := get_class_spec(_safe_identity(state.get("class_id", "")))
 	if not class_definition.is_empty():
 		skill_state["class_definition"] = class_definition
 	return _skill_model.can_unlock_skill(skill_definition, skill_state, true)

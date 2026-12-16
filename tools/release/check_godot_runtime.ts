@@ -21,6 +21,9 @@ async function main() {
     await runCheckedGodot([...projectArgs, "--script", "res://tests/StarseedAllocationPreviewTest.gd"], {
       successMarker: "Starseed allocation preview passed:",
     });
+    await runCheckedGodot([...projectArgs, "--script", "res://tests/CharacterPreviewIdentityInputTest.gd"], {
+      successMarker: "Character preview identity input:",
+    });
     await runCheckedGodot([...projectArgs, ...campaignScript], campaignCheck);
   } else if (mode === "bootstrap") {
     await runCheckedGodot([...projectArgs, "--", "--verify-packaged-runtime"], {
