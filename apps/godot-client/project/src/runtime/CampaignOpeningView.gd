@@ -176,6 +176,8 @@ var _catalog: ProgressionView
 var _campaign: Campaign
 var _origins: OriginView
 var _layout: VBoxContainer
+var _opening_scroll: ScrollContainer
+var _default_canvas_size: Vector2i
 var _heading: Label
 var _description: Label
 var _feedback: Label
@@ -275,13 +277,16 @@ func _ready() -> void:
 	background.color = Color("#10161e")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
-	add_child(scroll)
+	_opening_scroll = ScrollContainer.new()
+	_opening_scroll.follow_focus = true
+	add_child(_opening_scroll)
+	_default_canvas_size = get_window().content_scale_size
+	get_window().size_changed.connect(_update_opening_viewport)
+	_update_opening_viewport()
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
+	_opening_scroll.add_child(center)
 	var panel := PanelContainer.new()
 	center.add_child(panel)
 	var margin := MarginContainer.new()
@@ -649,7 +654,23 @@ func _ready() -> void:
 			_hide_creation()
 			_confirm.hide()
 
+# Keep desktop scaling for wide windows; don't shrink a full desktop canvas
+# into a narrow window. The opening scroll can reveal focused controls.
+func _update_opening_viewport() -> void:
+	var window := get_window()
+	var canvas := _default_canvas_size
+	canvas.x = clampi(window.size.x, 360, _default_canvas_size.x)
+	var narrow := canvas.x <= 420
+	if window.content_scale_size != canvas:
+		window.content_scale_size = canvas
+	_opening_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8 if narrow else 24)
+
 func _exit_tree() -> void:
+	var window := get_window()
+	if is_instance_valid(window) and _default_canvas_size.x > 0:
+		if window.size_changed.is_connected(_update_opening_viewport):
+			window.size_changed.disconnect(_update_opening_viewport)
+		window.content_scale_size = _default_canvas_size
 	if is_instance_valid(_origins):
 		_origins.free()
 
