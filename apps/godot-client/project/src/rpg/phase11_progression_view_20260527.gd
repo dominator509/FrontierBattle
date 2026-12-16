@@ -492,7 +492,8 @@ func _build_character_spec_preview(state: Dictionary) -> Dictionary:
 	}
 	var available_points_value: Variant = state.get("available_stat_points", state.get("availableStatPoints", null))
 	if typeof(available_points_value) == TYPE_INT:
-		stat_allocation_preview = preview_build_stat_allocation(class_id, species_id, stat_block, int(available_points_value))
+		var physical_species_id := _safe_identity(origin_selection.get("physical_species_id", origin_selection.get("physicalSpeciesId", "")))
+		stat_allocation_preview = preview_build_stat_allocation(class_id, species_id, stat_block, int(available_points_value), physical_species_id)
 	elif available_points_value != null:
 		stat_allocation_preview["errors"] = ["available_stat_points_must_be_integer"]
 	var equipped_items: Array = []
