@@ -120,6 +120,14 @@ func _ready() -> void:
 	_guard.pressed.connect(func(): command_requested.emit(_actor, _end_action, Vector2i(-1, -1)))
 	add_child(_guard)
 
+func set_narrow_layout(narrow: bool) -> void:
+	_special_attack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
+
+func focused_wrapped_special_action() -> Control:
+	if _special_attack.autowrap_mode != TextServer.AUTOWRAP_OFF and _special_attack.has_focus():
+		return _special_attack
+	return null
+
 func show_turn(checkpoint: Dictionary) -> void:
 	var state: Dictionary = checkpoint["encounter"]
 	var opponent: String = state["opponent"]

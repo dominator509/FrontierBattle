@@ -637,6 +637,7 @@ func _ready() -> void:
 	_level_up.point_requested.connect(_spend_level_point)
 	_layout.add_child(_level_up)
 	_combat = CombatView.new()
+	_combat.set_narrow_layout(get_window().content_scale_size.x <= 420)
 	_combat.hide()
 	_combat.command_requested.connect(_combat_command)
 	_layout.add_child(_combat)
@@ -654,6 +655,15 @@ func _ready() -> void:
 			_hide_creation()
 			_confirm.hide()
 
+func _reveal_wrapped_special_action() -> void:
+	# The wrapped label can change the controls below the board after focus moves.
+	await get_tree().process_frame
+	var action := _combat.focused_wrapped_special_action()
+	if action != null and action.is_visible_in_tree():
+		_opening_scroll.ensure_control_visible(action)
+		var visible_bottom := _opening_scroll.get_global_rect().end.y - 8.0
+		_opening_scroll.scroll_vertical += ceili(maxf(0.0, action.get_global_rect().end.y - visible_bottom))
+
 # Keep desktop scaling for wide windows; don't shrink a full desktop canvas
 # into a narrow window. The opening scroll can reveal focused controls.
 func _update_opening_viewport() -> void:
@@ -661,6 +671,8 @@ func _update_opening_viewport() -> void:
 	var canvas := _default_canvas_size
 	canvas.x = clampi(window.size.x, 360, _default_canvas_size.x)
 	var narrow := canvas.x <= 420
+	if is_instance_valid(_combat):
+		_combat.set_narrow_layout(narrow)
 	if window.content_scale_size != canvas:
 		window.content_scale_size = canvas
 	_opening_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8 if narrow else 24)
@@ -1136,6 +1148,8 @@ func _refresh_opening() -> void:
 		_briefing.hide()
 		_refresh_equipment([])
 		_combat.show_turn(_checkpoint)
+		if _combat.focused_wrapped_special_action() != null:
+			_reveal_wrapped_special_action()
 		return
 	var zone: String = _checkpoint["zone"]
 	var map := _origin_map
