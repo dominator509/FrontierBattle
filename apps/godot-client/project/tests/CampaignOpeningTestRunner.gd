@@ -1615,8 +1615,13 @@ func _test_campaign_opening_controls() -> void:
 	var vest := view.find_child("CampaignPracticeVest", true, false) as OptionButton
 	_expect(not vest.visible, "The practice vest is issued by the mentor")
 	_expect(mentor.disabled and not mentor_tile.disabled, "The party must walk to the mentor before speaking")
+	var distant_tile := view.find_child("CampaignTile5_0", true, false) as Button
+	_expect(mentor_tile.focus_mode == Control.FOCUS_ALL, "A reachable mentor tile is keyboard focusable")
+	_expect(distant_tile.disabled and distant_tile.focus_mode == Control.FOCUS_NONE, "A non-adjacent tile does not get keyboard focus")
 	mentor_tile.pressed.emit()
 	_expect(not mentor.disabled and blocked_tile.disabled, "Origin movement reaches the mentor and cannot enter blocked cells")
+	_expect(blocked_tile.focus_mode == Control.FOCUS_NONE, "An adjacent blocked tile does not get keyboard focus")
+	_expect(mentor_tile.focus_mode == Control.FOCUS_NONE, "The occupied tile no longer gets keyboard focus after walking")
 	mentor.pressed.emit()
 	_expect(briefing.visible and briefing.text.contains("archive seals"), "Speaking to the mentor reveals the Ekur-Nibiru briefing")
 	_expect(vest.visible and vest.item_count == 3 and vest.selected == 0, "The issued vest starts in the pack and can be assigned to either party member")

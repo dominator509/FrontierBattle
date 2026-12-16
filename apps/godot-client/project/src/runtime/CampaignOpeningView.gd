@@ -1501,6 +1501,8 @@ func _refresh_map() -> void:
 				tile.tooltip_text += " · Hidden in this layer"
 		if position == Court.STAIR and Campaign.at_veilcourt_arrival(_checkpoint) and not Campaign.astral_route_ready(_checkpoint):
 			tile.tooltip_text = "Reflection Court stair · Requires the filed petition, calibration, and level %d" % Expedition.ACT_IV_LEVEL
+		# Blocked and non-adjacent tiles are not keyboard destinations.
+		tile.focus_mode = Control.FOCUS_NONE if tile.disabled else Control.FOCUS_ALL
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
