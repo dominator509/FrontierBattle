@@ -1,10 +1,9 @@
-const { readFileSync } = require('node:fs');
-const path = require('node:path');
-const assert = require('node:assert/strict');
-const test = require('node:test');
-const vm = require('node:vm');
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { test } from 'vitest';
 
-const adapter = readFileSync(path.resolve(__dirname, '../apps/godot-client/project/src/runtime/WebCampaignSaveFlush.gd'), 'utf8');
+const adapter = readFileSync(new URL('../apps/godot-client/project/src/runtime/WebCampaignSaveFlush.gd', import.meta.url), 'utf8');
 const script = adapter.match(/const REQUEST_FLUSH := """\r?\n([\s\S]*?)\r?\n"""/)[1];
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
