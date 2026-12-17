@@ -118,6 +118,10 @@ func _run() -> void:
 		print("Godot campaign opening tests passed: %d checks" % _checks)
 	quit(0 if _failures.is_empty() else 1)
 
+func _party_marked(tile: Button) -> bool:
+	return tile != null and tile.has_theme_stylebox_override("normal")
+
+
 func _expect(condition: bool, message: String) -> void:
 	_checks += 1
 	if not condition:
@@ -1647,7 +1651,7 @@ func _test_campaign_opening_controls() -> void:
 	_expect(resumed_heading.text == "Ekur-Nibiru", "Resume returns to the first origin")
 	var resumed_return_tile := resumed.find_child("CampaignTile0_4", true, false) as Button
 	var resumed_briefing := resumed.find_child("CampaignMentorBriefing", true, false) as Label
-	_expect(resumed_return_tile.text == "●" and resumed_briefing.text.contains("return anchor is marked"), "Resume restores the party position and marked route")
+	_expect(_party_marked(resumed_return_tile) and resumed_briefing.text.contains("return anchor is marked"), "Resume restores the party position and marked route")
 	_expect((resumed.find_child("CampaignPracticeVest", true, false) as OptionButton).selected == 1, "Resume restores the equipped vest")
 	var engage := resumed.find_child("CampaignEngageArchive", true, false) as Button
 	_expect(engage.visible and engage.disabled, "Marking the route opens the encounter at the conflict edge")
@@ -1832,7 +1836,7 @@ func _test_warden_checkpoint(view: Control, progression: ProgressionView, campai
 	var canal := _resume_campaign(progression, path)
 	var canal_state := campaign.load_checkpoint()
 	_expect(canal_state["zone"] == Campaign.CANAL_ZONE and canal_state["travel"]["cell"] == {"x": 2, "y": 2} and canal_state["progression"] == permitted["progression"], "A fresh client restores the entered district, permit, position, and level")
-	_expect(_button(canal, "CampaignTile2_2").text == "●" and _button(canal, "CampaignTile3_2").text == "B", "The Canal Rings map restores the party at the bridge approach")
+	_expect(_party_marked(_button(canal, "CampaignTile2_2")) and _button(canal, "CampaignTile3_2").text == "B", "The Canal Rings map restores the party at the bridge approach")
 	_test_level_up_spending(progression, path)
 	_test_party_inventory(progression, path)
 	_test_crafting(progression, path)
@@ -2666,7 +2670,7 @@ func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: C
 
 	var regrouped := _resume_campaign(progression, path)
 	var journal := regrouped.find_child("CampaignMentorBriefing", true, false) as Label
-	_expect(journal.text.contains("suspended bridge clearance") and _button(regrouped, "CampaignTile0_2").text == "●", "Resume restores the suspended audit and retreat position")
+	_expect(journal.text.contains("suspended bridge clearance") and _party_marked(_button(regrouped, "CampaignTile0_2")), "Resume restores the suspended audit and retreat position")
 	_expect(campaign.present_bridge_permit().get("errors", []).has("bridge_audit_out_of_reach"), "Re-audit requires reaching the Ledger Warden")
 	_walk_campaign_tiles(regrouped, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL])
 	audit = _button(regrouped, "CampaignBridgeAudit")
@@ -2712,7 +2716,7 @@ func _test_canal_bridge(view: Control, progression: ProgressionView, campaign: C
 	_walk_campaign_tiles(far_bank, [Campaign.BRIDGE_CELL, Campaign.BRIDGE_AUDIT_CELL, Vector2i(1, 2), Campaign.CANAL_ENTRY])
 	_expect(Campaign.ambush_status(campaign.load_checkpoint()) == "won", "Returning across the bridge does not restart the ambush")
 	_button(far_bank, "CampaignCanalStair").pressed.emit()
-	_expect(campaign.load_checkpoint()["zone"] == "origin" and _button(far_bank, "CampaignTile5_0").text == "●", "The lower stair returns the party to the archive with the quest intact")
+	_expect(campaign.load_checkpoint()["zone"] == "origin" and _party_marked(_button(far_bank, "CampaignTile5_0")), "The lower stair returns the party to the archive with the quest intact")
 	_button(far_bank, "CampaignCanalStair").pressed.emit()
 	_walk_campaign_tiles(far_bank, [Vector2i(1, 2), Campaign.BRIDGE_AUDIT_CELL, Campaign.BRIDGE_CELL, Vector2i(4, 2)])
 	var revisited := campaign.load_checkpoint()
@@ -2757,7 +2761,7 @@ func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Ca
 
 	var regrouped := _resume_campaign(progression, path)
 	var regrouped_journal := regrouped.find_child("CampaignMentorBriefing", true, false) as Label
-	_expect(regrouped_journal.text.contains("drove the party back") and _button(regrouped, "CampaignTile4_2").text == "●", "Resume restores the steam incident and retreat position")
+	_expect(regrouped_journal.text.contains("drove the party back") and _party_marked(_button(regrouped, "CampaignTile4_2")), "Resume restores the steam incident and retreat position")
 	_walk_campaign_tiles(regrouped, [Vector2i(4, 3), SummitRoute.VENT_CELL])
 	_button(regrouped, "CampaignDivertSteam").pressed.emit()
 	_expect(campaign.load_checkpoint()["summit_route"]["steam_diverted"] and not _button(regrouped, "CampaignDivertSteam").visible, "The pressure wheel diverts steam and saves the change")
@@ -2792,7 +2796,7 @@ func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Ca
 	var summit := _resume_campaign(progression, path)
 	var resumed := campaign.load_checkpoint()
 	_expect(resumed["zone"] == SummitRoute.ZONE and resumed["travel"]["cell"] == {"x": 2, "y": 2} and resumed["summit_route"] == arrived["summit_route"], "Resume restores the Summit location and all route consequences")
-	_expect(_button(summit, "CampaignTile2_2").text == "●" and _button(summit, "CampaignTile4_2").text == "E", "The Summit map shows the party and Celestial Engine approach")
+	_expect(_party_marked(_button(summit, "CampaignTile2_2")) and _button(summit, "CampaignTile4_2").text == "E", "The Summit map shows the party and Celestial Engine approach")
 	_expect(campaign.use_engine_lift().get("errors", []).has("engine_lift_out_of_reach"), "The return lift requires reaching the landing")
 	_expect(campaign.activate_celestial_engine().get("errors", []).has("engine_requires_custodian_victory"), "Activation requires the Custodian victory")
 	summit = _test_gantry_custodian(summit, progression, campaign, path)
@@ -2806,7 +2810,7 @@ func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Ca
 	summit.free()
 
 	var returned := _resume_campaign(progression, path)
-	_expect(_button(returned, "CampaignTile4_5").text == "●" and _button(returned, "CampaignEngineLift").visible, "Resume after descending restores the Canal Rings lift")
+	_expect(_party_marked(_button(returned, "CampaignTile4_5")) and _button(returned, "CampaignEngineLift").visible, "Resume after descending restores the Canal Rings lift")
 	_expect(campaign.use_engine_lift().get("errors", []).has("summit_warning_requires_confirmation"), "Each ascent requires fresh confirmation")
 	returned.free()
 	_test_return_current(progression, campaign, path)
@@ -7739,7 +7743,7 @@ func _test_gantry_custodian(view: OpeningView, progression: ProgressionView, cam
 	view.free()
 
 	var retry := _resume_campaign(progression, path)
-	_expect(_button(retry, "CampaignTile0_2").text == "●", "Resume restores the retreat position")
+	_expect(_party_marked(_button(retry, "CampaignTile0_2")), "Resume restores the retreat position")
 	_walk_campaign_tiles(retry, [Vector2i(1, 2), Vector2i(2, 2), SummitRoute.CUSTODIAN_CELL])
 	challenge = _button(retry, "CampaignChallengeCustodian")
 	_expect(challenge.visible and challenge.text.begins_with("Retry"), "The party can retry from the gantry checkpoint")
@@ -7814,7 +7818,7 @@ func _test_engine_activation(view: OpeningView, progression: ProgressionView, ca
 	view.free()
 
 	var retry := _resume_campaign(progression, path)
-	_expect((retry.find_child("CampaignMentorBriefing", true, false) as Label).text.contains("engine surged") and _button(retry, "CampaignTile0_2").text == "●", "Resume restores the surge and landing checkpoint")
+	_expect((retry.find_child("CampaignMentorBriefing", true, false) as Label).text.contains("engine surged") and _party_marked(_button(retry, "CampaignTile0_2")), "Resume restores the surge and landing checkpoint")
 	_expect(campaign.open_engine_coolant().get("errors", []).has("coolant_control_out_of_reach"), "The coolant return requires reaching its control")
 	_walk_campaign_tiles(retry, [Vector2i(1, 2), Vector2i(2, 2), SummitRoute.CUSTODIAN_CELL, SummitRoute.COOLANT_CELL])
 	var coolant := _button(retry, "CampaignOpenCoolant")

@@ -708,6 +708,28 @@ func _button(text: String) -> Button:
 	_layout.add_child(control)
 	return control
 
+func _mark_party_tile(tile: Button) -> void:
+	var highlight := StyleBoxFlat.new()
+	highlight.bg_color = Color(0.16, 0.35, 0.62, 1.0)
+	highlight.border_color = Color(0.95, 0.78, 0.25, 1.0)
+	highlight.set_border_width_all(3)
+	highlight.corner_radius_top_left = 6
+	highlight.corner_radius_top_right = 6
+	highlight.corner_radius_bottom_left = 6
+	highlight.corner_radius_bottom_right = 6
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		tile.add_theme_stylebox_override(state, highlight)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+		tile.add_theme_color_override(color_name, Color(1.0, 1.0, 1.0, 1.0))
+
+
+func _unmark_tile(tile: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		tile.remove_theme_stylebox_override(state)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+		tile.remove_theme_color_override(color_name)
+
+
 func _show_creation(companion: bool) -> void:
 	_heading.text = "Choose a companion" if companion else "Halls of The Creator"
 	_description.text = "Your party will enter " + _campaign.resolve_hero(_hero).get("resolved_starting_area_name", "") + "." if companion else "A voice speaks through the light. Choose the first form you will carry into this world."
@@ -1294,19 +1316,26 @@ func _refresh_map() -> void:
 	for position in _tiles:
 		var tile: Button = _tiles[position]
 		var delta: Vector2i = (position - cell).abs()
-		tile.text = "●" if position == cell else str(tile.get_meta("caption"))
+		_unmark_tile(tile)
+		tile.text = str(tile.get_meta("caption"))
+		if position == cell:
+			_mark_party_tile(tile)
 		if returned and zone == "origin":
 			if position == conflict_cell:
-				tile.text = "●" if position == cell else "W"
+				if position != cell:
+					tile.text = "W"
 				tile.tooltip_text = "Warden checkpoint"
 			elif position == Campaign.TRIAL_CELL:
-				tile.text = "●" if position == cell else "T"
+				if position != cell:
+					tile.text = "T"
 				tile.tooltip_text = "Practice court"
 			elif position == Campaign.STAIR_CELL:
-				tile.text = "●" if position == cell else "S"
+				if position != cell:
+					tile.text = "S"
 				tile.tooltip_text = "Canal stair"
 			elif position == Sink.EXTERIOR:
-				tile.text = "●" if position == cell else "S"
+				if position != cell:
+					tile.text = "S"
 				tile.tooltip_text = "Stair to the Sink" if _checkpoint["cedar_spine"]["reported"] else "Stair to the Sink. Report the Cedar Spine expedition for clearance."
 		tile.disabled = delta.x + delta.y != 1 or tile.text == "×"
 		if canal and position == Campaign.BRIDGE_CELL:
@@ -1388,7 +1417,7 @@ func _refresh_map() -> void:
 		if zone == Iltara.ZONE and position == Iltara.OVERLOOK:
 			if Campaign.iltara_vision_action(_checkpoint, position) == RiftVision.ENTER:
 				tile.tooltip_text = "Rift at the harbor overlook"
-				if tile.text != "●":
+				if position != cell:
 					tile.text = "!"
 			else:
 				tile.tooltip_text = "Harbor overlook"
@@ -1465,7 +1494,8 @@ func _refresh_map() -> void:
 				var relay_id := Calibration.relay_at(position)
 				if not relay_id.is_empty():
 					var relay_name: String = Calibration.RELAYS[relay_id]["name"]
-					tile.text = "●" if position == cell else relay_name.left(2)
+					if position != cell:
+						tile.text = relay_name.left(2)
 					tile.tooltip_text = "%s calibration relay" % relay_name
 		if (zone == Iltara.ZONE and position == Iltara.ANCHORHOUSE_LIFT) or (zone == Anchorhouse.ZONE and position == Anchorhouse.LIFT):
 			tile.tooltip_text = "Anchorhouse service lift" if lift_open else "Service lift · Requires a verified return trace"
