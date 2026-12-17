@@ -3139,7 +3139,7 @@ func _write_checkpoint(state: Dictionary) -> Dictionary:
 		return {"ok": false, "errors": ["campaign_write_failed"]}
 	if DirAccess.rename_absolute(temporary_path, _save_path) != OK:
 		return {"ok": false, "errors": ["campaign_commit_failed"]}
-	preload("res://src/runtime/WebCampaignSaveFlush.gd").request()
+	preload("res://src/runtime/WebCampaignSaveGuard.gd").mark_pending()
 	return state
 
 func load_checkpoint() -> Dictionary:
