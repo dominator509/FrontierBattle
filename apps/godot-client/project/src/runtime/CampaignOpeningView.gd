@@ -656,9 +656,17 @@ func _ready() -> void:
 	else:
 		_show_creation(false)
 		if not _checkpoint.get("errors", []).has("campaign_missing"):
-			_feedback.text = "The existing campaign could not be read."
-			_hide_creation()
-			_confirm.hide()
+			_show_unreadable_campaign()
+
+func _show_unreadable_campaign() -> void:
+	_heading.text = "Campaign recovery"
+	_description.text = "The existing campaign could not be read. Your save was not changed."
+	var errors: Array = _checkpoint.get("errors", [])
+	_feedback.text = "Keep a copy of this save before trying an earlier backup."
+	if errors.has("campaign_save_version_invalid"):
+		_feedback.text = "Keep a copy of this save. If it came from a newer game version, try opening it there."
+	_hide_creation()
+	_confirm.hide()
 
 func _reveal_wrapped_special_action() -> void:
 	# The wrapped label can change the controls below the board after focus moves.
