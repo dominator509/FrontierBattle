@@ -181,6 +181,7 @@ var _default_canvas_size: Vector2i
 var _heading: Label
 var _description: Label
 var _feedback: Label
+var _creation_requirements: Label
 var _name_input: LineEdit
 var _species_input: OptionButton
 var _class_input: OptionButton
@@ -318,9 +319,13 @@ func _ready() -> void:
 	_starter_build.allocation_changed.connect(_show_origin)
 	_feedback = _label("", 14)
 	_feedback.name = "CampaignFeedback"
+	_creation_requirements = _label("", 14)
+	_creation_requirements.name = "CampaignCreationRequirements"
+	_creation_requirements.hide()
 	_confirm = _button("Continue")
 	_confirm.name = "CampaignContinue"
 	_confirm.pressed.connect(_advance)
+	_confirm.focus_entered.connect(_reveal_creation_confirmation)
 	_back = _button("Back")
 	_back.name = "CampaignBackToHero"
 	_back.pressed.connect(_back_to_hero)
@@ -779,12 +784,40 @@ func _show_origin() -> void:
 	if not _hero.is_empty():
 		_feedback.text = class_help
 		_confirm.disabled = not ready
+		_show_creation_requirements(character)
 		return
 	var preview: Dictionary = _campaign.resolve_hero(character)
 	_feedback.text = "First destination: " + str(preview.get("resolved_starting_area_name", "")) if preview.get("ok", false) else ""
 	if not class_help.is_empty():
 		_feedback.text = class_help if _feedback.text.is_empty() else _feedback.text + "\n" + class_help
 	_confirm.disabled = not ready or not preview.get("ok", false)
+	_show_creation_requirements(character)
+
+func _show_creation_requirements(character: Dictionary) -> void:
+	if not _confirm.disabled:
+		_creation_requirements.hide()
+		return
+	var missing := PackedStringArray()
+	if str(character["name"]).is_empty():
+		missing.append("enter a character name")
+	if _body_input.visible and _choice(_body_input).is_empty():
+		missing.append("choose a physical species")
+	if _origin_input.visible and _choice(_origin_input).is_empty():
+		missing.append("choose a Nephilim lineage" if character["origin_selection"].has("lineage_branch") else "choose a Pleiadian origin")
+	if _starter_build.visible and not _starter_build.complete:
+		missing.append("assign all starter points")
+	if missing.is_empty():
+		missing.append("choose a valid character setup")
+	_creation_requirements.text = "To confirm: " + " and ".join(missing) + "."
+	_creation_requirements.show()
+
+func _reveal_creation_confirmation() -> void:
+	await get_tree().process_frame
+	if not _confirm.has_focus() or not _creation_requirements.is_visible_in_tree():
+		return
+	_opening_scroll.ensure_control_visible(_confirm)
+	var visible_bottom := _opening_scroll.get_global_rect().end.y - 8.0
+	_opening_scroll.scroll_vertical += ceili(maxf(0.0, _confirm.get_global_rect().end.y - visible_bottom))
 
 func _character() -> Dictionary:
 	var species_id := _choice(_species_input)
@@ -3111,7 +3144,7 @@ func _coordinate(value: Dictionary) -> Vector2i:
 	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
 
 func _hide_creation() -> void:
-	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _starter_build, _back]:
+	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _starter_build, _back, _creation_requirements]:
 		control.hide()
 
 func _choice(control: OptionButton) -> String:
