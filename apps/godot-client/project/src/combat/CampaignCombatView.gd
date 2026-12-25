@@ -24,8 +24,8 @@ const OPPONENT_DISPLAY := {
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
 
-const OpeningIsometricBoard = preload("res://src/visual/OpeningIsometricBoard.gd")
-const OpeningIsometricTile = preload("res://src/visual/OpeningIsometricTile.gd")
+const OpeningIsometricBoard = preload("res://src/visual/ArchivePaintBoard.gd")
+const OpeningIsometricTile = preload("res://src/visual/ArchivePaintTile.gd")
 var _board: Control = GridContainer.new()
 var _board_width := 0
 var _board_height := 0

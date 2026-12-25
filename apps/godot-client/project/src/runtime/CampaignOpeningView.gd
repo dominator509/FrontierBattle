@@ -1182,6 +1182,12 @@ func _build_map(map: Dictionary) -> void:
 
 func _refresh_opening() -> void:
 	var active: bool = _checkpoint["encounter"].get("status") == "active"
+	var archive_painted: bool = active and _checkpoint["encounter"].get("id", "") == ArchiveEncounter.ID
+	var frame := _layout.get_parent() as MarginContainer
+	var horizontal_margin := 2 if archive_painted else 20
+	frame.add_theme_constant_override("margin_left", horizontal_margin)
+	frame.add_theme_constant_override("margin_right", horizontal_margin)
+	_layout.add_theme_constant_override("separation", 0 if archive_painted else 12)
 	_map_grid.visible = not active
 	_mentor.visible = not active
 	_return.visible = not active

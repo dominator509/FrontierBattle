@@ -96,7 +96,24 @@ func _run() -> void:
 		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
 		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
 		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
-		_check(hero.has_method("set_isometric_art") and hero.custom_minimum_size == Vector2(56,44) and ally.custom_minimum_size == Vector2(56,44), "archive uses projected tile")
+		_check(hero.has_method("archive_painted") and hero.custom_minimum_size == Vector2(44,44) and ally.custom_minimum_size == Vector2(44,44), "painted Archive uses 44x44 hit regions")
+		var all_tiles: Array[Button] = []
+		for node in hero.get_parent().get_children():
+			if node is Button and str(node.name).begins_with("ArchiveTile"):
+				all_tiles.append(node)
+		_check(all_tiles.size() == 20, "Archive retains all 5x4 cells")
+		for i in range(all_tiles.size()):
+			var a: Button = all_tiles[i]
+			if not a.size.is_equal_approx(Vector2(44,44)) or a.scale.x < 1.0:
+				print("HIT SIZE ", a.name, " size=", a.size, " scale=", a.scale, " position=", a.position)
+			_check(a.size.is_equal_approx(Vector2(44,44)) and a.scale.x >= 1.0, "every Archive touch area is at least 44x44")
+			for point in a.TOP:
+				_check(point.x >= 0.0 and point.x <= 44.0 and point.y >= 0.0 and point.y <= 44.0, "highlight stays inside its touch target")
+			for j in range(i + 1, all_tiles.size()):
+				var b: Button = all_tiles[j]
+				if Rect2(a.position, a.size * a.scale).intersects(Rect2(b.position, b.size * b.scale)):
+					print("HIT OVERLAP ", a.name, " ", a.position, " ", a.size, " / ", b.name, " ", b.position, " ", b.size)
+				_check(not Rect2(a.position, a.size * a.scale).intersects(Rect2(b.position, b.size * b.scale)), "Archive touch areas do not overlap")
 		var enemy := _button(resumed, "ArchiveTile3_1")
 		var move := _button(resumed, "ArchiveTile2_1")
 		_check(enemy.get_node("ArtSpriteSlot").get_meta("art_role") == "enemy", "combat enemy slot")

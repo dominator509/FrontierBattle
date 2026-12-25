@@ -30,3 +30,11 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
   - `prop_orb_pylon.png`: `1651d009cc56a1e21e5800f3c25bbc506915f7a620a021b20bb98514d18032ec`
   - `prop_urns.png`: `ab83b2cb4b194251185a1499eef7f8f6304a4c5c022a26f64fc729b84f282106`
   - `prop_lamassu.png`: `49896f8ffe8b13f43dad4e4112d156426bef3b1d942a5c80619750feac53320d`
+
+- `archive_courtyard_painted.png`: original generated Archive art, retained source `exec-53b2e0db-3144-48b9-ba0c-02e23cdfb1fa.png`, SHA-256 `e82d6bad3f008859a68438426461120c411849d986e26c7d1084d749ea3c77c0`; copied without modification.
+
+- `archive_foreground_painted.png`: original generated Archive art, retained source `exec-c9116f7d-cd07-4e6c-bc41-485e091aa44a.png`, SHA-256 `b6c3e1ba2ddde754c40a5434d5c37d008819e93db7a2846d64c9a119dbdc07a5`; copied without modification.
+
+- `archive_raised_tier.png`: original generated Archive art, retained source `exec-08faa715-05c8-4045-83aa-b8572cb36230.png`, SHA-256 `080a8cb2264aa7e00896664ce65afd0bfe0cc02c5d1a4952ca0e44956140db6b`; copied without modification.
+
+- `archive_crate_painted.png`: original generated Archive art, retained source `exec-b2e75186-b383-42bc-9fa4-e55d49cea8c1.png`, SHA-256 `921e589bb17a3ee3ce2647cae45efb4817181abaf4803bdfcd80981520e8fefd`; copied without modification.

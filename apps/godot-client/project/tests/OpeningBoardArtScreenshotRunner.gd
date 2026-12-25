@@ -31,8 +31,8 @@ func _capture(view: Node, focus: Button, label: String, directory: String) -> vo
 	var path := directory.path_join(label + ".png")
 	var err := image.save_png(path)
 	print("CAPTURE ", label, " path=", path, " image=", image.get_size(), " tile=", focus.get_global_rect(), " board=", board.get_global_rect(), " viewport=", scroll.get_global_rect(), " scroll_y=", scroll.scroll_vertical, " full_board_visible=", scroll.get_global_rect().encloses(board.get_global_rect()), " focus=", focus.has_focus(), " save_error=", err)
-	var expected_size := Vector2(56, 44) if focus.has_method("set_isometric_art") else Vector2(44, 44)
-	if err != OK or not focus.has_focus() or focus.size != expected_size:
+	var expected_size := Vector2(56, 44) if focus.has_method("set_isometric_art") and not focus.has_method("archive_painted") else Vector2(44, 44)
+	if err != OK or not focus.has_focus() or not focus.size.is_equal_approx(expected_size):
 		push_error("Capture failed or tile size/focus differs: " + label)
 		capture_failed = true
 
@@ -171,8 +171,46 @@ func _run() -> void:
 		capture_failed = true
 	var move := _button(view, "ArchiveTile2_1")
 	await _capture(view, move, "archive-44px", directory)
-	move.pressed.emit()
-	await process_frame
+	var neighbor: Button
+	var dpad_button := -1
+	for candidate in [[move.focus_neighbor_left, JOY_BUTTON_DPAD_LEFT], [move.focus_neighbor_right, JOY_BUTTON_DPAD_RIGHT], [move.focus_neighbor_top, JOY_BUTTON_DPAD_UP], [move.focus_neighbor_bottom, JOY_BUTTON_DPAD_DOWN]]:
+		if not candidate[0].is_empty():
+			neighbor = move.get_node_or_null(candidate[0]) as Button
+			if neighbor != null and not neighbor.disabled:
+				dpad_button = candidate[1]
+				break
+	if neighbor == null:
+		push_error("No enabled Archive D-pad neighbor")
+		capture_failed = true
+	else:
+		var before_archive_dpad := FileAccess.get_sha256(path)
+		var archive_dpad := InputEventJoypadButton.new()
+		archive_dpad.device = 0
+		archive_dpad.button_index = dpad_button
+		archive_dpad.pressed = true
+		Input.parse_input_event(archive_dpad)
+		await process_frame
+		archive_dpad = archive_dpad.duplicate()
+		archive_dpad.pressed = false
+		Input.parse_input_event(archive_dpad)
+		await process_frame
+		print("ARCHIVE DPAD from=", move.name, " expected=", neighbor.name, " actual=", root.gui_get_focus_owner().name if root.gui_get_focus_owner() != null else "<none>")
+		if root.gui_get_focus_owner() != neighbor or FileAccess.get_sha256(path) != before_archive_dpad:
+			push_error("Archive D-pad did not move focus safely")
+			capture_failed = true
+		move.grab_focus()
+		await process_frame
+	var archive_blocked := _button(view, "ArchiveTile2_2")
+	var before_archive_blocked := FileAccess.get_sha256(path)
+	await _mouse_click(archive_blocked.get_global_transform() * Vector2(22, 22))
+	if FileAccess.get_sha256(path) != before_archive_blocked:
+		push_error("Blocked Archive cell changed checkpoint")
+		capture_failed = true
+	var before_archive_move := FileAccess.get_sha256(path)
+	await _mouse_click(move.get_global_transform() * Vector2(22, 22))
+	if FileAccess.get_sha256(path) == before_archive_move or move.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
+		push_error("Painted Archive touch region failed to move hero")
+		capture_failed = true
 	var target := _button(view, "ArchiveTile3_1")
 	var target_slot := target.get_node("ArtHighlightSlot") as TextureRect
 	var scroll := view.get("_opening_scroll") as ScrollContainer
@@ -183,7 +221,7 @@ func _run() -> void:
 	var target_path := directory.path_join("archive-target-44px.png")
 	var target_error := root.get_texture().get_image().save_png(target_path)
 	print("CAPTURE archive-target-44px path=", target_path, " tile=", target.get_global_rect(), " role=", target_slot.get_meta("art_role"), " save_error=", target_error)
-	if target_error != OK or target.size != Vector2(56, 44) or target_slot.get_meta("art_role") != "target" or target.get("_highlight") != "target":
+	if target_error != OK or not target.size.is_equal_approx(Vector2(44, 44)) or target_slot.get_meta("art_role") != "target" or target.get("_highlight") != "target":
 		push_error("Target-state capture failed")
 		capture_failed = true
 	view.free()

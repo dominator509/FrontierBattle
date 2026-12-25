@@ -100,6 +100,12 @@ static func assign(tile: Button, terrain: String, sprite: String, highlight: Str
 		sprite_slot.offset_right = -4
 		sprite_slot.offset_top = -12
 		sprite_slot.offset_bottom = -10
+		if tile.has_method("archive_painted"):
+			# Keep each figure inside its own non-overlapping 44px cell.
+			sprite_slot.offset_left = 0
+			sprite_slot.offset_right = 0
+			sprite_slot.offset_top = 0
+			sprite_slot.offset_bottom = 0
 		if sprite_slot.material == null:
 			var rim := ShaderMaterial.new()
 			rim.shader = ISO_RIM
