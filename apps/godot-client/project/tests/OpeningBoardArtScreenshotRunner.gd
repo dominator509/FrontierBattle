@@ -1,0 +1,120 @@
+extends SceneTree
+## Private offscreen capture of real opening and Archive controls using synthetic saves.
+const Progression = preload("res://src/rpg/phase11_progression_view_20260527.gd")
+const Opening = preload("res://src/runtime/CampaignOpeningView.gd")
+var capture_failed := false
+
+func _init() -> void:
+	call_deferred("_run")
+
+func _select(option: OptionButton, id: String) -> void:
+	for i in range(option.item_count):
+		if str(option.get_item_metadata(i)) == id:
+			option.select(i)
+			option.item_selected.emit(i)
+			return
+	push_error("Missing choice: " + id)
+
+func _button(view: Node, id: String) -> Button:
+	return view.find_child(id, true, false) as Button
+
+func _capture(view: Node, focus: Button, label: String, directory: String) -> void:
+	focus.grab_focus()
+	await process_frame
+	var scroll := view.get("_opening_scroll") as ScrollContainer
+	var board := focus.get_parent() as Control
+	scroll.ensure_control_visible(board)
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	var path := directory.path_join(label + ".png")
+	var err := image.save_png(path)
+	print("CAPTURE ", label, " path=", path, " image=", image.get_size(), " tile=", focus.get_global_rect(), " focus=", focus.has_focus(), " save_error=", err)
+	if err != OK or not focus.has_focus() or focus.size != Vector2(44, 44):
+		push_error("Capture failed or tile is not 44px/focused: " + label)
+		capture_failed = true
+
+func _run() -> void:
+	var directory := OS.get_environment("FRONTIER_ART_SCREENSHOTS")
+	if directory.is_empty() or not directory.is_absolute_path():
+		push_error("Set FRONTIER_ART_SCREENSHOTS to an absolute disposable directory")
+		quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(directory)
+	root.size = Vector2i(960, 720)
+	var progression := Progression.new()
+	progression._ready()
+	var path := "user://private-art-synthetic-%d.json" % OS.get_process_id()
+	if FileAccess.file_exists(path):
+		push_error("Synthetic profile is not fresh")
+		quit(1)
+		return
+	var view := Opening.new()
+	view.configure(progression, path)
+	root.add_child(view)
+	var name_input := view.find_child("CampaignCharacterName", true, false) as LineEdit
+	var species := view.find_child("CampaignSpecies", true, false) as OptionButton
+	var klass := view.find_child("CampaignClass", true, false) as OptionButton
+	var confirm := _button(view, "CampaignContinue")
+	_select(species, "anunnaki")
+	_select(klass, "warrior")
+	name_input.text = "Synthetic hero"
+	name_input.text_changed.emit(name_input.text)
+	confirm.pressed.emit()
+	_select(species, "human_terran")
+	_select(klass, "engineer")
+	name_input.text = "Synthetic companion"
+	name_input.text_changed.emit(name_input.text)
+	confirm.pressed.emit()
+	await process_frame
+	var dpad_start := _button(view, "CampaignTile0_1")
+	dpad_start.grab_focus()
+	await process_frame
+	var before_dpad := FileAccess.get_sha256(path)
+	var dpad := InputEventJoypadButton.new()
+	dpad.device = 0
+	dpad.button_index = JOY_BUTTON_DPAD_DOWN
+	dpad.pressed = true
+	Input.parse_input_event(dpad)
+	await process_frame
+	dpad = dpad.duplicate()
+	dpad.pressed = false
+	Input.parse_input_event(dpad)
+	await process_frame
+	var dpad_focus := root.gui_get_focus_owner() as Button
+	print("DPAD opening from=", dpad_start.name, " to=", dpad_focus.name if dpad_focus != null else "<none>")
+	if dpad_focus == null or dpad_focus == dpad_start or not str(dpad_focus.name).begins_with("CampaignTile") or dpad_focus.disabled or FileAccess.get_sha256(path) != before_dpad:
+		push_error("D-pad did not move focus safely between opening tiles")
+		capture_failed = true
+		dpad_focus = _button(view, "CampaignTile1_2")
+	await _capture(view, dpad_focus, "opening-44px", directory)
+	_button(view, "CampaignTile1_2").pressed.emit()
+	_button(view, "CampaignMentor").pressed.emit()
+	for id in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
+		_button(view, id).pressed.emit()
+	_button(view, "CampaignMarkReturn").pressed.emit()
+	for cell in [Vector2i(1,4), Vector2i(1,3), Vector2i(2,3), Vector2i(3,3), Vector2i(4,3), Vector2i(5,3), Vector2i(5,2)]:
+		_button(view, "CampaignTile%d_%d" % [cell.x, cell.y]).pressed.emit()
+	_button(view, "CampaignEngageArchive").pressed.emit()
+	await process_frame
+	var move := _button(view, "ArchiveTile2_1")
+	await _capture(view, move, "archive-44px", directory)
+	move.pressed.emit()
+	await process_frame
+	var target := _button(view, "ArchiveTile3_1")
+	var target_slot := target.get_node("ArtHighlightSlot") as TextureRect
+	var scroll := view.get("_opening_scroll") as ScrollContainer
+	scroll.ensure_control_visible(target.get_parent() as Control)
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var target_path := directory.path_join("archive-target-44px.png")
+	var target_error := root.get_texture().get_image().save_png(target_path)
+	print("CAPTURE archive-target-44px path=", target_path, " tile=", target.get_global_rect(), " role=", target_slot.get_meta("art_role"), " save_error=", target_error)
+	if target_error != OK or target.size != Vector2(44, 44) or target_slot.get_meta("art_role") != "target" or not target_slot.visible:
+		push_error("Target-state capture failed")
+		capture_failed = true
+	view.free()
+	progression.free()
+	quit(1 if capture_failed else 0)

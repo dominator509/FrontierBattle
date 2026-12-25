@@ -50,7 +50,7 @@ func _run() -> void:
 	_check(mentor_tile != null and not mentor_tile.disabled and mentor_tile.focus_mode == Control.FOCUS_ALL, "mentor movement/focus")
 	_check(blocked != null and blocked.disabled and blocked.focus_mode == Control.FOCUS_NONE, "blocker movement/focus")
 	if mentor_tile != null:
-		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "mentor", "mentor slot")
+		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "mentor" and mentor_tile.get_node("ArtSpriteSlot").visible, "mentor slot")
 		mentor_tile.pressed.emit()
 		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "party takes visual priority")
 	_button(view, "CampaignMentor").pressed.emit()
@@ -71,7 +71,7 @@ func _run() -> void:
 	var crate := _button(resumed, "ArchiveTile2_2")
 	_check(hero != null and ally != null and crate != null, "archive board available")
 	if hero != null and ally != null and crate != null:
-		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat hero slot")
+		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
 		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
 		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
 		_check(hero.custom_minimum_size == Vector2(44,44) and ally.custom_minimum_size == Vector2(44,44), "combat target size")
