@@ -22,3 +22,5 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
 | enemy.png | 6303ab06ee365042327863f7452ccee5642995a989c80e745c438bf76a4ac5cb |
 | highlight_move.png | f01e0ff6d10ec992d526cccf8e356ed8d93ed65958a3b57259ee56869f47899d |
 | highlight_target.png | 57427516a6357ac903ba4c8fade73de8b4a6e49e59bdfc59e7601e5907644958 |
+
+- `ekur_sanctuary_backdrop.png`: original generated architectural background, resized locally from the retained original; source SHA-256 `526b60beb2581934df4652addfa2147c0b83094aba85f6f0dd82acd56a4b1c01`, output SHA-256 `aa7fcd0c2980bcd92afb60b930c635eeac410d3357b89505242b666ea3906b96`.

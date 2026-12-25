@@ -52,7 +52,20 @@ func _draw() -> void:
 		draw_set_transform(Vector2(28, 24), 0.0, Vector2(1.0, 0.35))
 		draw_circle(Vector2.ZERO, 15.0, Color(0.01, 0.02, 0.04, 0.8))
 		draw_set_transform(Vector2.ZERO)
+	if not _has_actor and text == "R":
+		# A route beacon rather than a letter; the full text remains in the tooltip.
+		draw_circle(Vector2(28, 17), 7.0, Color(0.035, 0.09, 0.13, 0.95))
+		draw_arc(Vector2(28, 17), 7.0, 0.0, TAU, 20, Color(0.65, 0.93, 1.0), 1.7, true)
+		draw_colored_polygon(PackedVector2Array([Vector2(28, 10), Vector2(32, 18), Vector2(28, 16), Vector2(24, 18)]), Color(0.82, 0.98, 1.0))
+	elif not _has_actor and text == "!":
+		# Crossed blades mark conflict without relying on colour.
+		draw_circle(Vector2(28, 17), 7.0, Color(0.10, 0.035, 0.04, 0.95))
+		draw_line(Vector2(23, 12), Vector2(33, 22), Color(1.0, 0.88, 0.80), 2.0, true)
+		draw_line(Vector2(33, 12), Vector2(23, 22), Color(1.0, 0.88, 0.80), 2.0, true)
 	if _highlight == "move":
 		draw_polyline(PackedVector2Array([TOP[0], TOP[1], TOP[2], TOP[3], TOP[0]]), Color(0.22, 0.9, 1.0, 0.92), 2.0, true)
+	if _highlight == "target":
+		draw_polyline(PackedVector2Array([TOP[0], TOP[1], TOP[2], TOP[3], TOP[0]]), Color(1.0, 0.45, 0.40, 1.0), 2.5, true)
+		draw_arc(Vector2(28, 16), 5.0, 0.0, TAU, 20, Color(1.0, 0.9, 0.82, 1.0), 1.5, true)
 	if has_focus():
 		draw_polyline(PackedVector2Array([TOP[0], TOP[1], TOP[2], TOP[3], TOP[0]]), Color.WHITE, 3.0, true)

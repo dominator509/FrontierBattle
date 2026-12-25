@@ -31,7 +31,7 @@ func _capture(view: Node, focus: Button, label: String, directory: String) -> vo
 	var path := directory.path_join(label + ".png")
 	var err := image.save_png(path)
 	print("CAPTURE ", label, " path=", path, " image=", image.get_size(), " tile=", focus.get_global_rect(), " board=", board.get_global_rect(), " viewport=", scroll.get_global_rect(), " scroll_y=", scroll.scroll_vertical, " full_board_visible=", scroll.get_global_rect().encloses(board.get_global_rect()), " focus=", focus.has_focus(), " save_error=", err)
-	var expected_size := Vector2(56, 44) if label == "opening-44px" else Vector2(44, 44)
+	var expected_size := Vector2(56, 44) if focus.has_method("set_isometric_art") else Vector2(44, 44)
 	if err != OK or not focus.has_focus() or focus.size != expected_size:
 		push_error("Capture failed or tile size/focus differs: " + label)
 		capture_failed = true
@@ -178,7 +178,7 @@ func _run() -> void:
 	var target_path := directory.path_join("archive-target-44px.png")
 	var target_error := root.get_texture().get_image().save_png(target_path)
 	print("CAPTURE archive-target-44px path=", target_path, " tile=", target.get_global_rect(), " role=", target_slot.get_meta("art_role"), " save_error=", target_error)
-	if target_error != OK or target.size != Vector2(44, 44) or target_slot.get_meta("art_role") != "target" or not target_slot.visible:
+	if target_error != OK or target.size != Vector2(56, 44) or target_slot.get_meta("art_role") != "target" or target.get("_highlight") != "target":
 		push_error("Target-state capture failed")
 		capture_failed = true
 	view.free()

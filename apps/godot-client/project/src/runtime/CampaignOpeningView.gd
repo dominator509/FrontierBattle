@@ -1162,6 +1162,7 @@ func _build_map(map: Dictionary) -> void:
 			tile.custom_minimum_size = Vector2(44, 44)
 			if use_isometric:
 				tile.call("configure_depth", x + y)
+				tile.scale = Vector2.ONE * float(_map_grid.call("board_scale"))
 				tile.position = _map_grid.call("cell_position", cell)
 			tile.text = "·"
 			tile.tooltip_text = "Move to %d, %d" % [x + 1, y + 1]

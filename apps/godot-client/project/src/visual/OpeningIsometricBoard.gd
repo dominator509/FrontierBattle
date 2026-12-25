@@ -1,24 +1,31 @@
 extends Control
 ## Draws a 2D water backdrop under the unchanged logical opening grid.
 
+const SANCTUARY = preload("res://assets/opening_preview/ekur_sanctuary_backdrop.png")
 const WATER = preload("res://assets/opening_preview/water_backdrop.png")
 const HALF_WIDTH := 28.0
 const HALF_HEIGHT := 14.0
 var _width := 0
 var _height := 0
+var _board_scale := 1.0
+const BACKDROP_HEIGHT := 100.0
 
 func configure(width: int, height: int) -> void:
 	_width = width
 	_height = height
-	custom_minimum_size = Vector2((width + height) * HALF_WIDTH + 12.0, (width + height - 2) * HALF_HEIGHT + 62.0)
+	_board_scale = 1.5 if get_viewport_rect().size.x >= 700.0 else 1.0
+	custom_minimum_size = Vector2(((width + height) * HALF_WIDTH + 12.0) * _board_scale, ((width + height - 2) * HALF_HEIGHT + 62.0) * _board_scale + BACKDROP_HEIGHT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	queue_redraw()
 
 func cell_position(cell: Vector2i) -> Vector2:
-	return Vector2(6.0 + (cell.x - cell.y + _height - 1) * HALF_WIDTH, 10.0 + (cell.x + cell.y) * HALF_HEIGHT)
+	return Vector2(6.0 + (cell.x - cell.y + _height - 1) * HALF_WIDTH, 10.0 + (cell.x + cell.y) * HALF_HEIGHT) * _board_scale + Vector2(0, BACKDROP_HEIGHT)
+
+func board_scale() -> float:
+	return _board_scale
 
 func _draw() -> void:
-	draw_texture_rect(WATER, Rect2(Vector2.ZERO, size), false)
+	draw_texture_rect(SANCTUARY, Rect2(Vector2.ZERO, size), false)
 	for index in range(14):
 		var x := float((index * 71 + 17) % maxi(1, int(size.x)))
 		var y := float((index * 43 + 19) % maxi(1, int(size.y)))

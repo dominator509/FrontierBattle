@@ -45,6 +45,10 @@ func _run() -> void:
 	name_input.text = "Synthetic companion"
 	name_input.text_changed.emit(name_input.text)
 	confirm.pressed.emit()
+	for id in ["CampaignTile0_4", "CampaignTile5_2"]:
+		var marker := _button(view, id)
+		_check(marker != null and not marker.get_node("ArtCaption").visible, "opening marker replaces glyph: " + id)
+		_check(marker != null and not marker.tooltip_text.is_empty() and marker.accessibility_name == marker.tooltip_text, "opening marker preserves accessible description: " + id)
 	var mentor_tile := _button(view, "CampaignTile1_2")
 	var blocked := _button(view, "CampaignTile2_2")
 	_check(mentor_tile != null and not mentor_tile.disabled and mentor_tile.focus_mode == Control.FOCUS_ALL, "mentor movement/focus")
@@ -83,7 +87,7 @@ func _run() -> void:
 		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
 		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
 		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
-		_check(hero.custom_minimum_size == Vector2(44,44) and ally.custom_minimum_size == Vector2(44,44), "combat target size")
+		_check(hero.has_method("set_isometric_art") and hero.custom_minimum_size == Vector2(56,44) and ally.custom_minimum_size == Vector2(56,44), "archive uses projected tile")
 		var enemy := _button(resumed, "ArchiveTile3_1")
 		var move := _button(resumed, "ArchiveTile2_1")
 		_check(enemy.get_node("ArtSpriteSlot").get_meta("art_role") == "enemy", "combat enemy slot")

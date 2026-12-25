@@ -84,6 +84,10 @@ static func assign(tile: Button, terrain: String, sprite: String, highlight: Str
 	caption.text = tile.text if sprite.is_empty() and terrain != "blocker" and tile.text != char(183) else ""
 	caption.visible = not caption.text.is_empty()
 	if tile.has_method("set_isometric_art"):
+		if sprite.is_empty() and tile.text in ["R", "!"]:
+			caption.hide()
+			for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+				tile.add_theme_color_override(color_name, Color.TRANSPARENT)
 		var terrain_slot := tile.get_node("ArtTerrainSlot") as TextureRect
 		var sprite_slot := tile.get_node("ArtSpriteSlot") as TextureRect
 		var highlight_slot := tile.get_node("ArtHighlightSlot") as TextureRect
