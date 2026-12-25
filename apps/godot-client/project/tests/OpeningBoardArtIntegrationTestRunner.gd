@@ -79,6 +79,15 @@ func _run() -> void:
 	for cell in [Vector2i(1,4), Vector2i(1,3), Vector2i(2,3), Vector2i(3,3), Vector2i(4,3), Vector2i(5,3), Vector2i(5,2)]:
 		_button(resumed, "CampaignTile%d_%d" % [cell.x, cell.y]).pressed.emit()
 	_button(resumed, "CampaignEngageArchive").pressed.emit()
+	var details := _button(resumed, "ArchiveUnitDetailsToggle")
+	var roster := resumed.find_child("ArchiveRoster", true, false) as Label
+	_check(details != null and details.visible and roster != null and not roster.visible, "archive details start collapsed")
+	if details != null and roster != null:
+		var original_roster := roster.text
+		details.pressed.emit()
+		_check(roster.visible and roster.text == original_roster and details.accessibility_name == "Hide unit details", "archive details expand without altering stats")
+		details.pressed.emit()
+		_check(not roster.visible and details.accessibility_name == "Show unit details", "archive details collapse")
 	var hero := _button(resumed, "ArchiveTile0_1")
 	var ally := _button(resumed, "ArchiveTile0_2")
 	var crate := _button(resumed, "ArchiveTile2_2")

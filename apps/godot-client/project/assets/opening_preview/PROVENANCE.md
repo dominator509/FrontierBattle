@@ -24,3 +24,9 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
 | highlight_target.png | 57427516a6357ac903ba4c8fade73de8b4a6e49e59bdfc59e7601e5907644958 |
 
 - `ekur_sanctuary_backdrop.png`: original generated architectural background, resized locally from the retained original; source SHA-256 `526b60beb2581934df4652addfa2147c0b83094aba85f6f0dd82acd56a4b1c01`, output SHA-256 `aa7fcd0c2980bcd92afb60b930c635eeac410d3357b89505242b666ea3906b96`.
+
+- Original generated prop sheet (retained local source; SHA-256 `a6d5e24f6b609c6e6bd4a3f9540058433aa7c9cc559edbfd7a5ed39c0c602038`); local crops and resizes:
+  - `prop_brazier.png`: `8eada75dcf0a9067fe0346a7a290116e1defc5006799e9ae555efc6bc370e47d`
+  - `prop_orb_pylon.png`: `1651d009cc56a1e21e5800f3c25bbc506915f7a620a021b20bb98514d18032ec`
+  - `prop_urns.png`: `ab83b2cb4b194251185a1499eef7f8f6304a4c5c022a26f64fc729b84f282106`
+  - `prop_lamassu.png`: `49896f8ffe8b13f43dad4e4112d156426bef3b1d942a5c80619750feac53320d`

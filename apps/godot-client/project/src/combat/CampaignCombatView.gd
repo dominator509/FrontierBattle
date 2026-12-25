@@ -31,6 +31,7 @@ var _board_width := 0
 var _board_height := 0
 var _turn := Label.new()
 var _roster := Label.new()
+var _details_toggle := Button.new()
 var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
@@ -75,6 +76,13 @@ func _ready() -> void:
 	_board.add_theme_constant_override("h_separation", 4)
 	_board.add_theme_constant_override("v_separation", 4)
 	add_child(_board)
+	_details_toggle.name = "ArchiveUnitDetailsToggle"
+	_details_toggle.text = "Show unit details"
+	_details_toggle.accessibility_name = _details_toggle.text
+	_details_toggle.custom_minimum_size.y = 44
+	_details_toggle.hide()
+	_details_toggle.pressed.connect(_toggle_unit_details)
+	add_child(_details_toggle)
 	add_child(_events)
 	_strike.name = "ArchiveStrike"
 	_strike.custom_minimum_size.y = 44
@@ -125,6 +133,11 @@ func _ready() -> void:
 	_guard.pressed.connect(func(): command_requested.emit(_actor, _end_action, Vector2i(-1, -1)))
 	_guard.focus_entered.connect(func(): inset_focus_requested.emit())
 	add_child(_guard)
+
+func _toggle_unit_details() -> void:
+	_roster.visible = not _roster.visible
+	_details_toggle.text = "Hide unit details" if _roster.visible else "Show unit details"
+	_details_toggle.accessibility_name = _details_toggle.text
 
 func set_narrow_layout(narrow: bool) -> void:
 	_special_attack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
@@ -331,6 +344,14 @@ func show_turn(checkpoint: Dictionary) -> void:
 		_board = OpeningIsometricBoard.new() if projected else GridContainer.new()
 		add_child(_board)
 		move_child(_board, index)
+		_details_toggle.visible = projected
+		_roster.visible = not projected
+		_details_toggle.text = "Show unit details"
+		_details_toggle.accessibility_name = _details_toggle.text
+		if projected:
+			move_child(_roster, _details_toggle.get_index())
+		else:
+			move_child(_roster, _board.get_index())
 		_tiles.clear()
 		_board_width = 0
 		_board_height = 0

@@ -40,17 +40,17 @@ func _mouse_click(point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
-	root.push_input(motion)
+	root.push_input(motion, true)
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.position = point
 	press.global_position = point
 	press.pressed = true
-	root.push_input(press)
+	root.push_input(press, true)
 	await process_frame
 	press = press.duplicate()
 	press.pressed = false
-	root.push_input(press)
+	root.push_input(press, true)
 	await process_frame
 
 func _accept() -> void:
@@ -74,7 +74,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(directory)
 	preload("res://src/input/UiGamepadBindings.gd").install()
 	var requested_width := int(OS.get_environment("FRONTIER_ART_WIDTH")) if not OS.get_environment("FRONTIER_ART_WIDTH").is_empty() else 960
-	root.size = Vector2i(requested_width, 720)
+	var requested_height := int(OS.get_environment("FRONTIER_ART_HEIGHT")) if not OS.get_environment("FRONTIER_ART_HEIGHT").is_empty() else 720
+	root.size = Vector2i(requested_width, requested_height)
 	var progression := Progression.new()
 	progression._ready()
 	var path := "user://private-art-synthetic-%d.json" % OS.get_process_id()
@@ -123,7 +124,7 @@ func _run() -> void:
 	await _capture(view, dpad_focus, "opening-44px", directory)
 	var blocked := _button(view, "CampaignTile2_2")
 	var blocked_before := FileAccess.get_sha256(path)
-	await _mouse_click(blocked.get_global_rect().position + Vector2(28, 16))
+	await _mouse_click(blocked.get_global_transform() * Vector2(28, 16))
 	if FileAccess.get_sha256(path) != blocked_before:
 		push_error("Blocked projected tile changed the checkpoint")
 		capture_failed = true
@@ -137,11 +138,15 @@ func _run() -> void:
 	_button(view, "CampaignMentor").pressed.emit()
 	var return_step := _button(view, "CampaignTile0_2")
 	var before_click := FileAccess.get_sha256(path)
-	await _mouse_click(return_step.get_global_rect().position + Vector2(28, 16))
+	await _mouse_click(return_step.get_global_transform() * Vector2(28, 16))
 	print("POINTER projected return changed_checkpoint=", FileAccess.get_sha256(path) != before_click)
 	if return_step.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
 		push_error("Pointer did not move to the projected return tile")
 		capture_failed = true
+		view.free()
+		progression.free()
+		quit(1)
+		return
 	for id in ["CampaignTile0_3", "CampaignTile0_4"]:
 		_button(view, id).pressed.emit()
 	_button(view, "CampaignMarkReturn").pressed.emit()
