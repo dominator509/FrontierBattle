@@ -1387,6 +1387,8 @@ func _refresh_opening() -> void:
 	_feedback.text = "%s and %s" % [_checkpoint["hero"]["name"], _checkpoint["companion"]["name"]]
 	_refresh_map()
 
+const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
+
 func _refresh_map() -> void:
 	var travel: Dictionary = _checkpoint["travel"]
 	var cell := _coordinate(travel["cell"])
@@ -1636,6 +1638,13 @@ func _refresh_map() -> void:
 				tile.tooltip_text += " · Hidden in this layer"
 		if position == Court.STAIR and Campaign.at_veilcourt_arrival(_checkpoint) and not Campaign.astral_route_ready(_checkpoint):
 			tile.tooltip_text = "Reflection Court stair · Requires the filed petition, calibration, and level %d" % Expedition.ACT_IV_LEVEL
+		if zone == "origin" and _origin_map.get("area_id", "") == ArchiveEncounter.AREA_ID:
+			var art_mentor := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
+			var art_sprite := "hero" if position == cell else ("mentor" if position == art_mentor else "")
+			var art_terrain := "blocker" if str(tile.get_meta("caption")) == char(215) else "floor"
+			OpeningBoardArtSlots.assign(tile, art_terrain, art_sprite, "move" if not tile.disabled else "")
+		else:
+			OpeningBoardArtSlots.clear(tile)
 		# Blocked and non-adjacent tiles are not keyboard destinations.
 		tile.focus_mode = Control.FOCUS_NONE if tile.disabled else Control.FOCUS_ALL
 		if first_choice == null and not tile.disabled:

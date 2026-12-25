@@ -136,6 +136,8 @@ func focused_inset_action() -> Control:
 		return _guard
 	return null
 
+const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
+
 func show_turn(checkpoint: Dictionary) -> void:
 	var state: Dictionary = checkpoint["encounter"]
 	var opponent: String = state["opponent"]
@@ -361,6 +363,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 				tile.tooltip_text += " · %d AP" % budget["move_cost"]
 			if first_move == null:
 				first_move = tile
+		if state.get("id", "") == Encounter.ID:
+			var art_sprite := id if id in ["hero", "companion"] else ("enemy" if id == opponent else "")
+			var art_highlight := "target" if id == opponent and state["strike_damage"] > 0 else ("move" if not tile.disabled else "")
+			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight)
+		else:
+			OpeningBoardArtSlots.clear(tile)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
