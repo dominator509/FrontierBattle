@@ -183,6 +183,7 @@ var _description: Label
 var _feedback: Label
 var _creation_requirements: Label
 var _name_input: LineEdit
+var _name_keyboard: GridContainer
 var _species_input: OptionButton
 var _class_input: OptionButton
 var _body_input: OptionButton
@@ -313,6 +314,9 @@ func _ready() -> void:
 	_name_input.placeholder_text = "Character name"
 	_name_input.custom_minimum_size.y = 44
 	_layout.add_child(_name_input)
+	_name_keyboard = preload("res://src/input/UiNameKeyboard.gd").new()
+	_layout.add_child(_name_keyboard)
+	_name_keyboard.attach(_name_input)
 	_species_input = _selector()
 	_species_input.name = "CampaignSpecies"
 	_class_input = _selector()
@@ -753,6 +757,7 @@ func _unmark_tile(tile: Button) -> void:
 func _show_creation(companion: bool) -> void:
 	_heading.text = "Choose a companion" if companion else "Halls of The Creator"
 	_description.text = "Your party will enter " + _campaign.resolve_hero(_hero).get("resolved_starting_area_name", "") + "." if companion else "A voice speaks through the light. Choose the first form you will carry into this world."
+	_name_keyboard.close(false)
 	_name_input.text = ""
 	_species_input.clear()
 	_class_input.clear()
@@ -3197,6 +3202,7 @@ func _coordinate(value: Dictionary) -> Vector2i:
 	return Vector2i(int(value.get("x", -1)), int(value.get("y", -1)))
 
 func _hide_creation() -> void:
+	_name_keyboard.close(false)
 	for control in [_name_input, _species_input, _class_input, _body_input, _origin_input, _starter_build, _back, _creation_requirements]:
 		control.hide()
 
