@@ -16,13 +16,13 @@ const CAPTIONS := {
 	Station.FILE: "File the station log"
 }
 const ROUTE_DETAILS := {
-	Station.POWER_BRIDGE: "The remaining battery will lower the service bridge and relight the river markers. The maintenance stair will stay submerged.",
-	Station.POWER_STAIR: "The remaining battery will raise the sheltered maintenance stair. The service bridge will stay raised and the river markers will stay dark."
+	Station.POWER_BRIDGE: "The last battery charge lowers\nthe bridge and relights the river\nmarkers. The stair stays submerged.",
+	Station.POWER_STAIR: "The last battery charge raises\nthe sheltered stair. The bridge\nstays raised and markers stay dark."
 }
 
 var _primary := Button.new()
 var _alternate := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _actions: Array[String] = []
 var _pending_route := ""
 
@@ -61,8 +61,8 @@ func _select_action(index: int) -> void:
 		action_requested.emit(action, false)
 		return
 	_pending_route = action
-	_warning.dialog_text = "%s This choice is permanent." % ROUTE_DETAILS[action]
-	_warning.ok_button_text = CAPTIONS[action]
+	_warning.dialog_text = "%s\nThis choice is permanent." % ROUTE_DETAILS[action]
+	_warning.ok_button_text = "Lower bridge" if action == Station.POWER_BRIDGE else "Raise stair"
 	_warning.popup_centered()
 	_warning.get_cancel_button().grab_focus()
 

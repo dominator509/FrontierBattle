@@ -10,7 +10,7 @@ const CHALLENGE := "challenge_stonebriar_toll_raider"
 const RECOVER := "recover_stonebriar_waybill"
 const REPORT := "return_stonebriar_waybill"
 const REPORT_XP := 2400
-const WARNING := "The toll raider holds the quarry road. Clear the marked rubble from an adjacent tile to open a lane during the fight. If you lose, the party regroups to the Warden's wayhouse."
+const WARNING := "The raider holds the quarry road.\nClear rubble from a nearby tile\nto open a lane during the fight.\nIf you lose, regroup at the wayhouse."
 
 const ANCHORS := {
 	"stonebriar_wayhouse": {"x": WARDEN.x, "y": WARDEN.y},

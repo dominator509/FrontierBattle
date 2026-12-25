@@ -17,13 +17,13 @@ const CAPTIONS := {
 	Quest.REPORT: "Give the permit to the Oracle Keeper"
 }
 const ROUTE_DETAILS := {
-	Quest.REOPEN_PROCESSION: "Post the witness record at the public gate and reopen the lane for the foot procession. The watch detour will stay closed.",
-	Quest.USE_WATCH_DETOUR: "Keep the public lane closed during the inquiry. Escort the procession through the watch gate and keep the record in the watch ledger."
+	Quest.REOPEN_PROCESSION: "Post the public witness record.\nOpen the procession lane only.",
+	Quest.USE_WATCH_DETOUR: "Keep the public lane closed.\nUse the watch gate and ledger."
 }
 
 var _primary := Button.new()
 var _alternate := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _actions: Array[String] = []
 var _pending_route := ""
 
@@ -62,8 +62,8 @@ func _select_action(index: int) -> void:
 		action_requested.emit(action, false)
 		return
 	_pending_route = action
-	_warning.dialog_text = "%s The permit is binding once issued." % ROUTE_DETAILS[action]
-	_warning.ok_button_text = CAPTIONS[action]
+	_warning.dialog_text = "%s\nThe issued permit is binding." % ROUTE_DETAILS[action]
+	_warning.ok_button_text = "Issue permit"
 	_warning.popup_centered()
 	_warning.get_cancel_button().grab_focus()
 

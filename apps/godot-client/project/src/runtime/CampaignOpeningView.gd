@@ -272,6 +272,12 @@ func configure(catalog: ProgressionView, save_path: String = Campaign.DEFAULT_PA
 	_origins = OriginView.new()
 	_checkpoint = _campaign.load_checkpoint()
 
+# GUI controls and modal dialogs handle their own input first.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_cancel") and is_instance_valid(_back) and _back.is_visible_in_tree() and not _back.disabled:
+		_back_to_hero()
+		get_viewport().set_input_as_handled()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
@@ -551,38 +557,38 @@ func _ready() -> void:
 	_service_platform.name = "CampaignServicePlatform"
 	_service_platform.hide()
 	_service_platform.pressed.connect(_use_service_platform)
-	_lift_warning = ConfirmationDialog.new()
+	_lift_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_lift_warning.name = "CampaignSummitWarning"
 	_lift_warning.title = "Summit approach"
-	_lift_warning.dialog_text = SUMMIT_WARNING
-	_lift_warning.ok_button_text = "Ascend to the Summit"
-	_lift_warning.cancel_button_text = "Stay in the Canal Rings"
+	_lift_warning.dialog_text = "The Summit is hostile and the\nengine gantry is unstable.\nThe lift is your return route."
+	_lift_warning.ok_button_text = "Ascend"
+	_lift_warning.cancel_button_text = "Stay in Canal Rings"
 	_lift_warning.confirmed.connect(_confirm_summit_ascent)
 	add_child(_lift_warning)
-	_surge_warning = ConfirmationDialog.new()
+	_surge_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_surge_warning.name = "CampaignEngineSurgeWarning"
 	_surge_warning.title = "Start without coolant?"
-	_surge_warning.dialog_text = "Starting without coolant will trigger a surge and force the party back to the Summit landing. Open the coolant return south of the gantry checkpoint to start safely."
+	_surge_warning.dialog_text = "Starting without coolant will\ntrigger a surge and force the party\nback to the Summit landing.\nOpen the coolant return south\nof the gantry checkpoint to start safely."
 	_surge_warning.ok_button_text = "Risk the surge"
 	_surge_warning.cancel_button_text = "Stay at the console"
 	_surge_warning.confirmed.connect(_confirm_dry_start)
 	add_child(_surge_warning)
-	_bailiff_warning = ConfirmationDialog.new()
+	_bailiff_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_bailiff_warning.name = "CampaignSealBailiffWarning"
 	_bailiff_warning.title = "Confront the Seal Bailiff?"
 	_bailiff_warning.dialog_text = Counterseal.WARNING
-	_bailiff_warning.ok_button_text = "Confront the Bailiff"
+	_bailiff_warning.ok_button_text = "Confront"
 	_bailiff_warning.cancel_button_text = "Stay at the post"
 	_bailiff_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_counterseal(Counterseal.CHALLENGE, true)))
 	add_child(_bailiff_warning)
-	_dispatch_warning = ConfirmationDialog.new()
+	_dispatch_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_dispatch_warning.name = "CampaignCanalDispatchWarning"
 	_dispatch_warning.title = "Sail to Outer Sluice Depot?"
 	_dispatch_warning.ok_button_text = "Board the skiff"
 	_dispatch_warning.cancel_button_text = "Stay at this stop"
 	_dispatch_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_canal_dispatch(CanalDispatch.DEPART, true)))
 	add_child(_dispatch_warning)
-	_quay_warning = ConfirmationDialog.new()
+	_quay_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_quay_warning.name = "CampaignDryQuaysWarning"
 	_quay_warning.title = "Enter the mustering yard fight?"
 	_quay_warning.dialog_text = DryQuays.WARNING
@@ -590,7 +596,7 @@ func _ready() -> void:
 	_quay_warning.cancel_button_text = "Stay at the gate"
 	_quay_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_dry_quays(DryQuays.CONFRONT, true)))
 	add_child(_quay_warning)
-	_cedar_warning = ConfirmationDialog.new()
+	_cedar_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_cedar_warning.name = "CampaignCedarWarning"
 	_cedar_warning.title = "Cross the Cedar frontier gate?"
 	_cedar_warning.dialog_text = CedarSpine.WARNING
@@ -598,12 +604,12 @@ func _ready() -> void:
 	_cedar_warning.cancel_button_text = "Stay in Dry Quays"
 	_cedar_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_cedar_spine(CedarSpine.ENTER, true)))
 	add_child(_cedar_warning)
-	_sink_warning = ConfirmationDialog.new()
+	_sink_warning = preload("res://src/input/UiConfirmationDialog.gd").new()
 	_sink_warning.name = "CampaignSinkWarning"
 	_sink_warning.title = "Descend into the Sink?"
 	_sink_warning.dialog_text = Sink.WARNING
-	_sink_warning.ok_button_text = "Descend the stair"
-	_sink_warning.cancel_button_text = "Stay in the Lower Archive"
+	_sink_warning.ok_button_text = "Descend stair"
+	_sink_warning.cancel_button_text = "Stay in Archive"
 	_sink_warning.confirmed.connect(func(): _apply_campaign_result(_campaign.use_sink(Sink.ENTER, true)))
 	add_child(_sink_warning)
 	_briefing = _label("", 15)
@@ -645,6 +651,7 @@ func _ready() -> void:
 	_combat.set_narrow_layout(get_window().content_scale_size.x <= 420)
 	_combat.hide()
 	_combat.command_requested.connect(_combat_command)
+	_combat.inset_focus_requested.connect(_reveal_inset_combat_action)
 	_layout.add_child(_combat)
 	_species_input.item_selected.connect(_refresh_choice.unbind(1))
 	_body_input.item_selected.connect(_refresh_choice.unbind(1))
@@ -668,10 +675,10 @@ func _show_unreadable_campaign() -> void:
 	_hide_creation()
 	_confirm.hide()
 
-func _reveal_wrapped_special_action() -> void:
-	# The wrapped label can change the controls below the board after focus moves.
+func _reveal_inset_combat_action() -> void:
+	# Wait for the combat layout and follow-focus scroll to settle before adding the inset.
 	await get_tree().process_frame
-	var action := _combat.focused_wrapped_special_action()
+	var action := _combat.focused_inset_action()
 	if action != null and action.is_visible_in_tree():
 		_opening_scroll.ensure_control_visible(action)
 		var visible_bottom := _opening_scroll.get_global_rect().end.y - 8.0
@@ -878,9 +885,54 @@ func _back_to_hero() -> void:
 	_starter_build.set_recommendation(_campaign.recommended_starter_build(previous), previous["starter_allocation"])
 	_show_origin()
 
+func _encounter_heading(encounter_id: String) -> String:
+	match encounter_id:
+		ArchiveEncounter.TRIAL_ID:
+			return "Warden Checkpoint Trial"
+		ArchiveEncounter.AMBUSH_ID:
+			return "Canal Bridge Ambush"
+		ArchiveEncounter.CUSTODIAN_ID:
+			return "Gantry Custodian"
+		ArchiveEncounter.SEAL_BAILIFF_ID:
+			return "Seal Bailiff"
+		ArchiveEncounter.QUAY_ID:
+			return "Dry Quays Mustering Yard"
+		ArchiveEncounter.MARAUDER_ID:
+			return "Cedar Marauder Camp"
+		ArchiveEncounter.ASH_BOUND_ID:
+			return "Ash-Bound House"
+		ArchiveEncounter.BREAKWATER_ID:
+			return "Breakwater Sentry"
+		ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
+			return "Meridian Sealkeeper"
+		ArchiveEncounter.CAUSEWAY_ECHO_ID:
+			return "Causeway Echo"
+		ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
+			return "Calitha Array Guard"
+		ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
+			return "Stonebriar Toll Raider"
+		Wilderness.GROVE_ID:
+			return "Cedar Grove Marauder"
+		Wilderness.PATROL_ID:
+			return "Pressure Front Patrol"
+		_:
+			return ""
+
+
 func _show_resume() -> void:
 	_heading.text = "FrontierBattle"
-	_description.text = str(_checkpoint["hero"]["name"]) + " · " + str(_checkpoint["origin"]["resolved_starting_area_name"])
+	var hero_name := str(_checkpoint["hero"]["name"])
+	var origin_name := str(_checkpoint["origin"]["resolved_starting_area_name"])
+	var encounter: Dictionary = _checkpoint["encounter"]
+	if encounter.get("status") == "active":
+		var encounter_title := _encounter_heading(str(encounter.get("id", "")))
+		_description.text = hero_name + " · In combat"
+		if not encounter_title.is_empty():
+			_description.text += ": " + encounter_title
+	elif str(_checkpoint["zone"]) != "origin":
+		_description.text = hero_name + " · Origin: " + origin_name
+	else:
+		_description.text = hero_name + " · " + origin_name
 	_hide_creation()
 	_confirm.text = "Resume campaign"
 	_confirm.grab_focus()
@@ -1109,51 +1161,42 @@ func _refresh_opening() -> void:
 	_shop_panel.show_shop(_campaign, _checkpoint)
 	_storage_panel.show_storage(_campaign, _checkpoint)
 	if active:
+		var encounter_title := _encounter_heading(str(_checkpoint["encounter"]["id"]))
+		_heading.text = "The Archive Gate" if encounter_title.is_empty() else encounter_title
 		match _checkpoint["encounter"]["id"]:
 			ArchiveEncounter.TRIAL_ID:
-				_heading.text = "Warden Checkpoint Trial"
 				_description.text = "The Warden’s Ledger construct guards the practice court. Work as a party to disable it."
 			ArchiveEncounter.AMBUSH_ID:
-				_heading.text = "Canal Bridge Ambush"
 				_description.text = "An ambusher steps out from behind a bridge pier and demands the archive copies. Subdue the ambusher to secure the crossing."
 			ArchiveEncounter.CUSTODIAN_ID:
-				_heading.text = "Gantry Custodian"
 				_description.text = "The maintenance construct sweeps two tiles along a clear row or column. Use the gantry braces to break its line of sight."
 			ArchiveEncounter.SEAL_BAILIFF_ID:
-				_heading.text = "Seal Bailiff"
 				_description.text = "The Bailiff threatens three tiles along a clear row or column. Close in behind the file racks."
 			ArchiveEncounter.QUAY_ID:
-				_heading.text = "Dry Quays Mustering Yard"
 				_description.text = "Use the cargo stacks to cover the approach to the Pressure Agent."
 			ArchiveEncounter.MARAUDER_ID:
-				_heading.text = "Cedar Marauder Camp"
 				_description.text = "Fallen timber narrows the approaches. Use the open trail to reach the camp's sentry."
 			ArchiveEncounter.ASH_BOUND_ID:
-				_heading.text = "Ash-Bound House"
 				_description.text = "Collapsed shelves cut off the side aisles near the east vault."
 			ArchiveEncounter.BREAKWATER_ID:
-				_heading.text = "Breakwater Sentry"
 				_description.text = "Move along the dry seawall to avoid the surging channels."
 			ArchiveEncounter.MERIDIAN_SEALKEEPER_ID:
-				_heading.text = "Meridian Sealkeeper"
 				_description.text = "Reroute backup power through the marked relay to drop the shield."
 			ArchiveEncounter.CAUSEWAY_ECHO_ID:
-				_heading.text = "Causeway Echo"
 				_description.text = "Secure both anchors on the board before dispelling the Echo."
 			ArchiveEncounter.CALITHA_ARRAY_GUARD_ID:
-				_heading.text = "Calitha Array Guard"
-				_description.text = "Reroute backup power through the marked relay to drop the guard’s shield."
+				var relay: Dictionary = _checkpoint["encounter"].get("grid", {})
+				if relay.get("restored", false):
+					_description.text = "The guard’s shield is down. Get in range and strike."
+				else:
+					_description.text = "Reroute backup power through the marked relay to drop the guard’s shield."
 			ArchiveEncounter.STONEBRIAR_TOLL_RAIDER_ID:
-				_heading.text = "Stonebriar Toll Raider"
 				_description.text = "Clear the rubble marked R from an adjacent tile to reach the raider."
 			Wilderness.GROVE_ID:
-				_heading.text = "Cedar Grove Marauder"
 				_description.text = "Follow the open trail around the fallen timber to reach the marauder."
 			Wilderness.PATROL_ID:
-				_heading.text = "Pressure Front Patrol"
 				_description.text = "Use the timber and rubble to cover the approach along the ridge."
 			_:
-				_heading.text = "The Archive Gate"
 				_description.text = "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
 		_feedback.text = ""
 		_engage.hide()
@@ -1211,8 +1254,8 @@ func _refresh_opening() -> void:
 		_briefing.hide()
 		_refresh_equipment([])
 		_combat.show_turn(_checkpoint)
-		if _combat.focused_wrapped_special_action() != null:
-			_reveal_wrapped_special_action()
+		if _combat.focused_inset_action() != null:
+			_reveal_inset_combat_action()
 		return
 	var zone: String = _checkpoint["zone"]
 	var map := _origin_map
@@ -1328,6 +1371,8 @@ func _refresh_opening() -> void:
 		_:
 			_heading.text = str(_checkpoint["origin"]["resolved_starting_area_name"])
 			_description.text = str(_origin_map["opening_scene_beat"])
+			if zone == "origin" and _checkpoint["travel"]["mentor_met"] and _checkpoint["travel"]["safe_return_marked"]:
+				_description.text = "Mentor met. Return route marked."
 	var map_key: String = map["area_id"] if zone == Expedition.ZONE else zone
 	if _active_map_key != map_key:
 		_active_map_key = map_key
@@ -1926,7 +1971,7 @@ func _use_canal_dispatch() -> void:
 	var action := Campaign.canal_dispatch_action(_checkpoint, _coordinate(_checkpoint["travel"]["cell"]))
 	if action == CanalDispatch.DEPART:
 		var route: String = _checkpoint["water_writ"]["route"]
-		_dispatch_warning.dialog_text = "The skiff lands at Outer Sluice Depot. The skiff at the landing brings you back to %s." % WaterWrit.DESTINATIONS[route]
+		_dispatch_warning.dialog_text = "The skiff sails to Outer Sluice Depot.\nBoard again at the landing to\nreturn to %s." % WaterWrit.DESTINATIONS[route]
 		_dispatch_warning.popup_centered()
 		_dispatch_warning.get_cancel_button().grab_focus()
 	else:

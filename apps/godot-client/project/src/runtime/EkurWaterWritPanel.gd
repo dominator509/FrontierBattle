@@ -16,7 +16,7 @@ const CAPTIONS := {
 
 var _primary := Button.new()
 var _alternate := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _actions: Array[String] = []
 var _confirmed_action := ""
 
@@ -56,7 +56,7 @@ func _select_action(index: int) -> void:
 	var action: String = _actions[index]
 	if Writ.GATES.has(action):
 		_confirmed_action = action
-		_warning.dialog_text = "This authorization is permanent. File the writ beyond the selected gate to open a two-way passage to %s." % Writ.DESTINATIONS[action]
+		_warning.dialog_text = "This authorization is permanent.\nFile the writ past the selected gate\nto open a two-way passage to\n%s." % Writ.DESTINATIONS[action]
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	else:

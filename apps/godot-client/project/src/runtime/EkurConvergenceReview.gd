@@ -6,7 +6,7 @@ const ACKNOWLEDGE := "acknowledge_convergence_dangers"
 const CONFIRM_ANCHOR := "confirm_convergence_return_anchor"
 const SELECT_ROUTE := "select_convergence_review_route"
 const FILE := "file_convergence_review"
-const WARNING := "An unfamiliar arrival may be hostile, and a disrupted connection can strand the party. Use only the reviewed arrival. If the connection drifts, abort to the tested Meridian Anchorhouse return anchor."
+const WARNING := "The arrival may be hostile.\nA broken link can strand you.\nUse only the reviewed arrival.\nIf the link drifts, return to the\nMeridian Anchorhouse."
 
 const INITIAL_PROGRESS := {
 	"started": false, "danger_acknowledged": false, "return_confirmed": false,

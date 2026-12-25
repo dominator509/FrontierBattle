@@ -13,7 +13,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -24,8 +24,8 @@ func _ready() -> void:
 	_warning.name = "CampaignConvergenceTrialWarning"
 	_warning.title = "Begin the return trial?"
 	_warning.dialog_text = ConvergenceTrial.WARNING
-	_warning.ok_button_text = "Enter the calibration chamber"
-	_warning.cancel_button_text = "Stay in the vault"
+	_warning.ok_button_text = "Enter trial"
+	_warning.cancel_button_text = "Stay in vault"
 	_warning.confirmed.connect(func(): action_requested.emit(ConvergenceTrial.ENTER, true))
 	add_child(_warning)
 

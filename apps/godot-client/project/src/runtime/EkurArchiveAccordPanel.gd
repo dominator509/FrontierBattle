@@ -8,7 +8,7 @@ const ArchiveAccord = preload("res://src/runtime/EkurArchiveAccord.gd")
 var _hearing := Button.new()
 var _public_index := Button.new()
 var _house_copies := Button.new()
-var _confirmation := ConfirmationDialog.new()
+var _confirmation := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _hearing_action := ""
 var _decision := ""
 
@@ -26,8 +26,8 @@ func _ready() -> void:
 	_public_index.pressed.connect(_confirm.bind(ArchiveAccord.PUBLIC_INDEX))
 	_house_copies.pressed.connect(_confirm.bind(ArchiveAccord.HOUSE_COPIES))
 	_confirmation.name = "CampaignAccordConfirmation"
-	_confirmation.ok_button_text = "Ratify the accord"
-	_confirmation.cancel_button_text = "Keep deliberating"
+	_confirmation.ok_button_text = "Ratify accord"
+	_confirmation.cancel_button_text = "Keep thinking"
 	_confirmation.confirmed.connect(func(): action_requested.emit(_decision, true))
 	add_child(_confirmation)
 
@@ -56,9 +56,9 @@ func _confirm(decision: String) -> void:
 	_decision = decision
 	if decision == ArchiveAccord.PUBLIC_INDEX:
 		_confirmation.title = "Publish the public index?"
-		_confirmation.dialog_text = "The restored names enter a public index maintained by Home Order auditors. Gain 1 Home Order standing."
+		_confirmation.dialog_text = "Home Order auditors maintain a\npublic index of the restored names.\nGain 1 Home Order standing."
 	else:
-		_confirmation.title = "Distribute certified household copies?"
-		_confirmation.dialog_text = "The families and Iltara keep certified copies. Gain 1 Pressure Front standing, and their Cedar Spine patrol will let you pass."
+		_confirmation.title = "Certify household copies?"
+		_confirmation.dialog_text = "Families and Iltara keep certified\ncopies. Gain 1 Pressure Front\nstanding. Their Cedar Spine\npatrol will let you pass."
 	_confirmation.popup_centered()
 	_confirmation.get_cancel_button().grab_focus()

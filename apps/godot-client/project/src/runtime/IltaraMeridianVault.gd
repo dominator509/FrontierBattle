@@ -11,7 +11,7 @@ const CONFRONT := "confront_meridian_sealkeeper"
 const READ_DISPATCH := "read_meridian_dispatch"
 const FILE := "file_meridian_dispatch"
 const REPORT_XP := 2900
-const WARNING := "A shielded Sealkeeper guards the dispatch room. Use the backup relay during combat to drop its shield. A lost battle sends the party back to the vault hatch."
+const WARNING := "A shielded Sealkeeper guards the\ndispatch room. Use the backup\nrelay to drop its shield in combat.\nIf you lose, you return to the hatch."
 const INITIAL_PROGRESS := {"sealkeeper": {}, "dispatch_read": false, "filed": false}
 
 const MAP := {

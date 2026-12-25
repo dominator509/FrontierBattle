@@ -15,7 +15,7 @@ const CONFRONT := "confront_marauders"
 const FIND_HOUSES := "find_houses"
 const REPORT := "report_expedition"
 const REPORT_XP := 360
-const WARNING := "Cedar Spine is a war zone beyond the capital. If the party loses a fight during this private expedition, it regroups at the frontier gate with its gear."
+const WARNING := "Cedar Spine is a war zone\nbeyond the capital. If the party\nloses a fight here, it regroups at\nthe frontier gate with its gear."
 
 const INITIAL_PROGRESS := {"trail_charted": false, "marauder": {}, "houses_found": false, "reported": false}
 const MAP := {

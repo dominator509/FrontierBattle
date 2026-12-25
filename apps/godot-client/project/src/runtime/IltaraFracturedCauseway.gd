@@ -11,7 +11,7 @@ const CONFRONT := "confront_causeway_echo"
 const COPY_IMPRINT := "copy_causeway_imprint"
 const FILE := "file_causeway_imprint"
 const REPORT_XP := 3500
-const WARNING := "An echo holds the broken span. During the fight, end a move on each marked anchor before the final strike. A lost battle sends the party back to the survey cairn."
+const WARNING := "An echo holds the broken span.\nEnd a move on each marked anchor\nbefore the final strike. If you lose,\nyou return to the survey cairn."
 const INITIAL_PROGRESS := {"echo": {}, "imprint_copied": false, "filed": false}
 
 const MAP := {

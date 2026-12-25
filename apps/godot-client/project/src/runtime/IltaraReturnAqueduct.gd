@@ -28,7 +28,7 @@ const RETURN := "return_through_aqueduct_rift"
 const COPY_PLATE := "copy_aqueduct_plate"
 const FILE := "file_aqueduct_survey"
 const REPORT_XP := 2000
-const WARNING := "The rift leads to the sealed survey chamber across the aqueduct. On the far side, use the return anchor to come back."
+const WARNING := "The rift leads to the sealed\nsurvey chamber. On the far side,\nuse the return anchor to come back."
 
 const MAP := {
 	"area_id": ZONE,

@@ -6,7 +6,7 @@ const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const SpareArray = preload("res://src/runtime/CalithaSpareArray.gd")
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:

@@ -13,7 +13,7 @@ const Petition = preload("res://src/runtime/VeilcourtPetition.gd")
 var _routes := OptionButton.new()
 var _control := Button.new()
 var _relay := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 var _arrival_name := ""
 var _selected_arrival_id := ""
@@ -76,9 +76,9 @@ func _show_routes(options: Dictionary, visits: Dictionary) -> void:
 	for id in options:
 		var caption: String = options[id]
 		if visits.get(id) == Expedition.VERIFIED:
-			caption += " (round trip verified)"
+			caption += " · Verified"
 		if id == Petition.ARRIVAL_ID and _reflection_open:
-			caption += " · Reflection Court open"
+			caption += " · Court open"
 		_routes.add_item(caption)
 		var index := _routes.item_count - 1
 		_routes.set_item_metadata(index, id)
@@ -97,20 +97,20 @@ func _select_action() -> void:
 	if _action == Expedition.DEPART:
 		_confirmed_arrival_id = _selected_arrival_id
 		_confirmed_action = Expedition.DEPART
-		_warning.title = "Confirm Collider departure"
+		_warning.title = "Collider departure"
 		_warning.ok_button_text = "Depart"
-		_warning.cancel_button_text = "Stay at the Anchorhouse"
-		_warning.dialog_text = "This route opens at %s. Use the marked return beacon to come home to the Meridian Anchorhouse. You can return before finishing the survey." % _arrival_name
+		_warning.cancel_button_text = "Stay here"
+		_warning.dialog_text = "Arrival: %s\nThe marked beacon returns you\nto the Meridian Anchorhouse.\nYou can return before surveying." % _arrival_name
 		match _confirmed_arrival_id:
 			Aurelion.ARRIVAL_ID:
-				_warning.dialog_text += " Aurelion’s light bridge needs a charged prism before you can reach the survey terrace."
+				_warning.dialog_text += "\nCharge Aurelion’s prism to cross\nthe light bridge to the terrace."
 			Varrak.ARRIVAL_ID:
-				_warning.dialog_text += " At Varrak, use the quench vent before stepping onto the hot furnace grates."
+				_warning.dialog_text += "\nUse Varrak’s quench vent before\nstepping onto hot furnace grates."
 			Calitha.ARRIVAL_ID:
-				_warning.dialog_text += " Calitha’s shutters need power. Charge the infirmary reserve before aligning the rangefinder."
+				_warning.dialog_text += "\nPower Calitha’s shutters. Charge\nthe infirmary reserve before\naligning the rangefinder."
 			Petition.ARRIVAL_ID:
 				if _reflection_open:
-					_warning.dialog_text += " The calibrated stair leads to Reflection Court. Use a mirror to return to the waking layer before leaving."
+					_warning.dialog_text += "\nThe calibrated stair leads to\nReflection Court. Use a mirror\nto wake before leaving."
 		_warning.popup_centered()
 		_warning.get_cancel_button().grab_focus()
 	elif not _action.is_empty():
@@ -124,7 +124,7 @@ func _select_relay() -> void:
 	_warning.title = "Confirm calibrated relay"
 	_warning.ok_button_text = "Relay"
 	_warning.cancel_button_text = "Stay here"
-	_warning.dialog_text = "Travel directly to %s. Use its marked beacon to return to the Meridian Anchorhouse." % _relay_arrival_name
+	_warning.dialog_text = "Relay to: %s\nThe marked beacon returns you\nto the Meridian Anchorhouse." % _relay_arrival_name
 	_warning.popup_centered()
 	_warning.get_cancel_button().grab_focus()
 

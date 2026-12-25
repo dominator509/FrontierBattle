@@ -17,7 +17,7 @@ const RETURN := "return_from_iltara_vision"
 const TRACE := "trace_iltara_echo"
 const OBSERVE := "observe_star_engine"
 const REPORT := "report_iltara_vision"
-const WARNING := "The rift opens into a vision. Your party stays anchored to the harbor overlook. Follow the return anchor to wake when you are ready."
+const WARNING := "The rift opens into a vision.\nThe party stays tied to the overlook.\nUse the return anchor to wake."
 const MAP := {
 	"area_id": ZONE,
 	"map_layout": {
