@@ -366,7 +366,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 		if state.get("id", "") == Encounter.ID:
 			var art_sprite := id if id in ["hero", "companion"] else ("enemy" if id == opponent else "")
 			var art_highlight := "target" if id == opponent and state["strike_damage"] > 0 else ("move" if not tile.disabled else "")
-			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight)
+			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight, cell.x + 2 * cell.y)
 		else:
 			OpeningBoardArtSlots.clear(tile)
 	_action = "finish" if state["can_finish"] else "strike"

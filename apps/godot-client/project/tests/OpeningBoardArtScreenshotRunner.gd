@@ -30,10 +30,40 @@ func _capture(view: Node, focus: Button, label: String, directory: String) -> vo
 	var image := root.get_texture().get_image()
 	var path := directory.path_join(label + ".png")
 	var err := image.save_png(path)
-	print("CAPTURE ", label, " path=", path, " image=", image.get_size(), " tile=", focus.get_global_rect(), " focus=", focus.has_focus(), " save_error=", err)
-	if err != OK or not focus.has_focus() or focus.size != Vector2(44, 44):
-		push_error("Capture failed or tile is not 44px/focused: " + label)
+	print("CAPTURE ", label, " path=", path, " image=", image.get_size(), " tile=", focus.get_global_rect(), " board=", board.get_global_rect(), " viewport=", scroll.get_global_rect(), " scroll_y=", scroll.scroll_vertical, " full_board_visible=", scroll.get_global_rect().encloses(board.get_global_rect()), " focus=", focus.has_focus(), " save_error=", err)
+	var expected_size := Vector2(56, 44) if label == "opening-44px" else Vector2(44, 44)
+	if err != OK or not focus.has_focus() or focus.size != expected_size:
+		push_error("Capture failed or tile size/focus differs: " + label)
 		capture_failed = true
+
+func _mouse_click(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	root.push_input(motion)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = point
+	press.global_position = point
+	press.pressed = true
+	root.push_input(press)
+	await process_frame
+	press = press.duplicate()
+	press.pressed = false
+	root.push_input(press)
+	await process_frame
+
+func _accept() -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = 0
+	event.button_index = JOY_BUTTON_A
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
 
 func _run() -> void:
 	var directory := OS.get_environment("FRONTIER_ART_SCREENSHOTS")
@@ -42,7 +72,9 @@ func _run() -> void:
 		quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(directory)
-	root.size = Vector2i(960, 720)
+	preload("res://src/input/UiGamepadBindings.gd").install()
+	var requested_width := int(OS.get_environment("FRONTIER_ART_WIDTH")) if not OS.get_environment("FRONTIER_ART_WIDTH").is_empty() else 960
+	root.size = Vector2i(requested_width, 720)
 	var progression := Progression.new()
 	progression._ready()
 	var path := "user://private-art-synthetic-%d.json" % OS.get_process_id()
@@ -89,15 +121,49 @@ func _run() -> void:
 		capture_failed = true
 		dpad_focus = _button(view, "CampaignTile1_2")
 	await _capture(view, dpad_focus, "opening-44px", directory)
-	_button(view, "CampaignTile1_2").pressed.emit()
+	var blocked := _button(view, "CampaignTile2_2")
+	var blocked_before := FileAccess.get_sha256(path)
+	await _mouse_click(blocked.get_global_rect().position + Vector2(28, 16))
+	if FileAccess.get_sha256(path) != blocked_before:
+		push_error("Blocked projected tile changed the checkpoint")
+		capture_failed = true
+	var mentor := _button(view, "CampaignTile1_2")
+	mentor.grab_focus()
+	await process_frame
+	await _accept()
+	if mentor.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
+		push_error("Controller accept did not move to the projected mentor tile")
+		capture_failed = true
 	_button(view, "CampaignMentor").pressed.emit()
-	for id in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
+	var return_step := _button(view, "CampaignTile0_2")
+	var before_click := FileAccess.get_sha256(path)
+	await _mouse_click(return_step.get_global_rect().position + Vector2(28, 16))
+	print("POINTER projected return changed_checkpoint=", FileAccess.get_sha256(path) != before_click)
+	if return_step.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
+		push_error("Pointer did not move to the projected return tile")
+		capture_failed = true
+	for id in ["CampaignTile0_3", "CampaignTile0_4"]:
 		_button(view, id).pressed.emit()
 	_button(view, "CampaignMarkReturn").pressed.emit()
 	for cell in [Vector2i(1,4), Vector2i(1,3), Vector2i(2,3), Vector2i(3,3), Vector2i(4,3), Vector2i(5,3), Vector2i(5,2)]:
 		_button(view, "CampaignTile%d_%d" % [cell.x, cell.y]).pressed.emit()
 	_button(view, "CampaignEngageArchive").pressed.emit()
 	await process_frame
+	await process_frame
+	var top_scroll := view.get("_opening_scroll") as ScrollContainer
+	top_scroll.scroll_vertical = 0
+	await process_frame
+	await process_frame
+	var description := view.get("_description") as Label
+	var opening_board := _button(view, "ArchiveTile2_1").get_parent() as Control
+	var expected_description := "A Pressure Agent bars the Lower Archive under a disputed seal. Move close and weaken the agent, then disarm them."
+	await RenderingServer.frame_post_draw
+	var top_path := directory.path_join("archive-top-44px.png")
+	var top_error := root.get_texture().get_image().save_png(top_path)
+	print("ARCHIVE TOP text=", description.text, " text_rect=", description.get_global_rect(), " viewport=", top_scroll.get_global_rect(), " scroll_y=", top_scroll.scroll_vertical, " full_text_visible=", top_scroll.get_global_rect().encloses(description.get_global_rect()), " board=", opening_board.get_global_rect(), " full_board_visible=", top_scroll.get_global_rect().encloses(opening_board.get_global_rect()), " save_error=", top_error)
+	if top_error != OK or description.text != expected_description or not top_scroll.get_global_rect().encloses(description.get_global_rect()) or top_scroll.scroll_vertical != 0:
+		push_error("Archive top text was not fully visible or did not match")
+		capture_failed = true
 	var move := _button(view, "ArchiveTile2_1")
 	await _capture(view, move, "archive-44px", directory)
 	move.pressed.emit()

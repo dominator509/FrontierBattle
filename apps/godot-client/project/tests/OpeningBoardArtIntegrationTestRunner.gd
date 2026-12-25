@@ -49,7 +49,16 @@ func _run() -> void:
 	var blocked := _button(view, "CampaignTile2_2")
 	_check(mentor_tile != null and not mentor_tile.disabled and mentor_tile.focus_mode == Control.FOCUS_ALL, "mentor movement/focus")
 	_check(blocked != null and blocked.disabled and blocked.focus_mode == Control.FOCUS_NONE, "blocker movement/focus")
+	var up_tile := _button(view, "CampaignTile0_1")
+	var down_tile := _button(view, "CampaignTile0_3")
+	if mentor_tile != null and up_tile != null and down_tile != null:
+		_check(up_tile.focus_neighbor_bottom == up_tile.get_path_to(mentor_tile), "projected down focus follows the screen")
+		_check(mentor_tile.focus_neighbor_top == mentor_tile.get_path_to(up_tile), "projected up focus follows the screen")
+		_check(mentor_tile.focus_neighbor_left == mentor_tile.get_path_to(down_tile), "projected left focus follows the screen")
+		_check(down_tile.focus_neighbor_right == down_tile.get_path_to(mentor_tile), "projected right focus follows the screen")
 	if mentor_tile != null:
+		_check(mentor_tile.has_method("set_isometric_art") and mentor_tile.size == Vector2(56, 44), "opening uses projected 2D tile")
+		_check(mentor_tile._has_point(Vector2(28, 16)) and not mentor_tile._has_point(Vector2(0, 0)), "projected tile hit surface")
 		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "mentor" and mentor_tile.get_node("ArtSpriteSlot").visible, "mentor slot")
 		mentor_tile.pressed.emit()
 		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "party takes visual priority")
@@ -89,6 +98,28 @@ func _run() -> void:
 	var restored_move := _button(combat_resume, "ArchiveTile2_1")
 	_check(restored_move != null and restored_move.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat resume restores moved hero slot")
 	combat_resume.free()
+	# A different origin must retain the existing rectangular control grid.
+	var other_path := "user://art-slot-other-origin-%d.json" % OS.get_process_id()
+	_check(not FileAccess.file_exists(other_path), "other-origin synthetic profile must start empty")
+	var other := Opening.new()
+	other.configure(progression, other_path)
+	root.add_child(other)
+	var other_name := other.find_child("CampaignCharacterName", true, false) as LineEdit
+	var other_species := other.find_child("CampaignSpecies", true, false) as OptionButton
+	var other_class := other.find_child("CampaignClass", true, false) as OptionButton
+	var other_confirm := _button(other, "CampaignContinue")
+	_select(other_species, "human_terran")
+	_select(other_class, "engineer")
+	other_name.text = "Synthetic hero"
+	other_name.text_changed.emit(other_name.text)
+	other_confirm.pressed.emit()
+	_select(other_species, "anunnaki")
+	_select(other_class, "warrior")
+	other_name.text = "Synthetic companion"
+	other_name.text_changed.emit(other_name.text)
+	other_confirm.pressed.emit()
+	_check(other.get("_map_grid") is GridContainer, "other origin retains rectangular board")
+	other.free()
 	progression.free()
 	if failures.is_empty():
 		print("Opening art integration: movement, resume, first encounter and role slots passed")

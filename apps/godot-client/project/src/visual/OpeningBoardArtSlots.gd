@@ -2,8 +2,11 @@ extends RefCounted
 ## Presentation-only art layers on existing board buttons.
 
 const SLOT_NAMES := ["ArtTerrainSlot", "ArtSpriteSlot", "ArtHighlightSlot"]
+const ISO_RIM = preload("res://src/visual/OpeningIsoSpriteRim.gdshader")
 const TEXTURES := {
 	"floor": preload("res://assets/opening_preview/terrain_floor.png"),
+	"floor_b": preload("res://assets/opening_preview/terrain_floor_b.png"),
+	"floor_c": preload("res://assets/opening_preview/terrain_floor_c.png"),
 	"blocker": preload("res://assets/opening_preview/terrain_blocker.png"),
 	"hero": preload("res://assets/opening_preview/hero.png"),
 	"companion": preload("res://assets/opening_preview/companion.png"),
@@ -13,7 +16,7 @@ const TEXTURES := {
 	"target": preload("res://assets/opening_preview/highlight_target.png"),
 }
 
-static func assign(tile: Button, terrain: String, sprite: String, highlight: String) -> void:
+static func assign(tile: Button, terrain: String, sprite: String, highlight: String, variation: int = 0) -> void:
 	var roles := [terrain, sprite, highlight]
 	if not tile.has_meta("art_original_accessibility_name"):
 		tile.set_meta("art_original_accessibility_name", tile.accessibility_name)
@@ -29,14 +32,41 @@ static func assign(tile: Button, terrain: String, sprite: String, highlight: Str
 			slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if index == 1 else TextureRect.STRETCH_SCALE
 			tile.add_child(slot)
 			slot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			slot.offset_left = 3
-			slot.offset_top = 3
-			slot.offset_right = -3
-			slot.offset_bottom = -3
+			var inset := 1 if index == 1 else 3
+			slot.offset_left = inset
+			slot.offset_top = inset
+			slot.offset_right = -inset
+			slot.offset_bottom = -inset
 		var role: String = roles[index]
 		slot.set_meta("art_role", role)
-		slot.texture = TEXTURES.get(role)
+		var texture_role := role
+		if index == 0 and role == "floor":
+			texture_role = ["floor", "floor_b", "floor_c"][posmod(variation, 3)]
+		slot.texture = TEXTURES.get(texture_role)
+		slot.modulate = Color(0.78, 0.82, 0.9, 1.0) if index == 0 else Color.WHITE
 		slot.visible = slot.texture != null
+	var base := tile.get_node_or_null("ArtUnitBase") as Panel
+	if base == null:
+		base = Panel.new()
+		base.name = "ArtUnitBase"
+		base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		base.focus_mode = Control.FOCUS_NONE
+		tile.add_child(base)
+		base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		base.offset_left = 3
+		base.offset_top = 3
+		base.offset_right = -3
+		base.offset_bottom = -3
+		tile.move_child(base, 1)
+	base.visible = not sprite.is_empty()
+	if base.visible:
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color(0.025, 0.04, 0.075, 0.94)
+		plate.border_color = Color(0.94, 0.73, 0.66, 1.0) if sprite == "enemy" else Color(0.82, 0.91, 0.96, 1.0)
+		plate.set_border_width_all(2)
+		var radius := 4 if sprite == "enemy" else 18
+		plate.set_corner_radius_all(radius)
+		base.add_theme_stylebox_override("panel", plate)
 	var caption := tile.get_node_or_null("ArtCaption") as Label
 	if caption == null:
 		caption = Label.new()
@@ -53,6 +83,23 @@ static func assign(tile: Button, terrain: String, sprite: String, highlight: Str
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.text = tile.text if sprite.is_empty() and terrain != "blocker" and tile.text != char(183) else ""
 	caption.visible = not caption.text.is_empty()
+	if tile.has_method("set_isometric_art"):
+		var terrain_slot := tile.get_node("ArtTerrainSlot") as TextureRect
+		var sprite_slot := tile.get_node("ArtSpriteSlot") as TextureRect
+		var highlight_slot := tile.get_node("ArtHighlightSlot") as TextureRect
+		tile.call("set_isometric_art", terrain_slot.texture, highlight, not sprite.is_empty())
+		terrain_slot.hide()
+		highlight_slot.hide()
+		base.hide()
+		# Raise the figure above the diamond so its feet stay on the top face.
+		sprite_slot.offset_left = 4
+		sprite_slot.offset_right = -4
+		sprite_slot.offset_top = -12
+		sprite_slot.offset_bottom = -10
+		if sprite_slot.material == null:
+			var rim := ShaderMaterial.new()
+			rim.shader = ISO_RIM
+			sprite_slot.material = rim
 
 static func clear(tile: Button) -> void:
 	for slot_name in SLOT_NAMES:
@@ -63,6 +110,9 @@ static func clear(tile: Button) -> void:
 	var caption := tile.get_node_or_null("ArtCaption") as Label
 	if caption != null:
 		caption.hide()
+	var base := tile.get_node_or_null("ArtUnitBase") as Panel
+	if base != null:
+		base.hide()
 	if tile.has_meta("art_original_accessibility_name"):
 		tile.accessibility_name = str(tile.get_meta("art_original_accessibility_name"))
 		tile.remove_meta("art_original_accessibility_name")

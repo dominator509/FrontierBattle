@@ -1,6 +1,8 @@
 # Opening preview asset provenance
 
-These are candidate images generated for Frontier Battle using the OpenAI image generation tool. The four characters were cropped from the original generated character sheet; the floor was cropped from a quiet central region and resized from the original generated floor study. The blocker was generated from that floor study. The two highlight frames were generated separately. The private lapis reference image was used only as visual direction and was not used as an image-generation input or shipped.
+These are candidate images generated for Frontier Battle using the OpenAI image generation tool. The four characters were trimmed to their nontransparent bounds and resized from the original generated character sheet; the floor and two quieter variations were cropped and resized from the original generated floor study. The blocker was generated from that floor study. The two highlight frames were generated separately. The private lapis reference image was used only as visual direction and was not used as an image-generation input or shipped.
+
+The isometric tile and water backdrop were generated as original 2D asset studies for the opening projection. Source SHA-256: isometric tile 1b2e2a13169e595ea9b988a30119869c9925506473e659afd9b8cd7525016774; water 32d7ed1dc66a5669d4b190018a3ecc7f26dc06c30960d494e15fa231b75ee564.
 
 The user approved local cropping and resizing. Original generated source files are retained outside this checkout. The candidate assets are pending visual and platform review.
 
@@ -9,10 +11,14 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
 | File | SHA-256 |
 | --- | --- |
 | terrain_floor.png | 761eb50c19061e8787937a60d9eebfa56c8ae1e4911e9616080b11b7c2dc90cc |
+| terrain_floor_b.png | bb040e3e89299cee9e23cb41b6fd1bd4d7737ee14312b87023669fe8d5fc1d3c |
+| terrain_floor_c.png | aa74a191b774200a6e682f54f77cc670b0b6a8f236bd0b67ccde416e37bb92a7 |
 | terrain_blocker.png | e789372355027bf4b55ade4d0ee7991cd229fe577275339cf8445bcdac70f153 |
-| hero.png | f20d214dea91697f2d062f35a37512dc44b4f7a9b49820eb17141801fc085f13 |
-| companion.png | 8e3177c88b6a1216ce0b52a34c93bbed77b96dfecbd33ffbab1565b9c1d4fc1e |
-| mentor.png | 3be6e08b9baba9eb7a3570b334ab1fb2858d0cb44d47dc58bbaa17cab20558ac |
-| enemy.png | 14feebcfdc9fe6ebe04439f8191671d4b025a72abfb5bfb4afd0225d35aaa6fc |
+| terrain_isometric.png | a0b493906f8314f484b798da3a8d25183348e78e87c5a086a10e525e2ea636b6 |
+| water_backdrop.png | d8171716208272bbd03a2115df8c52401351a34063837af3ee6ea2bd46566023 |
+| hero.png | 24b67a52476a3df3afbafde20c3001629eecefcb93bd76ea9bdcc5c267a42b2e |
+| companion.png | 0769c8da88b3b78d7b32830bb4b6eed872044a329384cface72bdf09c0768b82 |
+| mentor.png | 87404c840e7eae49f2aab6e9d6fd574cde86ca1fbe58e3ee7bad75e04effcd97 |
+| enemy.png | 6303ab06ee365042327863f7452ccee5642995a989c80e745c438bf76a4ac5cb |
 | highlight_move.png | f01e0ff6d10ec992d526cccf8e356ed8d93ed65958a3b57259ee56869f47899d |
 | highlight_target.png | 57427516a6357ac903ba4c8fade73de8b4a6e49e59bdfc59e7601e5907644958 |

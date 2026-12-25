@@ -9,7 +9,10 @@ Deliver original source files plus transparent PNGs in apps/godot-client/project
 | File | Required canvas | Content |
 | --- | --- | --- |
 | terrain_floor.png | 128 x 128 px | Flat, seamless lapis/slate stone; restrained relief; no gold required. |
+| terrain_floor_b.png, terrain_floor_c.png | 128 x 128 px each | Restrained variations from the same floor study. |
 | terrain_blocker.png | 128 x 128 px | Flat blocked cover/stone distinct by shape, not color alone. |
+| terrain_isometric.png | 128 x 96 px transparent | Isometric lapis tile with baked bevel and side faces. |
+| water_backdrop.png | 256 x 256 px | Quiet dark water around the platform. |
 | hero.png | 256 x 256 px transparent | Still three-quarter hero silhouette; sparse gold optional. |
 | companion.png | 256 x 256 px transparent | Still companion silhouette distinct from hero. |
 | mentor.png | 256 x 256 px transparent | Still mentor silhouette; no gold required. |
@@ -17,6 +20,6 @@ Deliver original source files plus transparent PNGs in apps/godot-client/project
 | highlight_move.png | 128 x 128 px transparent | Readable reachable-cell treatment preserving terrain and units. |
 | highlight_target.png | 128 x 128 px transparent | Distinct target treatment, shape-coded, preserving terrain and units. |
 
-Keep terrain flat: raised/angled geometry and a new board renderer are outside this slice. Art must fit the existing 44 px minimum controls without clipping or obscuring labels and tooltips. The focus outline must remain visible with a controller. The origin map has a party marker; separate hero and companion sprites belong on the combat board.
+The Ekur opening uses a 2D isometric projection with illustrated side faces; combat remains on the existing flat board for a later increment. The projected button bounds are 56 x 44 px, but the clickable top face is a 56 x 28 px diamond rather than a full 44 x 44 px rectangle; touch-target qualification remains open. Art must fit the 44 px minimum control height without clipping or obscuring labels and tooltips. The focus outline must remain visible with a controller. The origin map has a party marker; separate hero and companion sprites belong on the combat board.
 
 OpeningBoardArtSlots.gd uses non-interactive TextureRect children for presentation only. The original board buttons remain responsible for focus, movement and targeting. Role metadata does not set game state.
