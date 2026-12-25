@@ -13,7 +13,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -22,10 +22,10 @@ func _ready() -> void:
 	_control.pressed.connect(_select_action)
 	add_child(_control)
 	_warning.name = "CampaignStonebriarWaybillWarning"
-	_warning.title = "Confront the Stonebriar toll raider"
+	_warning.title = "Stonebriar toll raider"
 	_warning.dialog_text = Waybill.WARNING
-	_warning.ok_button_text = "Confront the raider"
-	_warning.cancel_button_text = "Stay on the road"
+	_warning.ok_button_text = "Confront"
+	_warning.cancel_button_text = "Stay here"
 	_warning.confirmed.connect(func(): action_requested.emit(Waybill.CHALLENGE, true))
 	add_child(_warning)
 

@@ -12,7 +12,7 @@ const CHALLENGE := "challenge_ekur_seal_bailiff"
 const TAKE_IMPRESSION := "take_ekur_counterseal_impression"
 const FILE := "file_ekur_counterseal"
 const REPORT_XP := 260
-const WARNING := "The Bailiff can strike up to three tiles along a clear row or column. Use the file racks for cover. A lost fight returns the party to the Sealhouse entrance."
+const WARNING := "The Bailiff can strike up to three tiles\nin a clear row or column.\nUse the file racks for cover.\nIf you lose, the party returns to the\nSealhouse entrance."
 
 const INITIAL_PROGRESS := {"bailiff": {}, "impression": false}
 const MAP := {

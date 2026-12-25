@@ -18,7 +18,7 @@ const CONFRONT := "confront"
 const COPY_MANIFEST := "copy_manifest"
 const REPORT_MANIFEST := "report_manifest"
 const REPORT_XP := 320
-const WARNING := "The Quay Pressure Agent is holding the loading table. Use the cargo stacks for cover. A lost fight returns the party to the Dry Quays entrance."
+const WARNING := "The Quay Pressure Agent holds\nthe loading table. Use the cargo\nstacks for cover. A loss sends you\nback to the Dry Quays entrance."
 
 const INITIAL_PROGRESS := {"briefed": false, "pressure_cell": {}, "manifest_copied": false, "manifest_reported": false}
 const MAP := {

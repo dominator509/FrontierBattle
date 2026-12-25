@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 signal command_requested(actor: String, action: String, destination: Vector2i)
+signal inset_focus_requested
 
 const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Equipment = preload("res://src/runtime/CampaignEquipment.gd")
@@ -11,13 +12,13 @@ const OPPONENT_DISPLAY := {
 	Encounter.AMBUSH_OPPONENT: ["A", "Bridge ambusher", "Subdue the ambusher"],
 	Encounter.CUSTODIAN_OPPONENT: ["C", "Gantry Custodian", "Disable the Custodian"],
 	Encounter.SEAL_BAILIFF: ["B", "Seal Bailiff", "Disable the Bailiff"],
-	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the Quay Pressure Agent"],
-	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue the Cedar Marauder"],
-	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse the Ash-Bound House"],
-	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable the breakwater sentry"],
-	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable the Meridian Sealkeeper"],
+	Encounter.QUAY_OPPONENT: ["P", "Quay Pressure Agent", "Subdue the agent"],
+	Encounter.MARAUDER_OPPONENT: ["M", "Cedar Camp Marauder", "Subdue"],
+	Encounter.ASH_BOUND_OPPONENT: ["A", "Ash-Bound House", "Disperse"],
+	Encounter.BREAKWATER_OPPONENT: ["B", "Breakwater Sentry", "Disable sentry"],
+	Encounter.MERIDIAN_SEALKEEPER: ["S", "Meridian Sealkeeper", "Disable keeper"],
 	Encounter.CALITHA_ARRAY_GUARD: ["A", "Calitha Array Guard", "Disable the Array Guard"],
-	Encounter.CAUSEWAY_ECHO: ["E", "Causeway Echo", "Dispel the Causeway Echo"],
+	Encounter.CAUSEWAY_ECHO: ["E", "Causeway Echo", "Dispel echo"],
 	Encounter.STONEBRIAR_TOLL_RAIDER: ["T", "Toll Raider", "Disarm the toll raider"],
 	Wilderness.GROVE_OPPONENT: ["M", "Cedar Grove Marauder", "Subdue the grove marauder"],
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
@@ -118,14 +119,21 @@ func _ready() -> void:
 	_guard.custom_minimum_size.y = 44
 	_guard.text = "Guard and end turn"
 	_guard.pressed.connect(func(): command_requested.emit(_actor, _end_action, Vector2i(-1, -1)))
+	_guard.focus_entered.connect(func(): inset_focus_requested.emit())
 	add_child(_guard)
 
 func set_narrow_layout(narrow: bool) -> void:
 	_special_attack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
 
-func focused_wrapped_special_action() -> Control:
-	if _special_attack.autowrap_mode != TextServer.AUTOWRAP_OFF and _special_attack.has_focus():
+func focused_inset_action() -> Control:
+	if _special_attack.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		return null
+	if _special_attack.has_focus():
 		return _special_attack
+	if _reroute.has_focus():
+		return _reroute
+	if _guard.has_focus():
+		return _guard
 	return null
 
 func show_turn(checkpoint: Dictionary) -> void:

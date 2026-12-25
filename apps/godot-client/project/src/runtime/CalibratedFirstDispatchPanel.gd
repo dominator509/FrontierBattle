@@ -18,14 +18,14 @@ const CAPTIONS := {
 	EchoDispatch.FILE: "File the echo dispatch trace"
 }
 const TRAVEL_WARNINGS := {
-	Dispatch.LAUNCH: "Depart for Varrak Crucible to begin the two-leg dispatch. You can recall safely at either return beacon.",
-	Dispatch.TRANSFER: "Transfer directly to Aurelion Gate. Record a fresh arrival survey there before returning to the Anchorhouse.",
-	EchoDispatch.LAUNCH: "Depart for The Veilcourt. Take a fresh reading at the Reflection Court assessor’s table. You can recall at either return beacon.",
-	EchoDispatch.TRANSFER: "Transfer directly to Calitha Light Station. Survey the station before returning to the Anchorhouse."
+	Dispatch.LAUNCH: "Depart for Varrak Crucible.\nEither beacon can recall the party.",
+	Dispatch.TRANSFER: "Transfer to Aurelion Gate.\nSurvey it before returning home.",
+	EchoDispatch.LAUNCH: "Depart for The Veilcourt.\nTake a fresh reading at the\nReflection Court assessor’s table.\nEither beacon can recall the party.",
+	EchoDispatch.TRANSFER: "Transfer to Calitha Light Station.\nSurvey it before returning home."
 }
 
 var _control := Button.new()
-var _confirm := ConfirmationDialog.new()
+var _confirm := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 var _pending_action := ""
 var _echo := false

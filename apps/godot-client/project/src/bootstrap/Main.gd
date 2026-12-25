@@ -40,6 +40,7 @@ var engine_config: Node
 var game_state_manager: Node
 
 func _ready() -> void:
+    preload("res://src/input/UiGamepadBindings.gd").install()
     engine_logger = _autoload_or_new("EngineLogger", EngineLoggerScript)
     engine_config = _autoload_or_new("EngineConfig", EngineConfigScript)
     game_state_manager = _autoload_or_new("GameStateManager", GameStateManagerScript)

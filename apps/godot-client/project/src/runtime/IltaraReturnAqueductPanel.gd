@@ -19,7 +19,7 @@ const CAPTIONS := {
 
 var _control := Button.new()
 var _alternate := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _actions: Array[String] = []
 
 func _ready() -> void:

@@ -15,7 +15,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -24,10 +24,10 @@ func _ready() -> void:
 	_control.pressed.connect(_select_action)
 	add_child(_control)
 	_warning.name = "CampaignMeridianVaultWarning"
-	_warning.title = "Open the Meridian Vault hatch?"
+	_warning.title = "Open the Meridian Vault?"
 	_warning.dialog_text = Vault.WARNING
 	_warning.ok_button_text = "Enter the vault"
-	_warning.cancel_button_text = "Stay at the observatory"
+	_warning.cancel_button_text = "Stay here"
 	_warning.confirmed.connect(func(): action_requested.emit(Vault.ENTER, true))
 	add_child(_warning)
 

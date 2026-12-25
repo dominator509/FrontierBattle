@@ -13,7 +13,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_warning.title = "Enter the rift vision?"
 	_warning.dialog_text = RiftVision.WARNING
 	_warning.ok_button_text = "Enter the vision"
-	_warning.cancel_button_text = "Stay at the overlook"
+	_warning.cancel_button_text = "Stay at overlook"
 	_warning.confirmed.connect(func(): action_requested.emit(RiftVision.ENTER, true))
 	add_child(_warning)
 

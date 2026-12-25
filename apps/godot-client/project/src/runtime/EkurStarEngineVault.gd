@@ -22,7 +22,7 @@ const TEST_FEED := "test_star_engine_feed"
 const SURVEY := "survey_star_engine"
 const FILE := "file_star_engine_survey"
 const REPORT_XP := 420
-const WARNING := "The buried engine has an unstable auxiliary feed. Ground the return conduit before testing it. A surge will force the party back to the hatch."
+const WARNING := "The auxiliary feed is unstable.\nGround the return conduit\nbefore testing the feed. A surge\nsends the party back to the hatch."
 
 const MAP := {
 	"area_id": ZONE,

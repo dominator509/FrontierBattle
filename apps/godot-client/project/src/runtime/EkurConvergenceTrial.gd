@@ -14,7 +14,7 @@ const ENTER := "enter_convergence_trial"
 const SYNC := "sync_convergence_beacon"
 const RECALL := "recall_convergence_anchor"
 const FILE := "file_convergence_return_proof"
-const WARNING := "The test aperture leads to a calibration chamber beneath Ekur-Nibiru. The recall control returns the party to the vault hatch. Synchronize the beacon before using recall to prove the return."
+const WARNING := "The aperture leads to a chamber\nbeneath Ekur-Nibiru. Recall takes\nyou back to the vault hatch. Sync\nthe beacon before recall to\nprove the return."
 
 const MAP := {
 	"area_id": ZONE,

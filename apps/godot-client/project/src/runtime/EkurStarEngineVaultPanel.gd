@@ -14,7 +14,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -23,10 +23,10 @@ func _ready() -> void:
 	_control.pressed.connect(_use_vault)
 	add_child(_control)
 	_warning.name = "CampaignStarEngineWarning"
-	_warning.title = "Descend to the buried star-engine?"
+	_warning.title = "Descend to the star-engine?"
 	_warning.dialog_text = StarEngine.WARNING
-	_warning.ok_button_text = "Descend into the vault"
-	_warning.cancel_button_text = "Stay in the Sink"
+	_warning.ok_button_text = "Descend into vault"
+	_warning.cancel_button_text = "Stay in Sink"
 	_warning.confirmed.connect(func(): action_requested.emit(StarEngine.ENTER, true))
 	add_child(_warning)
 

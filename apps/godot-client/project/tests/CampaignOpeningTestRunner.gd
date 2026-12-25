@@ -2774,7 +2774,7 @@ func _test_summit_lift(view: Control, progression: ProgressionView, campaign: Ca
 	var lift := _button(lift_side, "CampaignEngineLift")
 	var warning := lift_side.find_child("CampaignSummitWarning", true, false) as ConfirmationDialog
 	lift.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("hostile") and warning.dialog_text.contains("unstable"), "The engine lift presents the Summit hazard warning")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("hostile") and warning.dialog_text.replace("\n", " ").contains("unstable"), "The engine lift presents the Summit hazard warning")
 	warning.get_cancel_button().pressed.emit()
 	await process_frame
 	_expect(not warning.visible, "Declining closes the Summit warning")
@@ -2991,7 +2991,7 @@ func _test_water_writ_route(progression: ProgressionView, campaign: Campaign, pa
 	var warning := view.find_child("CampaignWaterWritWarning", true, false) as ConfirmationDialog
 	_expect(campaign.use_water_writ(route).get("errors", []).has("water_writ_choice_requires_confirmation"), "Issuing the writ requires explicit confirmation")
 	choice_button.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains(WaterWrit.DESTINATIONS[route]), "The confirmation names the actual passage destination")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains(WaterWrit.DESTINATIONS[route]), "The confirmation names the actual passage destination")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_choice, "Declining preserves both choices and the evidence")
 	if route == WaterWrit.RELIEF:
@@ -3061,7 +3061,7 @@ func _test_counterseal(progression: ProgressionView, campaign: Campaign, path: S
 	_expect(campaign.use_counterseal(Counterseal.CHALLENGE).get("errors", []).has("counterseal_challenge_requires_confirmation"), "Challenging the Bailiff requires consent")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignSealBailiffWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("three tiles") and warning.dialog_text.contains("entrance"), "The warning explains the attack range and retreat consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("three tiles") and warning.dialog_text.replace("\n", " ").contains("entrance"), "The warning explains the attack range and retreat consequence")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_battle, "Declining leaves the party at the post")
 	action.pressed.emit()
@@ -3160,7 +3160,7 @@ func _test_canal_dispatch_route(progression: ProgressionView, campaign: Campaign
 	var before_departure := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
 	var warning := view.find_child("CampaignCanalDispatchWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains(WaterWrit.DESTINATIONS[route]), "The sailing warning names the return stop")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains(WaterWrit.DESTINATIONS[route]), "The sailing warning names the return stop")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_departure, "Canceling keeps the party and packet at the stop")
 	action.pressed.emit()
@@ -3240,7 +3240,7 @@ func _test_dry_quays_manifest(progression: ProgressionView, campaign: Campaign, 
 	_expect(campaign.use_dry_quays(DryQuays.CONFRONT).get("errors", []).has("dry_quays_confront_requires_confirmation"), "The fight requires confirmation at the gate")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignDryQuaysWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("cargo stacks"), "The warning explains the terrain and retreat")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("cargo stacks"), "The warning explains the terrain and retreat")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_fight, "Canceling preserves the checkpoint at the gate")
 	action.pressed.emit()
@@ -3316,7 +3316,7 @@ func _test_cedar_spine(progression: ProgressionView, campaign: Campaign, path: S
 	var before_crossing := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
 	var warning := view.find_child("CampaignCedarWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("war zone") and warning.dialog_text.contains("regroups"), "The crossing warning explains the zone and retreat consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("war zone") and warning.dialog_text.replace("\n", " ").contains("regroups"), "The crossing warning explains the zone and retreat consequence")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_crossing, "Declining keeps the party at the Dry Quays gate")
 	action.pressed.emit()
@@ -3550,7 +3550,7 @@ func _test_sink(progression: ProgressionView, campaign: Campaign, path: String) 
 	var before_descent := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
 	var warning := view.find_child("CampaignSinkWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("collapsed") and warning.dialog_text.contains("regroups"), "The warning explains the gallery and retreat")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Part of the Lower Archive fell") and warning.dialog_text.replace("\n", " ").contains("A loss sends you back to the stair"), "The warning explains the gallery and retreat")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_descent, "Canceling leaves the party beside the stair")
 	action.pressed.emit()
@@ -3694,7 +3694,7 @@ func _test_dry_quays_nexus(progression: ProgressionView, campaign: Campaign, pat
 	var before_departure := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
 	var warning := view.find_child("CampaignDryQuaysNexusWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("hostile") and warning.dialog_text.contains("paired relay"), "The nexus warning explains the destination and the return")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("hostile") and warning.dialog_text.replace("\n", " ").contains("paired relay"), "The nexus warning explains the destination and the return")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_departure, "Canceling remains at the quay relay")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt nexus travel")
@@ -3787,7 +3787,7 @@ func _test_iltara_vision(progression: ProgressionView, campaign: Campaign, path:
 	_expect(action.is_visible_in_tree() and action.text == "Enter the rift vision", "The filed register opens the vision at the overlook")
 	_expect(campaign.use_iltara_vision(RiftVision.ENTER).get("errors") == ["iltara_vision_requires_confirmation"], "Vision entry requires consent")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("anchored") and warning.dialog_text.contains("return anchor"), "The warning explains where the party wakes")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("stays tied to the overlook") and warning.dialog_text.replace("\n", " ").contains("return anchor"), "The warning explains where the party wakes")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_entry, "Declining preserves the harbor checkpoint")
 	action.pressed.emit()
@@ -3888,7 +3888,7 @@ func _test_star_engine_survey(progression: ProgressionView, campaign: Campaign, 
 	var warning := view.find_child("CampaignStarEngineWarning", true, false) as ConfirmationDialog
 	_expect(control.is_visible_in_tree() and campaign.use_star_engine(StarEngine.ENTER).get("errors") == ["star_engine_requires_confirmation"], "The visible hatch requires consent before descending")
 	control.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("surge"), "The warning describes the surge consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("surge"), "The warning describes the surge consequence")
 	warning.get_cancel_button().pressed.emit()
 	_expect(campaign.load_checkpoint() == hatch, "Declining leaves the party in the Sink")
 	control.pressed.emit()
@@ -4032,7 +4032,7 @@ func _test_convergence_return_trial(progression: ProgressionView, campaign: Camp
 	_expect(control.is_visible_in_tree() and campaign.use_convergence_trial(ConvergenceTrial.ENTER).get("errors", []).has("convergence_trial_requires_confirmation"), "Entering the test aperture requires explicit consent")
 	var departure := campaign.load_checkpoint()
 	control.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("recall") and campaign.load_checkpoint() == departure, "The warning names the recall control and return location")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("recall") and campaign.load_checkpoint() == departure, "The warning names the recall control and return location")
 	warning.get_cancel_button().pressed.emit()
 	_expect(campaign.load_checkpoint() == departure, "Cancelling keeps the party at the survey station")
 	control.pressed.emit()
@@ -4156,7 +4156,7 @@ func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.load_checkpoint().get("errors") == ["archive_accord_checkpoint_invalid"], "A saved decision requires both hearings")
 	FileAccess.open(path, FileAccess.WRITE).store_string(before_choice)
 	public_index.pressed.emit()
-	_expect(confirmation.visible and confirmation.dialog_text.contains("Home Order standing"), "The public index confirmation explains standing")
+	_expect(confirmation.visible and confirmation.dialog_text.replace("\n", " ").contains("Home Order standing"), "The public index confirmation explains standing")
 	confirmation.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_choice, "Canceling keeps both proposals available")
 	public_index.pressed.emit()
@@ -4191,7 +4191,7 @@ func _test_archive_accord(progression: ProgressionView, campaign: Campaign, path
 	house_copies = _button(view, "CampaignAccordHouseCopies")
 	confirmation = view.find_child("CampaignAccordConfirmation", true, false) as ConfirmationDialog
 	house_copies.pressed.emit()
-	_expect(confirmation.visible and confirmation.dialog_text.contains("Pressure Front standing") and confirmation.dialog_text.contains("patrol"), "The household confirmation explains standing and patrol passage")
+	_expect(confirmation.visible and confirmation.dialog_text.replace("\n", " ").contains("Pressure Front standing") and confirmation.dialog_text.replace("\n", " ").contains("patrol"), "The household confirmation explains standing and patrol passage")
 	confirmation.get_ok_button().pressed.emit()
 	var house_filed := campaign.load_checkpoint()
 	_expect(Campaign.ekur_act_i_complete(house_filed) and house_filed["archive_accord"]["decision"] == ArchiveAccord.HOUSE_COPIES and not house_filed["official_rewards_allowed"], "Certified copies complete the local Act I route")
@@ -4392,7 +4392,7 @@ func _test_iltara_breakwater(progression: ProgressionView, campaign: Campaign, p
 	var warning := view.find_child("CampaignBreakwaterWarning", true, false) as ConfirmationDialog
 	_expect(control.is_visible_in_tree() and campaign.use_breakwater(Breakwater.ENTER).get("errors", []).has("breakwater_requires_confirmation"), "The harbor steps require breakwater risk confirmation")
 	control.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("tide") and campaign.load_checkpoint() == previous, "The harbor warning describes the tide before moving the party")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("tide") and campaign.load_checkpoint() == previous, "The harbor warning describes the tide before moving the party")
 	warning.get_cancel_button().pressed.emit()
 	_expect(campaign.load_checkpoint() == previous, "Cancelling the crossing keeps the party at the harbor steps")
 	var before_crossing := FileAccess.get_file_as_string(path)
@@ -4547,7 +4547,7 @@ func _test_iltara_aqueduct(progression: ProgressionView, campaign: Campaign, pat
 	action = _button(view, "CampaignAqueduct")
 	_expect(campaign.use_iltara_aqueduct(Aqueduct.CROSS).get("errors", []).has("aqueduct_crossing_requires_confirmation"), "The crossing requires explicit confirmation")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("return anchor"), "The crossing disclosure names the route back")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("return anchor"), "The crossing disclosure names the route back")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_crossing, "Cancelling the rift crossing leaves the aligned checkpoint intact")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the rift crossing")
@@ -4661,7 +4661,7 @@ func _test_iltara_survey_station(progression: ProgressionView, campaign: Campaig
 	_expect(action.is_visible_in_tree() and alternative.is_visible_in_tree(), "Both receiver readings expose the two power routes")
 	_expect(campaign.use_iltara_survey_station(SurveyStation.POWER_BRIDGE).get("errors", []).has("survey_station_route_requires_confirmation"), "The battery route requires explicit consent")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("stay submerged") and warning.dialog_text.contains("permanent"), "The bridge disclosure explains what each passage loses or gains")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("stays submerged") and warning.dialog_text.replace("\n", " ").contains("permanent"), "The bridge disclosure explains what each passage loses or gains")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_route, "Cancelling a route selection preserves both options")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt committing battery power")
@@ -4702,7 +4702,7 @@ func _test_iltara_survey_station(progression: ProgressionView, campaign: Campaig
 	alternative = _button(view, "CampaignSurveyStationAlternate")
 	warning = view.find_child("CampaignSurveyStationWarning", true, false) as ConfirmationDialog
 	alternative.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("river markers will stay dark"), "The stair disclosure explains the alternate consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("markers stay dark"), "The stair disclosure explains the alternate consequence")
 	warning.get_ok_button().pressed.emit()
 	_expect(campaign.load_checkpoint()["iltara_survey_station"]["powered_route"] == SurveyStation.POWER_STAIR, "The alternate choice powers the maintenance stair")
 	_walk_campaign_tiles(view, [Vector2i(2, 1)])
@@ -4876,7 +4876,7 @@ func _test_meridian_vault(progression: ProgressionView, campaign: Campaign, path
 	var warning := view.find_child("CampaignMeridianVaultWarning", true, false) as ConfirmationDialog
 	_expect(action.is_visible_in_tree() and campaign.use_meridian_vault(MeridianVault.ENTER).get("errors", []).has("meridian_vault_requires_confirmation"), "A filed chart reveals the hatch and the crossing requires consent")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("backup relay") and warning.dialog_text.contains("lost battle"), "The vault warning explains the shield and retreat consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("backup relay") and warning.dialog_text.replace("\n", " ").contains("If you lose"), "The vault warning explains the shield and retreat consequence")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == hatch_save, "Cancelling the hatch warning preserves the observatory checkpoint")
 	action.pressed.emit()
@@ -5233,7 +5233,7 @@ func _test_fractured_causeway(progression: ProgressionView, campaign: Campaign, 
 	var warning := view.find_child("CampaignCausewayWarning", true, false) as ConfirmationDialog
 	_expect(action.is_visible_in_tree() and campaign.use_fractured_causeway(Causeway.ENTER).get("errors", []).has("fractured_causeway_requires_confirmation"), "The survey opens the trail and entering the unstable causeway requires consent")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("each marked anchor") and warning.dialog_text.contains("lost battle"), "The warning describes the encounter objective and retreat")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("each marked anchor") and warning.dialog_text.replace("\n", " ").contains("If you lose"), "The warning describes the encounter objective and retreat")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == trail_save, "Cancelling the trail warning preserves the Riftwatch checkpoint")
 	action.pressed.emit()
@@ -5603,7 +5603,7 @@ func _test_act_iii_convergence_review(progression: ProgressionView, campaign: Ca
 	var warning := view.find_child("CampaignConvergenceReviewWarning", true, false) as ConfirmationDialog
 	var before_warning := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("hostile") and warning.dialog_text.contains("return anchor"), "The warning explains arrival and return risks")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("hostile") and warning.dialog_text.replace("\n", " ").contains("return to the Meridian Anchorhouse"), "The warning explains arrival and return risks")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_warning, "Cancelling does not acknowledge the departure risk")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the warning acknowledgement")
@@ -5627,7 +5627,7 @@ func _test_act_iii_convergence_review(progression: ProgressionView, campaign: Ca
 	_expect(not campaign.use_convergence_review(Review.CONFIRM_ANCHOR).get("ok", true), "Only the tested home anchor can confirm the return point")
 	_walk_campaign_tiles(view, [Anchorhouse.ENTRY, Vector2i(1, 2), Anchorhouse.HOME_ANCHOR])
 	action = _button(view, "CampaignConvergenceReview")
-	_expect(action.is_visible_in_tree() and action.text == "Confirm the Anchorhouse return point", "The home anchor offers the round-trip return point")
+	_expect(action.is_visible_in_tree() and action.text == "Confirm the return point", "The home anchor offers the round-trip return point")
 	action.pressed.emit()
 	var confirmed := campaign.load_checkpoint()
 	_expect(confirmed["convergence_review"]["return_confirmed"] and confirmed["convergence_review"]["danger_acknowledged"], "The review records the verified return point alongside the warning")
@@ -5726,7 +5726,7 @@ func _test_collider_expedition(progression: ProgressionView, campaign: Campaign,
 	_expect(campaign.use_collider_expedition(Expedition.DEPART).get("errors", []).has("collider_departure_requires_confirmation"), "The departure requires trip-specific confirmation")
 	var before_departure := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("The Veilcourt") and warning.dialog_text.contains("return beacon"), "The departure warning names the arrival and the way home")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("The Veilcourt") and warning.dialog_text.replace("\n", " ").contains("marked beacon returns you"), "The departure warning names the arrival and the way home")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_departure, "Cancelling leaves the party on the outbound pad")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt departure")
@@ -5844,7 +5844,7 @@ func _test_collider_circuit(progression: ProgressionView, campaign: Campaign, pa
 		_expect(campaign.load_checkpoint() == selected and options.get_item_metadata(options.selected) == arrival_id and action.text == "Depart for %s" % site["display_name"], "The selected route and its departure action survive resume")
 		action.pressed.emit()
 		var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-		_expect(warning.dialog_text.contains(site["display_name"]), "The warning names the newly selected arrival")
+		_expect(warning.dialog_text.replace("\n", " ").contains(site["display_name"]), "The warning names the newly selected arrival")
 		warning.get_ok_button().pressed.emit()
 		var arrived := campaign.load_checkpoint()
 		var spawn: Dictionary = site["spawn_anchors"][Expedition.ARRIVAL_ANCHOR]
@@ -6031,7 +6031,7 @@ func _test_aurelion_route(progression: ProgressionView, campaign: Campaign, path
 	var departure := _button(view, "CampaignColliderExpedition")
 	departure.pressed.emit()
 	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-	_expect(warning.dialog_text.contains("Aurelion Gate") and warning.dialog_text.contains("light bridge"), "The calibrated departure names the destination and bridge condition")
+	_expect(warning.dialog_text.replace("\n", " ").contains("Aurelion Gate") and warning.dialog_text.replace("\n", " ").contains("light bridge"), "The calibrated departure names the destination and bridge condition")
 	warning.get_ok_button().pressed.emit()
 	var arrived := campaign.load_checkpoint()
 	var heading := view.find_child("CampaignHeading", true, false) as Label
@@ -6111,7 +6111,7 @@ func _test_varrak_route(progression: ProgressionView, campaign: Campaign, path: 
 	var departure := _button(view, "CampaignColliderExpedition")
 	departure.pressed.emit()
 	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-	_expect(warning.dialog_text.contains("Varrak Crucible") and warning.dialog_text.contains("quench"), "The confirmed arrival warns about the hot grates")
+	_expect(warning.dialog_text.replace("\n", " ").contains("Varrak Crucible") and warning.dialog_text.replace("\n", " ").contains("quench"), "The confirmed arrival warns about the hot grates")
 	warning.get_ok_button().pressed.emit()
 	var arrived := campaign.load_checkpoint()
 	var heading := view.find_child("CampaignHeading", true, false) as Label
@@ -6207,7 +6207,7 @@ func _test_calitha_route(progression: ProgressionView, campaign: Campaign, path:
 	var departure := _button(view, "CampaignColliderExpedition")
 	departure.pressed.emit()
 	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-	_expect(warning.dialog_text.contains("Calitha Light Station") and warning.dialog_text.contains("infirmary reserve"), "The Calitha departure identifies the station outage")
+	_expect(warning.dialog_text.replace("\n", " ").contains("Calitha Light Station") and warning.dialog_text.replace("\n", " ").contains("infirmary reserve"), "The Calitha departure identifies the station outage")
 	warning.get_ok_button().pressed.emit()
 	var arrived := campaign.load_checkpoint()
 	var heading := view.find_child("CampaignHeading", true, false) as Label
@@ -6320,12 +6320,12 @@ func _test_reflection_court(progression: ProgressionView, campaign: Campaign, pa
 	_walk_campaign_tiles(view, [Vector2i(1, 2), Anchorhouse.TEST_PAD])
 	var routes := view.find_child("CampaignColliderExpeditionRoute", true, false) as OptionButton
 	var veilcourt_index := _collider_route_index(routes, Petition.ARRIVAL_ID)
-	_expect(routes.item_count == 6 and routes.get_item_text(veilcourt_index).contains("Reflection Court open"), "The calibrated court is announced on the existing Veilcourt route")
+	_expect(routes.item_count == 6 and routes.get_item_text(veilcourt_index).contains("Court open"), "The calibrated court is announced on the existing Veilcourt route")
 	routes.item_selected.emit(veilcourt_index)
 	var departure := _button(view, "CampaignColliderExpedition")
 	departure.pressed.emit()
 	var warning := view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-	_expect(warning.dialog_text.contains("calibrated stair") and warning.dialog_text.contains("waking layer"), "The departure warning explains the layered crossing")
+	_expect(warning.dialog_text.replace("\n", " ").contains("calibrated stair") and warning.dialog_text.replace("\n", " ").contains("to wake before leaving"), "The departure warning explains the layered crossing")
 	warning.get_ok_button().pressed.emit()
 	var arrived := campaign.load_checkpoint()
 	_expect(Campaign.at_veilcourt_arrival(arrived) and arrived["hero"] == previous["hero"] and arrived["convergence_review"] == previous["convergence_review"], "The calibrated continuation uses the existing arrival and party")
@@ -6529,7 +6529,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.use_first_dispatch(Dispatch.LAUNCH).get("errors", []).has("first_dispatch_requires_confirmation"), "The launch requires confirmation")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignFirstDispatchWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("Varrak Crucible"), "The launch warning names the first leg")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Varrak Crucible"), "The launch warning names the first leg")
 	var before_launch := FileAccess.get_file_as_string(path)
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_launch, "Cancelling the dispatch keeps the party at the pad")
@@ -6561,7 +6561,7 @@ func _test_first_dispatch(progression: ProgressionView, campaign: Campaign, path
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the onward transfer")
 	action.pressed.emit()
 	warning = view.find_child("CampaignFirstDispatchWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("Aurelion Gate"), "The transfer warning names the second leg")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Aurelion Gate"), "The transfer warning names the second leg")
 	warning.get_ok_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_transfer and action.is_visible_in_tree(), "A failed transfer preserves the Varrak survey and departure action")
 	_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The transfer can be retried")
@@ -6638,7 +6638,7 @@ func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path:
 	_expect(campaign.use_echo_dispatch(EchoDispatch.LAUNCH).get("errors", []).has("echo_dispatch_requires_confirmation"), "The Echo Dispatch launch requires confirmation")
 	quest.pressed.emit()
 	var warning := view.find_child("CampaignEchoDispatchWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("Reflection Court"), "The departure warning names the court objective")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Reflection Court"), "The departure warning names the court objective")
 	warning.get_ok_button().pressed.emit()
 	var launched := campaign.load_checkpoint()
 	_expect(launched["echo_dispatch"] == Dispatch.FIRST_LEG and Campaign.at_veilcourt_arrival(launched) and not launched["collider_expedition"]["surveyed"], "The Echo Dispatch starts a new Veilcourt leg")
@@ -6673,7 +6673,7 @@ func _test_echo_dispatch(progression: ProgressionView, campaign: Campaign, path:
 	var before_transfer := FileAccess.get_file_as_string(path)
 	quest.pressed.emit()
 	warning = view.find_child("CampaignEchoDispatchWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("Calitha Light Station"), "The onward confirmation names Calitha")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Calitha Light Station"), "The onward confirmation names Calitha")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_transfer, "Cancelling keeps the recorded bearing and Veilcourt location")
 	_expect(campaign.use_echo_dispatch(EchoDispatch.TRANSFER).get("errors", []).has("echo_dispatch_requires_confirmation"), "The onward transfer requires its own confirmation")
@@ -6740,7 +6740,7 @@ func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path
 	_expect(campaign.use_accord_circuit(Circuit.LAUNCH).get("errors", []).has("accord_circuit_requires_confirmation"), "Launching the circuit requires confirmation")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignAccordCircuitWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("Varrak Crucible"), "The launch confirmation names the first filed arrival")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("Varrak Crucible"), "The launch confirmation names the first filed arrival")
 	warning.get_ok_button().pressed.emit()
 	var survey_route: Array[Vector2i] = [Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 2)]
 	var beacon_route: Array[Vector2i] = [Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3), Vector2i(0, 4)]
@@ -6800,7 +6800,7 @@ func _test_accord_circuit(progression: ProgressionView, campaign: Campaign, path
 			_expect(DirAccess.remove_absolute(path + ".tmp") == OK, "The transfer can be retried")
 		action.pressed.emit()
 		warning = view.find_child("CampaignAccordCircuitWarning", true, false) as ConfirmationDialog
-		_expect(warning.visible and warning.dialog_text.contains(campaign.collider_available_arrivals(landed)[next]), "Each hop requires confirmation of its exact next destination")
+		_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains(campaign.collider_available_arrivals(landed)[next]), "Each hop requires confirmation of its exact next destination")
 		if leg == 0:
 			warning.get_cancel_button().pressed.emit()
 			_expect(FileAccess.get_file_as_string(path) == before_transfer, "Cancelling the transfer preserves the current leg and its bearing")
@@ -6877,7 +6877,7 @@ func _test_calibrated_relays(progression: ProgressionView, campaign: Campaign, p
 
 		relay.pressed.emit()
 		warning = view.find_child("CampaignColliderDepartureWarning", true, false) as ConfirmationDialog
-		_expect(warning.visible and warning.dialog_text.contains(arrivals[next]), "The relay dialog confirms the named arrival")
+		_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains(arrivals[next]), "The relay dialog confirms the named arrival")
 		warning.get_ok_button().pressed.emit()
 		if leg == 0:
 			_expect(_button(view, "CampaignTile4_3").tooltip_text == "Light bridge", "An onward relay redraws the map even though the expedition stays active")
@@ -7110,7 +7110,7 @@ func _test_calitha_spare_array(progression: ProgressionView, campaign: Campaign,
 	_expect(action.is_visible_in_tree() and campaign.use_calitha_spare_array(SpareArray.START).get("errors", []).has("calitha_spare_array_requires_confirmation"), "The Array Guard requires fight confirmation")
 	action.pressed.emit()
 	var warning := view.find_child("CampaignCalithaSpareArrayWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("marked relay") and warning.dialog_text.contains("regroups"), "The warning explains the tactical relay and defeat consequence")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("marked deck relay") and warning.dialog_text.replace("\n", " ").contains("regroup at the station technician"), "The warning explains the tactical relay and defeat consequence")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_battle, "Canceling leaves the party on the observation deck")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the battle checkpoint")
@@ -7315,7 +7315,7 @@ func _test_stonebriar_waybill(progression: ProgressionView, campaign: Campaign, 
 	var warning := view.find_child("CampaignStonebriarWaybillWarning", true, false) as ConfirmationDialog
 	var before_warning := FileAccess.get_file_as_string(path)
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("rubble") and warning.dialog_text.contains("wayhouse"), "The breach warning explains terrain and retreat")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("rubble") and warning.dialog_text.replace("\n", " ").contains("wayhouse"), "The breach warning explains terrain and retreat")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_warning, "Cancelling keeps the accepted quest outside combat")
 	action.pressed.emit()
@@ -7452,7 +7452,7 @@ func _test_asterion_procession(progression: ProgressionView, campaign: Campaign,
 	_expect(action.is_visible_in_tree() and alternate.is_visible_in_tree(), "The two records expose both lawful permits")
 	_expect(campaign.use_asterion_procession(Procession.REOPEN_PROCESSION).get("errors", []).has("asterion_permit_requires_confirmation"), "The steward requires confirmation before issuing a binding permit")
 	action.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("witness record") and warning.dialog_text.contains("detour will stay closed"), "The processional permit explains its public record and effects on access")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("witness record") and warning.dialog_text.replace("\n", " ").contains("procession lane only"), "The processional permit explains its public record and effects on access")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == before_choice, "Cancelling a permit keeps both options")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt permit issuance")
@@ -7487,7 +7487,7 @@ func _test_asterion_procession(progression: ProgressionView, campaign: Campaign,
 	alternate = _button(view, "CampaignAsterionProcessionAlternate")
 	warning = view.find_child("CampaignAsterionProcessionWarning", true, false) as ConfirmationDialog
 	alternate.pressed.emit()
-	_expect(warning.visible and warning.dialog_text.contains("watch ledger") and warning.dialog_text.contains("public lane closed"), "The watch permit explains its different record and route")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("watch gate and ledger") and warning.dialog_text.replace("\n", " ").contains("public lane closed"), "The watch permit explains its different record and route")
 	warning.get_ok_button().pressed.emit()
 	_expect(campaign.load_checkpoint()["asterion_procession"]["decision"] == Procession.USE_WATCH_DETOUR, "The alternate issue opens the watch detour")
 	_walk_campaign_tiles(view, [Vector2i(2, 1)])
@@ -7802,7 +7802,7 @@ func _test_engine_activation(view: OpeningView, progression: ProgressionView, ca
 	_expect(campaign.activate_celestial_engine().get("errors", []).has("engine_surge_requires_confirmation") and FileAccess.get_file_as_string(path) == current, "The campaign command requires consent before recording a surge")
 	activation.pressed.emit()
 	var warning := view.find_child("CampaignEngineSurgeWarning", true, false) as ConfirmationDialog
-	_expect(warning.visible and warning.dialog_text.contains("back to the Summit landing") and FileAccess.get_file_as_string(path) == current, "The warning explains the retreat before any state changes")
+	_expect(warning.visible and warning.dialog_text.replace("\n", " ").contains("back to the Summit landing") and FileAccess.get_file_as_string(path) == current, "The warning explains the retreat before any state changes")
 	warning.get_cancel_button().pressed.emit()
 	_expect(FileAccess.get_file_as_string(path) == current and activation.visible, "Canceling leaves the party at the engine console")
 	_expect(DirAccess.make_dir_absolute(path + ".tmp") == OK, "The test can interrupt the confirmed dry start")

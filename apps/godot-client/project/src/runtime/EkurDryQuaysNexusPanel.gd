@@ -18,7 +18,7 @@ const CAPTIONS := {
 var _instruction := Label.new()
 var _control := Button.new()
 var _iltara := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 
 func _ready() -> void:
@@ -37,8 +37,8 @@ func _ready() -> void:
 	_warning.name = "CampaignDryQuaysNexusWarning"
 	_warning.title = "Travel to the Summit temple"
 	_warning.dialog_text = Nexus.WARNING
-	_warning.ok_button_text = "Travel to the Summit"
-	_warning.cancel_button_text = "Stay in the Dry Quays"
+	_warning.ok_button_text = "Travel to Summit"
+	_warning.cancel_button_text = "Stay in Dry Quays"
 	_warning.confirmed.connect(func(): action_requested.emit(Nexus.TO_SUMMIT, true))
 	add_child(_warning)
 

@@ -10,14 +10,14 @@ const Review = preload("res://src/runtime/EkurConvergenceReview.gd")
 const CAPTIONS := {
 	Review.BEGIN: "Begin the Act III Convergence review",
 	Review.ACKNOWLEDGE: "Review the departure warning",
-	Review.CONFIRM_ANCHOR: "Confirm the Anchorhouse return point",
+	Review.CONFIRM_ANCHOR: "Confirm the return point",
 	Review.FILE: "File the expedition review"
 }
 
 var _route_details := Label.new()
 var _routes := OptionButton.new()
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 var _selected_index := 0
 
@@ -36,7 +36,7 @@ func _ready() -> void:
 	_warning.name = "CampaignConvergenceReviewWarning"
 	_warning.title = "Departure warning"
 	_warning.dialog_text = Review.WARNING
-	_warning.ok_button_text = "Acknowledge the danger"
+	_warning.ok_button_text = "Acknowledge"
 	_warning.cancel_button_text = "Keep reviewing"
 	_warning.confirmed.connect(func(): action_requested.emit(Review.ACKNOWLEDGE, "", true))
 	add_child(_warning)
@@ -72,7 +72,7 @@ func first_action() -> Control:
 
 func _show_routes(catalog: Dictionary, selected: String) -> void:
 	_routes.clear()
-	_routes.add_item("Choose the first expedition route")
+	_routes.add_item("Choose an expedition route")
 	_routes.set_item_disabled(0, true)
 	_selected_index = 0
 	for id in catalog:

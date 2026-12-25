@@ -6,7 +6,7 @@ const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
 const Circuit = preload("res://src/runtime/CalibratedAccordCircuit.gd")
 
 var _control := Button.new()
-var _confirm := ConfirmationDialog.new()
+var _confirm := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 var _destination := ""
 var _destination_name := ""
@@ -50,7 +50,7 @@ func first_action() -> Button:
 
 func _select_action() -> void:
 	if not _destination.is_empty():
-		_confirm.dialog_text = "Travel to %s. Take a fresh bearing before continuing. The marked beacon can recall the party to the Anchorhouse." % _destination_name
+		_confirm.dialog_text = "Travel to %s.\nTake a fresh bearing to continue.\nThe beacon can recall the party." % _destination_name
 		_confirmed_action = _action
 		_confirmed_destination = _destination
 		_confirm.popup_centered()

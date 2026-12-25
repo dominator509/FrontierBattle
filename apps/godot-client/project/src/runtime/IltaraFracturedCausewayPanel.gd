@@ -7,7 +7,7 @@ const Encounter = preload("res://src/combat/EkurArchiveEncounter.gd")
 const Causeway = preload("res://src/runtime/IltaraFracturedCauseway.gd")
 
 const CAPTIONS := {
-	Causeway.ENTER: "Follow the trail to the Fractured Causeway",
+	Causeway.ENTER: "Trail to Fractured Causeway",
 	Causeway.LEAVE: "Return to Riftwatch Outpost",
 	Causeway.CONFRONT: "Confront the Causeway Echo",
 	Causeway.COPY_IMPRINT: "Copy the causeway imprint",
@@ -15,7 +15,7 @@ const CAPTIONS := {
 }
 
 var _control := Button.new()
-var _warning := ConfirmationDialog.new()
+var _warning := preload("res://src/input/UiConfirmationDialog.gd").new()
 var _action := ""
 var _confirm_entry := false
 
@@ -28,7 +28,7 @@ func _ready() -> void:
 	_warning.title = "Enter the Fractured Causeway?"
 	_warning.dialog_text = Causeway.WARNING
 	_warning.ok_button_text = "Enter the causeway"
-	_warning.cancel_button_text = "Stay at Riftwatch"
+	_warning.cancel_button_text = "Stay here"
 	_warning.confirmed.connect(func(): action_requested.emit(Causeway.ENTER, true))
 	add_child(_warning)
 
