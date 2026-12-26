@@ -26,3 +26,5 @@ The Ekur opening retains its projected tile presentation. Its 56 x 28 px diamond
 OpeningBoardArtSlots.gd uses non-interactive TextureRect children for presentation only. Board buttons remain responsible for focus and commands. Role metadata does not set game state.
 
 The painted Archive terrace and bridge are scenery; the existing combat map has no height or water mechanics. The raised layer is not yet individually registered as a separate walkable height. The art remains a draft and should not be represented as the approved mockup or a completed production surface. The opening retains its previous art and touch limitations.
+
+The Archive depth experiment projects the three back cells at a higher visual elevation and anchors figures and shadows to the cell center. Elevation is presentation only: existing movement, collision, combat and checkpoint rules are unchanged. Figures grow by about 30% where their outlined silhouettes can remain separate; same-column close neighbors stay compact. Synthetic tests check all 190 pairs of cells using the widest sprite with an outline margin. Physical input and visual approval are still required.

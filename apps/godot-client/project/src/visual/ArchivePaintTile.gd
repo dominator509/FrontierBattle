@@ -34,8 +34,8 @@ func _draw() -> void:
 	if _blocker:
 		draw_texture_rect(BLOCKER_ART, Rect2(0, 0, 44, 44), false)
 	if _has_actor:
-		draw_set_transform(Vector2(22, 37), 0.0, Vector2(1.0, 0.30))
-		draw_circle(Vector2.ZERO, 14.0, Color(0.01, 0.02, 0.04, 0.85))
+		draw_set_transform(Vector2(22, 22), 0.0, Vector2(1.0, 0.30))
+		draw_circle(Vector2.ZERO, 12.0, Color(0.01, 0.02, 0.04, 0.52))
 		draw_set_transform(Vector2.ZERO)
 	var outline := PackedVector2Array([TOP[0], TOP[1], TOP[2], TOP[3], TOP[0]])
 	if _highlight == "move":

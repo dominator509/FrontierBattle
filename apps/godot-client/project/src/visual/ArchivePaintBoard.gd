@@ -1,5 +1,6 @@
 extends Control
 ## Archive-only painted stage. Cells remain the existing authoritative buttons.
+const ARCHIVE_RIM = preload("res://src/visual/ArchiveSpriteRim.gdshader")
 const GROUND = preload("res://assets/opening_preview/archive_courtyard_painted.png")
 const TIER = preload("res://assets/opening_preview/archive_raised_tier.png")
 const FRONT = preload("res://assets/opening_preview/archive_foreground_painted.png")
@@ -21,15 +22,19 @@ func configure(width: int, height: int) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	queue_redraw()
 
+# Presentation height only: the authoritative combat grid and commands are unchanged.
+func cell_elevation(cell: Vector2i) -> float:
+	return 15.0 if cell.x + cell.y <= 1 else 0.0
+
 func cell_position(cell: Vector2i) -> Vector2:
-	return Vector2(_grid_left + (cell.x - cell.y + _height - 1) * STEP_X * _scale, 30.0 * _scale + (cell.x + cell.y) * STEP_Y * _scale)
+	return Vector2(_grid_left + (cell.x - cell.y + _height - 1) * STEP_X * _scale, (30.0 + (cell.x + cell.y) * STEP_Y - cell_elevation(cell)) * _scale)
 
 func board_scale() -> float:
 	return _scale
 
 func _draw() -> void:
 	draw_texture_rect(GROUND, Rect2(Vector2.ZERO, size), false)
-	draw_texture_rect(TIER, Rect2(Vector2.ZERO, Vector2(size.x, size.y * 0.5)), false)
+	draw_texture_rect(TIER, Rect2(Vector2.ZERO, Vector2(size.x, size.y * 1.9)), false)
 
 func update_focus(tiles: Dictionary) -> void:
 	if get_node_or_null("PaintedForeground") == null:
@@ -43,6 +48,31 @@ func update_focus(tiles: Dictionary) -> void:
 		foreground.z_index = 80
 		add_child(foreground)
 		foreground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Enlarge figures when their alpha silhouettes can remain in separate columns.
+	# A same-column neighbor uses the compact size when vertical spacing is tight.
+	var occupied: Array[Button] = []
+	for cell in tiles:
+		var actor_tile: Button = tiles[cell]
+		var actor_slot := actor_tile.get_node_or_null("ArtSpriteSlot") as TextureRect
+		if actor_slot != null and actor_slot.visible:
+			occupied.append(actor_tile)
+	for actor_tile in occupied:
+		var slot := actor_tile.get_node("ArtSpriteSlot") as TextureRect
+		var rim := slot.material as ShaderMaterial
+		if rim == null or rim.shader != ARCHIVE_RIM:
+			rim = ShaderMaterial.new()
+			rim.shader = ARCHIVE_RIM
+			slot.material = rim
+		var enlarge := true
+		for other in occupied:
+			if other != actor_tile and absf(other.position.x - actor_tile.position.x) < 0.01 and absf(other.position.y - actor_tile.position.y) < 57.6 * _scale:
+				enlarge = false
+				break
+		slot.offset_left = -6.7 if enlarge else 0.0
+		slot.offset_right = 6.7 if enlarge else 0.0
+		slot.offset_top = -35.4 if enlarge else -22.0
+		slot.offset_bottom = -22.0
+		slot.set_meta("figure_enlarged", enlarge)
 	var directions := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 	for cell in tiles:
 		var tile: Button = tiles[cell]

@@ -23,6 +23,13 @@ func _select(option: OptionButton, value: String) -> void:
 func _button(view: Node, id: String) -> Button:
 	return view.find_child(id, true, false) as Button
 
+func _silhouette_rect(tile: Button, used: Rect2i, texture_size: Vector2i) -> Rect2:
+	var slot := tile.get_node("ArtSpriteSlot") as TextureRect
+	var canvas := Vector2(44.0 + slot.offset_right - slot.offset_left, 44.0 + slot.offset_bottom - slot.offset_top)
+	var factor := canvas.x / float(texture_size.x)
+	var local_pos := Vector2(slot.offset_left, slot.offset_top) + Vector2(used.position) * factor
+	return Rect2(tile.position + local_pos * tile.scale, Vector2(used.size) * factor * tile.scale)
+
 func _run() -> void:
 	var progression := Progression.new()
 	progression._ready()
@@ -95,6 +102,10 @@ func _run() -> void:
 	if hero != null and ally != null and crate != null:
 		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
 		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
+		var hero_art := hero.get_node("ArtSpriteSlot") as TextureRect
+		var ally_art := ally.get_node("ArtSpriteSlot") as TextureRect
+		_check(hero_art.get_meta("figure_enlarged", false) and ally_art.get_meta("figure_enlarged", false), "initial non-overlapping figures are enlarged")
+		_check(hero_art.offset_bottom == -22.0 and ally_art.offset_bottom == -22.0, "figure feet align with tile center")
 		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
 		_check(hero.has_method("archive_painted") and hero.custom_minimum_size == Vector2(44,44) and ally.custom_minimum_size == Vector2(44,44), "painted Archive uses 44x44 hit regions")
 		var all_tiles: Array[Button] = []
@@ -102,6 +113,33 @@ func _run() -> void:
 			if node is Button and str(node.name).begins_with("ArchiveTile"):
 				all_tiles.append(node)
 		_check(all_tiles.size() == 20, "Archive retains all 5x4 cells")
+		var board := hero.get_parent()
+		_check(board.call("cell_elevation", Vector2i(0, 1)) > board.call("cell_elevation", Vector2i(1, 1)), "playable Archive cells have distinct presentation heights")
+		_check(hero.position == board.call("cell_position", Vector2i(0, 1)), "upper cell control follows its visible height")
+		# Exhaust every pair using the widest opaque sprite as a conservative bound.
+		# This only changes transient controls, then show_turn restores the real state.
+		var widest_texture := hero_art.texture
+		var widest_image := widest_texture.get_image()
+		var widest_used := widest_image.get_used_rect().grow(2)
+		var combat: Control = resumed.get("_combat")
+		var tile_map: Dictionary = combat.get("_tiles")
+		for test_tile in all_tiles:
+			(test_tile.get_node("ArtSpriteSlot") as TextureRect).hide()
+		for i in range(all_tiles.size()):
+			for j in range(i + 1, all_tiles.size()):
+				var first: Button = all_tiles[i]
+				var second: Button = all_tiles[j]
+				var first_art := first.get_node("ArtSpriteSlot") as TextureRect
+				var second_art := second.get_node("ArtSpriteSlot") as TextureRect
+				first_art.texture = widest_texture
+				second_art.texture = widest_texture
+				first_art.show()
+				second_art.show()
+				board.call("update_focus", tile_map)
+				_check(not _silhouette_rect(first, widest_used, widest_image.get_size()).intersects(_silhouette_rect(second, widest_used, widest_image.get_size())), "Archive figure silhouettes overlap: %s and %s" % [first.name, second.name])
+				first_art.hide()
+				second_art.hide()
+		combat.call("show_turn", resumed.get("_checkpoint"))
 		for i in range(all_tiles.size()):
 			var a: Button = all_tiles[i]
 			if not a.size.is_equal_approx(Vector2(44,44)) or a.scale.x < 1.0:
