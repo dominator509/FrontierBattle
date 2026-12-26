@@ -36,11 +36,14 @@ func _draw() -> void:
 	draw_texture_rect(GROUND, Rect2(Vector2.ZERO, size), false)
 	draw_texture_rect(TIER, Rect2(Vector2.ZERO, Vector2(size.x, size.y * 1.9)), false)
 
+func foreground_texture() -> Texture2D:
+	return FRONT
+
 func update_focus(tiles: Dictionary) -> void:
 	if get_node_or_null("PaintedForeground") == null:
 		var foreground := TextureRect.new()
 		foreground.name = "PaintedForeground"
-		foreground.texture = FRONT
+		foreground.texture = foreground_texture()
 		foreground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		foreground.stretch_mode = TextureRect.STRETCH_SCALE
 		foreground.mouse_filter = Control.MOUSE_FILTER_IGNORE

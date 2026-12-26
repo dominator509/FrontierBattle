@@ -21,11 +21,11 @@ Deliver original source files plus transparent PNGs in apps/godot-client/project
 | highlight_move.png | 128 x 128 px transparent | Readable reachable-cell treatment preserving terrain and units. |
 | highlight_target.png | 128 x 128 px transparent | Distinct target treatment, shape-coded, preserving terrain and units. |
 
-The Ekur opening retains its projected tile presentation. Its 56 x 28 px diamond hit area is still below the 44 x 44 px touch target. The first Archive encounter instead uses a painted ground, separate raised terrace and foreground layers, with twenty non-overlapping 44 x 44 px local hit rectangles. Tests cover synthetic input and Resume; physical touch and controller verification remain open.
+The Ekur origin opening uses original painted ground, terrace and foreground layers with thirty non-overlapping 44 x 44 px local hit rectangles. At compact width the board pans independently to retain those targets. The first Archive encounter uses painted layers with twenty non-overlapping 44 x 44 px local hit rectangles. Tests cover synthetic pointer and keyboard input and Resume; physical touch and controller verification remain open.
 
 OpeningBoardArtSlots.gd uses non-interactive TextureRect children for presentation only. Board buttons remain responsible for focus and commands. Role metadata does not set game state.
 
-The painted Archive terrace and bridge are scenery; the existing combat map has no height or water mechanics. The raised layer is not yet individually registered as a separate walkable height. The art remains a draft and should not be represented as the approved mockup or a completed production surface. The opening retains its previous art and touch limitations.
+The painted Archive terrace and bridge are scenery; the existing combat map has no height or water mechanics. Three back cells are visually raised; the game does not model tactical height. The art remains a draft and should not be represented as the approved mockup or a completed production surface. Other origin maps retain their prior presentation.
 
 The Archive depth experiment projects the three back cells at a higher visual elevation and anchors figures and shadows to the cell center. Elevation is presentation only: existing movement, collision, combat and checkpoint rules are unchanged. Figures grow by about 30% where their outlined silhouettes can remain separate; same-column close neighbors stay compact. Synthetic tests check all 190 pairs of cells using the widest sprite with an outline margin. Physical input and visual approval are still required.
 

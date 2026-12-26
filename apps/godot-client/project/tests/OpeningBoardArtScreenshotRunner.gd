@@ -133,9 +133,59 @@ func _run() -> void:
 		capture_failed = true
 		dpad_focus = _button(view, "CampaignTile1_2")
 	await _capture(view, dpad_focus, "opening-44px", directory)
+	if requested_width >= 1200:
+		var wide_scroll := view.get("_opening_scroll") as ScrollContainer
+		var wide_board := dpad_focus.get_parent() as Control
+		if not wide_scroll.get_global_rect().encloses(wide_board.get_global_rect()):
+			push_error("Wide Ekur board is clipped")
+			capture_failed = true
+		var focused_name := str(dpad_focus.name)
+		var before_opening_resize := FileAccess.get_sha256(path)
+		root.size = Vector2i(390, 720)
+		await process_frame
+		await process_frame
+		await process_frame
+		var compact_focus := _button(view, focused_name)
+		if compact_focus == null or not compact_focus.has_focus() or not compact_focus.size.is_equal_approx(Vector2(44, 44)) or FileAccess.get_sha256(path) != before_opening_resize:
+			push_error("Opening focus or checkpoint changed on compact resize")
+			capture_failed = true
+		root.size = Vector2i(requested_width, requested_height)
+		await process_frame
+		await process_frame
+		await process_frame
+		dpad_focus = _button(view, focused_name)
+		if dpad_focus == null or not dpad_focus.has_focus() or FileAccess.get_sha256(path) != before_opening_resize:
+			push_error("Opening focus or checkpoint changed on wide resize")
+			capture_failed = true
+		print("OPENING wide/narrow resize and focus checked")
+	if requested_width < 700:
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		var edge := _button(view, "CampaignTile5_0")
+		var outer_scroll := view.get("_opening_scroll") as ScrollContainer
+		var title := view.get("_heading") as Label
+		var before_pan := FileAccess.get_sha256(path)
+		# Expose a normally disabled edge control only in this synthetic UI fixture.
+		var was_disabled := edge.disabled
+		var old_focus_mode := edge.focus_mode
+		edge.disabled = false
+		edge.focus_mode = Control.FOCUS_ALL
+		edge.grab_focus()
+		await process_frame
+		await process_frame
+		await process_frame
+		print("OPENING PAN far_edge_visible=", opening_scroll.get_global_rect().encloses(edge.get_global_rect()), " horizontal=", opening_scroll.scroll_horizontal, " edge=", edge.get_global_rect(), " viewport=", opening_scroll.get_global_rect())
+		if not edge.has_focus() or not opening_scroll.get_global_rect().encloses(edge.get_global_rect()) or not outer_scroll.get_global_rect().encloses(title.get_global_rect()) or FileAccess.get_sha256(path) != before_pan:
+			push_error("Compact Ekur focus could not reveal the far edge safely")
+			capture_failed = true
+		edge.disabled = was_disabled
+		edge.focus_mode = old_focus_mode
+		dpad_focus.grab_focus()
+		await process_frame
+		await process_frame
+		await process_frame
 	var blocked := _button(view, "CampaignTile2_2")
 	var blocked_before := FileAccess.get_sha256(path)
-	await _mouse_click(blocked.get_global_transform() * Vector2(28, 16))
+	await _mouse_click(blocked.get_global_transform() * Vector2(22, 22))
 	if FileAccess.get_sha256(path) != blocked_before:
 		push_error("Blocked projected tile changed the checkpoint")
 		capture_failed = true
@@ -148,8 +198,17 @@ func _run() -> void:
 		capture_failed = true
 	_button(view, "CampaignMentor").pressed.emit()
 	var return_step := _button(view, "CampaignTile0_2")
+	if requested_width < 700:
+		return_step.grab_focus()
+		await process_frame
+		await process_frame
+		await process_frame
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		if not return_step.has_focus() or not opening_scroll.get_global_rect().encloses(return_step.get_global_rect()):
+			push_error("Legal opening target was not fully revealed")
+			capture_failed = true
 	var before_click := FileAccess.get_sha256(path)
-	await _mouse_click(return_step.get_global_transform() * Vector2(28, 16))
+	await _mouse_click(return_step.get_global_transform() * Vector2(22, 22))
 	print("POINTER projected return changed_checkpoint=", FileAccess.get_sha256(path) != before_click)
 	if return_step.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
 		push_error("Pointer did not move to the projected return tile")

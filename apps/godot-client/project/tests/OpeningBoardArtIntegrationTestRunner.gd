@@ -68,8 +68,18 @@ func _run() -> void:
 		_check(mentor_tile.focus_neighbor_left == mentor_tile.get_path_to(down_tile), "projected left focus follows the screen")
 		_check(down_tile.focus_neighbor_right == down_tile.get_path_to(mentor_tile), "projected right focus follows the screen")
 	if mentor_tile != null:
-		_check(mentor_tile.has_method("set_isometric_art") and mentor_tile.size == Vector2(56, 44), "opening uses projected 2D tile")
-		_check(mentor_tile._has_point(Vector2(28, 16)) and not mentor_tile._has_point(Vector2(0, 0)), "projected tile hit surface")
+		_check(mentor_tile.has_method("archive_painted") and mentor_tile.size.is_equal_approx(Vector2(44, 44)), "opening uses 44px painted target")
+		var opening_tiles: Array[Button] = []
+		for node in mentor_tile.get_parent().get_children():
+			if node is Button and str(node.name).begins_with("CampaignTile"):
+				opening_tiles.append(node)
+		_check(opening_tiles.size() == 30, "Ekur opening retains all 6x5 cells")
+		for i in range(opening_tiles.size()):
+			var a: Button = opening_tiles[i]
+			_check(a.size.is_equal_approx(Vector2(44,44)) and a.scale.x >= 1.0, "Ekur opening touch target is at least 44px")
+			for j in range(i + 1, opening_tiles.size()):
+				var b: Button = opening_tiles[j]
+				_check(not Rect2(a.position, a.size * a.scale).intersects(Rect2(b.position, b.size * b.scale)), "Ekur opening touch targets do not overlap")
 		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "mentor" and mentor_tile.get_node("ArtSpriteSlot").visible, "mentor slot")
 		mentor_tile.pressed.emit()
 		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "party takes visual priority")

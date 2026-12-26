@@ -38,3 +38,9 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
 - `archive_raised_tier.png`: original generated Archive art, retained source `exec-08faa715-05c8-4045-83aa-b8572cb36230.png`, SHA-256 `080a8cb2264aa7e00896664ce65afd0bfe0cc02c5d1a4952ca0e44956140db6b`; copied without modification.
 
 - `archive_crate_painted.png`: original generated Archive art, retained source `exec-b2e75186-b383-42bc-9fa4-e55d49cea8c1.png`, SHA-256 `921e589bb17a3ee3ce2647cae45efb4817181abaf4803bdfcd80981520e8fefd`; copied without modification.
+
+- `ekur_opening_court.png`: original generated Ekur opening art, retained source `exec-12b46847-df72-47f9-9862-882059fd0aad.png`, SHA-256 `586860e4e562200a4a1bcb230d24115b896c5885e403f37b4e3f4de8002fe219`; copied without modification.
+
+- `ekur_opening_foreground.png`: original generated Ekur opening art, retained source `exec-fd04bc55-3cb2-4ae6-bc8c-886fa9d1e8a2.png`, SHA-256 `5872b64eaeef2d15a62d3fd514a73463b540b726bb3a1a4be0d3838021ec4c90`; copied without modification.
+
+- `ekur_opening_tier.png`: original generated Ekur opening art, retained source `exec-547c2f29-a490-4bda-bab2-cf1a9f3d22a0.png`, SHA-256 `8cd668f9e727b93230386eabd199714ebe33003977b413709a558593cbe98bfc`; copied without modification.
