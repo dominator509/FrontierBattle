@@ -177,6 +177,19 @@ func _run() -> void:
 			push_error("Compact Ekur board does not fit without horizontal scrolling")
 			capture_failed = true
 		print("OPENING compact board fits=", opening_scroll.get_global_rect().encloses(board.get_global_rect()), " horizontal=", opening_scroll.scroll_horizontal)
+		var viewport_rect := opening_scroll.get_global_rect()
+		var board_rect := board.get_global_rect()
+		if absf(board_rect.position.x - viewport_rect.position.x) > 1.0 or absf(board_rect.end.x - viewport_rect.end.x) > 1.0:
+			push_error("Compact Ekur board does not fill the available width evenly")
+			capture_failed = true
+		for tile in board.get_children():
+			if tile is Button and str(tile.name).begins_with("CampaignTile"):
+				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
+				if not board_rect.encloses(tile.get_global_rect()) or (slot.visible and not board_rect.encloses(slot.get_global_rect().grow(2.0))):
+					push_error("Compact Ekur tile or sprite is clipped: " + str(tile.name))
+					capture_failed = true
+		print("OPENING board edge margins left=", board_rect.position.x - viewport_rect.position.x, " right=", viewport_rect.end.x - board_rect.end.x)
+
 	var blocked := _button(view, "CampaignTile2_2")
 	var blocked_before := FileAccess.get_sha256(path)
 	if requested_width < 700:
