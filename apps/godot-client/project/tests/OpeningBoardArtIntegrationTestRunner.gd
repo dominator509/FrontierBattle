@@ -1,5 +1,10 @@
 extends SceneTree
 
+# Isolated synthetic fixture: opt into motion regardless of the host setting.
+class MotionEnabledCombat extends "res://src/combat/CampaignCombatView.gd":
+	func _reduce_motion() -> bool:
+		return false
+
 const Progression = preload("res://src/rpg/phase11_progression_view_20260527.gd")
 const Opening = preload("res://src/runtime/CampaignOpeningView.gd")
 const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
@@ -114,7 +119,38 @@ func _run() -> void:
 		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
 		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
 		var hero_art := hero.get_node("ArtSpriteSlot") as TextureRect
+		_check(hero_art.get_node_or_null("AnunnakiMotion") != null and hero_art.texture is AtlasTexture, "Anunnaki hero uses directional pose atlas")
 		var ally_art := ally.get_node("ArtSpriteSlot") as TextureRect
+		# Exercise real combat-view routing with a synthetic copy, never the checkpoint.
+		var motion_view := MotionEnabledCombat.new()
+		root.add_child(motion_view)
+		var synthetic: Dictionary = resumed.get("_checkpoint").duplicate(true)
+		motion_view.show_turn(synthetic)
+		var synthetic_state: Dictionary = synthetic["encounter"]
+		synthetic_state["units"]["hero"]["x"] = 2
+		motion_view.show_turn(synthetic)
+		var motion_tile := motion_view.find_child("ArchiveTile2_1", true, false) as Button
+		var motion_slot := motion_tile.get_node("ArtSpriteSlot") as TextureRect
+		_check(motion_slot.get_meta("motion_mode") == "walk", "actual combat view routes movement to walk")
+		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "walk starts at the prior tile")
+		var moving_player := motion_slot.get_node("AnunnakiMotion")
+		moving_player._process(0.8)
+		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_zero_approx(), "walk ends at the new tile")
+		var opponent: String = synthetic_state["opponent"]
+		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 1}]
+		motion_view.show_turn(synthetic)
+		_check(motion_slot.get_meta("motion_mode") == "action", "actual combat view routes an attack to action")
+		synthetic_state["events"] = [{"attacker": opponent, "defender": "hero", "damage": 1}]
+		motion_view.show_turn(synthetic)
+		_check(motion_slot.get_meta("motion_mode") == "hit", "actual combat view routes a hit to reaction")
+		synthetic_state["units"]["hero"]["hp"] = 0
+		synthetic_state["events"] = [{"attacker": opponent, "defender": "hero", "damage": 10}]
+		motion_view.show_turn(synthetic)
+		_check(motion_slot.visible and motion_slot.get_meta("motion_mode") == "defeat", "actual combat view shows a transient defeat reaction")
+		var ghost := motion_slot.get_node("AnunnakiMotion")
+		ghost._process(0.37)
+		_check(not motion_slot.visible, "defeat reaction clears without altering tile rules")
+		motion_view.free()
 		_check(hero_art.get_meta("figure_enlarged", false) and ally_art.get_meta("figure_enlarged", false), "initial non-overlapping figures are enlarged")
 		_check(hero_art.offset_bottom == -22.0 and ally_art.offset_bottom == -22.0, "figure feet align with tile center")
 		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
@@ -156,6 +192,27 @@ func _run() -> void:
 				second_art.show()
 				board.call("update_focus", tile_map)
 				_check(not _silhouette_rect(first, widest_used, widest_image.get_size()).intersects(_silhouette_rect(second, widest_used, widest_image.get_size())), "Archive figure silhouettes overlap: %s and %s" % [first.name, second.name])
+				first_art.hide()
+				second_art.hide()
+		# Repeat with the widest sword pose against a second figure.
+		var atlas := preload("res://assets/opening_preview/anunnaki_motion_sheet.png").get_image()
+		var attack_image := atlas.get_region(Rect2i(0, 512, 256, 256))
+		var attack_texture := ImageTexture.create_from_image(attack_image)
+		var attack_used := attack_image.get_used_rect().grow(2)
+		for i in range(all_tiles.size()):
+			for j in range(i + 1, all_tiles.size()):
+				var first: Button = all_tiles[i]
+				var second: Button = all_tiles[j]
+				var first_art := first.get_node("ArtSpriteSlot") as TextureRect
+				var second_art := second.get_node("ArtSpriteSlot") as TextureRect
+				first_art.texture = attack_texture
+				first_art.set_meta("motion_mode", "action")
+				second_art.texture = widest_texture
+				first_art.show()
+				second_art.show()
+				board.call("update_focus", tile_map)
+				_check(not _silhouette_rect(first, attack_used, attack_image.get_size()).intersects(_silhouette_rect(second, widest_used, widest_image.get_size())), "Attack silhouette overlaps neighbor: %s and %s" % [first.name, second.name])
+				first_art.set_meta("motion_mode", "")
 				first_art.hide()
 				second_art.hide()
 		combat.call("show_turn", resumed.get("_checkpoint"))

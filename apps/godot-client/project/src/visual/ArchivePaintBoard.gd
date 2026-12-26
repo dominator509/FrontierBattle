@@ -77,7 +77,12 @@ func update_focus(tiles: Dictionary) -> void:
 			slot.material = rim
 		var enlarge := true
 		for other in occupied:
-			if other != actor_tile and absf(other.position.x - actor_tile.position.x) < 0.01 and absf(other.position.y - actor_tile.position.y) < 57.6 * _scale:
+			if other == actor_tile:
+				continue
+			var dx := absf(other.position.x - actor_tile.position.x)
+			var dy := absf(other.position.y - actor_tile.position.y)
+			# Wide sword poses need additional room beside an adjacent figure.
+			if (dx < 0.01 and dy < 57.6 * _scale) or ((slot.get_meta("motion_mode", "") == "action" or slot.get_meta("motion_wide_action", false)) and dx < 57.6 * _scale and dy < 57.6 * _scale):
 				enlarge = false
 				break
 		slot.offset_left = -6.7 if enlarge else 0.0

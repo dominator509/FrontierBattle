@@ -1,0 +1,61 @@
+extends SceneTree
+const Motion = preload("res://src/visual/AnunnakiAvatarMotion.gd")
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var slot := TextureRect.new()
+	slot.size = Vector2(44, 44)
+	root.add_child(slot)
+	var player := Motion.new()
+	slot.add_child(player)
+	player.configure(slot, "up_left", "walk", true)
+	assert(not player.is_processing())
+	assert(slot.get_meta("motion_mode") == "idle")
+	assert((slot.texture as AtlasTexture).region == Rect2(768, 0, 256, 256))
+	assert(slot.scale == Vector2.ONE)
+	player.configure(slot, "down_right", "walk", false)
+	assert(player.is_processing())
+	player.sync_layout()
+	var base := slot.position
+	player.start_walk(Vector2(-44, -22))
+	assert(slot.position == base + Vector2(-44, -22))
+	player._process(0.13)
+	assert(slot.position.x > base.x - 44 and slot.position.x < base.x)
+	assert((slot.texture as AtlasTexture).region == Rect2(0, 256, 256, 256))
+	player.configure(slot, "up_right", "action", false)
+	player._process(0.13)
+	assert((slot.texture as AtlasTexture).region == Rect2(512, 512, 256, 256))
+	player.configure(slot, "down_left", "hit", false)
+	assert((slot.texture as AtlasTexture).region == Rect2(256, 768, 256, 256))
+	player.configure(slot, "up_left", "defeat", false)
+	assert((slot.texture as AtlasTexture).region == Rect2(768, 768, 256, 256))
+	player.configure(slot, "down_right", "action|hit", false)
+	player._process(0.49)
+	assert(slot.get_meta("motion_mode") == "hit")
+	player.configure(slot, "up_left", "defeat", false, true)
+	slot.show()
+	player._process(0.37)
+	assert(not slot.visible and not player.is_processing())
+	player.stop()
+	assert(not player.is_processing() and slot.scale == Vector2.ONE)
+	var view := preload("res://src/combat/CampaignCombatView.gd").new()
+	root.add_child(view)
+	var state := {"units": {"hero": {"x": 0, "y": 0, "hp": 10}, "companion": {"x": 0, "y": 1, "hp": 10}}, "events": []}
+	assert(view.call("_visual_motion_triggers", state).is_empty())
+	state.units.hero.x = 1
+	assert(view.call("_visual_motion_triggers", state).get("hero") == "walk")
+	state.events = [{"attacker": "hero", "defender": "enemy"}]
+	assert(view.call("_visual_motion_triggers", state).get("hero") == "action")
+	state.events = [{"attacker": "enemy", "defender": "hero"}]
+	assert(view.call("_visual_motion_triggers", state).get("hero") == "hit")
+	state.events = [{"attacker": "hero", "defender": "enemy", "damage": 2}, {"attacker": "enemy", "defender": "hero", "damage": 1}]
+	assert(view.call("_visual_motion_triggers", state).get("hero") == "action|hit")
+	state.units.hero.hp = 0
+	state.events = [{"attacker": "enemy", "defender": "hero", "damage": 10}]
+	assert(view.call("_visual_motion_triggers", state).get("hero") == "defeat")
+	view.free()
+	slot.free()
+	print("Anunnaki motion: four directions, walk, action, hit, defeat pose and reduced motion passed")
+	quit()

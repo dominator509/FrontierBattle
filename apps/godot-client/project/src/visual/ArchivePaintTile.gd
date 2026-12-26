@@ -36,7 +36,7 @@ func _draw() -> void:
 	if _blocker:
 		draw_texture_rect(BLOCKER_ART, Rect2(0, 0, 44, 44), false)
 	if _has_actor:
-		draw_set_transform(Vector2(22, 22), 0.0, Vector2(1.0, 0.30))
+		draw_set_transform(Vector2(22, 22) + (get_meta("visual_shadow_offset", Vector2.ZERO) as Vector2), 0.0, Vector2(1.0, 0.30))
 		draw_circle(Vector2.ZERO, 12.0, Color(0.01, 0.02, 0.04, 0.52))
 		draw_set_transform(Vector2.ZERO)
 	if not _has_actor and text == "R":

@@ -258,6 +258,26 @@ func _run() -> void:
 		capture_failed = true
 	var move := _button(view, "ArchiveTile2_1")
 	await _capture(view, move, "archive-44px", directory)
+	if OS.get_environment("FRONTIER_ANIM_CAPTURE") == "1":
+		var hero_tile := _button(view, "ArchiveTile0_1")
+		var hero_slot := hero_tile.get_node("ArtSpriteSlot") as TextureRect
+		var player := hero_slot.get_node("AnunnakiMotion")
+		var unchanged := FileAccess.get_sha256(path)
+		for mode in ["idle", "walk", "action", "hit"]:
+			player.configure(hero_slot, "down_right", mode, false)
+			player.set_process(false)
+			if mode in ["walk", "action"]:
+				player._process(0.13)
+			var combat := view.get("_combat") as Control
+			opening_board.call("update_focus", combat.get("_tiles"))
+			player._process(0.0)
+			await RenderingServer.frame_post_draw
+			var file := directory.path_join("anunnaki-" + mode + ".png")
+			var err := root.get_texture().get_image().save_png(file)
+			print("ANUNNAKI FRAME ", mode, " path=", file, " sprite=", hero_slot.get_global_rect(), " root=", root.size, " save_error=", err)
+			if err != OK or FileAccess.get_sha256(path) != unchanged:
+				capture_failed = true
+		player.configure(hero_slot, "down_right", "", true)
 	if requested_width >= 1200:
 		var left_rail := view.find_child("ArchiveActionOverlay", true, false) as Control
 		var right_rail := view.find_child("ArchiveInfoOverlay", true, false) as Control

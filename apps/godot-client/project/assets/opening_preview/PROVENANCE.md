@@ -44,3 +44,5 @@ Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c1
 - `ekur_opening_foreground.png`: original generated Ekur opening art, retained source `exec-fd04bc55-3cb2-4ae6-bc8c-886fa9d1e8a2.png`, SHA-256 `5872b64eaeef2d15a62d3fd514a73463b540b726bb3a1a4be0d3838021ec4c90`; copied without modification.
 
 - `ekur_opening_tier.png`: original generated Ekur opening art, retained source `exec-547c2f29-a490-4bda-bab2-cf1a9f3d22a0.png`, SHA-256 `8cd668f9e727b93230386eabd199714ebe33003977b413709a558593cbe98bfc`; copied without modification.
+
+- `anunnaki_motion_sheet.png`: original generated Anunnaki pose study based on the existing original hero; retained generated source `exec-83992f52-c33c-4552-b72a-3022053899e0.png`, SHA-256 `118d8a458883903011466641c505bab59e5b90e24dfb4f7fffe57b6f0b45d493`. The 16 poses were cropped, cleaned, baseline-aligned and resized locally into a transparent 1024 x 1024 atlas; SHA-256 `6aaa8a8e5cf279f50107cffcc1da59fe67c4f1e082da1fbbfef7a5724549a1d5`. This is a prototype: one pose per action and direction, sequenced in-engine.
