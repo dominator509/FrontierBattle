@@ -174,9 +174,13 @@ func _run() -> void:
 		var enemy := _button(resumed, "ArchiveTile3_1")
 		var move := _button(resumed, "ArchiveTile2_1")
 		_check(enemy.get_node("ArtSpriteSlot").get_meta("art_role") == "enemy", "combat enemy slot")
+		_check(hero_art.get_meta("battle_facing") == "down_right" and not hero_art.flip_h, "hero faces the enemy")
+		var enemy_art := enemy.get_node("ArtSpriteSlot") as TextureRect
+		_check(enemy_art.get_meta("battle_facing") == "up_left" and enemy_art.flip_h, "enemy faces the party")
 		_check(not move.disabled and move.focus_mode == Control.FOCUS_ALL and move.get_node("ArtHighlightSlot").get_meta("art_role") == "move", "reachable move slot and focus")
 		move.pressed.emit()
 		_check(move.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat move updates hero slot")
+		_check(move.get_node("ArtSpriteSlot").get_meta("battle_facing") == "down_right", "hero faces enemy after moving")
 	resumed.free()
 	var combat_resume := Opening.new()
 	combat_resume.configure(progression, path)

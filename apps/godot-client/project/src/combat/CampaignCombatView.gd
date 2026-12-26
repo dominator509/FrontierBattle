@@ -154,6 +154,7 @@ func focused_inset_action() -> Control:
 	return null
 
 const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
+const BattleFacing = preload("res://src/visual/BattleFacing.gd")
 
 func show_turn(checkpoint: Dictionary) -> void:
 	var state: Dictionary = checkpoint["encounter"]
@@ -402,6 +403,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 			var art_sprite := id if id in ["hero", "companion"] else ("enemy" if id == opponent else "")
 			var art_highlight := "target" if id == opponent and state["strike_damage"] > 0 else ("move" if not tile.disabled else "")
 			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight, cell.x + 2 * cell.y)
+			if not art_sprite.is_empty():
+				var facing: String = BattleFacing.direction(state, id)
+				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
+				slot.set_meta("battle_facing", facing)
+				slot.flip_h = facing.ends_with("left")
+
 		else:
 			OpeningBoardArtSlots.clear(tile)
 	if _board is OpeningIsometricBoard:
