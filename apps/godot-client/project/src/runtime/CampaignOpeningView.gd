@@ -176,6 +176,7 @@ var _catalog: ProgressionView
 var _campaign: Campaign
 var _origins: OriginView
 var _layout: VBoxContainer
+var _archive_overlay = preload("res://src/visual/ArchiveBattleOverlay.gd").new()
 var _opening_scroll: ScrollContainer
 var _default_canvas_size: Vector2i
 var _heading: Label
@@ -700,6 +701,11 @@ func _update_opening_viewport() -> void:
 	if window.content_scale_size != canvas:
 		window.content_scale_size = canvas
 	_opening_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8 if narrow else 24)
+	# Rebuild only the Archive presentation when a live window changes size.
+	if is_instance_valid(_combat) and is_instance_valid(_layout) and _checkpoint.get("encounter", {}).get("status") == "active" and _checkpoint.get("encounter", {}).get("id") == ArchiveEncounter.ID:
+		_archive_overlay.detach()
+		_combat.set("_board_width", 0)
+		_refresh_opening()
 
 func _exit_tree() -> void:
 	var window := get_window()
@@ -755,6 +761,7 @@ func _unmark_tile(tile: Button) -> void:
 
 
 func _show_creation(companion: bool) -> void:
+	_archive_overlay.detach()
 	_heading.text = "Choose a companion" if companion else "Halls of The Creator"
 	_description.text = "Your party will enter " + _campaign.resolve_hero(_hero).get("resolved_starting_area_name", "") + "." if companion else "A voice speaks through the light. Choose the first form you will carry into this world."
 	_name_keyboard.close(false)
@@ -925,6 +932,7 @@ func _encounter_heading(encounter_id: String) -> String:
 
 
 func _show_resume() -> void:
+	_archive_overlay.detach()
 	_heading.text = "FrontierBattle"
 	var hero_name := str(_checkpoint["hero"]["name"])
 	var origin_name := str(_checkpoint["origin"]["resolved_starting_area_name"])
@@ -1183,6 +1191,9 @@ func _build_map(map: Dictionary) -> void:
 func _refresh_opening() -> void:
 	var active: bool = _checkpoint["encounter"].get("status") == "active"
 	var archive_painted: bool = active and _checkpoint["encounter"].get("id", "") == ArchiveEncounter.ID
+	var archive_wide := archive_painted and get_viewport_rect().size.x >= 1200.0
+	if not archive_wide:
+		_archive_overlay.detach()
 	var frame := _layout.get_parent() as MarginContainer
 	var horizontal_margin := 2 if archive_painted else 20
 	frame.add_theme_constant_override("margin_left", horizontal_margin)
@@ -1290,6 +1301,16 @@ func _refresh_opening() -> void:
 		_briefing.hide()
 		_refresh_equipment([])
 		_combat.show_turn(_checkpoint)
+		if archive_wide:
+			var board: Control = _combat.get("_board")
+			var info: Array[Control] = [_heading, _description, _combat.get("_turn"), _combat.get("_roster"), _combat.get("_events")]
+			var actions: Array[Control] = [_combat.get("_strike"), _combat.get("_special_attack"), _combat.get("_mark_target"), _combat.get("_rally")]
+			var aid: Dictionary = _combat.get("_field_aid_buttons")
+			for member in ["hero", "companion"]:
+				actions.append(aid[member])
+			actions.append_array([_combat.get("_reroute"), _combat.get("_clear_rubble"), _combat.get("_guard"), _combat.get("_details_toggle")])
+			_archive_overlay.attach(board, info, actions)
+			_archive_overlay.sync()
 		if _combat.focused_inset_action() != null:
 			_reveal_inset_combat_action()
 		return

@@ -65,6 +65,17 @@ func _accept() -> void:
 	Input.parse_input_event(event)
 	await process_frame
 
+func _space() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_SPACE
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
 func _run() -> void:
 	var directory := OS.get_environment("FRONTIER_ART_SCREENSHOTS")
 	if directory.is_empty() or not directory.is_absolute_path():
@@ -171,6 +182,33 @@ func _run() -> void:
 		capture_failed = true
 	var move := _button(view, "ArchiveTile2_1")
 	await _capture(view, move, "archive-44px", directory)
+	if requested_width >= 1200:
+		var left_rail := view.find_child("ArchiveActionOverlay", true, false) as Control
+		var right_rail := view.find_child("ArchiveInfoOverlay", true, false) as Control
+		var details := _button(view, "ArchiveUnitDetailsToggle")
+		var roster := view.find_child("ArchiveRoster", true, false) as Label
+		if left_rail == null or right_rail == null or details == null or roster == null:
+			push_error("Archive overlay controls missing")
+			capture_failed = true
+		else:
+			for node in opening_board.get_children():
+				if node is Button and str(node.name).begins_with("ArchiveTile") and (left_rail.get_global_rect().intersects(node.get_global_rect()) or right_rail.get_global_rect().intersects(node.get_global_rect())):
+					push_error("Overlay covers Archive hit target: " + str(node.name))
+					capture_failed = true
+			var before_details := FileAccess.get_sha256(path)
+			details.grab_focus()
+			await process_frame
+			await _space()
+			if not roster.visible or not details.has_focus() or FileAccess.get_sha256(path) != before_details:
+				push_error("Keyboard did not open Archive details safely")
+				capture_failed = true
+			await _space()
+			if roster.visible or not details.has_focus() or FileAccess.get_sha256(path) != before_details:
+				push_error("Keyboard did not close Archive details safely")
+				capture_failed = true
+			print("ARCHIVE OVERLAY keyboard details passed; rails do not cover hit targets")
+			move.grab_focus()
+			await process_frame
 	var neighbor: Button
 	var dpad_button := -1
 	for candidate in [[move.focus_neighbor_left, JOY_BUTTON_DPAD_LEFT], [move.focus_neighbor_right, JOY_BUTTON_DPAD_RIGHT], [move.focus_neighbor_top, JOY_BUTTON_DPAD_UP], [move.focus_neighbor_bottom, JOY_BUTTON_DPAD_DOWN]]:
@@ -224,6 +262,32 @@ func _run() -> void:
 	if target_error != OK or not target.size.is_equal_approx(Vector2(44, 44)) or target_slot.get_meta("art_role") != "target" or target.get("_highlight") != "target":
 		push_error("Target-state capture failed")
 		capture_failed = true
+	if requested_width >= 1200:
+		var overlay: RefCounted = view.get("_archive_overlay")
+		var original_entries: Array = overlay.get("_entries").duplicate()
+		var before_resize := FileAccess.get_sha256(path)
+		root.size = Vector2i(390, 720)
+		await process_frame
+		await process_frame
+		var resized_heading := view.get("_heading") as Control
+		var resized_layout := view.get("_layout") as Control
+		var resized_strike := _button(view, "ArchiveStrike")
+		var combat := view.get("_combat") as Control
+		if resized_heading.get_parent() != resized_layout or resized_strike.get_parent() != combat or FileAccess.get_sha256(path) != before_resize:
+			push_error("Archive controls were not restored safely on narrow resize")
+			capture_failed = true
+		for item in original_entries:
+			var original_node: Control = item["node"]
+			if original_node.get_parent() != item["parent"] or original_node.get_index() != int(item["index"]) or original_node.tooltip_text != item["tooltip"]:
+				push_error("Archive overlay failed to restore control: " + str(original_node.name))
+				capture_failed = true
+		root.size = Vector2i(requested_width, requested_height)
+		await process_frame
+		await process_frame
+		if view.find_child("ArchiveActionOverlay", true, false) == null or FileAccess.get_sha256(path) != before_resize:
+			push_error("Archive overlay did not return safely on wide resize")
+			capture_failed = true
+		print("ARCHIVE OVERLAY wide/narrow resize checked")
 	view.free()
 	progression.free()
 	quit(1 if capture_failed else 0)
