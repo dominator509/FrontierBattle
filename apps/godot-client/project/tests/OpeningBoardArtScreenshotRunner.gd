@@ -53,6 +53,18 @@ func _mouse_click(point: Vector2) -> void:
 	root.push_input(press, true)
 	await process_frame
 
+func _touch(point: Vector2) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 0
+	event.position = point
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
 func _accept() -> void:
 	var event := InputEventJoypadButton.new()
 	event.device = 0
@@ -160,32 +172,21 @@ func _run() -> void:
 		print("OPENING wide/narrow resize and focus checked")
 	if requested_width < 700:
 		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
-		var edge := _button(view, "CampaignTile5_0")
-		var outer_scroll := view.get("_opening_scroll") as ScrollContainer
-		var title := view.get("_heading") as Label
-		var before_pan := FileAccess.get_sha256(path)
-		# Expose a normally disabled edge control only in this synthetic UI fixture.
-		var was_disabled := edge.disabled
-		var old_focus_mode := edge.focus_mode
-		edge.disabled = false
-		edge.focus_mode = Control.FOCUS_ALL
-		edge.grab_focus()
-		await process_frame
-		await process_frame
-		await process_frame
-		print("OPENING PAN far_edge_visible=", opening_scroll.get_global_rect().encloses(edge.get_global_rect()), " horizontal=", opening_scroll.scroll_horizontal, " edge=", edge.get_global_rect(), " viewport=", opening_scroll.get_global_rect())
-		if not edge.has_focus() or not opening_scroll.get_global_rect().encloses(edge.get_global_rect()) or not outer_scroll.get_global_rect().encloses(title.get_global_rect()) or FileAccess.get_sha256(path) != before_pan:
-			push_error("Compact Ekur focus could not reveal the far edge safely")
+		var board := dpad_focus.get_parent() as Control
+		if opening_scroll.scroll_horizontal != 0 or not opening_scroll.get_global_rect().encloses(board.get_global_rect()):
+			push_error("Compact Ekur board does not fit without horizontal scrolling")
 			capture_failed = true
-		edge.disabled = was_disabled
-		edge.focus_mode = old_focus_mode
-		dpad_focus.grab_focus()
-		await process_frame
-		await process_frame
-		await process_frame
+		print("OPENING compact board fits=", opening_scroll.get_global_rect().encloses(board.get_global_rect()), " horizontal=", opening_scroll.scroll_horizontal)
 	var blocked := _button(view, "CampaignTile2_2")
 	var blocked_before := FileAccess.get_sha256(path)
-	await _mouse_click(blocked.get_global_transform() * Vector2(22, 22))
+	if requested_width < 700:
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		if not opening_scroll.get_global_rect().encloses(blocked.get_global_rect()):
+			push_error("Blocked opening target was not visible during touch check")
+			capture_failed = true
+		await _touch(blocked.get_global_transform() * Vector2(22, 22))
+	else:
+		await _mouse_click(blocked.get_global_transform() * Vector2(22, 22))
 	if FileAccess.get_sha256(path) != blocked_before:
 		push_error("Blocked projected tile changed the checkpoint")
 		capture_failed = true
@@ -208,7 +209,10 @@ func _run() -> void:
 			push_error("Legal opening target was not fully revealed")
 			capture_failed = true
 	var before_click := FileAccess.get_sha256(path)
-	await _mouse_click(return_step.get_global_transform() * Vector2(22, 22))
+	if requested_width < 700:
+		await _touch(return_step.get_global_transform() * Vector2(22, 22))
+	else:
+		await _mouse_click(return_step.get_global_transform() * Vector2(22, 22))
 	print("POINTER projected return changed_checkpoint=", FileAccess.get_sha256(path) != before_click)
 	if return_step.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
 		push_error("Pointer did not move to the projected return tile")

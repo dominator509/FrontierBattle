@@ -12,11 +12,23 @@ func configure(width: int, height: int) -> void:
 		var grid_height := ((width + height - 2) * STEP_Y + 44.0) * _scale
 		_grid_left = (1100.0 - grid_width) / 2.0
 		custom_minimum_size = Vector2(1100.0, grid_height + 30.0 * _scale + 10.0)
+	elif get_viewport_rect().size.x < 700.0:
+		# Compact view uses a straight grid so every 44px target fits at once.
+		_scale = 1.0
+		_grid_left = 4.0
+		custom_minimum_size = Vector2(width * 50.0 + 8.0, height * 50.0 + 42.0)
 	else:
-		# Leave a small scroll gutter around the outer hit targets.
 		_grid_left += 2.0
 		custom_minimum_size.x = ceilf(custom_minimum_size.x) + 4.0
 	queue_redraw()
+
+func cell_elevation(cell: Vector2i) -> float:
+	return 15.0 if cell.x + cell.y <= 1 else 0.0
+
+func cell_position(cell: Vector2i) -> Vector2:
+	if get_viewport_rect().size.x < 700.0:
+		return Vector2(_grid_left + cell.x * 50.0, 28.0 + cell.y * 50.0)
+	return Vector2(_grid_left + (cell.x - cell.y + _height - 1) * STEP_X * _scale, (30.0 + (cell.x + cell.y) * STEP_Y - cell_elevation(cell)) * _scale)
 
 func foreground_texture() -> Texture2D:
 	return OPEN_FRONT

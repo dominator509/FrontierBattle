@@ -65,8 +65,9 @@ func _run() -> void:
 	if mentor_tile != null and up_tile != null and down_tile != null:
 		_check(up_tile.focus_neighbor_bottom == up_tile.get_path_to(mentor_tile), "projected down focus follows the screen")
 		_check(mentor_tile.focus_neighbor_top == mentor_tile.get_path_to(up_tile), "projected up focus follows the screen")
-		_check(mentor_tile.focus_neighbor_left == mentor_tile.get_path_to(down_tile), "projected left focus follows the screen")
-		_check(down_tile.focus_neighbor_right == down_tile.get_path_to(mentor_tile), "projected right focus follows the screen")
+		if root.size.x >= 700:
+			_check(mentor_tile.focus_neighbor_left == mentor_tile.get_path_to(down_tile), "projected left focus follows the screen")
+			_check(down_tile.focus_neighbor_right == down_tile.get_path_to(mentor_tile), "projected right focus follows the screen")
 	if mentor_tile != null:
 		_check(mentor_tile.has_method("archive_painted") and mentor_tile.size.is_equal_approx(Vector2(44, 44)), "opening uses 44px painted target")
 		var opening_tiles: Array[Button] = []
@@ -124,8 +125,16 @@ func _run() -> void:
 				all_tiles.append(node)
 		_check(all_tiles.size() == 20, "Archive retains all 5x4 cells")
 		var board := hero.get_parent()
-		_check(board.call("cell_elevation", Vector2i(0, 1)) > board.call("cell_elevation", Vector2i(1, 1)), "playable Archive cells have distinct presentation heights")
+		_check(board.call("cell_elevation", Vector2i(0, 1)) > board.call("cell_elevation", Vector2i(1, 2)), "playable Archive cells have distinct presentation heights")
 		_check(hero.position == board.call("cell_position", Vector2i(0, 1)), "upper cell control follows its visible height")
+		var wall: Vector2 = board.call("surface_wall_bounds")
+		for tile in all_tiles:
+			var parts := str(tile.name).trim_prefix("ArchiveTile").split("_")
+			var sum := int(parts[0]) + int(parts[1])
+			if sum <= 2:
+				_check(tile.position.y + 44.0 * tile.scale.y <= wall.x + 0.01, "upper target stays on the raised surface")
+			else:
+				_check(tile.position.y >= wall.y - 0.01, "lower target stays clear of the wall face")
 		# Exhaust every pair using the widest opaque sprite as a conservative bound.
 		# This only changes transient controls, then show_turn restores the real state.
 		var widest_texture := hero_art.texture

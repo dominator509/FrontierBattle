@@ -21,8 +21,8 @@ func _rail(board: Control, on_right: bool) -> VBoxContainer:
 	panel.anchor_right = panel.anchor_left
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -140.0 if on_right else 0.0
-	panel.offset_right = 0.0 if on_right else 140.0
+	panel.offset_left = -200.0 if on_right else 0.0
+	panel.offset_right = 0.0 if on_right else 200.0
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
 	var scroll := ScrollContainer.new()
@@ -58,7 +58,7 @@ func attach(board: Control, information: Array[Control], actions: Array[Control]
 		node.reparent(info_column, false)
 		node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if node is Label:
-			node.add_theme_font_size_override("font_size", 18 if node.name == "CampaignHeading" else 13)
+			node.add_theme_font_size_override("font_size", 18 if node.name == "CampaignHeading" else 15)
 	for node in actions:
 		node.reparent(action_column, false)
 		node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
