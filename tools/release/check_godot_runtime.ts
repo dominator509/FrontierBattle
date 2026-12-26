@@ -24,6 +24,12 @@ async function main() {
     await runCheckedGodot([...projectArgs, "--script", "res://tests/CharacterPreviewIdentityInputTest.gd"], {
       successMarker: "Character preview identity input:",
     });
+    await runCheckedGodot([...projectArgs, "--script", "res://tests/OpeningBoardArtSlotsTestRunner.gd"], {
+      successMarker: "Opening board art slots:",
+    });
+    await runCheckedGodot([...projectArgs, "--script", "res://tests/OpeningBoardArtIntegrationTestRunner.gd"], {
+      successMarker: "Opening art integration:",
+    });
     await runCheckedGodot([...projectArgs, ...campaignScript], campaignCheck);
   } else if (mode === "bootstrap") {
     await runCheckedGodot([...projectArgs, "--", "--verify-packaged-runtime"], {

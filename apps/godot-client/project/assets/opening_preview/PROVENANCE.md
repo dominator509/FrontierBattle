@@ -1,0 +1,40 @@
+# Opening preview asset provenance
+
+These are candidate images generated for Frontier Battle using the OpenAI image generation tool. The four characters were trimmed to their nontransparent bounds and resized from the original generated character sheet; the floor and two quieter variations were cropped and resized from the original generated floor study. The blocker was generated from that floor study. The two highlight frames were generated separately. The private lapis reference image was used only as visual direction and was not used as an image-generation input or shipped.
+
+The isometric tile and water backdrop were generated as original 2D asset studies for the opening projection. Source SHA-256: isometric tile 1b2e2a13169e595ea9b988a30119869c9925506473e659afd9b8cd7525016774; water 32d7ed1dc66a5669d4b190018a3ecc7f26dc06c30960d494e15fa231b75ee564.
+
+The user approved local cropping and resizing. Original generated source files are retained outside this checkout. The candidate assets are pending visual and platform review.
+
+Source SHA-256: character sheet 1fc6fce6923895c1bb4e4a1d946ca137b1ba552141bd60c15db55b4718623d4e; floor study 5c62cc2ac75b16b1476907f56f7129996b4944bd6a25e7c2a9d62547f112b7a5. Additional generated source SHA-256: blocker a6127bd4b1a64b7b72b5b11c977fe3fff0bc4c7cab5158eeddfaabdb6f77c96c; movement frame 0be90f263e22c322815506a723e391dcd4bc0a54481b1d413c9787d6e6b86584; target frame cebfc8cf3294eddc6a339fba25fcd04028349be6fd25fe175077a7847707176a. Cropping and resizing used Pillow Lanczos resampling.
+
+| File | SHA-256 |
+| --- | --- |
+| terrain_floor.png | 761eb50c19061e8787937a60d9eebfa56c8ae1e4911e9616080b11b7c2dc90cc |
+| terrain_floor_b.png | bb040e3e89299cee9e23cb41b6fd1bd4d7737ee14312b87023669fe8d5fc1d3c |
+| terrain_floor_c.png | aa74a191b774200a6e682f54f77cc670b0b6a8f236bd0b67ccde416e37bb92a7 |
+| terrain_blocker.png | e789372355027bf4b55ade4d0ee7991cd229fe577275339cf8445bcdac70f153 |
+| terrain_isometric.png | a0b493906f8314f484b798da3a8d25183348e78e87c5a086a10e525e2ea636b6 |
+| water_backdrop.png | d8171716208272bbd03a2115df8c52401351a34063837af3ee6ea2bd46566023 |
+| hero.png | 24b67a52476a3df3afbafde20c3001629eecefcb93bd76ea9bdcc5c267a42b2e |
+| companion.png | 0769c8da88b3b78d7b32830bb4b6eed872044a329384cface72bdf09c0768b82 |
+| mentor.png | 87404c840e7eae49f2aab6e9d6fd574cde86ca1fbe58e3ee7bad75e04effcd97 |
+| enemy.png | 6303ab06ee365042327863f7452ccee5642995a989c80e745c438bf76a4ac5cb |
+| highlight_move.png | f01e0ff6d10ec992d526cccf8e356ed8d93ed65958a3b57259ee56869f47899d |
+| highlight_target.png | 57427516a6357ac903ba4c8fade73de8b4a6e49e59bdfc59e7601e5907644958 |
+
+- `ekur_sanctuary_backdrop.png`: original generated architectural background, resized locally from the retained original; source SHA-256 `526b60beb2581934df4652addfa2147c0b83094aba85f6f0dd82acd56a4b1c01`, output SHA-256 `aa7fcd0c2980bcd92afb60b930c635eeac410d3357b89505242b666ea3906b96`.
+
+- Original generated prop sheet (retained local source; SHA-256 `a6d5e24f6b609c6e6bd4a3f9540058433aa7c9cc559edbfd7a5ed39c0c602038`); local crops and resizes:
+  - `prop_brazier.png`: `8eada75dcf0a9067fe0346a7a290116e1defc5006799e9ae555efc6bc370e47d`
+  - `prop_orb_pylon.png`: `1651d009cc56a1e21e5800f3c25bbc506915f7a620a021b20bb98514d18032ec`
+  - `prop_urns.png`: `ab83b2cb4b194251185a1499eef7f8f6304a4c5c022a26f64fc729b84f282106`
+  - `prop_lamassu.png`: `49896f8ffe8b13f43dad4e4112d156426bef3b1d942a5c80619750feac53320d`
+
+- `archive_courtyard_painted.png`: original generated Archive art, retained source `exec-53b2e0db-3144-48b9-ba0c-02e23cdfb1fa.png`, SHA-256 `e82d6bad3f008859a68438426461120c411849d986e26c7d1084d749ea3c77c0`; copied without modification.
+
+- `archive_foreground_painted.png`: original generated Archive art, retained source `exec-c9116f7d-cd07-4e6c-bc41-485e091aa44a.png`, SHA-256 `b6c3e1ba2ddde754c40a5434d5c37d008819e93db7a2846d64c9a119dbdc07a5`; copied without modification.
+
+- `archive_raised_tier.png`: original generated Archive art, retained source `exec-08faa715-05c8-4045-83aa-b8572cb36230.png`, SHA-256 `080a8cb2264aa7e00896664ce65afd0bfe0cc02c5d1a4952ca0e44956140db6b`; copied without modification.
+
+- `archive_crate_painted.png`: original generated Archive art, retained source `exec-b2e75186-b383-42bc-9fa4-e55d49cea8c1.png`, SHA-256 `921e589bb17a3ee3ce2647cae45efb4817181abaf4803bdfcd80981520e8fefd`; copied without modification.

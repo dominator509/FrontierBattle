@@ -1,0 +1,160 @@
+extends SceneTree
+
+const Progression = preload("res://src/rpg/phase11_progression_view_20260527.gd")
+const Opening = preload("res://src/runtime/CampaignOpeningView.gd")
+const Campaign = preload("res://src/runtime/LocalCampaignOpening.gd")
+var failures: Array[String] = []
+
+func _init() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+func _select(option: OptionButton, value: String) -> void:
+	for index in range(option.item_count):
+		if str(option.get_item_metadata(index)) == value:
+			option.select(index)
+			option.item_selected.emit(index)
+			return
+	failures.append("missing choice: " + value)
+
+func _button(view: Node, id: String) -> Button:
+	return view.find_child(id, true, false) as Button
+
+func _run() -> void:
+	var progression := Progression.new()
+	progression._ready()
+	var path := "user://art-slot-integration-%d.json" % OS.get_process_id()
+	_check(not FileAccess.file_exists(path), "synthetic profile must start empty")
+	var view := Opening.new()
+	view.configure(progression, path)
+	root.add_child(view)
+	var name_input := view.find_child("CampaignCharacterName", true, false) as LineEdit
+	var species := view.find_child("CampaignSpecies", true, false) as OptionButton
+	var klass := view.find_child("CampaignClass", true, false) as OptionButton
+	var confirm := _button(view, "CampaignContinue")
+	_select(species, "anunnaki")
+	_select(klass, "warrior")
+	name_input.text = "Synthetic hero"
+	name_input.text_changed.emit(name_input.text)
+	confirm.pressed.emit()
+	_select(species, "human_terran")
+	_select(klass, "engineer")
+	name_input.text = "Synthetic companion"
+	name_input.text_changed.emit(name_input.text)
+	confirm.pressed.emit()
+	for id in ["CampaignTile0_4", "CampaignTile5_2"]:
+		var marker := _button(view, id)
+		_check(marker != null and not marker.get_node("ArtCaption").visible, "opening marker replaces glyph: " + id)
+		_check(marker != null and not marker.tooltip_text.is_empty() and marker.accessibility_name == marker.tooltip_text, "opening marker preserves accessible description: " + id)
+	var mentor_tile := _button(view, "CampaignTile1_2")
+	var blocked := _button(view, "CampaignTile2_2")
+	_check(mentor_tile != null and not mentor_tile.disabled and mentor_tile.focus_mode == Control.FOCUS_ALL, "mentor movement/focus")
+	_check(blocked != null and blocked.disabled and blocked.focus_mode == Control.FOCUS_NONE, "blocker movement/focus")
+	var up_tile := _button(view, "CampaignTile0_1")
+	var down_tile := _button(view, "CampaignTile0_3")
+	if mentor_tile != null and up_tile != null and down_tile != null:
+		_check(up_tile.focus_neighbor_bottom == up_tile.get_path_to(mentor_tile), "projected down focus follows the screen")
+		_check(mentor_tile.focus_neighbor_top == mentor_tile.get_path_to(up_tile), "projected up focus follows the screen")
+		_check(mentor_tile.focus_neighbor_left == mentor_tile.get_path_to(down_tile), "projected left focus follows the screen")
+		_check(down_tile.focus_neighbor_right == down_tile.get_path_to(mentor_tile), "projected right focus follows the screen")
+	if mentor_tile != null:
+		_check(mentor_tile.has_method("set_isometric_art") and mentor_tile.size == Vector2(56, 44), "opening uses projected 2D tile")
+		_check(mentor_tile._has_point(Vector2(28, 16)) and not mentor_tile._has_point(Vector2(0, 0)), "projected tile hit surface")
+		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "mentor" and mentor_tile.get_node("ArtSpriteSlot").visible, "mentor slot")
+		mentor_tile.pressed.emit()
+		_check(mentor_tile.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "party takes visual priority")
+	_button(view, "CampaignMentor").pressed.emit()
+	for id in ["CampaignTile0_2", "CampaignTile0_3", "CampaignTile0_4"]:
+		_button(view, id).pressed.emit()
+	_button(view, "CampaignMarkReturn").pressed.emit()
+	view.free()
+	var resumed := Opening.new()
+	resumed.configure(progression, path)
+	root.add_child(resumed)
+	_button(resumed, "CampaignContinue").pressed.emit()
+	_check(_button(resumed, "CampaignTile0_4").get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "resume restores party slot")
+	for cell in [Vector2i(1,4), Vector2i(1,3), Vector2i(2,3), Vector2i(3,3), Vector2i(4,3), Vector2i(5,3), Vector2i(5,2)]:
+		_button(resumed, "CampaignTile%d_%d" % [cell.x, cell.y]).pressed.emit()
+	_button(resumed, "CampaignEngageArchive").pressed.emit()
+	var details := _button(resumed, "ArchiveUnitDetailsToggle")
+	var roster := resumed.find_child("ArchiveRoster", true, false) as Label
+	_check(details != null and details.visible and roster != null and not roster.visible, "archive details start collapsed")
+	if details != null and roster != null:
+		var original_roster := roster.text
+		details.pressed.emit()
+		_check(roster.visible and roster.text == original_roster and details.accessibility_name == "Hide unit details", "archive details expand without altering stats")
+		details.pressed.emit()
+		_check(not roster.visible and details.accessibility_name == "Show unit details", "archive details collapse")
+	var hero := _button(resumed, "ArchiveTile0_1")
+	var ally := _button(resumed, "ArchiveTile0_2")
+	var crate := _button(resumed, "ArchiveTile2_2")
+	_check(hero != null and ally != null and crate != null, "archive board available")
+	if hero != null and ally != null and crate != null:
+		_check(hero.get_node("ArtSpriteSlot").get_meta("art_role") == "hero" and hero.get_node("ArtSpriteSlot").visible, "combat hero slot")
+		_check(ally.get_node("ArtSpriteSlot").get_meta("art_role") == "companion", "combat companion slot")
+		_check(crate.get_node("ArtTerrainSlot").get_meta("art_role") == "blocker" and crate.disabled, "combat blocker slot")
+		_check(hero.has_method("archive_painted") and hero.custom_minimum_size == Vector2(44,44) and ally.custom_minimum_size == Vector2(44,44), "painted Archive uses 44x44 hit regions")
+		var all_tiles: Array[Button] = []
+		for node in hero.get_parent().get_children():
+			if node is Button and str(node.name).begins_with("ArchiveTile"):
+				all_tiles.append(node)
+		_check(all_tiles.size() == 20, "Archive retains all 5x4 cells")
+		for i in range(all_tiles.size()):
+			var a: Button = all_tiles[i]
+			if not a.size.is_equal_approx(Vector2(44,44)) or a.scale.x < 1.0:
+				print("HIT SIZE ", a.name, " size=", a.size, " scale=", a.scale, " position=", a.position)
+			_check(a.size.is_equal_approx(Vector2(44,44)) and a.scale.x >= 1.0, "every Archive touch area is at least 44x44")
+			for point in a.TOP:
+				_check(point.x >= 0.0 and point.x <= 44.0 and point.y >= 0.0 and point.y <= 44.0, "highlight stays inside its touch target")
+			for j in range(i + 1, all_tiles.size()):
+				var b: Button = all_tiles[j]
+				if Rect2(a.position, a.size * a.scale).intersects(Rect2(b.position, b.size * b.scale)):
+					print("HIT OVERLAP ", a.name, " ", a.position, " ", a.size, " / ", b.name, " ", b.position, " ", b.size)
+				_check(not Rect2(a.position, a.size * a.scale).intersects(Rect2(b.position, b.size * b.scale)), "Archive touch areas do not overlap")
+		var enemy := _button(resumed, "ArchiveTile3_1")
+		var move := _button(resumed, "ArchiveTile2_1")
+		_check(enemy.get_node("ArtSpriteSlot").get_meta("art_role") == "enemy", "combat enemy slot")
+		_check(not move.disabled and move.focus_mode == Control.FOCUS_ALL and move.get_node("ArtHighlightSlot").get_meta("art_role") == "move", "reachable move slot and focus")
+		move.pressed.emit()
+		_check(move.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat move updates hero slot")
+	resumed.free()
+	var combat_resume := Opening.new()
+	combat_resume.configure(progression, path)
+	root.add_child(combat_resume)
+	_button(combat_resume, "CampaignContinue").pressed.emit()
+	var restored_move := _button(combat_resume, "ArchiveTile2_1")
+	_check(restored_move != null and restored_move.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat resume restores moved hero slot")
+	combat_resume.free()
+	# A different origin must retain the existing rectangular control grid.
+	var other_path := "user://art-slot-other-origin-%d.json" % OS.get_process_id()
+	_check(not FileAccess.file_exists(other_path), "other-origin synthetic profile must start empty")
+	var other := Opening.new()
+	other.configure(progression, other_path)
+	root.add_child(other)
+	var other_name := other.find_child("CampaignCharacterName", true, false) as LineEdit
+	var other_species := other.find_child("CampaignSpecies", true, false) as OptionButton
+	var other_class := other.find_child("CampaignClass", true, false) as OptionButton
+	var other_confirm := _button(other, "CampaignContinue")
+	_select(other_species, "human_terran")
+	_select(other_class, "engineer")
+	other_name.text = "Synthetic hero"
+	other_name.text_changed.emit(other_name.text)
+	other_confirm.pressed.emit()
+	_select(other_species, "anunnaki")
+	_select(other_class, "warrior")
+	other_name.text = "Synthetic companion"
+	other_name.text_changed.emit(other_name.text)
+	other_confirm.pressed.emit()
+	_check(other.get("_map_grid") is GridContainer, "other origin retains rectangular board")
+	other.free()
+	progression.free()
+	if failures.is_empty():
+		print("Opening art integration: movement, resume, first encounter and role slots passed")
+		quit(0)
+	else:
+		for message in failures:
+			printerr("FAIL: " + message)
+		quit(1)

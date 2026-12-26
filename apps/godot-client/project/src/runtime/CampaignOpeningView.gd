@@ -190,7 +190,7 @@ var _body_input: OptionButton
 var _origin_input: OptionButton
 var _back: Button
 var _confirm: Button
-var _map_grid: GridContainer
+var _map_grid: Control
 var _mentor: Button
 var _return: Button
 var _engage: Button
@@ -951,12 +951,33 @@ func _arrive(state: Dictionary) -> void:
 	_origin_map["opening_scene_beat"] = quest.get("opening_scene_beat", "")
 	_refresh_opening()
 
+const OpeningIsometricBoard = preload("res://src/visual/OpeningIsometricBoard.gd")
+const OpeningIsometricTile = preload("res://src/visual/OpeningIsometricTile.gd")
+
+func _configure_map_projection(use_isometric: bool, width: int, height: int) -> void:
+	if use_isometric == (_map_grid is GridContainer):
+		var old_index := _map_grid.get_index()
+		var was_visible := _map_grid.visible
+		_map_grid.free()
+		_map_grid = OpeningIsometricBoard.new() if use_isometric else GridContainer.new()
+		_layout.add_child(_map_grid)
+		_layout.move_child(_map_grid, old_index)
+		_map_grid.visible = was_visible
+	if _map_grid is GridContainer:
+		var grid := _map_grid as GridContainer
+		grid.columns = maxi(1, width)
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 4)
+	else:
+		_map_grid.call("configure", width, height)
+
 func _build_map(map: Dictionary) -> void:
+	var layout: Dictionary = map.get("map_layout", {})
+	var use_isometric: bool = _checkpoint.get("zone", "") == "origin" and map.get("area_id", "") == ArchiveEncounter.AREA_ID
+	_configure_map_projection(use_isometric, int(layout.get("width", 0)), int(layout.get("height", 0)))
 	for tile in _map_grid.get_children():
 		tile.free()
 	_tiles.clear()
-	var layout: Dictionary = map.get("map_layout", {})
-	_map_grid.columns = maxi(1, int(layout.get("width", 0)))
 	var anchors: Dictionary = map.get("spawn_anchors", {})
 	var marks := {
 		"arrival": ["A", "Arrival"],
@@ -1136,9 +1157,13 @@ func _build_map(map: Dictionary) -> void:
 	for y in range(int(layout.get("height", 0))):
 		for x in range(int(layout.get("width", 0))):
 			var cell := Vector2i(x, y)
-			var tile := Button.new()
+			var tile: Button = OpeningIsometricTile.new() if use_isometric else Button.new()
 			tile.name = "CampaignTile%d_%d" % [x, y]
 			tile.custom_minimum_size = Vector2(44, 44)
+			if use_isometric:
+				tile.call("configure_depth", x + y)
+				tile.scale = Vector2.ONE * float(_map_grid.call("board_scale"))
+				tile.position = _map_grid.call("cell_position", cell)
 			tile.text = "·"
 			tile.tooltip_text = "Move to %d, %d" % [x + 1, y + 1]
 			for id in marks:
@@ -1157,6 +1182,12 @@ func _build_map(map: Dictionary) -> void:
 
 func _refresh_opening() -> void:
 	var active: bool = _checkpoint["encounter"].get("status") == "active"
+	var archive_painted: bool = active and _checkpoint["encounter"].get("id", "") == ArchiveEncounter.ID
+	var frame := _layout.get_parent() as MarginContainer
+	var horizontal_margin := 2 if archive_painted else 20
+	frame.add_theme_constant_override("margin_left", horizontal_margin)
+	frame.add_theme_constant_override("margin_right", horizontal_margin)
+	_layout.add_theme_constant_override("separation", 0 if archive_painted else 12)
 	_map_grid.visible = not active
 	_mentor.visible = not active
 	_return.visible = not active
@@ -1386,6 +1417,8 @@ func _refresh_opening() -> void:
 	_return.visible = zone == "origin"
 	_feedback.text = "%s and %s" % [_checkpoint["hero"]["name"], _checkpoint["companion"]["name"]]
 	_refresh_map()
+
+const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
 
 func _refresh_map() -> void:
 	var travel: Dictionary = _checkpoint["travel"]
@@ -1636,10 +1669,19 @@ func _refresh_map() -> void:
 				tile.tooltip_text += " · Hidden in this layer"
 		if position == Court.STAIR and Campaign.at_veilcourt_arrival(_checkpoint) and not Campaign.astral_route_ready(_checkpoint):
 			tile.tooltip_text = "Reflection Court stair · Requires the filed petition, calibration, and level %d" % Expedition.ACT_IV_LEVEL
+		if zone == "origin" and _origin_map.get("area_id", "") == ArchiveEncounter.AREA_ID:
+			var art_mentor := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
+			var art_sprite := "hero" if position == cell else ("mentor" if position == art_mentor else "")
+			var art_terrain := "blocker" if str(tile.get_meta("caption")) == char(215) else "floor"
+			OpeningBoardArtSlots.assign(tile, art_terrain, art_sprite, "move" if not tile.disabled else "", position.x + 2 * position.y)
+		else:
+			OpeningBoardArtSlots.clear(tile)
 		# Blocked and non-adjacent tiles are not keyboard destinations.
 		tile.focus_mode = Control.FOCUS_NONE if tile.disabled else Control.FOCUS_ALL
 		if first_choice == null and not tile.disabled:
 			first_choice = tile
+	if _map_grid is OpeningIsometricBoard:
+		_map_grid.call("update_focus", _tiles)
 	var mentor_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("mentor", {}))
 	var return_cell := _coordinate(_origin_map.get("spawn_anchors", {}).get("safe_return", {}))
 	var status := Campaign.encounter_status(_checkpoint, ArchiveEncounter.ID)

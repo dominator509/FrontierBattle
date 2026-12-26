@@ -24,9 +24,14 @@ const OPPONENT_DISPLAY := {
 	Wilderness.PATROL_OPPONENT: ["P", "Pressure Front Patroller", "Subdue the patroller"]
 }
 
-var _board := GridContainer.new()
+const OpeningIsometricBoard = preload("res://src/visual/ArchivePaintBoard.gd")
+const OpeningIsometricTile = preload("res://src/visual/ArchivePaintTile.gd")
+var _board: Control = GridContainer.new()
+var _board_width := 0
+var _board_height := 0
 var _turn := Label.new()
 var _roster := Label.new()
+var _details_toggle := Button.new()
 var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
@@ -71,6 +76,13 @@ func _ready() -> void:
 	_board.add_theme_constant_override("h_separation", 4)
 	_board.add_theme_constant_override("v_separation", 4)
 	add_child(_board)
+	_details_toggle.name = "ArchiveUnitDetailsToggle"
+	_details_toggle.text = "Show unit details"
+	_details_toggle.accessibility_name = _details_toggle.text
+	_details_toggle.custom_minimum_size.y = 44
+	_details_toggle.hide()
+	_details_toggle.pressed.connect(_toggle_unit_details)
+	add_child(_details_toggle)
 	add_child(_events)
 	_strike.name = "ArchiveStrike"
 	_strike.custom_minimum_size.y = 44
@@ -122,6 +134,11 @@ func _ready() -> void:
 	_guard.focus_entered.connect(func(): inset_focus_requested.emit())
 	add_child(_guard)
 
+func _toggle_unit_details() -> void:
+	_roster.visible = not _roster.visible
+	_details_toggle.text = "Hide unit details" if _roster.visible else "Show unit details"
+	_details_toggle.accessibility_name = _details_toggle.text
+
 func set_narrow_layout(narrow: bool) -> void:
 	_special_attack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
 
@@ -135,6 +152,8 @@ func focused_inset_action() -> Control:
 	if _guard.has_focus():
 		return _guard
 	return null
+
+const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
 
 func show_turn(checkpoint: Dictionary) -> void:
 	var state: Dictionary = checkpoint["encounter"]
@@ -318,7 +337,25 @@ func show_turn(checkpoint: Dictionary) -> void:
 			events.append("The attack spent the mark.")
 	_events.text = " ".join(events)
 	_events.visible = not events.is_empty()
-	if _board.columns != state["width"] or _tiles.size() != state["width"] * state["height"]:
+	var projected: bool = state.get("id", "") == Encounter.ID
+	if projected != (_board is OpeningIsometricBoard):
+		var index := _board.get_index()
+		_board.free()
+		_board = OpeningIsometricBoard.new() if projected else GridContainer.new()
+		add_child(_board)
+		move_child(_board, index)
+		_details_toggle.visible = projected
+		_roster.visible = not projected
+		_details_toggle.text = "Show unit details"
+		_details_toggle.accessibility_name = _details_toggle.text
+		if projected:
+			move_child(_roster, _details_toggle.get_index())
+		else:
+			move_child(_roster, _board.get_index())
+		_tiles.clear()
+		_board_width = 0
+		_board_height = 0
+	if _board_width != int(state["width"]) or _board_height != int(state["height"]) or _tiles.size() != state["width"] * state["height"]:
 		for tile in _board.get_children():
 			tile.free()
 		_tiles.clear()
@@ -361,6 +398,14 @@ func show_turn(checkpoint: Dictionary) -> void:
 				tile.tooltip_text += " · %d AP" % budget["move_cost"]
 			if first_move == null:
 				first_move = tile
+		if state.get("id", "") == Encounter.ID:
+			var art_sprite := id if id in ["hero", "companion"] else ("enemy" if id == opponent else "")
+			var art_highlight := "target" if id == opponent and state["strike_damage"] > 0 else ("move" if not tile.disabled else "")
+			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight, cell.x + 2 * cell.y)
+		else:
+			OpeningBoardArtSlots.clear(tile)
+	if _board is OpeningIsometricBoard:
+		_board.call("update_focus", _tiles)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
@@ -474,13 +519,24 @@ func _request_field_aid(member: String) -> void:
 		command_requested.emit(_actor, Encounter.FIELD_AID, Vector2i(cell["x"], cell["y"]))
 
 func _build_board(width: int, height: int) -> void:
-	_board.columns = width
+	_board_width = width
+	_board_height = height
+	if _board is GridContainer:
+		(_board as GridContainer).columns = width
+		_board.add_theme_constant_override("h_separation", 4)
+		_board.add_theme_constant_override("v_separation", 4)
+	else:
+		_board.call("configure", width, height)
 	for y in range(height):
 		for x in range(width):
 			var cell := Vector2i(x, y)
-			var tile := Button.new()
+			var tile: Button = OpeningIsometricTile.new() if _board is OpeningIsometricBoard else Button.new()
 			tile.name = "ArchiveTile%d_%d" % [x, y]
 			tile.custom_minimum_size = Vector2(44, 44)
+			if _board is OpeningIsometricBoard:
+				tile.call("configure_depth", x + y)
+				tile.scale = Vector2.ONE * float(_board.call("board_scale"))
+				tile.position = _board.call("cell_position", cell)
 			tile.pressed.connect(_request_move.bind(cell))
 			_tiles[cell] = tile
 			_board.add_child(tile)
