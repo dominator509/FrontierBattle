@@ -146,10 +146,10 @@ func _run() -> void:
 		synthetic_state["units"]["hero"]["hp"] = 0
 		synthetic_state["events"] = [{"attacker": opponent, "defender": "hero", "damage": 10}]
 		motion_view.show_turn(synthetic)
-		_check(motion_slot.visible and motion_slot.get_meta("motion_mode") == "defeat", "actual combat view shows a transient defeat reaction")
+		_check(motion_slot.visible and motion_slot.get_meta("motion_mode") == "defeat" and motion_tile.get_meta("visual_defeat_shadow", false), "actual combat view shows a grounded transient defeat reaction")
 		var ghost := motion_slot.get_node("AnunnakiMotion")
 		ghost._process(0.37)
-		_check(not motion_slot.visible, "defeat reaction clears without altering tile rules")
+		_check(not motion_slot.visible and not motion_tile.get_meta("visual_defeat_shadow", false), "defeat reaction clears without altering tile rules")
 		motion_view.free()
 		_check(hero_art.get_meta("figure_enlarged", false) and ally_art.get_meta("figure_enlarged", false), "initial non-overlapping figures are enlarged")
 		_check(hero_art.offset_bottom == -22.0 and ally_art.offset_bottom == -22.0, "figure feet align with tile center")

@@ -369,6 +369,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var first_move: Button
 	for cell in _tiles:
 		var tile: Button = _tiles[cell]
+		tile.set_meta("visual_defeat_shadow", false)
 		var coordinate := {"x": cell.x, "y": cell.y}
 		var id: String = occupied.get(cell, "")
 		var blocked: bool = state["blocked_cells"].has(coordinate)
@@ -425,6 +426,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 								old_motion.name = "AnunnakiMotion"
 								empty_slot.add_child(old_motion)
 							empty_slot.show()
+							tile.set_meta("visual_defeat_shadow", true)
+							tile.queue_redraw()
 							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true)
 			if not art_sprite.is_empty():
 				var facing: String = BattleFacing.direction(state, id)

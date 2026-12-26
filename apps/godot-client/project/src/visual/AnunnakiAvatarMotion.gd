@@ -92,6 +92,10 @@ func _process(delta: float) -> void:
 	if _mode != "idle" and _elapsed >= FRAME_SECONDS * SEQUENCES[_mode].size():
 		if _mode == "defeat" and _hide_after_defeat:
 			_slot.hide()
+			var tile := _slot.get_parent()
+			if tile is CanvasItem:
+				tile.set_meta("visual_defeat_shadow", false)
+				tile.queue_redraw()
 			stop()
 			return
 		_elapsed = 0.0
