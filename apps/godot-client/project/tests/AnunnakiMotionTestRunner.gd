@@ -23,7 +23,7 @@ func _run() -> void:
 	assert(slot.position == base + Vector2(-44, -22))
 	player._process(0.13)
 	assert(slot.position.x > base.x - 44 and slot.position.x < base.x)
-	assert((slot.texture as AtlasTexture).region == Rect2(0, 256, 256, 256))
+	assert((slot.texture as AtlasTexture).atlas == Motion.ANUNNAKI_INBETWEENS and (slot.texture as AtlasTexture).region == Rect2(0, 0, 256, 256))
 	player.configure(slot, "up_right", "action", false)
 	player._process(0.13)
 	assert((slot.texture as AtlasTexture).region == Rect2(512, 512, 256, 256))
@@ -40,7 +40,9 @@ func _run() -> void:
 	assert((slot.texture as AtlasTexture).region == Rect2(768, 768, 256, 256))
 	player.configure(slot, "up_left", "defeat", false, true)
 	slot.show()
-	player._process(0.37)
+	player._process(0.25)
+	assert(slot.visible and slot.modulate.a < 1.0)
+	player._process(0.36)
 	assert(not slot.visible and not player.is_processing())
 	player.stop()
 	assert(not player.is_processing() and slot.scale == Vector2.ONE)
@@ -52,6 +54,9 @@ func _run() -> void:
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "walk")
 	state.events = [{"attacker": "hero", "defender": "enemy"}]
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "action")
+	state.events = [{"attacker": "enemy", "defender": "hero", "missed": true}]
+	var miss: Dictionary = view.call("_visual_motion_triggers", state)
+	assert(miss.get("enemy") == "action" and not miss.has("hero"))
 	state.events = [{"attacker": "enemy", "defender": "hero"}]
 	var exchange: Dictionary = view.call("_visual_motion_triggers", state)
 	assert(exchange.get("hero") == "hit" and exchange.get("enemy") == "action")

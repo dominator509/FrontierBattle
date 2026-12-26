@@ -170,6 +170,8 @@ var _visual_events: Array = []
 var _visual_walk_origins: Dictionary = {}
 
 func show_turn(checkpoint: Dictionary) -> void:
+	_guard.disabled = false
+	_details_toggle.disabled = false
 	var state: Dictionary = checkpoint["encounter"]
 	var motion_triggers := _visual_motion_triggers(state)
 	var opponent: String = state["opponent"]
@@ -595,7 +597,7 @@ func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 				var defender: String = event.get("defender", "")
 				if attacker in ["hero", "companion", str(state.get("opponent", ""))]:
 					_append_motion(triggers, attacker, "action")
-				if defender in ["hero", "companion", str(state.get("opponent", ""))]:
+				if defender in ["hero", "companion", str(state.get("opponent", ""))] and not event.get("missed", false):
 					_append_motion(triggers, defender, "defeat" if int(units.get(defender, {}).get("hp", 0)) <= 0 else "hit")
 	_visual_units = units.duplicate(true)
 	_visual_events = events.duplicate(true)

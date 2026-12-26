@@ -152,7 +152,7 @@ func _run() -> void:
 		motion_view.show_turn(synthetic)
 		_check(motion_slot.visible and motion_slot.get_meta("motion_mode") == "defeat" and motion_tile.get_meta("visual_defeat_shadow", false), "actual combat view shows a grounded transient defeat reaction")
 		var ghost := motion_slot.get_node("AnunnakiMotion")
-		ghost._process(0.37)
+		ghost._process(0.61)
 		_check(not motion_slot.visible and not motion_tile.get_meta("visual_defeat_shadow", false), "defeat reaction clears without altering tile rules")
 		synthetic_state["units"]["hero"]["hp"] = 10
 		synthetic_state["units"][opponent]["x"] = 4
@@ -164,6 +164,10 @@ func _run() -> void:
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 10}]
 		motion_view.show_turn(synthetic)
 		_check(moving_enemy.visible and moving_enemy.get_meta("motion_mode") == "defeat", "pressure agent shows a defeat reaction")
+		motion_view.lock_outcome_controls()
+		_check((motion_view.get("_guard") as Button).disabled and (motion_view.get("_details_toggle") as Button).disabled, "outcome presentation blocks combat controls")
+		motion_view.show_turn(resumed.get("_checkpoint").duplicate(true))
+		_check(not (motion_view.get("_guard") as Button).disabled and not (motion_view.get("_details_toggle") as Button).disabled, "next fight restores reusable controls")
 		motion_view.free()
 		_check(hero_art.get_meta("figure_enlarged", false) and ally_art.get_meta("figure_enlarged", false), "initial non-overlapping figures are enlarged")
 		_check(hero_art.offset_bottom == -22.0 and ally_art.offset_bottom == -22.0, "figure feet align with tile center")
@@ -227,6 +231,25 @@ func _run() -> void:
 				board.call("update_focus", tile_map)
 				_check(not _silhouette_rect(first, attack_used, attack_image.get_size()).intersects(_silhouette_rect(second, widest_used, widest_image.get_size())), "Attack silhouette overlaps neighbor: %s and %s" % [first.name, second.name])
 				first_art.set_meta("motion_mode", "")
+				first_art.hide()
+				second_art.hide()
+		# Simultaneous attack and counterattack poses must also stay separate.
+		for i in range(all_tiles.size()):
+			for j in range(i + 1, all_tiles.size()):
+				var first: Button = all_tiles[i]
+				var second: Button = all_tiles[j]
+				var first_art := first.get_node("ArtSpriteSlot") as TextureRect
+				var second_art := second.get_node("ArtSpriteSlot") as TextureRect
+				first_art.texture = attack_texture
+				second_art.texture = attack_texture
+				first_art.set_meta("motion_mode", "action")
+				second_art.set_meta("motion_mode", "action")
+				first_art.show()
+				second_art.show()
+				board.call("update_focus", tile_map)
+				_check(not _silhouette_rect(first, attack_used, attack_image.get_size()).intersects(_silhouette_rect(second, attack_used, attack_image.get_size())), "Two attack silhouettes overlap: %s and %s" % [first.name, second.name])
+				first_art.set_meta("motion_mode", "")
+				second_art.set_meta("motion_mode", "")
 				first_art.hide()
 				second_art.hide()
 		combat.call("show_turn", resumed.get("_checkpoint"))

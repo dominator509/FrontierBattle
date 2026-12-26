@@ -76,18 +76,26 @@ func update_focus(tiles: Dictionary) -> void:
 			rim.shader = ARCHIVE_RIM
 			slot.material = rim
 		var enlarge := true
+		var near_action := false
+		var wide_action: bool = slot.get_meta("motion_mode", "") == "action" or slot.get_meta("motion_wide_action", false)
 		for other in occupied:
 			if other == actor_tile:
 				continue
 			var dx := absf(other.position.x - actor_tile.position.x)
 			var dy := absf(other.position.y - actor_tile.position.y)
-			# Wide sword poses need additional room beside an adjacent figure.
-			if (dx < 0.01 and dy < 57.6 * _scale) or ((slot.get_meta("motion_mode", "") == "action" or slot.get_meta("motion_wide_action", false)) and dx < 57.6 * _scale and dy < 57.6 * _scale):
+			if dx < 0.01 and dy < 57.6 * _scale:
 				enlarge = false
 				break
-		slot.offset_left = -6.7 if enlarge else 0.0
-		slot.offset_right = 6.7 if enlarge else 0.0
-		slot.offset_top = -35.4 if enlarge else -22.0
+			if wide_action and dx < 57.6 * _scale and dy < 57.6 * _scale:
+				var other_slot := other.get_node("ArtSpriteSlot") as TextureRect
+				if other_slot.get_meta("motion_mode", "") == "action" or other_slot.get_meta("motion_wide_action", false):
+					enlarge = false
+					break
+				near_action = true
+		var padding := 4.5 if near_action and enlarge else (6.7 if enlarge else 0.0)
+		slot.offset_left = -padding
+		slot.offset_right = padding
+		slot.offset_top = -31.0 if near_action and enlarge else (-35.4 if enlarge else -22.0)
 		slot.offset_bottom = -22.0
 		slot.set_meta("figure_enlarged", enlarge)
 	var directions := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
