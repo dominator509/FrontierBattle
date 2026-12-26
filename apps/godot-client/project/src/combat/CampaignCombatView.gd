@@ -32,6 +32,9 @@ var _board_height := 0
 var _turn := Label.new()
 var _roster := Label.new()
 var _details_toggle := Button.new()
+var _motion_toggle := Button.new()
+# -1 follows the system; 0/1 are an explicit session-only choice.
+var _motion_choice := -1
 var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
@@ -83,6 +86,11 @@ func _ready() -> void:
 	_details_toggle.hide()
 	_details_toggle.pressed.connect(_toggle_unit_details)
 	add_child(_details_toggle)
+	_motion_toggle.name = "ArchiveMotionToggle"
+	_motion_toggle.custom_minimum_size.y = 44
+	_motion_toggle.pressed.connect(_toggle_motion)
+	_motion_toggle.hide()
+	add_child(_motion_toggle)
 	add_child(_events)
 	_strike.name = "ArchiveStrike"
 	_strike.custom_minimum_size.y = 44
@@ -345,6 +353,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_events.text = " ".join(events)
 	_events.visible = not events.is_empty()
 	var projected: bool = state.get("id", "") == Encounter.ID
+	_motion_toggle.visible = projected
+	_update_motion_toggle()
 	if projected != (_board is OpeningIsometricBoard):
 		var index := _board.get_index()
 		_board.free()
@@ -528,9 +538,43 @@ func show_turn(checkpoint: Dictionary) -> void:
 	else:
 		_guard.grab_focus()
 
-# Unknown system preference is treated as reduced motion.
+# An unknown system preference defaults to reduced motion until the player opts in.
+func _system_motion_preference() -> int:
+	return int(DisplayServer.call("accessibility_should_reduce_animation")) if DisplayServer.has_method("accessibility_should_reduce_animation") else -1
+
 func _reduce_motion() -> bool:
-	return not DisplayServer.has_method("accessibility_should_reduce_animation") or int(DisplayServer.call("accessibility_should_reduce_animation")) != 0
+	var system := _system_motion_preference()
+	if system == 1:
+		return true
+	return _motion_choice == 1 if _motion_choice >= 0 else system != 0
+
+func _update_motion_toggle() -> void:
+	var locked := _system_motion_preference() == 1
+	_motion_toggle.disabled = locked
+	_motion_toggle.text = "Motion reduced by system" if locked else ("Enable motion" if _reduce_motion() else "Reduce motion")
+	_motion_toggle.accessibility_name = _motion_toggle.text
+	_motion_toggle.tooltip_text = "Motion is reduced when the system requests it. Otherwise this choice lasts for this session."
+
+func _toggle_motion() -> void:
+	if _system_motion_preference() == 1:
+		return
+	_motion_choice = 0 if _reduce_motion() else 1
+	_update_motion_toggle()
+	for tile in _tiles.values():
+		var slot := tile.get_node_or_null("ArtSpriteSlot") as TextureRect
+		if slot == null or not slot.visible or not slot.texture is AtlasTexture:
+			continue
+		var animator := slot.get_node_or_null("AnunnakiMotion")
+		if animator != null:
+			animator.configure(slot, str(slot.get_meta("battle_facing", "")), "", _reduce_motion(), false, (slot.texture as AtlasTexture).atlas)
+			animator.sync_layout()
+
+func lock_outcome_controls() -> void:
+	for tile in _tiles.values():
+		tile.disabled = true
+		tile.focus_mode = Control.FOCUS_NONE
+	for button in [_strike, _special_attack, _mark_target, _rally, _reroute, _clear_rubble, _guard, _details_toggle, _motion_toggle] + _field_aid_buttons.values():
+		button.disabled = true
 
 func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 	var triggers := {}

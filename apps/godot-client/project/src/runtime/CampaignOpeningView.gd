@@ -1364,7 +1364,7 @@ func _refresh_opening() -> void:
 			var aid: Dictionary = _combat.get("_field_aid_buttons")
 			for member in ["hero", "companion"]:
 				actions.append(aid[member])
-			actions.append_array([_combat.get("_reroute"), _combat.get("_clear_rubble"), _combat.get("_guard"), _combat.get("_details_toggle")])
+			actions.append_array([_combat.get("_reroute"), _combat.get("_clear_rubble"), _combat.get("_guard"), _combat.get("_details_toggle"), _combat.get("_motion_toggle")])
 			_archive_overlay.attach(board, info, actions)
 			_archive_overlay.sync()
 		if _combat.focused_inset_action() != null:
@@ -2058,7 +2058,18 @@ func _engage_archive() -> void:
 	_apply_campaign_result(_campaign.enter_archive_conflict())
 
 func _combat_command(actor: String, action: String, destination: Vector2i) -> void:
-	_apply_campaign_result(_campaign.combat_command(actor, action, destination))
+	var result: Dictionary = _campaign.combat_command(actor, action, destination)
+	if result.get("ok", false) and _checkpoint.get("encounter", {}).get("status") == "active" and result.get("encounter", {}).get("id", "") == ArchiveEncounter.ID and result.get("encounter", {}).get("status") != "active" and not _combat._reduce_motion():
+		# The result is already saved. Keep only the visual board briefly for the
+		# final reaction; all commands stay disabled while it plays.
+		_checkpoint = result
+		_combat.show_turn(_checkpoint)
+		_combat.lock_outcome_controls()
+		await get_tree().create_timer(1.0).timeout
+		if is_inside_tree() and _checkpoint == result:
+			_refresh_opening()
+		return
+	_apply_campaign_result(result)
 
 func _speak_to_warden() -> void:
 	_apply_campaign_result(_campaign.speak_to_warden())
