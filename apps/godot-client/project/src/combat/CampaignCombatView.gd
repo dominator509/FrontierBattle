@@ -156,6 +156,7 @@ func focused_inset_action() -> Control:
 const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
 const BattleFacing = preload("res://src/visual/BattleFacing.gd")
 const AnunnakiMotion = preload("res://src/visual/AnunnakiAvatarMotion.gd")
+const PressureAgentSheet = preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
 var _visual_units: Dictionary = {}
 var _visual_events: Array = []
 var _visual_walk_origins: Dictionary = {}
@@ -417,10 +418,10 @@ func show_turn(checkpoint: Dictionary) -> void:
 				# A defeated character may briefly remain as a visual-only reaction;
 				# the existing tile's availability and accessible name stay unchanged.
 				if not _reduce_motion():
-					for fallen in ["hero", "companion"]:
+					for fallen in ["hero", "companion", opponent]:
 						var unit: Dictionary = state["units"].get(fallen, {})
 						var character: Dictionary = checkpoint.get(fallen, {})
-						if "defeat" in str(motion_triggers.get(fallen, "")).split("|") and str(character.get("species_id", "")).to_lower() == "anunnaki" and Vector2i(unit.get("x", -1), unit.get("y", -1)) == cell:
+						if "defeat" in str(motion_triggers.get(fallen, "")).split("|") and (fallen == opponent or str(character.get("species_id", "")).to_lower() == "anunnaki") and Vector2i(unit.get("x", -1), unit.get("y", -1)) == cell:
 							if old_motion == null:
 								old_motion = AnunnakiMotion.new()
 								old_motion.name = "AnunnakiMotion"
@@ -428,7 +429,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 							empty_slot.show()
 							tile.set_meta("visual_defeat_shadow", true)
 							tile.queue_redraw()
-							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true)
+							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true, PressureAgentSheet if fallen == opponent else AnunnakiMotion.SHEET)
 			if not art_sprite.is_empty():
 				var facing: String = BattleFacing.direction(state, id)
 				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
@@ -436,12 +437,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 				slot.flip_h = facing.ends_with("left")
 				var motion := slot.get_node_or_null("AnunnakiMotion")
 				var character: Dictionary = checkpoint.get(id, {}) if id in ["hero", "companion"] else {}
-				if str(character.get("species_id", "")).to_lower() == "anunnaki":
+				if id == opponent or str(character.get("species_id", "")).to_lower() == "anunnaki":
 					if motion == null:
 						motion = AnunnakiMotion.new()
 						motion.name = "AnunnakiMotion"
 						slot.add_child(motion)
-					motion.configure(slot, facing, motion_triggers.get(id, ""), _reduce_motion())
+					motion.configure(slot, facing, motion_triggers.get(id, ""), _reduce_motion(), false, PressureAgentSheet if id == opponent else AnunnakiMotion.SHEET)
 				elif motion != null:
 					motion.stop()
 
@@ -537,7 +538,7 @@ func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 	var units: Dictionary = state.get("units", {})
 	var events: Array = state.get("events", [])
 	if not _visual_units.is_empty():
-		for id in ["hero", "companion"]:
+		for id in ["hero", "companion", str(state.get("opponent", ""))]:
 			if units.has(id) and _visual_units.has(id):
 				var now: Dictionary = units[id]
 				var before: Dictionary = _visual_units[id]
@@ -548,9 +549,9 @@ func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 			for event in events:
 				var attacker: String = event.get("attacker", "")
 				var defender: String = event.get("defender", "")
-				if attacker in ["hero", "companion"]:
+				if attacker in ["hero", "companion", str(state.get("opponent", ""))]:
 					_append_motion(triggers, attacker, "action")
-				if defender in ["hero", "companion"]:
+				if defender in ["hero", "companion", str(state.get("opponent", ""))]:
 					_append_motion(triggers, defender, "defeat" if int(units.get(defender, {}).get("hp", 0)) <= 0 else "hit")
 	_visual_units = units.duplicate(true)
 	_visual_events = events.duplicate(true)

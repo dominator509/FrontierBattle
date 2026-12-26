@@ -16,12 +16,18 @@ var _base_position := Vector2.ZERO
 var _layout_synced := false
 var _walk_offset := Vector2.ZERO
 var _frames: Array[AtlasTexture] = []
+var _atlas: Texture2D
 
 func _ready() -> void:
+	_set_atlas(SHEET)
+
+func _set_atlas(atlas: Texture2D) -> void:
+	_atlas = atlas
+	_frames.clear()
 	for row in range(4):
 		for column in range(4):
 			var frame := AtlasTexture.new()
-			frame.atlas = SHEET
+			frame.atlas = _atlas
 			frame.region = Rect2(column * 256, row * 256, 256, 256)
 			_frames.append(frame)
 
@@ -29,8 +35,10 @@ static func frame_row(mode: String, frame: int) -> int:
 	var sequence: Array = SEQUENCES.get(mode, SEQUENCES["idle"])
 	return int(sequence[clampi(frame, 0, sequence.size() - 1)])
 
-func configure(slot: TextureRect, facing: String, trigger: String, reduced: bool, hide_after_defeat: bool = false) -> void:
+func configure(slot: TextureRect, facing: String, trigger: String, reduced: bool, hide_after_defeat: bool = false, sheet: Texture2D = SHEET) -> void:
 	_slot = slot
+	if _atlas != sheet:
+		_set_atlas(sheet)
 	_direction = facing if COLUMNS.has(facing) else "down_right"
 	_reduced = reduced
 	_hide_after_defeat = hide_after_defeat

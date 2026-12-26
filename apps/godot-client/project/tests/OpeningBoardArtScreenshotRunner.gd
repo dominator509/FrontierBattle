@@ -270,6 +270,7 @@ func _run() -> void:
 				player._process(0.13)
 			var combat := view.get("_combat") as Control
 			opening_board.call("update_focus", combat.get("_tiles"))
+			player.sync_layout()
 			player._process(0.0)
 			await RenderingServer.frame_post_draw
 			var file := directory.path_join("anunnaki-" + mode + ".png")
@@ -278,6 +279,26 @@ func _run() -> void:
 			if err != OK or FileAccess.get_sha256(path) != unchanged:
 				capture_failed = true
 		player.configure(hero_slot, "down_right", "", true)
+		var agent_tile := _button(view, "ArchiveTile3_1")
+		var agent_slot := agent_tile.get_node("ArtSpriteSlot") as TextureRect
+		var agent_player := agent_slot.get_node("AnunnakiMotion")
+		var agent_sheet := preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
+		for mode in ["idle", "walk", "action", "hit"]:
+			agent_player.configure(agent_slot, "up_left", mode, false, false, agent_sheet)
+			agent_player.set_process(false)
+			if mode in ["walk", "action"]:
+				agent_player._process(0.13)
+			var combat := view.get("_combat") as Control
+			opening_board.call("update_focus", combat.get("_tiles"))
+			agent_player.sync_layout()
+			agent_player._process(0.0)
+			await RenderingServer.frame_post_draw
+			var file := directory.path_join("pressure-agent-" + mode + ".png")
+			var err := root.get_texture().get_image().save_png(file)
+			print("PRESSURE AGENT FRAME ", mode, " path=", file, " sprite=", agent_slot.get_global_rect(), " root=", root.size, " save_error=", err)
+			if err != OK or FileAccess.get_sha256(path) != unchanged:
+				capture_failed = true
+		agent_player.configure(agent_slot, "up_left", "", true, false, agent_sheet)
 	if requested_width >= 1200:
 		var left_rail := view.find_child("ArchiveActionOverlay", true, false) as Control
 		var right_rail := view.find_child("ArchiveInfoOverlay", true, false) as Control

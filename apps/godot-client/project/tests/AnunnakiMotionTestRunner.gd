@@ -34,6 +34,10 @@ func _run() -> void:
 	player.configure(slot, "down_right", "action|hit", false)
 	player._process(0.49)
 	assert(slot.get_meta("motion_mode") == "hit")
+	var agent_sheet := preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
+	player.configure(slot, "up_left", "hit", false, false, agent_sheet)
+	assert((slot.texture as AtlasTexture).atlas == agent_sheet)
+	assert((slot.texture as AtlasTexture).region == Rect2(768, 768, 256, 256))
 	player.configure(slot, "up_left", "defeat", false, true)
 	slot.show()
 	player._process(0.37)
@@ -42,14 +46,15 @@ func _run() -> void:
 	assert(not player.is_processing() and slot.scale == Vector2.ONE)
 	var view := preload("res://src/combat/CampaignCombatView.gd").new()
 	root.add_child(view)
-	var state := {"units": {"hero": {"x": 0, "y": 0, "hp": 10}, "companion": {"x": 0, "y": 1, "hp": 10}}, "events": []}
+	var state := {"opponent": "enemy", "units": {"hero": {"x": 0, "y": 0, "hp": 10}, "companion": {"x": 0, "y": 1, "hp": 10}, "enemy": {"x": 3, "y": 1, "hp": 10}}, "events": []}
 	assert(view.call("_visual_motion_triggers", state).is_empty())
 	state.units.hero.x = 1
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "walk")
 	state.events = [{"attacker": "hero", "defender": "enemy"}]
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "action")
 	state.events = [{"attacker": "enemy", "defender": "hero"}]
-	assert(view.call("_visual_motion_triggers", state).get("hero") == "hit")
+	var exchange: Dictionary = view.call("_visual_motion_triggers", state)
+	assert(exchange.get("hero") == "hit" and exchange.get("enemy") == "action")
 	state.events = [{"attacker": "hero", "defender": "enemy", "damage": 2}, {"attacker": "enemy", "defender": "hero", "damage": 1}]
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "action|hit")
 	state.units.hero.hp = 0

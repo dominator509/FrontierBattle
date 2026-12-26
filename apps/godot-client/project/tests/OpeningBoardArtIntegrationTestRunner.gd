@@ -140,9 +140,13 @@ func _run() -> void:
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 1}]
 		motion_view.show_turn(synthetic)
 		_check(motion_slot.get_meta("motion_mode") == "action", "actual combat view routes an attack to action")
+		var enemy_probe := motion_view.find_child("ArchiveTile3_1", true, false) as Button
+		var enemy_slot := enemy_probe.get_node("ArtSpriteSlot") as TextureRect
+		_check(enemy_slot.get_meta("motion_mode") == "hit", "actual combat view routes the agent's hit reaction")
 		synthetic_state["events"] = [{"attacker": opponent, "defender": "hero", "damage": 1}]
 		motion_view.show_turn(synthetic)
 		_check(motion_slot.get_meta("motion_mode") == "hit", "actual combat view routes a hit to reaction")
+		_check(enemy_slot.get_meta("motion_mode") == "action", "actual combat view animates the pressure agent's attack")
 		synthetic_state["units"]["hero"]["hp"] = 0
 		synthetic_state["events"] = [{"attacker": opponent, "defender": "hero", "damage": 10}]
 		motion_view.show_turn(synthetic)
@@ -150,6 +154,16 @@ func _run() -> void:
 		var ghost := motion_slot.get_node("AnunnakiMotion")
 		ghost._process(0.37)
 		_check(not motion_slot.visible and not motion_tile.get_meta("visual_defeat_shadow", false), "defeat reaction clears without altering tile rules")
+		synthetic_state["units"]["hero"]["hp"] = 10
+		synthetic_state["units"][opponent]["x"] = 4
+		synthetic_state["events"] = []
+		motion_view.show_turn(synthetic)
+		var moving_enemy := (motion_view.find_child("ArchiveTile4_1", true, false) as Button).get_node("ArtSpriteSlot") as TextureRect
+		_check(moving_enemy.get_meta("motion_mode") == "walk" and (moving_enemy.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "pressure agent walks from its previous tile")
+		synthetic_state["units"][opponent]["hp"] = 0
+		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 10}]
+		motion_view.show_turn(synthetic)
+		_check(moving_enemy.visible and moving_enemy.get_meta("motion_mode") == "defeat", "pressure agent shows a defeat reaction")
 		motion_view.free()
 		_check(hero_art.get_meta("figure_enlarged", false) and ally_art.get_meta("figure_enlarged", false), "initial non-overlapping figures are enlarged")
 		_check(hero_art.offset_bottom == -22.0 and ally_art.offset_bottom == -22.0, "figure feet align with tile center")
@@ -233,7 +247,8 @@ func _run() -> void:
 		_check(enemy.get_node("ArtSpriteSlot").get_meta("art_role") == "enemy", "combat enemy slot")
 		_check(hero_art.get_meta("battle_facing") == "down_right" and not hero_art.flip_h, "hero faces the enemy")
 		var enemy_art := enemy.get_node("ArtSpriteSlot") as TextureRect
-		_check(enemy_art.get_meta("battle_facing") == "up_left" and enemy_art.flip_h, "enemy faces the party")
+		_check(enemy_art.get_meta("battle_facing") == "up_left" and not enemy_art.flip_h and enemy_art.texture is AtlasTexture, "enemy faces the party")
+		_check((enemy_art.texture as AtlasTexture).atlas == preload("res://assets/opening_preview/pressure_agent_motion_sheet.png"), "enemy uses its own original atlas")
 		_check(not move.disabled and move.focus_mode == Control.FOCUS_ALL and move.get_node("ArtHighlightSlot").get_meta("art_role") == "move", "reachable move slot and focus")
 		move.pressed.emit()
 		_check(move.get_node("ArtSpriteSlot").get_meta("art_role") == "hero", "combat move updates hero slot")
