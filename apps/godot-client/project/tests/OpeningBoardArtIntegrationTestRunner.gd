@@ -134,7 +134,10 @@ func _run() -> void:
 		_check(motion_slot.get_meta("motion_mode") == "walk", "actual combat view routes movement to walk")
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "walk starts at the prior tile")
 		var moving_player := motion_slot.get_node("AnunnakiMotion")
-		moving_player._process(0.8)
+		var expected_mid: Vector2 = (motion_view.get("_board").call("cell_position", Vector2i(1, 1)) - motion_view.get("_board").call("cell_position", Vector2i(2, 1))) / motion_view.get("_board").call("board_scale")
+		moving_player._process(0.36)
+		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_equal_approx(expected_mid), "two-cell walk passes through the intermediate cell")
+		moving_player._process(0.36)
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_zero_approx(), "walk ends at the new tile")
 		var opponent: String = synthetic_state["opponent"]
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 1}]

@@ -19,11 +19,14 @@ func _run() -> void:
 	assert(player.is_processing())
 	player.sync_layout()
 	var base := slot.position
-	player.start_walk(Vector2(-44, -22))
-	assert(slot.position == base + Vector2(-44, -22))
+	var path: Array[Vector2] = [Vector2(-88, -44), Vector2(-44, -22), Vector2.ZERO]
+	player.start_walk(path)
+	assert(slot.position == base + Vector2(-88, -44))
 	player._process(0.13)
-	assert(slot.position.x > base.x - 44 and slot.position.x < base.x)
-	assert((slot.texture as AtlasTexture).atlas == Motion.ANUNNAKI_INBETWEENS and (slot.texture as AtlasTexture).region == Rect2(0, 0, 256, 256))
+	assert(slot.position.x > base.x - 88 and slot.position.x < base.x - 44)
+	assert((slot.texture as AtlasTexture).atlas == Motion.ANUNNAKI_INBETWEENS and (slot.texture as AtlasTexture).region == Rect2(0, 256, 256, 256))
+	player._process(0.23)
+	assert(slot.position.is_equal_approx(base + Vector2(-44, -22)))
 	player.configure(slot, "up_right", "action", false)
 	player._process(0.13)
 	assert((slot.texture as AtlasTexture).region == Rect2(512, 512, 256, 256))
@@ -48,7 +51,7 @@ func _run() -> void:
 	assert(not player.is_processing() and slot.scale == Vector2.ONE)
 	var view := preload("res://src/combat/CampaignCombatView.gd").new()
 	root.add_child(view)
-	var state := {"opponent": "enemy", "units": {"hero": {"x": 0, "y": 0, "hp": 10}, "companion": {"x": 0, "y": 1, "hp": 10}, "enemy": {"x": 3, "y": 1, "hp": 10}}, "events": []}
+	var state := {"width": 5, "height": 4, "blocked_cells": [], "opponent": "enemy", "units": {"hero": {"x": 0, "y": 0, "hp": 10}, "companion": {"x": 0, "y": 1, "hp": 10}, "enemy": {"x": 3, "y": 1, "hp": 10}}, "events": []}
 	assert(view.call("_visual_motion_triggers", state).is_empty())
 	state.units.hero.x = 1
 	assert(view.call("_visual_motion_triggers", state).get("hero") == "walk")

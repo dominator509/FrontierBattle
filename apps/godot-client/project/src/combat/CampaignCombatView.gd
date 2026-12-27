@@ -163,11 +163,13 @@ func focused_inset_action() -> Control:
 
 const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
 const BattleFacing = preload("res://src/visual/BattleFacing.gd")
+const BattleVisualPath = preload("res://src/visual/BattleVisualPath.gd")
 const AnunnakiMotion = preload("res://src/visual/AnunnakiAvatarMotion.gd")
 const PressureAgentSheet = preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
 var _visual_units: Dictionary = {}
 var _visual_events: Array = []
-var _visual_walk_origins: Dictionary = {}
+var _visual_walk_paths: Dictionary = {}
+var _visual_blockers: Array = []
 
 func show_turn(checkpoint: Dictionary) -> void:
 	_guard.disabled = false
@@ -468,10 +470,11 @@ func show_turn(checkpoint: Dictionary) -> void:
 			var animator := slot.get_node_or_null("AnunnakiMotion")
 			if animator != null:
 				animator.sync_layout()
-				if _visual_walk_origins.has(actor_id):
-					var origin: Vector2i = _visual_walk_origins[actor_id]
-					var distance: Vector2 = (_board.call("cell_position", origin) - _board.call("cell_position", cell)) / _board.call("board_scale")
-					animator.start_walk(distance)
+				if _visual_walk_paths.has(actor_id):
+					var points: Array[Vector2] = []
+					for point in _visual_walk_paths[actor_id]:
+						points.append((_board.call("cell_position", point) - _board.call("cell_position", cell)) / _board.call("board_scale"))
+					animator.start_walk(points)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
@@ -580,7 +583,7 @@ func lock_outcome_controls() -> void:
 
 func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 	var triggers := {}
-	_visual_walk_origins.clear()
+	_visual_walk_paths.clear()
 	var units: Dictionary = state.get("units", {})
 	var events: Array = state.get("events", [])
 	if not _visual_units.is_empty():
@@ -589,8 +592,11 @@ func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 				var now: Dictionary = units[id]
 				var before: Dictionary = _visual_units[id]
 				if now.get("x") != before.get("x") or now.get("y") != before.get("y"):
-					triggers[id] = "walk"
-					_visual_walk_origins[id] = Vector2i(int(before["x"]), int(before["y"]))
+					var destination := Vector2i(int(now["x"]), int(now["y"]))
+					var route := BattleVisualPath.path(int(state.get("width", 0)), int(state.get("height", 0)), _visual_blockers, _visual_units, id, destination)
+					if route.size() >= 2:
+						triggers[id] = "walk"
+						_visual_walk_paths[id] = route
 		if events != _visual_events:
 			for event in events:
 				var attacker: String = event.get("attacker", "")
@@ -601,6 +607,7 @@ func _visual_motion_triggers(state: Dictionary) -> Dictionary:
 					_append_motion(triggers, defender, "defeat" if int(units.get(defender, {}).get("hp", 0)) <= 0 else "hit")
 	_visual_units = units.duplicate(true)
 	_visual_events = events.duplicate(true)
+	_visual_blockers = state.get("blocked_cells", []).duplicate(true)
 	return triggers
 
 func _append_motion(triggers: Dictionary, actor: String, mode: String) -> void:

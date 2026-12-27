@@ -8,6 +8,7 @@ const COLUMNS := {"down_right": 0, "down_left": 1, "up_right": 2, "up_left": 3}
 const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 4, 5, 4, 1, 4], "action": [6, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 3, 3, 3, 3]}
 const IDLE_SCALE := [1.0, 0.99, 0.98, 0.99]
 const FRAME_SECONDS := 0.12
+const WALK_CELL_SECONDS := 0.36
 var _slot: TextureRect
 var _direction := "down_right"
 var _mode := "idle"
@@ -17,7 +18,7 @@ var _reduced := true
 var _hide_after_defeat := false
 var _base_position := Vector2.ZERO
 var _layout_synced := false
-var _walk_offset := Vector2.ZERO
+var _walk_points: Array[Vector2] = []
 var _frames: Array[AtlasTexture] = []
 var _atlas: Texture2D
 
@@ -48,7 +49,7 @@ func configure(slot: TextureRect, facing: String, trigger: String, reduced: bool
 	_reduced = reduced
 	_hide_after_defeat = hide_after_defeat
 	if not trigger.is_empty():
-		_walk_offset = Vector2.ZERO
+		_walk_points.clear()
 		_pending.clear()
 		for item in trigger.split("|"):
 			if SEQUENCES.has(item):
@@ -76,7 +77,7 @@ func stop() -> void:
 	_mode = "idle"
 	_pending.clear()
 	_elapsed = 0.0
-	_walk_offset = Vector2.ZERO
+	_walk_points.clear()
 	_layout_synced = false
 
 func sync_layout() -> void:
@@ -85,9 +86,9 @@ func sync_layout() -> void:
 		_layout_synced = true
 		_render()
 
-func start_walk(offset: Vector2) -> void:
-	if _mode == "walk" and not _reduced and _layout_synced:
-		_walk_offset = offset
+func start_walk(points: Array[Vector2]) -> void:
+	if _mode == "walk" and not _reduced and _layout_synced and points.size() >= 2:
+		_walk_points = points.duplicate()
 		_render()
 
 func _set_shadow_offset(offset: Vector2) -> void:
@@ -103,7 +104,8 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	_elapsed += delta
-	if _mode != "idle" and _elapsed >= FRAME_SECONDS * SEQUENCES[_mode].size():
+	var duration: float = WALK_CELL_SECONDS * maxi(1, _walk_points.size() - 1) if _mode == "walk" else FRAME_SECONDS * SEQUENCES[_mode].size()
+	if _mode != "idle" and _elapsed >= duration:
 		if _mode == "defeat" and _hide_after_defeat:
 			_slot.hide()
 			var tile := _slot.get_parent()
@@ -121,10 +123,14 @@ func _render() -> void:
 		return
 	var sequence: Array = SEQUENCES[_mode]
 	var index := 0 if _reduced else posmod(int(_elapsed / FRAME_SECONDS), sequence.size())
+	if _mode == "walk" and not _reduced:
+		index = mini(sequence.size() - 1, int(fmod(_elapsed, WALK_CELL_SECONDS) / WALK_CELL_SECONDS * sequence.size()))
 	var row := frame_row(_mode, index)
 	var travel := Vector2.ZERO
-	if _mode == "walk" and not _reduced:
-		travel = _walk_offset * (1.0 - clampf(_elapsed / (FRAME_SECONDS * SEQUENCES["walk"].size()), 0.0, 1.0))
+	if _mode == "walk" and not _reduced and _walk_points.size() >= 2:
+		var progress := clampf(_elapsed / WALK_CELL_SECONDS, 0.0, float(_walk_points.size() - 1))
+		var segment := mini(int(progress), _walk_points.size() - 2)
+		travel = _walk_points[segment].lerp(_walk_points[segment + 1], progress - segment)
 	if _layout_synced:
 		_slot.position = _base_position + travel
 	_set_shadow_offset(travel)
