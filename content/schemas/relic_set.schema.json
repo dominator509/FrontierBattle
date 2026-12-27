@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relic set v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "relic_set_id",
+    "display_name",
+    "relics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "relic_set.v0"
+    },
+    "relic_set_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "relics": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relic_id",
+          "display_name",
+          "role",
+          "rarity",
+          "one_of_a_kind",
+          "respawns",
+          "repeatable",
+          "history",
+          "game_fiction"
+        ],
+        "properties": {
+          "relic_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "original",
+              "decoy"
+            ]
+          },
+          "rarity": {
+            "enum": [
+              "unique",
+              "rare"
+            ]
+          },
+          "one_of_a_kind": {
+            "type": "boolean"
+          },
+          "respawns": {
+            "type": "boolean"
+          },
+          "repeatable": {
+            "type": "boolean"
+          },
+          "spawn": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chance",
+              "status",
+              "design_intent"
+            ],
+            "properties": {
+              "chance": {
+                "type": "null"
+              },
+              "status": {
+                "const": "undecided"
+              },
+              "design_intent": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "history": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "summary",
+              "sources"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://[^\\s]+$"
+                }
+              }
+            }
+          },
+          "game_fiction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "description"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "holder": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "description"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "proposed"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "const": "original"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "rarity": {
+                  "const": "unique"
+                },
+                "one_of_a_kind": {
+                  "const": true
+                },
+                "respawns": {
+                  "const": false
+                },
+                "repeatable": {
+                  "const": false
+                }
+              },
+              "required": [
+                "spawn"
+              ]
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "const": "decoy"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "rarity": {
+                  "const": "rare"
+                },
+                "one_of_a_kind": {
+                  "const": false
+                },
+                "respawns": {
+                  "const": true
+                },
+                "repeatable": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "const": "original"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "one_of_a_kind"
+            ],
+            "properties": {
+              "one_of_a_kind": {
+                "const": true
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    }
+  }
+}
