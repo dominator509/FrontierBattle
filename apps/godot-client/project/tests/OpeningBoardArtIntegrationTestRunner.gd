@@ -121,6 +121,7 @@ func _run() -> void:
 		var hero_art := hero.get_node("ArtSpriteSlot") as TextureRect
 		_check(hero_art.get_node_or_null("AnunnakiMotion") != null and hero_art.texture is AtlasTexture, "Anunnaki hero uses directional pose atlas")
 		var ally_art := ally.get_node("ArtSpriteSlot") as TextureRect
+		_check(ally_art.texture is AtlasTexture and (ally_art.texture as AtlasTexture).atlas == preload("res://assets/opening_preview/companion_motion_sheet.png"), "companion uses her own animated atlas")
 		# Exercise real combat-view routing with a synthetic copy, never the checkpoint.
 		var motion_view := MotionEnabledCombat.new()
 		root.add_child(motion_view)
@@ -139,6 +140,22 @@ func _run() -> void:
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_equal_approx(expected_mid), "two-cell walk passes through the intermediate cell")
 		moving_player._process(0.36)
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_zero_approx(), "walk ends at the new tile")
+		# Two accepted moves before the first visual walk has finished must not jump.
+		synthetic_state["units"]["hero"]["x"] = 1
+		motion_view.show_turn(synthetic)
+		var rapid_slot := (motion_view.find_child("ArchiveTile1_1", true, false) as Button).get_node("ArtSpriteSlot") as TextureRect
+		(rapid_slot.get_node("AnunnakiMotion"))._process(0.12)
+		var rapid_board: Node = motion_view.get("_board")
+		var before_rapid: Vector2 = rapid_board.call("cell_position", Vector2i(1, 1)) / rapid_board.call("board_scale") + rapid_slot.get_meta("motion_travel_offset")
+		synthetic_state["units"]["hero"]["x"] = 2
+		motion_view.show_turn(synthetic)
+		var after_rapid: Vector2 = rapid_board.call("cell_position", Vector2i(2, 1)) / rapid_board.call("board_scale") + motion_slot.get_meta("motion_travel_offset")
+		_check(before_rapid.distance_to(after_rapid) < 0.1, "rapid accepted moves preserve visual position")
+		(motion_slot.get_node("AnunnakiMotion"))._process(0.24)
+		var junction: Vector2 = (rapid_board.call("cell_position", Vector2i(1, 1)) - rapid_board.call("cell_position", Vector2i(2, 1))) / rapid_board.call("board_scale")
+		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).distance_to(junction) < 0.1, "rapid walk finishes the original cell before returning")
+		(motion_slot.get_node("AnunnakiMotion"))._process(0.36)
+		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).length() < 0.1, "rapid walk reaches its final cell")
 		var opponent: String = synthetic_state["opponent"]
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 1}]
 		motion_view.show_turn(synthetic)
@@ -155,7 +172,7 @@ func _run() -> void:
 		motion_view.show_turn(synthetic)
 		_check(motion_slot.visible and motion_slot.get_meta("motion_mode") == "defeat" and motion_tile.get_meta("visual_defeat_shadow", false), "actual combat view shows a grounded transient defeat reaction")
 		var ghost := motion_slot.get_node("AnunnakiMotion")
-		ghost._process(0.61)
+		ghost._process(0.73)
 		_check(not motion_slot.visible and not motion_tile.get_meta("visual_defeat_shadow", false), "defeat reaction clears without altering tile rules")
 		synthetic_state["units"]["hero"]["hp"] = 10
 		synthetic_state["units"][opponent]["x"] = 4
@@ -163,6 +180,14 @@ func _run() -> void:
 		motion_view.show_turn(synthetic)
 		var moving_enemy := (motion_view.find_child("ArchiveTile4_1", true, false) as Button).get_node("ArtSpriteSlot") as TextureRect
 		_check(moving_enemy.get_meta("motion_mode") == "walk" and (moving_enemy.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "pressure agent walks from its previous tile")
+		synthetic_state["units"]["companion"]["x"] = 1
+		synthetic_state["units"]["companion"]["y"] = 2
+		motion_view.show_turn(synthetic)
+		var moving_companion := (motion_view.find_child("ArchiveTile1_2", true, false) as Button).get_node("ArtSpriteSlot") as TextureRect
+		_check(moving_companion.get_meta("motion_mode") == "walk" and (moving_companion.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "companion walks between her cells")
+		synthetic_state["events"] = [{"attacker": "companion", "defender": opponent, "damage": 1}]
+		motion_view.show_turn(synthetic)
+		_check(moving_companion.get_meta("motion_mode") == "action", "companion uses her staff action")
 		synthetic_state["units"][opponent]["hp"] = 0
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 10}]
 		motion_view.show_turn(synthetic)

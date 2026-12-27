@@ -175,6 +175,19 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_guard.disabled = false
 	_details_toggle.disabled = false
 	var state: Dictionary = checkpoint["encounter"]
+	# Capture in-flight visual walks before the per-tile slots are reassigned.
+	var previous_walks := {}
+	for id in _visual_units:
+		var unit: Dictionary = _visual_units[id]
+		var old_cell := Vector2i(int(unit.get("x", -1)), int(unit.get("y", -1)))
+		if _tiles.has(old_cell):
+			var old_slot := (_tiles[old_cell] as Button).get_node_or_null("ArtSpriteSlot")
+			var old_motion: Node = old_slot.get_node_or_null("AnunnakiMotion") if old_slot != null else null
+			if old_motion != null:
+				var snapshot: Dictionary = old_motion.walk_snapshot()
+				if not snapshot.is_empty():
+					snapshot["cell"] = old_cell
+					previous_walks[id] = snapshot
 	var motion_triggers := _visual_motion_triggers(state)
 	var opponent: String = state["opponent"]
 	var display: Array = OPPONENT_DISPLAY[opponent]
@@ -435,7 +448,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 					for fallen in ["hero", "companion", opponent]:
 						var unit: Dictionary = state["units"].get(fallen, {})
 						var character: Dictionary = checkpoint.get(fallen, {})
-						if "defeat" in str(motion_triggers.get(fallen, "")).split("|") and (fallen == opponent or str(character.get("species_id", "")).to_lower() == "anunnaki") and Vector2i(unit.get("x", -1), unit.get("y", -1)) == cell:
+						if "defeat" in str(motion_triggers.get(fallen, "")).split("|") and (fallen == opponent or fallen == "companion" or str(character.get("species_id", "")).to_lower() == "anunnaki") and Vector2i(unit.get("x", -1), unit.get("y", -1)) == cell:
 							if old_motion == null:
 								old_motion = AnunnakiMotion.new()
 								old_motion.name = "AnunnakiMotion"
@@ -443,7 +456,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 							empty_slot.show()
 							tile.set_meta("visual_defeat_shadow", true)
 							tile.queue_redraw()
-							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true, PressureAgentSheet if fallen == opponent else AnunnakiMotion.SHEET)
+							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true, PressureAgentSheet if fallen == opponent else (AnunnakiMotion.COMPANION_SHEET if fallen == "companion" else AnunnakiMotion.SHEET))
 			if not art_sprite.is_empty():
 				var facing: String = BattleFacing.direction(state, id)
 				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
@@ -451,12 +464,12 @@ func show_turn(checkpoint: Dictionary) -> void:
 				slot.flip_h = facing.ends_with("left")
 				var motion := slot.get_node_or_null("AnunnakiMotion")
 				var character: Dictionary = checkpoint.get(id, {}) if id in ["hero", "companion"] else {}
-				if id == opponent or str(character.get("species_id", "")).to_lower() == "anunnaki":
+				if id == opponent or id == "companion" or str(character.get("species_id", "")).to_lower() == "anunnaki":
 					if motion == null:
 						motion = AnunnakiMotion.new()
 						motion.name = "AnunnakiMotion"
 						slot.add_child(motion)
-					motion.configure(slot, facing, motion_triggers.get(id, ""), _reduce_motion(), false, PressureAgentSheet if id == opponent else AnunnakiMotion.SHEET)
+					motion.configure(slot, facing, motion_triggers.get(id, ""), _reduce_motion(), false, PressureAgentSheet if id == opponent else (AnunnakiMotion.COMPANION_SHEET if id == "companion" else AnunnakiMotion.SHEET))
 				elif motion != null:
 					motion.stop()
 
@@ -474,7 +487,18 @@ func show_turn(checkpoint: Dictionary) -> void:
 					var points: Array[Vector2] = []
 					for point in _visual_walk_paths[actor_id]:
 						points.append((_board.call("cell_position", point) - _board.call("cell_position", cell)) / _board.call("board_scale"))
-					animator.start_walk(points)
+					var elapsed := 0.0
+					if previous_walks.has(actor_id):
+						var previous: Dictionary = previous_walks[actor_id]
+						var shift: Vector2 = (_board.call("cell_position", previous["cell"]) - _board.call("cell_position", cell)) / _board.call("board_scale")
+						var combined: Array[Vector2] = []
+						for point in previous["points"]:
+							combined.append(point + shift)
+						for i in range(1, points.size()):
+							combined.append(points[i])
+						points = combined
+						elapsed = float(previous["elapsed"])
+					animator.start_walk(points, elapsed)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
@@ -571,7 +595,7 @@ func _toggle_motion() -> void:
 			continue
 		var animator := slot.get_node_or_null("AnunnakiMotion")
 		if animator != null:
-			animator.configure(slot, str(slot.get_meta("battle_facing", "")), "", _reduce_motion(), false, (slot.texture as AtlasTexture).atlas)
+			animator.configure(slot, str(slot.get_meta("battle_facing", "")), "", _reduce_motion(), false, animator.source_sheet())
 			animator.sync_layout()
 
 func lock_outcome_controls() -> void:

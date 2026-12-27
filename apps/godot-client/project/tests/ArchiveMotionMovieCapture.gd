@@ -53,7 +53,7 @@ func _frames(label: String, count: int) -> void:
 		var cp: Dictionary = view.get("_checkpoint")
 		var encounter: Dictionary = cp.get("encounter", {})
 		var actors := {}
-		for id in ["hero", encounter.get("opponent", "")]:
+		for id in ["hero", "companion", encounter.get("opponent", "")]:
 			var unit: Dictionary = encounter.get("units", {}).get(id, {})
 			var tile := _button("ArchiveTile%d_%d" % [unit.get("x", -1), unit.get("y", -1)])
 			if tile != null:
@@ -140,7 +140,27 @@ func _run() -> void:
 		push_error("Initial combat move unavailable")
 		quit(1)
 		return
-	await _frames("move", 16)
+	# A second real UI command arrives while the first visual route is still playing.
+	var rapid_state: Dictionary = (view.get("_checkpoint") as Dictionary)["encounter"]
+	var rapid_choice := ""
+	var rapid_distance := 999
+	var rapid_enemy: Dictionary = rapid_state["units"][rapid_state["opponent"]]
+	for cell in rapid_state.get("moves", []):
+		var candidate := "ArchiveTile%d_%d" % [cell.x, cell.y]
+		var distance := absi(int(cell.x) - int(rapid_enemy.x)) + absi(int(cell.y) - int(rapid_enemy.y))
+		if _button(candidate) != null and not _button(candidate).disabled and distance < rapid_distance:
+			rapid_choice = candidate
+			rapid_distance = distance
+	if rapid_choice.is_empty():
+		push_error("No second legal move for rapid-input capture")
+		quit(1)
+		return
+	print("RAPID second move ", rapid_choice)
+	if not await _activate(rapid_choice):
+		push_error("Rapid second move was not accepted")
+		quit(1)
+		return
+	await _frames("rapid_move", 16)
 	# Let the opposing side take a real turn before attempting to win.
 	for member in ["hero", "companion"]:
 		if not await _activate("ArchiveGuard"):
@@ -163,7 +183,7 @@ func _run() -> void:
 			trace = null
 			if OS.get_environment("FRONTIER_ENABLE_MOTION") == "1":
 				var opponent: String = state.get("opponent", "")
-				for expected in ["hero:idle", "hero:walk", "hero:action", opponent + ":idle", opponent + ":action", opponent + ":hit", opponent + ":defeat"]:
+				for expected in ["hero:idle", "hero:walk", "hero:action", "companion:idle", "companion:walk", "companion:action", opponent + ":idle", opponent + ":action", opponent + ":hit", opponent + ":defeat"]:
 					if not observed.has(expected):
 						push_error("Missing real-fight observation: " + expected)
 						quit(1)

@@ -4,8 +4,11 @@ const SHEET = preload("res://assets/opening_preview/anunnaki_motion_sheet.png")
 const AGENT_SHEET = preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
 const ANUNNAKI_INBETWEENS = preload("res://assets/opening_preview/anunnaki_inbetweens.png")
 const AGENT_INBETWEENS = preload("res://assets/opening_preview/pressure_agent_inbetweens.png")
+const COMPANION_SHEET = preload("res://assets/opening_preview/companion_motion_sheet.png")
+const COMPANION_INBETWEENS = preload("res://assets/opening_preview/companion_inbetweens.png")
+const KNEEL_SHEET = preload("res://assets/opening_preview/battle_kneel_sheet.png")
 const COLUMNS := {"down_right": 0, "down_left": 1, "up_right": 2, "up_left": 3}
-const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 4, 5, 4, 1, 4], "action": [6, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 3, 3, 3, 3]}
+const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 4, 5, 4, 1, 4], "action": [6, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
 const IDLE_SCALE := [1.0, 0.99, 0.98, 0.99]
 const FRAME_SECONDS := 0.12
 const WALK_CELL_SECONDS := 0.36
@@ -28,7 +31,7 @@ func _ready() -> void:
 func _set_atlas(atlas: Texture2D) -> void:
 	_atlas = atlas
 	_frames.clear()
-	var extra := ANUNNAKI_INBETWEENS if atlas == SHEET else AGENT_INBETWEENS
+	var extra := ANUNNAKI_INBETWEENS if atlas == SHEET else (COMPANION_INBETWEENS if atlas == COMPANION_SHEET else AGENT_INBETWEENS)
 	for source in [atlas, extra]:
 		for row in range(4):
 			for column in range(4):
@@ -36,6 +39,15 @@ func _set_atlas(atlas: Texture2D) -> void:
 				frame.atlas = source
 				frame.region = Rect2(column * 256, row * 256, 256, 256)
 				_frames.append(frame)
+	var kneel_row := 0 if atlas == SHEET else (2 if atlas == COMPANION_SHEET else 1)
+	for column in range(4):
+		var kneel := AtlasTexture.new()
+		kneel.atlas = KNEEL_SHEET
+		kneel.region = Rect2(column * 256, kneel_row * 256, 256, 256)
+		_frames.append(kneel)
+
+func source_sheet() -> Texture2D:
+	return _atlas
 
 static func frame_row(mode: String, frame: int) -> int:
 	var sequence: Array = SEQUENCES.get(mode, SEQUENCES["idle"])
@@ -86,9 +98,15 @@ func sync_layout() -> void:
 		_layout_synced = true
 		_render()
 
-func start_walk(points: Array[Vector2]) -> void:
+func walk_snapshot() -> Dictionary:
+	if _mode != "walk" or _reduced or _walk_points.size() < 2:
+		return {}
+	return {"points": _walk_points.duplicate(), "elapsed": _elapsed}
+
+func start_walk(points: Array[Vector2], elapsed: float = 0.0) -> void:
 	if _mode == "walk" and not _reduced and _layout_synced and points.size() >= 2:
 		_walk_points = points.duplicate()
+		_elapsed = elapsed
 		_render()
 
 func _set_shadow_offset(offset: Vector2) -> void:
@@ -139,7 +157,7 @@ func _render() -> void:
 	_slot.flip_h = false
 	_slot.pivot_offset = Vector2(_slot.size.x / 2.0, _slot.size.y)
 	_slot.scale = Vector2(1.0, IDLE_SCALE[index] if _mode == "idle" and not _reduced else 1.0)
-	var alpha: float = [1.0, 1.0, 0.75, 0.5, 0.25][index] if _mode == "defeat" and not _reduced else 1.0
+	var alpha: float = [1.0, 1.0, 1.0, 0.75, 0.5, 0.25][index] if _mode == "defeat" and not _reduced else 1.0
 	_slot.modulate = Color(1.0, 1.0, 1.0, alpha)
 	_slot.set_meta("motion_mode", _mode)
 	_slot.set_meta("motion_wide_action", _mode == "action" or _pending.has("action"))
