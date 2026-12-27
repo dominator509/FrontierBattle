@@ -120,6 +120,11 @@ export const PHASE21_SCHEMA_FIXTURE_PAIRS = [
     fixturePath: "content/loot-fixtures/dev_ekur_cinder_scribes_phase21_20260913.json",
     phase: "21",
   },
+  {
+    schemaPath: "content/schemas/relic_set.schema.json",
+    fixturePath: "content/relic-fixtures/holy_lance_v0.json",
+    phase: "21",
+  },
 ] as const;
 
 export interface Phase21SchemaFixturePairInput {
