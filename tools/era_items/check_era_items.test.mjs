@@ -78,6 +78,14 @@ test("rejects a non-repeatable decoy", () => {
   assert.ok(has(errors, /repeatable/), errors.join("\n"));
 });
 
+test("rejects a second item with rarity unique", () => {
+  const items = loadItems();
+  const other = items.items.find((item) => item.item_id !== "holy_lance_true");
+  other.rarity = "unique";
+  const errors = validateEraItems(items);
+  assert.ok(has(errors, /rarity unique/), errors.join("\n"));
+});
+
 test("rejects a decoy marked one_of_a_kind", () => {
   const items = loadItems();
   itemById(items, "holy_lance_vienna").one_of_a_kind = true;

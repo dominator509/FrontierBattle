@@ -196,6 +196,12 @@ export function validateEraItems(itemsData) {
     }
   }
 
+  for (const item of items) {
+    if (item?.rarity === "unique" && item?.item_id !== TRUE_LANCE_ID) {
+      errors.push(`$.items: ${item?.item_id} has rarity unique, but only ${TRUE_LANCE_ID} may`);
+    }
+  }
+
   const originals = items.filter((item) => item?.item_id === TRUE_LANCE_ID);
   if (originals.length === 0) errors.push(`$.items: missing ${TRUE_LANCE_ID}`);
   for (const item of originals) {
