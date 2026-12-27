@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frontier Battle era items and era lore v0",
+  "description": "Schemas for content/item-fixtures/era_items_v0.json and content/lore-fixtures/era_lore_v0.json. Kept under tools/era_items/ so content/schemas/ gains no unregistered schema. Unknown fields are rejected, which keeps NFT, chain and minting fields out.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "layer_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+__(past|future)_[a-z0-9_]+$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_status": {
+      "enum": [
+        "proposed",
+        "undecided"
+      ]
+    },
+    "https_url": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/https_url"
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "sources"
+      ],
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        }
+      }
+    },
+    "historical_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "sources"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "attack",
+        "defense",
+        "crit_chance",
+        "special_effect"
+      ],
+      "properties": {
+        "status": {
+          "const": "proposed"
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "crit_chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "special_effect": {
+          "$ref": "#/$defs/text"
+        },
+        "notes": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "display_name",
+        "item_kind",
+        "role",
+        "content_kind",
+        "rarity",
+        "one_of_a_kind",
+        "repeatable",
+        "respawns",
+        "world_id",
+        "era_layer_ids",
+        "stats",
+        "game_fiction",
+        "status"
+      ],
+      "properties": {
+        "item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "$ref": "#/$defs/text"
+        },
+        "item_kind": {
+          "enum": [
+            "relic",
+            "weapon",
+            "armor",
+            "tool",
+            "consumable",
+            "material",
+            "trinket"
+          ]
+        },
+        "role": {
+          "enum": [
+            "original",
+            "decoy",
+            "era_item"
+          ]
+        },
+        "content_kind": {
+          "enum": [
+            "historical",
+            "game_fiction"
+          ]
+        },
+        "rarity": {
+          "enum": [
+            "unique",
+            "rare",
+            "uncommon",
+            "common"
+          ]
+        },
+        "one_of_a_kind": {
+          "type": "boolean"
+        },
+        "repeatable": {
+          "type": "boolean"
+        },
+        "respawns": {
+          "type": "boolean"
+        },
+        "world_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "era_layer_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer_id"
+          }
+        },
+        "layer_placement_status": {
+          "$ref": "#/$defs/decision_status"
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "spawn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chance",
+            "status",
+            "design_intent"
+          ],
+          "properties": {
+            "chance": {
+              "type": "null"
+            },
+            "status": {
+              "const": "undecided"
+            },
+            "design_intent": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "boss_framing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holder",
+            "status"
+          ],
+          "properties": {
+            "holder": {
+              "$ref": "#/$defs/text"
+            },
+            "status": {
+              "const": "proposed"
+            }
+          }
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "historical_claim": {
+          "$ref": "#/$defs/historical_claim"
+        },
+        "game_fiction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "description"
+          ],
+          "properties": {
+            "description": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/decision_status"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "content_kind": {
+                "const": "historical"
+              }
+            },
+            "required": [
+              "content_kind"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "history"
+                ]
+              },
+              {
+                "required": [
+                  "historical_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "original"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "item_id": {
+                "const": "holy_lance_true"
+              },
+              "rarity": {
+                "const": "unique"
+              },
+              "one_of_a_kind": {
+                "const": true
+              },
+              "repeatable": {
+                "const": false
+              },
+              "respawns": {
+                "const": false
+              }
+            },
+            "required": [
+              "spawn",
+              "boss_framing",
+              "history"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "decoy"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rarity": {
+                "const": "rare"
+              },
+              "one_of_a_kind": {
+                "const": false
+              },
+              "repeatable": {
+                "const": true
+              },
+              "respawns": {
+                "const": true
+              }
+            },
+            "required": [
+              "history"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "era_item"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "one_of_a_kind": {
+                "const": false
+              },
+              "repeatable": {
+                "const": true
+              },
+              "respawns": {
+                "const": true
+              },
+              "era_layer_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lore_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lore_id",
+        "title",
+        "topic",
+        "content_kind",
+        "world_ids",
+        "era_layer_ids",
+        "status"
+      ],
+      "properties": {
+        "lore_id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "topic": {
+          "enum": [
+            "parallax_collider_rules",
+            "holy_lance",
+            "world_era_history"
+          ]
+        },
+        "content_kind": {
+          "enum": [
+            "historical",
+            "game_fiction"
+          ]
+        },
+        "world_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "era_layer_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer_id"
+          }
+        },
+        "related_item_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "historical_claim": {
+          "$ref": "#/$defs/historical_claim"
+        },
+        "game_fiction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "status"
+            ],
+            "properties": {
+              "rule": {
+                "$ref": "#/$defs/text"
+              },
+              "status": {
+                "$ref": "#/$defs/decision_status"
+              }
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/decision_status"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "content_kind": {
+                "const": "historical"
+              }
+            },
+            "required": [
+              "content_kind"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "history"
+                ]
+              },
+              {
+                "required": [
+                  "historical_claim"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "content_kind": {
+                "const": "game_fiction"
+              }
+            },
+            "required": [
+              "content_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "game_fiction"
+            ]
+          }
+        }
+      ]
+    },
+    "era_items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "fixture_id",
+        "status",
+        "authority",
+        "canonical_authority",
+        "description",
+        "source_refs",
+        "era_layer_ids_ref",
+        "reward_rules",
+        "items"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "era_items.v0"
+        },
+        "fixture_id": {
+          "const": "era_items_v0"
+        },
+        "status": {
+          "$ref": "#/$defs/decision_status"
+        },
+        "authority": {
+          "const": "PROPOSED_ERA_ITEM_DATA_NOT_CANONICAL"
+        },
+        "canonical_authority": {
+          "const": false
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "source_refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parallax_collider_spec",
+            "canon_package",
+            "era_layers_fixture",
+            "relic_set_fixture",
+            "ops_hub_card"
+          ],
+          "properties": {
+            "parallax_collider_spec": {
+              "$ref": "#/$defs/text"
+            },
+            "canon_package": {
+              "$ref": "#/$defs/text"
+            },
+            "era_layers_fixture": {
+              "$ref": "#/$defs/text"
+            },
+            "relic_set_fixture": {
+              "$ref": "#/$defs/text"
+            },
+            "ops_hub_card": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "era_layer_ids_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fixture",
+            "status",
+            "layer_ids"
+          ],
+          "properties": {
+            "fixture": {
+              "$ref": "#/$defs/text"
+            },
+            "status": {
+              "$ref": "#/$defs/decision_status"
+            },
+            "layer_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/layer_id"
+              }
+            }
+          }
+        },
+        "reward_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "unique_reward_duplication_allowed",
+            "era_items_repeatable_only",
+            "sole_one_of_a_kind_item_id",
+            "summary"
+          ],
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/decision_status"
+            },
+            "unique_reward_duplication_allowed": {
+              "const": false
+            },
+            "era_items_repeatable_only": {
+              "const": true
+            },
+            "sole_one_of_a_kind_item_id": {
+              "const": "holy_lance_true"
+            },
+            "summary": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "era_lore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "fixture_id",
+        "status",
+        "authority",
+        "canonical_authority",
+        "description",
+        "source_refs",
+        "entries"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "era_lore.v0"
+        },
+        "fixture_id": {
+          "const": "era_lore_v0"
+        },
+        "status": {
+          "$ref": "#/$defs/decision_status"
+        },
+        "authority": {
+          "const": "PROPOSED_ERA_LORE_DATA_NOT_CANONICAL"
+        },
+        "canonical_authority": {
+          "const": false
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "source_refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parallax_collider_spec",
+            "era_layers_fixture",
+            "ops_hub_card"
+          ],
+          "properties": {
+            "parallax_collider_spec": {
+              "$ref": "#/$defs/text"
+            },
+            "era_layers_fixture": {
+              "$ref": "#/$defs/text"
+            },
+            "ops_hub_card": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/lore_entry"
+          }
+        }
+      }
+    }
+  }
+}

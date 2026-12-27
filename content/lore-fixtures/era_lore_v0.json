@@ -1,0 +1,321 @@
+{
+  "schema_version": "era_lore.v0",
+  "fixture_id": "era_lore_v0",
+  "status": "proposed",
+  "authority": "PROPOSED_ERA_LORE_DATA_NOT_CANONICAL",
+  "canonical_authority": false,
+  "description": "Proposed era lore for Frontier Battle. Historical claims are marked content_kind historical and carry https sources. Game invention is marked content_kind game_fiction. Undecided design choices are marked proposed or undecided.",
+  "source_refs": {
+    "parallax_collider_spec": "PARALLAX_COLLIDER_SPEC.md",
+    "era_layers_fixture": "content/world-fixtures/era_layers_v0.json (PR 1 of ops-hub #394)",
+    "ops_hub_card": "dominator509/ops-hub#394"
+  },
+  "entries": [
+    {
+      "lore_id": "parallax_collider_era_layer_rules",
+      "title": "Parallax Collider era-layer rules",
+      "topic": "parallax_collider_rules",
+      "content_kind": "game_fiction",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "game_fiction": {
+        "text": "Era layers are past and future zones inside approved worlds, reached through the Parallax Collider. They are proposed content, not canonical progress, until they are approved content records."
+      },
+      "rules": [
+        {
+          "rule": "The Collider may route only to approved content records.",
+          "status": "proposed"
+        },
+        {
+          "rule": "Time travel is paradox-managed. Players must not freely rewrite core canon history.",
+          "status": "proposed"
+        },
+        {
+          "rule": "Unique rewards cannot be duplicated through time loops. Era layers grant only repeatable rewards.",
+          "status": "proposed"
+        },
+        {
+          "rule": "Stable Collider access is a late-game unlock: Act III, party level 20 or higher, and completion of the first origin-world main arc through The Convergence Equation. Final gating levels are not decided.",
+          "status": "proposed"
+        },
+        {
+          "rule": "Which eras each world receives, and whether events in one layer affect another layer, are undecided.",
+          "status": "undecided"
+        },
+        {
+          "rule": "The true Holy Lance is the only one-of-a-kind item. It does not respawn. Its spawn chance is undecided, with the design intent of a near impossible spawn rate.",
+          "status": "undecided"
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "lore_id": "holy_lance_true_tradition",
+      "title": "The Holy Lance in the Gospel and later tradition",
+      "topic": "holy_lance",
+      "content_kind": "historical",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "related_item_ids": [
+        "holy_lance_true"
+      ],
+      "history": {
+        "summary": "The Gospel of John (19:34) says a soldier pierced the side of Jesus with a lance. The Gospel does not name the soldier. Later tradition calls him Longinus. Relics said to be the lance began to appear as early as the 6th century.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Longinus"
+        ]
+      },
+      "game_fiction": {
+        "text": "In the game, the true lance is one of a kind. The undead Longinus-style boss who holds it is proposed story framing only, not a historical claim."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "holy_lance_jerusalem_tradition",
+      "title": "The Jerusalem lance relic, around 570",
+      "topic": "holy_lance",
+      "content_kind": "historical",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "related_item_ids": [
+        "holy_lance_jerusalem"
+      ],
+      "history": {
+        "summary": "Around 570, the anonymous pilgrim of Piacenza reported seeing the Holy Lance in the basilica on Mount Zion in Jerusalem. The pilgrim's account was later misattributed to Antoninus of Piacenza, a saint who died in 303.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Anonymous_pilgrim_of_Piacenza"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Lance of Jerusalem is a rare, repeatable decoy. Its combat stats are proposed."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "holy_lance_antioch_tradition",
+      "title": "The Antioch lance, 1098",
+      "topic": "holy_lance",
+      "content_kind": "historical",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "related_item_ids": [
+        "holy_lance_antioch"
+      ],
+      "history": {
+        "summary": "In June 1098, during the First Crusade, Peter Bartholomew reported a vision in which Saint Andrew told him the Holy Lance was buried in the Church of St. Peter in Antioch. A lance was found after digging. Many crusaders credited it for their victory, though others doubted the discovery.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Peter_Bartholomew",
+          "https://en.wikipedia.org/wiki/First_Crusade"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Lance of Antioch is a rare, repeatable decoy. Its combat stats are proposed."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "holy_lance_vatican_tradition",
+      "title": "The Vatican lance, 1492",
+      "topic": "holy_lance",
+      "content_kind": "historical",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "related_item_ids": [
+        "holy_lance_vatican"
+      ],
+      "history": {
+        "summary": "In 1492 Sultan Bayezid II sent a lance to Pope Innocent VIII, to encourage the pope to continue keeping the sultan's brother Cem prisoner. Great doubts about its authenticity were felt at Rome at that time. The relic is kept at Saint Peter's Basilica.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Bayezid_II",
+          "https://en.wikipedia.org/wiki/Pope_Innocent_VIII"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Vatican Lance is a rare, repeatable decoy. Its combat stats are proposed."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "holy_lance_vienna_tradition",
+      "title": "The Vienna Holy Lance",
+      "topic": "holy_lance",
+      "content_kind": "historical",
+      "world_ids": [],
+      "era_layer_ids": [],
+      "related_item_ids": [
+        "holy_lance_vienna"
+      ],
+      "history": {
+        "summary": "The Holy Lance in Vienna is a Carolingian winged lance on display in the Imperial Treasury at the Hofburg. It was variously seen as the lance of Emperor Constantine and as the spear of Saint Maurice, and over the course of the 13th century it came to be seen as the lance of Longinus.",
+        "sources": [
+          "https://www.khm.at/en/artworks/die-heilige-lanze-100443",
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Imperial_Treasury,_Vienna"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Vienna Holy Lance is a rare, repeatable decoy. Its combat stats are proposed."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "earth_ancient_greece_classical_agora",
+      "title": "The classical agora",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "earth_ancient_greece"
+      ],
+      "era_layer_ids": [
+        "earth_ancient_greece__past_classical_agora"
+      ],
+      "historical_claim": {
+        "text": "An agora was a central public space in ancient Greek city-states. It was a gathering place for civic life and later also a marketplace. The Ancient Agora of Athens is the best-known example.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Agora",
+          "https://en.wikipedia.org/wiki/Ancient_Agora_of_Athens"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Classical Agora era layer is a proposed historical zone. Its items are repeatable and not unique."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "earth_antarctic_ice_expedition",
+      "title": "Early Antarctic exploration",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "earth_antarctic_white_base"
+      ],
+      "era_layer_ids": [
+        "earth_antarctic_white_base__past_ice_expedition"
+      ],
+      "history": {
+        "summary": "The Heroic Age of Antarctic Exploration began at the end of the 19th century and ended after the First World War. Expeditions of that period faced severe limits of transport and communication.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Heroic_Age_of_Antarctic_Exploration"
+        ]
+      },
+      "game_fiction": {
+        "text": "The hidden Antarctic base itself is game fiction. The historical note above is only about real Antarctic exploration."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "earth_patala_serpent_tradition",
+      "title": "Patala and Naga-loka",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "earth_patala_naga_loka"
+      ],
+      "era_layer_ids": [
+        "earth_patala_naga_loka__past_serpent_sanctum"
+      ],
+      "history": {
+        "summary": "In Indian religions, Patala denotes subterranean realms beneath the earth. It is described as filled with splendid jewels. Nagas are believed to live in its lowest realm, called Naga-loka.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Patala",
+          "https://en.wikipedia.org/wiki/Naga_(mythology)"
+        ]
+      },
+      "game_fiction": {
+        "text": "The Serpent Sanctum era layer is a proposed mythic zone, presented with respect for the Naga tradition."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "nibiru_ekur_tradition",
+      "title": "The Ekur and the name Nibiru",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "nibiru"
+      ],
+      "era_layer_ids": [
+        "nibiru__past_ekur_founding"
+      ],
+      "history": {
+        "summary": "Ekur, also called Duranki, is a Sumerian term meaning mountain house, and it was the most revered sacred building of ancient Sumer. Nibiru is an Akkadian term meaning crossing or point of transition. In Babylonian cosmology it was associated with Marduk.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Ekur",
+          "https://en.wikipedia.org/wiki/Nibiru_(Babylonian_astronomy)"
+        ]
+      },
+      "game_fiction": {
+        "text": "Nibiru as a playable planet, and the future Ekur orbital ring, are game fiction."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "zeta_reticuli_star_system",
+      "title": "Zeta Reticuli, the star system",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "zeta_reticuli"
+      ],
+      "era_layer_ids": [
+        "zeta_reticuli__past_archive_vault"
+      ],
+      "history": {
+        "summary": "Zeta Reticuli is a double star in the western part of the southern constellation Reticulum.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Zeta_Reticuli"
+        ]
+      },
+      "game_fiction": {
+        "text": "The archive vault and the neural monolith are game fiction, not historical claims about the star system."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "thuban_pole_star",
+      "title": "Thuban, former pole star",
+      "topic": "world_era_history",
+      "content_kind": "historical",
+      "world_ids": [
+        "alpha_draconis_thuban"
+      ],
+      "era_layer_ids": [
+        "alpha_draconis_thuban__past_obsidian_forge"
+      ],
+      "history": {
+        "summary": "Thuban (Alpha Draconis) is a star in the constellation Draco. It was the north pole star from the 4th to the 2nd millennium BC.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Thuban"
+        ]
+      },
+      "game_fiction": {
+        "text": "The obsidian forge and the dreadnought foundry are game fiction."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "future_era_layers_are_fiction",
+      "title": "Future era layers are speculative fiction",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "nibiru",
+        "alpha_draconis_thuban",
+        "earth_antarctic_white_base"
+      ],
+      "era_layer_ids": [
+        "nibiru__future_ekur_orbital_ring",
+        "alpha_draconis_thuban__future_dreadnought_foundry",
+        "earth_antarctic_white_base__future_cryo_arcology"
+      ],
+      "game_fiction": {
+        "text": "Future layers, including the Ekur orbital ring, the dreadnought foundry and the cryo arcology, are proposed speculative fiction. They make no historical claim, and cross-layer effects remain undecided."
+      },
+      "status": "proposed"
+    }
+  ]
+}

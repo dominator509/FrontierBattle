@@ -1,0 +1,1210 @@
+{
+  "schema_version": "era_items.v0",
+  "fixture_id": "era_items_v0",
+  "status": "proposed",
+  "authority": "PROPOSED_ERA_ITEM_DATA_NOT_CANONICAL",
+  "canonical_authority": false,
+  "description": "Proposed era-zone items and Holy Lance relic stats for Frontier Battle. holy_lance_true is the only one-of-a-kind item. The four historical decoy lances are rare, repeatable and respawning. Era-zone items are repeatable and not unique, following the Parallax Collider rule against duplicating unique rewards. Stats, placement and spawn chance are proposed or undecided.",
+  "source_refs": {
+    "parallax_collider_spec": "PARALLAX_COLLIDER_SPEC.md",
+    "canon_package": "content/canon-packages/dev/dev_seed_universe_package.json",
+    "era_layers_fixture": "content/world-fixtures/era_layers_v0.json (PR 1 of ops-hub #394)",
+    "relic_set_fixture": "content/relic-fixtures/holy_lance_v0.json (PR #93, not modified)",
+    "ops_hub_card": "dominator509/ops-hub#394"
+  },
+  "era_layer_ids_ref": {
+    "fixture": "content/world-fixtures/era_layers_v0.json",
+    "status": "proposed",
+    "layer_ids": [
+      "alpha_primus__past_origin_citadel",
+      "alpha_primus__future_ascendant_spire",
+      "omega_ultimus__past_first_collapse",
+      "omega_ultimus__future_entropy_horizon",
+      "earth_ancient_greece__past_classical_agora",
+      "earth_ancient_greece__future_helios_acropolis",
+      "earth_antarctic_white_base__past_ice_expedition",
+      "earth_antarctic_white_base__future_cryo_arcology",
+      "earth_patala_naga_loka__past_serpent_sanctum",
+      "earth_patala_naga_loka__future_bioluminescent_abyss",
+      "nibiru__past_ekur_founding",
+      "nibiru__future_ekur_orbital_ring",
+      "pleiades_erra__past_luminous_grove",
+      "pleiades_erra__future_harmonic_lattice",
+      "pleiades_temmer__past_tidal_observatory",
+      "pleiades_temmer__future_pelagic_citadel",
+      "zeta_reticuli__past_archive_vault",
+      "zeta_reticuli__future_neural_monolith",
+      "alpha_draconis_thuban__past_obsidian_forge",
+      "alpha_draconis_thuban__future_dreadnought_foundry",
+      "orbus_media__past_crossroads_bazaar",
+      "orbus_media__future_concord_nexus",
+      "antares_khepra__past_scarab_dynasty",
+      "antares_khepra__future_solar_necropolis",
+      "astral_plane__past_first_dreaming",
+      "astral_plane__future_echo_convergence",
+      "arcturus__past_beacon_cloister",
+      "arcturus__future_starlight_conduit",
+      "sirius__past_binary_temple",
+      "sirius__future_gravitic_sanctuary",
+      "machine_forge_synthetic_network__past_substrate_zero",
+      "machine_forge_synthetic_network__future_autonomous_mesh"
+    ]
+  },
+  "reward_rules": {
+    "status": "proposed",
+    "unique_reward_duplication_allowed": false,
+    "era_items_repeatable_only": true,
+    "sole_one_of_a_kind_item_id": "holy_lance_true",
+    "summary": "Era layers may offer only repeatable items. The true lance is the sole one-of-a-kind item, does not respawn, and cannot be duplicated through time loops. Decoy lances are rare and repeatable."
+  },
+  "items": [
+    {
+      "item_kind": "relic",
+      "world_id": null,
+      "era_layer_ids": [],
+      "layer_placement_status": "undecided",
+      "status": "proposed",
+      "item_id": "holy_lance_true",
+      "display_name": "The True Lance",
+      "role": "original",
+      "content_kind": "historical",
+      "rarity": "unique",
+      "one_of_a_kind": true,
+      "repeatable": false,
+      "respawns": false,
+      "spawn": {
+        "chance": null,
+        "status": "undecided",
+        "design_intent": "Near impossible spawn rate."
+      },
+      "boss_framing": {
+        "holder": "undead Longinus-style boss",
+        "status": "proposed"
+      },
+      "stats": {
+        "status": "proposed",
+        "attack": 60,
+        "defense": 30,
+        "crit_chance": 0.25,
+        "special_effect": "Proposed: a single decisive thrust that ignores part of the target's guard. Final numbers are undecided.",
+        "notes": "Proposed placeholder numbers only. The true lance is never duplicated by era loops."
+      },
+      "history": {
+        "summary": "The Gospel of John (19:34) says a soldier pierced the side of Jesus with a lance. The Gospel does not name the soldier; later tradition calls him Longinus. Relics said to be the lance appeared from the 6th century, and it is doubtful that any surviving relic is that spear.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Longinus"
+        ]
+      },
+      "game_fiction": {
+        "description": "The spear that pierced Jesus. There is only one. It does not respawn, and no time loop can duplicate it."
+      }
+    },
+    {
+      "item_kind": "relic",
+      "world_id": null,
+      "era_layer_ids": [],
+      "layer_placement_status": "undecided",
+      "status": "proposed",
+      "item_id": "holy_lance_jerusalem",
+      "display_name": "Lance of Jerusalem",
+      "role": "decoy",
+      "content_kind": "historical",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "stats": {
+        "status": "proposed",
+        "attack": 34,
+        "defense": 18,
+        "crit_chance": 0.12,
+        "special_effect": "Proposed: Pilgrim's Vigil. Once per battle, the bearer steadies and reduces the next hit taken.",
+        "notes": "Distinct proposed decoy profile: defensive support. Final numbers are undecided."
+      },
+      "history": {
+        "summary": "Around 570, the anonymous pilgrim of Piacenza, whose account was later misattributed to Antoninus of Piacenza, reported seeing the lance in the basilica on Mount Zion in Jerusalem. This is among the earliest accounts of a lance relic.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Anonymous_pilgrim_of_Piacenza"
+        ]
+      },
+      "game_fiction": {
+        "description": "A pilgrim's lance that looks like the real thing. Rare, powerful, and able to be found again."
+      }
+    },
+    {
+      "item_kind": "relic",
+      "world_id": null,
+      "era_layer_ids": [],
+      "layer_placement_status": "undecided",
+      "status": "proposed",
+      "item_id": "holy_lance_antioch",
+      "display_name": "Lance of Antioch",
+      "role": "decoy",
+      "content_kind": "historical",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "stats": {
+        "status": "proposed",
+        "attack": 42,
+        "defense": 10,
+        "crit_chance": 0.18,
+        "special_effect": "Proposed: Siegebreaker's Promise. Bonus attack while the bearer is below half health.",
+        "notes": "Distinct proposed decoy profile: aggressive offense. Final numbers are undecided."
+      },
+      "history": {
+        "summary": "In June 1098, during the First Crusade and the siege of Antioch, Peter Bartholomew said a vision of Saint Andrew showed him that the lance was buried in the Church of St. Peter in Antioch. After digging, a lance was found. Many crusaders credited it for their later victory, though others, including the papal legate Adhemar of Le Puy, doubted it.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Peter_Bartholomew",
+          "https://en.wikipedia.org/wiki/Siege_of_Antioch"
+        ]
+      },
+      "game_fiction": {
+        "description": "A lance dug from beneath a besieged city, carried as a promise of victory. Rare, powerful, and repeatable."
+      }
+    },
+    {
+      "item_kind": "relic",
+      "world_id": null,
+      "era_layer_ids": [],
+      "layer_placement_status": "undecided",
+      "status": "proposed",
+      "item_id": "holy_lance_vatican",
+      "display_name": "Vatican Lance",
+      "role": "decoy",
+      "content_kind": "historical",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "stats": {
+        "status": "proposed",
+        "attack": 28,
+        "defense": 26,
+        "crit_chance": 0.1,
+        "special_effect": "Proposed: Keeper's Bargain. Raises the bearer's defense and slightly lowers damage from ranged attacks.",
+        "notes": "Distinct proposed decoy profile: guard and endurance. Final numbers are undecided."
+      },
+      "history": {
+        "summary": "In 1492 the Ottoman Sultan Bayezid II sent a lance to Pope Innocent VIII, to encourage the pope to keep the sultan's brother and rival, Cem, prisoner. Johann Burchard records that great doubts about its authenticity were felt in Rome at the time, because other lance relics were known. It is kept at Saint Peter's Basilica.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Bayezid_II",
+          "https://en.wikipedia.org/wiki/Pope_Innocent_VIII",
+          "https://en.wikipedia.org/wiki/Saint_Peter%27s_Basilica"
+        ]
+      },
+      "game_fiction": {
+        "description": "A lance given as part of a political bargain. Rare, powerful, and repeatable."
+      }
+    },
+    {
+      "item_kind": "relic",
+      "world_id": null,
+      "era_layer_ids": [],
+      "layer_placement_status": "undecided",
+      "status": "proposed",
+      "item_id": "holy_lance_vienna",
+      "display_name": "Vienna Holy Lance",
+      "role": "decoy",
+      "content_kind": "historical",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "stats": {
+        "status": "proposed",
+        "attack": 38,
+        "defense": 16,
+        "crit_chance": 0.22,
+        "special_effect": "Proposed: Imperial Turning. A critical hit can briefly lower the target's attack.",
+        "notes": "Distinct proposed decoy profile: critical strikes. Final numbers are undecided."
+      },
+      "history": {
+        "summary": "The Holy Lance in Vienna is a Carolingian winged lance, displayed with the Imperial Regalia in the Imperial Treasury at the Hofburg. It was variously seen as the lance of Emperor Constantine and as the spear of Saint Maurice, and over the course of the 13th century it came to be seen as the lance of Longinus.",
+        "sources": [
+          "https://www.khm.at/en/artworks/die-heilige-lanze-100443",
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://en.wikipedia.org/wiki/Imperial_Treasury,_Vienna"
+        ]
+      },
+      "game_fiction": {
+        "description": "An imperial lance bound in silver and gold, said to turn the course of battles. Rare, powerful, and repeatable."
+      }
+    },
+    {
+      "item_id": "origin_citadel_oath_stone",
+      "display_name": "Oath Stone of the Origin Citadel",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "alpha_primus",
+      "era_layer_ids": [
+        "alpha_primus__past_origin_citadel"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 2,
+        "defense": 8,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: small defense bonus while the party holds formation."
+      },
+      "game_fiction": {
+        "description": "A worn stone said to remember the first oath sworn in the citadel."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "ascendant_spire_light_prism",
+      "display_name": "Ascendant Spire Light Prism",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "alpha_primus",
+      "era_layer_ids": [
+        "alpha_primus__future_ascendant_spire"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 6,
+        "defense": 6,
+        "crit_chance": 0.06,
+        "special_effect": "Proposed: briefly reveals hidden foes at the start of battle."
+      },
+      "game_fiction": {
+        "description": "A prism grown into the future spire, catching light from above the clouds."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "first_collapse_cinder_charm",
+      "display_name": "Cinder Charm of the First Collapse",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "omega_ultimus",
+      "era_layer_ids": [
+        "omega_ultimus__past_first_collapse"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 4,
+        "defense": 5,
+        "crit_chance": 0.03,
+        "special_effect": "Proposed: minor resistance to burning ground."
+      },
+      "game_fiction": {
+        "description": "A cooled cinder kept as a reminder of the collapse that shaped the crucible."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "entropy_horizon_cooling_vial",
+      "display_name": "Entropy Horizon Cooling Vial",
+      "item_kind": "consumable",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "omega_ultimus",
+      "era_layer_ids": [
+        "omega_ultimus__future_entropy_horizon"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 4,
+        "crit_chance": 0,
+        "special_effect": "Proposed: restores a small amount of stamina."
+      },
+      "game_fiction": {
+        "description": "A vial of slow cold gathered where the crucible cools toward the horizon."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "classical_agora_ostrakon",
+      "display_name": "Agora Ostrakon",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_ancient_greece",
+      "era_layer_ids": [
+        "earth_ancient_greece__past_classical_agora"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 1,
+        "crit_chance": 0,
+        "special_effect": "Proposed: no combat bonus; a lore keepsake."
+      },
+      "game_fiction": {
+        "description": "A pottery shard carried as a keepsake from the civic square."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "An ostrakon was a piece of broken pottery used in ancient Greece as a cheap writing surface. In Athenian ostracism, citizens wrote a name on such a shard when voting to exile someone.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Ostracon"
+        ]
+      }
+    },
+    {
+      "item_id": "classical_agora_hoplite_spear",
+      "display_name": "Hoplite Spear of the Agora Watch",
+      "item_kind": "weapon",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_ancient_greece",
+      "era_layer_ids": [
+        "earth_ancient_greece__past_classical_agora"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 14,
+        "defense": 4,
+        "crit_chance": 0.05,
+        "special_effect": "Proposed: small attack bonus when fighting beside an ally."
+      },
+      "game_fiction": {
+        "description": "A practical spear of the city watch, not a relic and not unique."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "Hoplites were citizen-soldiers of ancient Greek city-states who fought with a spear and shield, often in a close formation called a phalanx.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Hoplite"
+        ]
+      }
+    },
+    {
+      "item_id": "classical_agora_olive_oil_flask",
+      "display_name": "Agora Olive Oil Flask",
+      "item_kind": "consumable",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_ancient_greece",
+      "era_layer_ids": [
+        "earth_ancient_greece__past_classical_agora"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 2,
+        "crit_chance": 0,
+        "special_effect": "Proposed: restores a small amount of health."
+      },
+      "game_fiction": {
+        "description": "A market flask of olive oil sold among the stalls of the agora."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "The agora was a central public space in ancient Greek city-states, serving as a gathering place and, later, as a marketplace where merchants kept stalls.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Agora",
+          "https://en.wikipedia.org/wiki/Ancient_Agora_of_Athens"
+        ]
+      }
+    },
+    {
+      "item_id": "helios_acropolis_sun_lens",
+      "display_name": "Helios Acropolis Sun Lens",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_ancient_greece",
+      "era_layer_ids": [
+        "earth_ancient_greece__future_helios_acropolis"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 8,
+        "defense": 3,
+        "crit_chance": 0.08,
+        "special_effect": "Proposed: a focused beam that adds a little damage to the next attack."
+      },
+      "game_fiction": {
+        "description": "A solar lens imagined for a future acropolis lit by solar engineering."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "ice_expedition_sledge_runner",
+      "display_name": "Ice Expedition Sledge Runner",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_antarctic_white_base",
+      "era_layer_ids": [
+        "earth_antarctic_white_base__past_ice_expedition"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 1,
+        "defense": 3,
+        "crit_chance": 0,
+        "special_effect": "Proposed: crafting material; no direct combat bonus."
+      },
+      "game_fiction": {
+        "description": "A spare runner from a sled used on the early ice routes."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "The Heroic Age of Antarctic Exploration ran from the end of the 19th century until after the First World War. Expeditions of that era worked with limited transport and communication, and travel often depended on sledges.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Heroic_Age_of_Antarctic_Exploration"
+        ]
+      }
+    },
+    {
+      "item_id": "cryo_arcology_thermal_wrap",
+      "display_name": "Cryo Arcology Thermal Wrap",
+      "item_kind": "armor",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_antarctic_white_base",
+      "era_layer_ids": [
+        "earth_antarctic_white_base__future_cryo_arcology"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 12,
+        "crit_chance": 0,
+        "special_effect": "Proposed: defense bonus in cold zones."
+      },
+      "game_fiction": {
+        "description": "A wrap issued in the future cryogenic arcology to keep heat close to the body."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "serpent_sanctum_jewel_scale",
+      "display_name": "Jewel Scale of the Serpent Sanctum",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_patala_naga_loka",
+      "era_layer_ids": [
+        "earth_patala_naga_loka__past_serpent_sanctum"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 5,
+        "defense": 9,
+        "crit_chance": 0.04,
+        "special_effect": "Proposed: small defense bonus against poison."
+      },
+      "game_fiction": {
+        "description": "A jewel-bright scale left in the sanctum, treated with respect for the Naga tradition."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "In Indian religions, Patala denotes subterranean realms beneath the earth. It is described as filled with splendid jewels, and Nagas are believed to live in its lowest realm, called Naga-loka.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Patala",
+          "https://en.wikipedia.org/wiki/Naga_(mythology)"
+        ]
+      }
+    },
+    {
+      "item_id": "bioluminescent_abyss_glow_pearl",
+      "display_name": "Abyss Glow Pearl",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "earth_patala_naga_loka",
+      "era_layer_ids": [
+        "earth_patala_naga_loka__future_bioluminescent_abyss"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 3,
+        "defense": 3,
+        "crit_chance": 0.03,
+        "special_effect": "Proposed: lights a small area in dark caverns."
+      },
+      "game_fiction": {
+        "description": "A pearl that holds the blue light of the future abyss city."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "ekur_founding_clay_tablet",
+      "display_name": "Ekur Founding Clay Tablet",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "nibiru",
+      "era_layer_ids": [
+        "nibiru__past_ekur_founding"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 2,
+        "crit_chance": 0,
+        "special_effect": "Proposed: lore keepsake; no combat bonus."
+      },
+      "game_fiction": {
+        "description": "A tablet from the founding of the mountain-temple, kept as a record rather than a prize."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "Ekur, also known as Duranki, is a Sumerian term meaning \"mountain house\". It was the most revered and sacred building of ancient Sumer, closely linked to the god Enlil.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Ekur",
+          "https://en.wikipedia.org/wiki/Enlil"
+        ]
+      }
+    },
+    {
+      "item_id": "ekur_orbital_ring_docking_clamp",
+      "display_name": "Orbital Ring Docking Clamp",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "nibiru",
+      "era_layer_ids": [
+        "nibiru__future_ekur_orbital_ring"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 4,
+        "defense": 6,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: helps secure a position; small defense bonus."
+      },
+      "game_fiction": {
+        "description": "A clamp from the stations that ring the future Ekur."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "luminous_grove_harmonic_seed",
+      "display_name": "Luminous Grove Harmonic Seed",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "pleiades_erra",
+      "era_layer_ids": [
+        "pleiades_erra__past_luminous_grove"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 1,
+        "defense": 1,
+        "crit_chance": 0.01,
+        "special_effect": "Proposed: crafting material."
+      },
+      "game_fiction": {
+        "description": "A seed that hums faintly, from the grove where harmonic light science first took root."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "harmonic_lattice_tuning_fork",
+      "display_name": "Harmonic Lattice Tuning Fork",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "pleiades_erra",
+      "era_layer_ids": [
+        "pleiades_erra__future_harmonic_lattice"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 5,
+        "defense": 2,
+        "crit_chance": 0.04,
+        "special_effect": "Proposed: a tone that slightly improves allied accuracy."
+      },
+      "game_fiction": {
+        "description": "A fork tuned to the lattice that spans the future of Erra."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "tidal_observatory_tide_chart",
+      "display_name": "Tidal Observatory Tide Chart",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "pleiades_temmer",
+      "era_layer_ids": [
+        "pleiades_temmer__past_tidal_observatory"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 1,
+        "crit_chance": 0,
+        "special_effect": "Proposed: lore keepsake."
+      },
+      "game_fiction": {
+        "description": "A chart of tides kept by the ancestral observers of Temmer."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "pelagic_citadel_current_sail",
+      "display_name": "Pelagic Citadel Current Sail",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "pleiades_temmer",
+      "era_layer_ids": [
+        "pleiades_temmer__future_pelagic_citadel"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 3,
+        "defense": 5,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: small movement bonus in water zones."
+      },
+      "game_fiction": {
+        "description": "A sail that reads the currents around the future citadel."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "archive_vault_sealed_slate",
+      "display_name": "Archive Vault Sealed Slate",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "zeta_reticuli",
+      "era_layer_ids": [
+        "zeta_reticuli__past_archive_vault"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 3,
+        "crit_chance": 0,
+        "special_effect": "Proposed: lore keepsake."
+      },
+      "game_fiction": {
+        "description": "A sealed slate from the clinical archive. Its contents are game fiction, not a historical record."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "neural_monolith_memory_filament",
+      "display_name": "Neural Monolith Memory Filament",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "zeta_reticuli",
+      "era_layer_ids": [
+        "zeta_reticuli__future_neural_monolith"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 6,
+        "defense": 2,
+        "crit_chance": 0.07,
+        "special_effect": "Proposed: a short focus bonus after examining a foe."
+      },
+      "game_fiction": {
+        "description": "A filament drawn from the monolith that stores and routes neural data."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "obsidian_forge_blade_blank",
+      "display_name": "Obsidian Forge Blade Blank",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "alpha_draconis_thuban",
+      "era_layer_ids": [
+        "alpha_draconis_thuban__past_obsidian_forge"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 7,
+        "defense": 1,
+        "crit_chance": 0.03,
+        "special_effect": "Proposed: crafting material for a sharp edge."
+      },
+      "game_fiction": {
+        "description": "An unfinished blade from the imperial obsidian forges."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "dreadnought_foundry_hull_plate",
+      "display_name": "Dreadnought Foundry Hull Plate",
+      "item_kind": "armor",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "alpha_draconis_thuban",
+      "era_layer_ids": [
+        "alpha_draconis_thuban__future_dreadnought_foundry"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 2,
+        "defense": 16,
+        "crit_chance": 0.01,
+        "special_effect": "Proposed: strong defense, slower movement."
+      },
+      "game_fiction": {
+        "description": "A plate cut for a future dreadnought hull, heavy enough to serve as a shield."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "crossroads_bazaar_trade_weight",
+      "display_name": "Crossroads Bazaar Trade Weight",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "orbus_media",
+      "era_layer_ids": [
+        "orbus_media__past_crossroads_bazaar"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 1,
+        "defense": 1,
+        "crit_chance": 0,
+        "special_effect": "Proposed: lore keepsake."
+      },
+      "game_fiction": {
+        "description": "A merchant's weight from the bazaar where kingdoms traded goods."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "A bazaar, or souk, is a marketplace of multiple small stalls or shops, especially in West Asia, North Africa, the Balkans, Central Asia and South Asia.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Bazaar"
+        ]
+      }
+    },
+    {
+      "item_id": "concord_nexus_accord_seal",
+      "display_name": "Concord Nexus Accord Seal",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "orbus_media",
+      "era_layer_ids": [
+        "orbus_media__future_concord_nexus"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 2,
+        "defense": 4,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: small reputation-style bonus; no unique reward."
+      },
+      "game_fiction": {
+        "description": "A seal of the future concord of kingdoms."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "scarab_dynasty_carved_scarab",
+      "display_name": "Carved Scarab of the Dynasty",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "historical",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "antares_khepra",
+      "era_layer_ids": [
+        "antares_khepra__past_scarab_dynasty"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 3,
+        "defense": 5,
+        "crit_chance": 0.03,
+        "special_effect": "Proposed: small defense bonus."
+      },
+      "game_fiction": {
+        "description": "A carved scarab from the hive's scarab dynasty, presented respectfully."
+      },
+      "status": "proposed",
+      "history": {
+        "summary": "Scarabs are amulets and seals carved in the form of the scarab beetle, widely used in ancient Egypt and associated with the god Khepri.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Scarab_(artifact)",
+          "https://en.wikipedia.org/wiki/Khepri"
+        ]
+      }
+    },
+    {
+      "item_id": "solar_necropolis_sun_lamp",
+      "display_name": "Solar Necropolis Sun Lamp",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "antares_khepra",
+      "era_layer_ids": [
+        "antares_khepra__future_solar_necropolis"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 4,
+        "defense": 4,
+        "crit_chance": 0.03,
+        "special_effect": "Proposed: lights memorial halls; small bonus against shadow effects."
+      },
+      "game_fiction": {
+        "description": "A lamp that keeps the sun-warmed memorial halls lit."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "first_dreaming_echo_thread",
+      "display_name": "Echo Thread of the First Dreaming",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "astral_plane",
+      "era_layer_ids": [
+        "astral_plane__past_first_dreaming"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 2,
+        "defense": 2,
+        "crit_chance": 0.04,
+        "special_effect": "Proposed: crafting material."
+      },
+      "game_fiction": {
+        "description": "A thread of the first dreaming, from which the plane's layers are said to have formed."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "echo_convergence_resonance_band",
+      "display_name": "Echo Convergence Resonance Band",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "astral_plane",
+      "era_layer_ids": [
+        "astral_plane__future_echo_convergence"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 5,
+        "defense": 5,
+        "crit_chance": 0.06,
+        "special_effect": "Proposed: briefly steadies the bearer against confusion."
+      },
+      "game_fiction": {
+        "description": "A band tuned where echoes of many dreamings converge."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "beacon_cloister_healing_salve",
+      "display_name": "Beacon Cloister Healing Salve",
+      "item_kind": "consumable",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "arcturus",
+      "era_layer_ids": [
+        "arcturus__past_beacon_cloister"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 0,
+        "defense": 1,
+        "crit_chance": 0,
+        "special_effect": "Proposed: restores a small amount of health."
+      },
+      "game_fiction": {
+        "description": "A salve prepared in the quiet cloister around the healing beacon."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "starlight_conduit_focus_ring",
+      "display_name": "Starlight Conduit Focus Ring",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "arcturus",
+      "era_layer_ids": [
+        "arcturus__future_starlight_conduit"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 7,
+        "defense": 4,
+        "crit_chance": 0.05,
+        "special_effect": "Proposed: channels a little extra force into healing or support actions."
+      },
+      "game_fiction": {
+        "description": "A ring that focuses starlight drawn through the future conduits."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "binary_temple_tide_shell",
+      "display_name": "Binary Temple Tide Shell",
+      "item_kind": "trinket",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "common",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "sirius",
+      "era_layer_ids": [
+        "sirius__past_binary_temple"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 1,
+        "defense": 3,
+        "crit_chance": 0.01,
+        "special_effect": "Proposed: lore keepsake."
+      },
+      "game_fiction": {
+        "description": "A shell kept by the guardian orders of the tide temple."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "gravitic_sanctuary_anchor_weight",
+      "display_name": "Gravitic Sanctuary Anchor Weight",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "sirius",
+      "era_layer_ids": [
+        "sirius__future_gravitic_sanctuary"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 3,
+        "defense": 8,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: resists being pushed or pulled."
+      },
+      "game_fiction": {
+        "description": "A weight used to hold position in the sanctuary shaped by twin-star gravity."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "substrate_zero_foundation_chip",
+      "display_name": "Substrate Zero Foundation Chip",
+      "item_kind": "material",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "uncommon",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "machine_forge_synthetic_network",
+      "era_layer_ids": [
+        "machine_forge_synthetic_network__past_substrate_zero"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 2,
+        "defense": 2,
+        "crit_chance": 0.02,
+        "special_effect": "Proposed: crafting material."
+      },
+      "game_fiction": {
+        "description": "A chip from the first substrate on which the synthetic network was built."
+      },
+      "status": "proposed"
+    },
+    {
+      "item_id": "autonomous_mesh_routing_node",
+      "display_name": "Autonomous Mesh Routing Node",
+      "item_kind": "tool",
+      "role": "era_item",
+      "content_kind": "game_fiction",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "repeatable": true,
+      "respawns": true,
+      "world_id": "machine_forge_synthetic_network",
+      "era_layer_ids": [
+        "machine_forge_synthetic_network__future_autonomous_mesh"
+      ],
+      "layer_placement_status": "proposed",
+      "stats": {
+        "status": "proposed",
+        "attack": 6,
+        "defense": 6,
+        "crit_chance": 0.05,
+        "special_effect": "Proposed: shares a small defensive bonus with one ally."
+      },
+      "game_fiction": {
+        "description": "A node from the self-governing mesh of the future network."
+      },
+      "status": "proposed"
+    }
+  ]
+}
