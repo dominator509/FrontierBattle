@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tools/era_zones/era_layers.schema.json",
+  "title": "Frontier Battle era layers v0 (proposed)",
+  "description": "Schema for content/world-fixtures/era_layers_v0.json. Kept beside its checker under tools/era_zones (not registered in content/schemas). Cross-record rules (known world ids from the canon package, unique layer ids, unique-reward rejection, forbidden NFT/chain/minting fields) are enforced by tools/era_zones/check_era_layers.mjs.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "status",
+    "parallax_collider_rules",
+    "decision_status",
+    "worlds",
+    "layers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "era_layers.v0"
+    },
+    "fixture_id": {
+      "const": "era_layers_v0"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "undecided"
+      ]
+    },
+    "authority": {
+      "type": "string"
+    },
+    "canonical_authority": {
+      "const": false
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_refs": {
+      "type": "object"
+    },
+    "parallax_collider_rules": {
+      "type": "object",
+      "required": [
+        "approved_content_records_only",
+        "paradox_managed_time_travel",
+        "rewrites_core_canon",
+        "grants_unique_reward",
+        "unique_reward_duplication_allowed",
+        "late_game_unlock"
+      ],
+      "properties": {
+        "approved_content_records_only": {
+          "const": true
+        },
+        "destination_authority": {
+          "type": "string"
+        },
+        "paradox_managed_time_travel": {
+          "const": true
+        },
+        "full_time_travel_rule": {
+          "type": "string"
+        },
+        "rewrites_core_canon": {
+          "const": false
+        },
+        "grants_unique_reward": {
+          "const": false
+        },
+        "unique_reward_duplication_allowed": {
+          "const": false
+        },
+        "may_erase_starting_origin": {
+          "const": false
+        },
+        "may_bypass_canonical_settlement_authority": {
+          "const": false
+        },
+        "supported_timeline_models": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "echo",
+              "branch",
+              "anchor",
+              "fracture",
+              "forbidden"
+            ]
+          }
+        },
+        "late_game_unlock": {
+          "type": "object",
+          "required": [
+            "act",
+            "min_party_level",
+            "quest_gate",
+            "status"
+          ],
+          "properties": {
+            "act": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min_party_level": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "quest_gate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required_story_milestone": {
+              "type": "string"
+            },
+            "requires_progression_and_story": {
+              "type": "boolean"
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "undecided"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "decision_status": {
+      "type": "object",
+      "required": [
+        "era_selection_per_world",
+        "cross_layer_effects",
+        "gating_levels",
+        "final_numbers"
+      ],
+      "additionalProperties": {
+        "enum": [
+          "proposed",
+          "undecided"
+        ]
+      }
+    },
+    "cross_layer_effects": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "reward_validation_policy": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "grants_unique_reward": {
+          "const": false
+        },
+        "unique_reward_duplication_allowed": {
+          "const": false
+        },
+        "repeatable_rewards_only": {
+          "const": true
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "worlds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "world_id",
+          "era_selection_status",
+          "layer_ids"
+        ],
+        "properties": {
+          "world_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "present_region_ref": {
+            "type": "string"
+          },
+          "era_selection_status": {
+            "enum": [
+              "proposed",
+              "undecided"
+            ]
+          },
+          "layer_ids": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "required": [
+        "layer_id",
+        "world_id",
+        "era_direction",
+        "era_kind",
+        "display_name",
+        "summary",
+        "status",
+        "approved_content_records_only",
+        "paradox_managed_time_travel",
+        "rewrites_core_canon",
+        "grants_unique_reward",
+        "unique_reward_duplication_allowed",
+        "late_game_unlock"
+      ],
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+__(past|future)_[a-z0-9_]+$"
+        },
+        "world_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "era_direction": {
+          "enum": [
+            "past",
+            "future"
+          ]
+        },
+        "era_kind": {
+          "enum": [
+            "historical",
+            "mythic",
+            "speculative_future"
+          ]
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "era_selection_status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "destination_type": {
+          "type": "string"
+        },
+        "ruleset_version": {
+          "type": "string"
+        },
+        "travel_mode": {
+          "type": "string"
+        },
+        "timeline_model": {
+          "enum": [
+            "echo",
+            "branch",
+            "anchor",
+            "fracture",
+            "forbidden"
+          ]
+        },
+        "timeline_model_status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "recommended_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "recommended_level_status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "approved_content_record": {
+          "type": "boolean"
+        },
+        "approved_content_record_status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "approved_content_records_only": {
+          "const": true
+        },
+        "paradox_managed_time_travel": {
+          "const": true
+        },
+        "rewrites_core_canon": {
+          "const": false
+        },
+        "grants_unique_reward": {
+          "const": false
+        },
+        "unique_reward_duplication_allowed": {
+          "const": false
+        },
+        "rewards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reward"
+          }
+        },
+        "spawn_anchor": {
+          "type": "string"
+        },
+        "return_anchor": {
+          "type": "string"
+        },
+        "quest_state_handling": {
+          "type": "object"
+        },
+        "cross_layer_effects": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "proposed",
+                "undecided"
+              ]
+            }
+          }
+        },
+        "late_game_unlock": {
+          "type": "object",
+          "required": [
+            "act",
+            "min_party_level",
+            "quest_gate",
+            "status"
+          ],
+          "properties": {
+            "act": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min_party_level": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "quest_gate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required_story_milestone": {
+              "type": "string"
+            },
+            "requires_progression_and_story": {
+              "type": "boolean"
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "undecided"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "risk_profile": {
+          "type": "object"
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "properties": {
+        "reward_id": {
+          "type": "string"
+        },
+        "unique": {
+          "const": false
+        },
+        "one_of_a_kind": {
+          "const": false
+        },
+        "repeatable": {
+          "type": "boolean"
+        },
+        "rarity": {
+          "not": {
+            "enum": [
+              "unique",
+              "one_of_a_kind"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

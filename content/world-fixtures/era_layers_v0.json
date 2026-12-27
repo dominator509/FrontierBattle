@@ -1,0 +1,1695 @@
+{
+  "schema_version": "era_layers.v0",
+  "fixture_id": "era_layers_v0",
+  "status": "proposed",
+  "authority": "PROPOSED_ERA_LAYER_DATA_NOT_CANONICAL",
+  "canonical_authority": false,
+  "description": "Proposed past and future era layers (zones) inside each Parallax Collider approved world. Era selection per world, cross-layer effects, gating levels and final numbers are not decided by Dominic and are marked proposed or undecided.",
+  "source_refs": {
+    "parallax_collider_spec": "PARALLAX_COLLIDER_SPEC.md",
+    "canon_package": "content/canon-packages/dev/dev_seed_universe_package.json",
+    "ops_hub_card": "dominator509/ops-hub#394"
+  },
+  "parallax_collider_rules": {
+    "approved_content_records_only": true,
+    "destination_authority": "approved_canon_manifest_records_only",
+    "paradox_managed_time_travel": true,
+    "full_time_travel_rule": "paradox_managed_late_game_only",
+    "rewrites_core_canon": false,
+    "grants_unique_reward": false,
+    "unique_reward_duplication_allowed": false,
+    "may_erase_starting_origin": false,
+    "may_bypass_canonical_settlement_authority": false,
+    "supported_timeline_models": [
+      "echo",
+      "branch",
+      "anchor",
+      "fracture",
+      "forbidden"
+    ],
+    "late_game_unlock": {
+      "act": "Act III",
+      "min_party_level": 20,
+      "quest_gate": "The Convergence Equation",
+      "required_story_milestone": "first_origin_world_main_arc_complete",
+      "requires_progression_and_story": true,
+      "status": "proposed",
+      "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+    }
+  },
+  "decision_status": {
+    "era_selection_per_world": "proposed",
+    "cross_layer_effects": "undecided",
+    "gating_levels": "proposed",
+    "recommended_levels": "undecided",
+    "final_numbers": "undecided",
+    "timeline_models": "proposed"
+  },
+  "cross_layer_effects": {
+    "status": "undecided",
+    "summary": "Whether events in a past or future layer affect the present-day world, other layers, or quest state is undecided. Until decided, layers grant no canonical world-state change."
+  },
+  "reward_validation_policy": {
+    "status": "proposed",
+    "grants_unique_reward": false,
+    "unique_reward_duplication_allowed": false,
+    "repeatable_rewards_only": true,
+    "summary": "Era layers may offer only repeatable rewards. No layer grants a one-of-a-kind reward, and time loops cannot duplicate unique rewards."
+  },
+  "worlds": [
+    {
+      "world_id": "alpha_primus",
+      "display_name": "Alpha Primus",
+      "present_region_ref": "Aurelion Gate",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "alpha_primus__past_origin_citadel",
+        "alpha_primus__future_ascendant_spire"
+      ]
+    },
+    {
+      "world_id": "omega_ultimus",
+      "display_name": "Omega Ultimus",
+      "present_region_ref": "Varrak Crucible",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "omega_ultimus__past_first_collapse",
+        "omega_ultimus__future_entropy_horizon"
+      ]
+    },
+    {
+      "world_id": "earth_ancient_greece",
+      "display_name": "Earth - Ancient Greece",
+      "present_region_ref": "Asterion Polis",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "earth_ancient_greece__past_classical_agora",
+        "earth_ancient_greece__future_helios_acropolis"
+      ]
+    },
+    {
+      "world_id": "earth_antarctic_white_base",
+      "display_name": "Earth - Antarctic White Base",
+      "present_region_ref": "Station Borealis 7",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "earth_antarctic_white_base__past_ice_expedition",
+        "earth_antarctic_white_base__future_cryo_arcology"
+      ]
+    },
+    {
+      "world_id": "earth_patala_naga_loka",
+      "display_name": "Earth - Patala / Naga-loka",
+      "present_region_ref": "Manidhara Court",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "earth_patala_naga_loka__past_serpent_sanctum",
+        "earth_patala_naga_loka__future_bioluminescent_abyss"
+      ]
+    },
+    {
+      "world_id": "nibiru",
+      "display_name": "Nibiru",
+      "present_region_ref": "Ekur Nibiru",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "nibiru__past_ekur_founding",
+        "nibiru__future_ekur_orbital_ring"
+      ]
+    },
+    {
+      "world_id": "pleiades_erra",
+      "display_name": "Pleiades - Erra",
+      "present_region_ref": "Seren Erra",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "pleiades_erra__past_luminous_grove",
+        "pleiades_erra__future_harmonic_lattice"
+      ]
+    },
+    {
+      "world_id": "pleiades_temmer",
+      "display_name": "Pleiades - Temmer",
+      "present_region_ref": "Temmer Vale",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "pleiades_temmer__past_tidal_observatory",
+        "pleiades_temmer__future_pelagic_citadel"
+      ]
+    },
+    {
+      "world_id": "zeta_reticuli",
+      "display_name": "Zeta Reticuli",
+      "present_region_ref": "Zeta Node Nine",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "zeta_reticuli__past_archive_vault",
+        "zeta_reticuli__future_neural_monolith"
+      ]
+    },
+    {
+      "world_id": "alpha_draconis_thuban",
+      "display_name": "Alpha Draconis / Thuban",
+      "present_region_ref": "Dominion Spire",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "alpha_draconis_thuban__past_obsidian_forge",
+        "alpha_draconis_thuban__future_dreadnought_foundry"
+      ]
+    },
+    {
+      "world_id": "orbus_media",
+      "display_name": "Orbus Media",
+      "present_region_ref": "Stonebriar Freehold",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "orbus_media__past_crossroads_bazaar",
+        "orbus_media__future_concord_nexus"
+      ]
+    },
+    {
+      "world_id": "antares_khepra",
+      "display_name": "Antares System - Khepra",
+      "present_region_ref": "Brood Citadel",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "antares_khepra__past_scarab_dynasty",
+        "antares_khepra__future_solar_necropolis"
+      ]
+    },
+    {
+      "world_id": "astral_plane",
+      "display_name": "Astral Plane",
+      "present_region_ref": "Veilcourt",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "astral_plane__past_first_dreaming",
+        "astral_plane__future_echo_convergence"
+      ]
+    },
+    {
+      "world_id": "arcturus",
+      "display_name": "Arcturus",
+      "present_region_ref": "Calitha Light Station",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "arcturus__past_beacon_cloister",
+        "arcturus__future_starlight_conduit"
+      ]
+    },
+    {
+      "world_id": "sirius",
+      "display_name": "Sirius",
+      "present_region_ref": "Namaru Tide Temple",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "sirius__past_binary_temple",
+        "sirius__future_gravitic_sanctuary"
+      ]
+    },
+    {
+      "world_id": "machine_forge_synthetic_network",
+      "display_name": "Machine Forge / Synthetic Network",
+      "present_region_ref": "Foundry Zero",
+      "era_selection_status": "proposed",
+      "layer_ids": [
+        "machine_forge_synthetic_network__past_substrate_zero",
+        "machine_forge_synthetic_network__future_autonomous_mesh"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "layer_id": "alpha_primus__past_origin_citadel",
+      "world_id": "alpha_primus",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Origin Citadel",
+      "summary": "A proposed mythic past in which the first citadel of Alpha Primus was raised, told as an echo of the world's founding rather than a change to it.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "alpha_primus__past_origin_citadel__arrival",
+      "return_anchor": "alpha_primus__past_origin_citadel__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "alpha_primus__future_ascendant_spire",
+      "world_id": "alpha_primus",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Ascendant Spire",
+      "summary": "A proposed far-future Alpha Primus where the citadel has grown into a soaring spire of divine architecture.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "alpha_primus__future_ascendant_spire__arrival",
+      "return_anchor": "alpha_primus__future_ascendant_spire__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "omega_ultimus__past_first_collapse",
+      "world_id": "omega_ultimus",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "First Collapse",
+      "summary": "A proposed mythic past recalling the first collapse that shaped the crucible of Omega Ultimus.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "fracture",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "omega_ultimus__past_first_collapse__arrival",
+      "return_anchor": "omega_ultimus__past_first_collapse__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "omega_ultimus__future_entropy_horizon",
+      "world_id": "omega_ultimus",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Entropy Horizon",
+      "summary": "A proposed distant future at the edge of Omega Ultimus, where the crucible cools toward an entropy horizon.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "omega_ultimus__future_entropy_horizon__arrival",
+      "return_anchor": "omega_ultimus__future_entropy_horizon__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_ancient_greece__past_classical_agora",
+      "world_id": "earth_ancient_greece",
+      "era_direction": "past",
+      "era_kind": "historical",
+      "display_name": "Classical Agora",
+      "summary": "A proposed historical layer set in a classical Greek agora, with civic debate, markets and temples presented respectfully.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_ancient_greece__past_classical_agora__arrival",
+      "return_anchor": "earth_ancient_greece__past_classical_agora__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_ancient_greece__future_helios_acropolis",
+      "world_id": "earth_ancient_greece",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Helios Acropolis",
+      "summary": "A proposed speculative future acropolis lit by solar engineering, imagined as a continuation of classical civic ideals.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_ancient_greece__future_helios_acropolis__arrival",
+      "return_anchor": "earth_ancient_greece__future_helios_acropolis__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_antarctic_white_base__past_ice_expedition",
+      "world_id": "earth_antarctic_white_base",
+      "era_direction": "past",
+      "era_kind": "historical",
+      "display_name": "Ice Expedition",
+      "summary": "A proposed earlier era of the hidden Antarctic base, during the first ice expeditions that established it.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_antarctic_white_base__past_ice_expedition__arrival",
+      "return_anchor": "earth_antarctic_white_base__past_ice_expedition__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_antarctic_white_base__future_cryo_arcology",
+      "world_id": "earth_antarctic_white_base",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Cryo Arcology",
+      "summary": "A proposed future in which the Antarctic base has become a self-sustaining cryogenic arcology.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_antarctic_white_base__future_cryo_arcology__arrival",
+      "return_anchor": "earth_antarctic_white_base__future_cryo_arcology__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_patala_naga_loka__past_serpent_sanctum",
+      "world_id": "earth_patala_naga_loka",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Serpent Sanctum",
+      "summary": "A proposed mythic past of the subterranean serpent realm, centred on a jewel-lit sanctum and presented with respect for the Naga tradition.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_patala_naga_loka__past_serpent_sanctum__arrival",
+      "return_anchor": "earth_patala_naga_loka__past_serpent_sanctum__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "earth_patala_naga_loka__future_bioluminescent_abyss",
+      "world_id": "earth_patala_naga_loka",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Bioluminescent Abyss",
+      "summary": "A proposed future depth of Patala where bioluminescent caverns have become a living city of the serpent realm.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "earth_patala_naga_loka__future_bioluminescent_abyss__arrival",
+      "return_anchor": "earth_patala_naga_loka__future_bioluminescent_abyss__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "nibiru__past_ekur_founding",
+      "world_id": "nibiru",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Ekur Founding",
+      "summary": "A proposed mythic past of the founding of the Ekur, the mountain-temple of Nibiru, presented respectfully as ancient celestial engineering.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "nibiru__past_ekur_founding__arrival",
+      "return_anchor": "nibiru__past_ekur_founding__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "nibiru__future_ekur_orbital_ring",
+      "world_id": "nibiru",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Ekur Orbital Ring",
+      "summary": "A proposed future in which the Ekur is ringed by orbital stations continuing its celestial engineering.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "nibiru__future_ekur_orbital_ring__arrival",
+      "return_anchor": "nibiru__future_ekur_orbital_ring__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "pleiades_erra__past_luminous_grove",
+      "world_id": "pleiades_erra",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Luminous Grove",
+      "summary": "A proposed early era of Erra, a luminous grove where harmonic light science first took root.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "pleiades_erra__past_luminous_grove__arrival",
+      "return_anchor": "pleiades_erra__past_luminous_grove__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "pleiades_erra__future_harmonic_lattice",
+      "world_id": "pleiades_erra",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Harmonic Lattice",
+      "summary": "A proposed future Erra spanned by a lattice of harmonic light structures.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "pleiades_erra__future_harmonic_lattice__arrival",
+      "return_anchor": "pleiades_erra__future_harmonic_lattice__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "pleiades_temmer__past_tidal_observatory",
+      "world_id": "pleiades_temmer",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Tidal Observatory",
+      "summary": "A proposed earlier era of Temmer, when ancestral observers read the tides from a coastal observatory.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "pleiades_temmer__past_tidal_observatory__arrival",
+      "return_anchor": "pleiades_temmer__past_tidal_observatory__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "pleiades_temmer__future_pelagic_citadel",
+      "world_id": "pleiades_temmer",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Pelagic Citadel",
+      "summary": "A proposed future citadel of Temmer built among the open waters and tides.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "pleiades_temmer__future_pelagic_citadel__arrival",
+      "return_anchor": "pleiades_temmer__future_pelagic_citadel__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "zeta_reticuli__past_archive_vault",
+      "world_id": "zeta_reticuli",
+      "era_direction": "past",
+      "era_kind": "historical",
+      "display_name": "Archive Vault",
+      "summary": "A proposed earlier era of Zeta Reticuli centred on a sealed archive vault of clinical records.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "zeta_reticuli__past_archive_vault__arrival",
+      "return_anchor": "zeta_reticuli__past_archive_vault__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "zeta_reticuli__future_neural_monolith",
+      "world_id": "zeta_reticuli",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Neural Monolith",
+      "summary": "A proposed future Zeta Reticuli dominated by a monolith that stores and routes neural data.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "zeta_reticuli__future_neural_monolith__arrival",
+      "return_anchor": "zeta_reticuli__future_neural_monolith__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "alpha_draconis_thuban__past_obsidian_forge",
+      "world_id": "alpha_draconis_thuban",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Obsidian Forge",
+      "summary": "A proposed imperial past of Thuban, when obsidian forges armed the draconic dominion.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "alpha_draconis_thuban__past_obsidian_forge__arrival",
+      "return_anchor": "alpha_draconis_thuban__past_obsidian_forge__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "alpha_draconis_thuban__future_dreadnought_foundry",
+      "world_id": "alpha_draconis_thuban",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Dreadnought Foundry",
+      "summary": "A proposed future Thuban where the old forges have become foundries for dreadnought fleets.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "alpha_draconis_thuban__future_dreadnought_foundry__arrival",
+      "return_anchor": "alpha_draconis_thuban__future_dreadnought_foundry__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "orbus_media__past_crossroads_bazaar",
+      "world_id": "orbus_media",
+      "era_direction": "past",
+      "era_kind": "historical",
+      "display_name": "Crossroads Bazaar",
+      "summary": "A proposed earlier era of Orbus Media, a crossroads bazaar where kingdoms traded magic and goods.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "orbus_media__past_crossroads_bazaar__arrival",
+      "return_anchor": "orbus_media__past_crossroads_bazaar__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "orbus_media__future_concord_nexus",
+      "world_id": "orbus_media",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Concord Nexus",
+      "summary": "A proposed future Orbus Media joined by a concord of kingdoms around a shared nexus.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "orbus_media__future_concord_nexus__arrival",
+      "return_anchor": "orbus_media__future_concord_nexus__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "antares_khepra__past_scarab_dynasty",
+      "world_id": "antares_khepra",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Scarab Dynasty",
+      "summary": "A proposed mythic past of Khepra under a scarab dynasty of the hive, presented respectfully.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "antares_khepra__past_scarab_dynasty__arrival",
+      "return_anchor": "antares_khepra__past_scarab_dynasty__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "antares_khepra__future_solar_necropolis",
+      "world_id": "antares_khepra",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Solar Necropolis",
+      "summary": "A proposed future Khepra where sun-warmed memorial halls of the hive form a solar necropolis.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "antares_khepra__future_solar_necropolis__arrival",
+      "return_anchor": "antares_khepra__future_solar_necropolis__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "astral_plane__past_first_dreaming",
+      "world_id": "astral_plane",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "First Dreaming",
+      "summary": "A proposed mythic beginning of the Astral Plane, the first dreaming from which its layers formed.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "astral_plane__past_first_dreaming__arrival",
+      "return_anchor": "astral_plane__past_first_dreaming__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "astral_plane__future_echo_convergence",
+      "world_id": "astral_plane",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Echo Convergence",
+      "summary": "A proposed future of the Astral Plane where echoes of many dreamings converge.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "astral_plane__future_echo_convergence__arrival",
+      "return_anchor": "astral_plane__future_echo_convergence__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "arcturus__past_beacon_cloister",
+      "world_id": "arcturus",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Beacon Cloister",
+      "summary": "A proposed earlier era of Arcturus, a quiet cloister built around a healing beacon.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "arcturus__past_beacon_cloister__arrival",
+      "return_anchor": "arcturus__past_beacon_cloister__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "arcturus__future_starlight_conduit",
+      "world_id": "arcturus",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Starlight Conduit",
+      "summary": "A proposed future Arcturus where starlight is channelled through healing conduits.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "arcturus__future_starlight_conduit__arrival",
+      "return_anchor": "arcturus__future_starlight_conduit__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "sirius__past_binary_temple",
+      "world_id": "sirius",
+      "era_direction": "past",
+      "era_kind": "mythic",
+      "display_name": "Binary Temple",
+      "summary": "A proposed earlier era of Sirius, a tide temple aligned to the binary stars and kept by guardian orders.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "anchor",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "sirius__past_binary_temple__arrival",
+      "return_anchor": "sirius__past_binary_temple__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "sirius__future_gravitic_sanctuary",
+      "world_id": "sirius",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Gravitic Sanctuary",
+      "summary": "A proposed future sanctuary of Sirius shaped by the gravity of its twin stars.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "sirius__future_gravitic_sanctuary__arrival",
+      "return_anchor": "sirius__future_gravitic_sanctuary__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "machine_forge_synthetic_network__past_substrate_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "era_direction": "past",
+      "era_kind": "historical",
+      "display_name": "Substrate Zero",
+      "summary": "A proposed earliest era of the Machine Forge, the first substrate on which the synthetic network was built.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "echo",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "machine_forge_synthetic_network__past_substrate_zero__arrival",
+      "return_anchor": "machine_forge_synthetic_network__past_substrate_zero__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    },
+    {
+      "layer_id": "machine_forge_synthetic_network__future_autonomous_mesh",
+      "world_id": "machine_forge_synthetic_network",
+      "era_direction": "future",
+      "era_kind": "speculative_future",
+      "display_name": "Autonomous Mesh",
+      "summary": "A proposed future in which the synthetic network has become a self-governing autonomous mesh.",
+      "status": "proposed",
+      "era_selection_status": "proposed",
+      "destination_type": "era_layer",
+      "ruleset_version": "proposed",
+      "travel_mode": "parallax_collider_time_route",
+      "timeline_model": "branch",
+      "timeline_model_status": "proposed",
+      "recommended_level": null,
+      "recommended_level_status": "undecided",
+      "approved_content_record": false,
+      "approved_content_record_status": "proposed",
+      "approved_content_records_only": true,
+      "paradox_managed_time_travel": true,
+      "rewrites_core_canon": false,
+      "grants_unique_reward": false,
+      "unique_reward_duplication_allowed": false,
+      "rewards": [],
+      "spawn_anchor": "machine_forge_synthetic_network__future_autonomous_mesh__arrival",
+      "return_anchor": "machine_forge_synthetic_network__future_autonomous_mesh__return",
+      "quest_state_handling": {
+        "status": "undecided",
+        "policy": "no_canonical_quest_state_change"
+      },
+      "cross_layer_effects": {
+        "status": "undecided"
+      },
+      "late_game_unlock": {
+        "act": "Act III",
+        "min_party_level": 20,
+        "quest_gate": "The Convergence Equation",
+        "required_story_milestone": "first_origin_world_main_arc_complete",
+        "requires_progression_and_story": true,
+        "status": "proposed",
+        "note": "Mirrors the canon draft unlock in PARALLAX_COLLIDER_SPEC.md; final gating levels are not decided."
+      },
+      "risk_profile": {
+        "status": "undecided"
+      }
+    }
+  ]
+}
