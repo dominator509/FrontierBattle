@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tools/era_enemies/era_enemies.schema.json",
+  "title": "Frontier Battle era enemies v0 (proposed)",
+  "description": "Schema for content/enemy-fixtures/era_enemies_v0.json. Kept beside its checker under tools/era_enemies (not registered in content/schemas). Cross-record rules (layer ids from PR 1 or the canonical allowlist below, unique enemy ids, per-tier stat ranges stated in the fixture, coverage of every era layer, forbidden NFT/chain/minting fields) are enforced by tools/era_enemies/check_era_enemies.mjs.",
+  "canonical_layer_ids": [
+    "alpha_primus__past_origin_citadel",
+    "alpha_primus__future_ascendant_spire",
+    "omega_ultimus__past_first_collapse",
+    "omega_ultimus__future_entropy_horizon",
+    "earth_ancient_greece__past_classical_agora",
+    "earth_ancient_greece__future_helios_acropolis",
+    "earth_antarctic_white_base__past_ice_expedition",
+    "earth_antarctic_white_base__future_cryo_arcology",
+    "earth_patala_naga_loka__past_serpent_sanctum",
+    "earth_patala_naga_loka__future_bioluminescent_abyss",
+    "nibiru__past_ekur_founding",
+    "nibiru__future_ekur_orbital_ring",
+    "pleiades_erra__past_luminous_grove",
+    "pleiades_erra__future_harmonic_lattice",
+    "pleiades_temmer__past_tidal_observatory",
+    "pleiades_temmer__future_pelagic_citadel",
+    "zeta_reticuli__past_archive_vault",
+    "zeta_reticuli__future_neural_monolith",
+    "alpha_draconis_thuban__past_obsidian_forge",
+    "alpha_draconis_thuban__future_dreadnought_foundry",
+    "orbus_media__past_crossroads_bazaar",
+    "orbus_media__future_concord_nexus",
+    "antares_khepra__past_scarab_dynasty",
+    "antares_khepra__future_solar_necropolis",
+    "astral_plane__past_first_dreaming",
+    "astral_plane__future_echo_convergence",
+    "arcturus__past_beacon_cloister",
+    "arcturus__future_starlight_conduit",
+    "sirius__past_binary_temple",
+    "sirius__future_gravitic_sanctuary",
+    "machine_forge_synthetic_network__past_substrate_zero",
+    "machine_forge_synthetic_network__future_autonomous_mesh"
+  ],
+  "canonical_layer_ids_note": "Fallback allowlist of the 32 PR 1 era layer ids (16 Parallax-approved worlds, one past and one future layer each). Used only when content/world-fixtures/era_layers_v0.json is absent and no --layers path is given.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "status",
+    "stat_ranges",
+    "enemies"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "era_enemies.v0"
+    },
+    "fixture_id": {
+      "const": "era_enemies_v0"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "undecided"
+      ]
+    },
+    "canonical_authority": {
+      "const": false
+    },
+    "settlement_authority": {
+      "const": false
+    },
+    "stat_model": {
+      "type": "object"
+    },
+    "layer_source": {
+      "type": "object"
+    },
+    "stat_ranges": {
+      "type": "object",
+      "required": [
+        "status",
+        "standard",
+        "elite",
+        "boss"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "standard": {
+          "$ref": "#/$defs/tier_ranges"
+        },
+        "elite": {
+          "$ref": "#/$defs/tier_ranges"
+        },
+        "boss": {
+          "$ref": "#/$defs/tier_ranges"
+        }
+      }
+    },
+    "enemies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/enemy"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "bound": {
+      "type": "object",
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "tier_ranges": {
+      "type": "object",
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "move",
+        "range",
+        "initiative"
+      ],
+      "properties": {
+        "hp": {
+          "$ref": "#/$defs/bound"
+        },
+        "attack": {
+          "$ref": "#/$defs/bound"
+        },
+        "defense": {
+          "$ref": "#/$defs/bound"
+        },
+        "move": {
+          "$ref": "#/$defs/bound"
+        },
+        "range": {
+          "$ref": "#/$defs/bound"
+        },
+        "initiative": {
+          "$ref": "#/$defs/bound"
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "move",
+        "range",
+        "initiative"
+      ],
+      "properties": {
+        "hp": {
+          "type": "integer"
+        },
+        "attack": {
+          "type": "integer"
+        },
+        "defense": {
+          "type": "integer"
+        },
+        "move": {
+          "type": "integer"
+        },
+        "range": {
+          "type": "integer"
+        },
+        "initiative": {
+          "type": "integer"
+        }
+      }
+    },
+    "enemy": {
+      "type": "object",
+      "required": [
+        "enemy_id",
+        "display_name",
+        "layer_id",
+        "tier",
+        "status",
+        "stats"
+      ],
+      "properties": {
+        "enemy_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layer_id": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9_]+__(past|future)_[a-z0-9_]+$"
+        },
+        "world_id": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "era": {
+          "enum": [
+            "past",
+            "future",
+            null
+          ]
+        },
+        "tier": {
+          "enum": [
+            "standard",
+            "elite",
+            "boss"
+          ]
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "undecided"
+          ]
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "terrain_affinity": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lore_note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
