@@ -1,0 +1,80 @@
+{
+  "fixture_id": "holy_lance_rumors_v0",
+  "title": "Holy Lance rumor trail",
+  "status": "proposed",
+  "summary": "Ten short rumors players can follow before they learn the true lance exists. Each rumor points at one relic id. History entries cite a source; game_fiction entries are story, not claims about the real world.",
+  "content_note": "The religious subject is treated with respect: the lance traditions are presented as real devotional history or as clearly labelled game fiction. No spawn numbers appear here.",
+  "relic_ids": [
+    "holy_lance_jerusalem",
+    "holy_lance_antioch",
+    "holy_lance_vatican",
+    "holy_lance_vienna",
+    "holy_lance_true"
+  ],
+  "rumors": [
+    {
+      "rumor_id": "rumor_jerusalem_breviary",
+      "relic_id": "holy_lance_jerusalem",
+      "content_kind": "history",
+      "text": "A short description of Jerusalem written about the year 530 says a lance was shown to pilgrims at the Church of the Holy Sepulchre. Later pilgrims kept reporting that a lance was kept in the city.",
+      "source_url": "https://en.wikipedia.org/wiki/Holy_Lance"
+    },
+    {
+      "rumor_id": "rumor_antioch_siege",
+      "relic_id": "holy_lance_antioch",
+      "content_kind": "history",
+      "text": "During the siege of Antioch in 1098, Peter Bartholomew said St. Andrew had shown him where a lance was buried in the Church of St. Peter. Crusaders dug it up, and many credited it for their victory; others, including the papal legate, doubted it.",
+      "source_url": "https://en.wikipedia.org/wiki/Holy_Lance"
+    },
+    {
+      "rumor_id": "rumor_vatican_gift",
+      "relic_id": "holy_lance_vatican",
+      "content_kind": "history",
+      "text": "In 1492 Sultan Bayezid II sent a lance to Pope Innocent VIII. That spearhead has stayed in Rome and is kept at St. Peter's Basilica, above the statue of Saint Longinus.",
+      "source_url": "https://en.wikipedia.org/wiki/Holy_Lance"
+    },
+    {
+      "rumor_id": "rumor_vienna_riade",
+      "relic_id": "holy_lance_vienna",
+      "content_kind": "history",
+      "text": "King Henry the Fowler carried his lance into the Battle of Riade in 933, and the Ottonian kings treated it as a sign of victory. Today the gold-cuffed spearhead is shown with the Imperial Regalia in the Imperial Treasury at the Hofburg in Vienna.",
+      "source_url": "https://en.wikipedia.org/wiki/Holy_Lance"
+    },
+    {
+      "rumor_id": "rumor_jerusalem_pilgrim_tale",
+      "relic_id": "holy_lance_jerusalem",
+      "content_kind": "game_fiction",
+      "text": "A travelling monk tells of a candle-lit room under the old city where the lance is said to rest; he was told this on good authority, he says, by a gatekeeper who never gives a name."
+    },
+    {
+      "rumor_id": "rumor_antioch_cistern",
+      "relic_id": "holy_lance_antioch",
+      "content_kind": "game_fiction",
+      "text": "Ruin-haunters in Antioch trade a story that the lance was buried twice: once in the cathedral, and once more in a cistern that the earthquake opened. Only the first burial is remembered in song."
+    },
+    {
+      "rumor_id": "rumor_vatican_loggia",
+      "relic_id": "holy_lance_vatican",
+      "content_kind": "game_fiction",
+      "text": "A sacristan tells of a stone loggia above the statue where the spearhead is kept in the dark, and that on the eve of the feast of the lance the whole hall smells faintly of iron."
+    },
+    {
+      "rumor_id": "rumor_vienna_cuff",
+      "relic_id": "holy_lance_vienna",
+      "content_kind": "game_fiction",
+      "text": "Courtiers whisper that the gold cuff on the Vienna lance hides the inscription on the older silver band, and that whoever can read the older band will be led to the true spear."
+    },
+    {
+      "rumor_id": "rumor_true_final_echo",
+      "relic_id": "holy_lance_true",
+      "content_kind": "game_fiction",
+      "text": "The four known lances are echoes of one deeper claim. Follow the oldest stories first, and the trail will lead past the decoys to the true spear."
+    },
+    {
+      "rumor_id": "rumor_true_final_silence",
+      "relic_id": "holy_lance_true",
+      "content_kind": "game_fiction",
+      "text": "Last hint: the true spear is not the loudest claim, but the quiet one that all the other traditions point toward. When the four stories agree, follow the thinnest thread."
+    }
+  ]
+}
