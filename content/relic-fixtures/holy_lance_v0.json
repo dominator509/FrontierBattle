@@ -1,0 +1,111 @@
+{
+  "schema_version": "relic_set.v0",
+  "relic_set_id": "holy_lance_v0",
+  "display_name": "The Holy Lance",
+  "relics": [
+    {
+      "relic_id": "holy_lance_true",
+      "display_name": "The True Lance",
+      "role": "original",
+      "rarity": "unique",
+      "one_of_a_kind": true,
+      "respawns": false,
+      "repeatable": false,
+      "spawn": {
+        "chance": null,
+        "status": "undecided",
+        "design_intent": "Nearly impossible to find."
+      },
+      "history": {
+        "summary": "The Gospel of John (19:34) says a soldier pierced the side of Jesus with a spear. Later tradition names the soldier Longinus. It is doubtful that any surviving relic is that spear.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://www.ebsco.com/research-starters/history/holy-lance-relic/"
+        ]
+      },
+      "game_fiction": {
+        "description": "The spear that pierced Jesus. There is only one, and it does not respawn.",
+        "holder": {
+          "status": "proposed",
+          "description": "An undead Longinus-style boss who holds the lance."
+        }
+      }
+    },
+    {
+      "relic_id": "holy_lance_jerusalem",
+      "display_name": "Lance of Jerusalem",
+      "role": "decoy",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "respawns": true,
+      "repeatable": true,
+      "history": {
+        "summary": "Around 570 the pilgrim from Piacenza reported seeing the lance in the Church of Zion in Jerusalem. It is among the earliest accounts of a lance relic.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://www.ebsco.com/research-starters/history/holy-lance-relic/"
+        ]
+      },
+      "game_fiction": {
+        "description": "A pilgrim's lance that looks like the real thing."
+      }
+    },
+    {
+      "relic_id": "holy_lance_antioch",
+      "display_name": "Lance of Antioch",
+      "role": "decoy",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "respawns": true,
+      "repeatable": true,
+      "history": {
+        "summary": "In June 1098, during the First Crusade, Peter Bartholomew said a vision of Saint Andrew showed him where the lance was buried in Antioch. A lance was dug up. Many crusaders credited it for their victory, though others doubted it.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://www.ebsco.com/research-starters/history/holy-lance-relic/"
+        ]
+      },
+      "game_fiction": {
+        "description": "A lance dug from beneath a besieged city, carried as a promise of victory."
+      }
+    },
+    {
+      "relic_id": "holy_lance_vatican",
+      "display_name": "Vatican Lance",
+      "role": "decoy",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "respawns": true,
+      "repeatable": true,
+      "history": {
+        "summary": "In 1492 the Ottoman Sultan Bayezid II sent a lance to Pope Innocent VIII while the pope was holding the sultan's brother. Some in Rome doubted it at the time. It is kept at Saint Peter's Basilica.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Holy_Lance",
+          "https://www.ebsco.com/research-starters/history/holy-lance-relic/"
+        ]
+      },
+      "game_fiction": {
+        "description": "A lance given as the price of a political bargain."
+      }
+    },
+    {
+      "relic_id": "holy_lance_vienna",
+      "display_name": "Vienna Holy Lance",
+      "role": "decoy",
+      "rarity": "rare",
+      "one_of_a_kind": false,
+      "respawns": true,
+      "repeatable": true,
+      "history": {
+        "summary": "A Carolingian winged lance from the 8th century, part of the Holy Roman imperial regalia. It was linked over time to Constantine, Saint Maurice and, from the 13th century, Longinus. It is on view in the Imperial Treasury in Vienna.",
+        "sources": [
+          "https://www.khm.at/en/artworks/die-heilige-lanze-100443",
+          "https://en.wikipedia.org/wiki/Holy_Lance"
+        ]
+      },
+      "game_fiction": {
+        "description": "An imperial lance bound in silver and gold, said to turn the course of battles."
+      }
+    }
+  ]
+}
