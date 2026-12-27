@@ -54,6 +54,15 @@ test("accepts the real era enemies fixture", () => {
   assert.equal(data.stat_ranges.status, "proposed");
 });
 
+test("keeps the proposed lance holder unplaced", () => {
+  const data = loadFixture();
+  const boss = data.enemies.find((e) => e.enemy_id === "boss_undead_longinus_proposed");
+  assert.equal(boss.layer_id, null);
+  boss.layer_id = "earth_ancient_greece__past_classical_agora";
+  const result = validateEraEnemies(data, layerIds());
+  assert.ok(result.errors.some((e) => e.includes("must stay unplaced")), result.errors.join("\n"));
+});
+
 test("canonical allowlist matches PR 1 layer ids when the PR 1 fixture is present", () => {
   const canonical = canonicalLayerIds();
   assert.equal(canonical.length, 32);

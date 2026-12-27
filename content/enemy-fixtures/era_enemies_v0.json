@@ -1580,14 +1580,14 @@
     {
       "enemy_id": "boss_undead_longinus_proposed",
       "display_name": "Undead Longinus-style boss (proposed)",
-      "layer_id": "earth_ancient_greece__past_classical_agora",
-      "world_id": "earth_ancient_greece",
-      "era": "past",
+      "layer_id": null,
+      "world_id": null,
+      "era": null,
       "tier": "boss",
       "role": "proposed_relic_holder",
       "status": "proposed",
       "boss_framing": "proposed",
-      "layer_assignment_status": "proposed",
+      "layer_assignment_status": "undecided",
       "encounter": {
         "relic_id": "holy_lance_true",
         "status": "proposed",
@@ -1605,7 +1605,7 @@
       "terrain_affinity": [
         "proposed_encounter_site"
       ],
-      "lore_note": "Proposed story framing only. Later tradition names the soldier who pierced the side of Jesus as Longinus; the Gospel of John does not name him. This figure is a proposed undead holder of the true lance, presented respectfully and not as settled canon. Which era layer hosts the encounter is undecided; the listed layer is a placeholder candidate."
+      "lore_note": "Proposed story framing only. Later tradition names the soldier who pierced the side of Jesus as Longinus; the Gospel of John does not name him. This figure is a proposed undead holder of the true lance, presented respectfully and not as settled canon. Where this figure lives is undecided, so it is not placed in any world or era layer."
     }
   ],
   "notes": [

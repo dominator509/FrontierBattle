@@ -266,7 +266,12 @@ export function validateEraEnemies(data, validLayerIds, options = {}) {
       if (seen.has(id)) errors.push(`${label}: duplicate enemy_id (first seen at $.enemies[${seen.get(id)}])`);
       else seen.set(id, i);
     }
-    if (typeof enemy.layer_id !== "string") {
+    if (id === PROPOSED_BOSS_ID) {
+      // Unplaced on purpose: a layer may not hold a unique reward, and where he lives is undecided.
+      if (enemy.layer_id !== null || (enemy.world_id ?? null) !== null || (enemy.era ?? null) !== null) {
+        errors.push(`${label}: must stay unplaced (layer_id, world_id and era null)`);
+      }
+    } else if (typeof enemy.layer_id !== "string") {
       errors.push(`${label}: missing layer_id`);
     } else if (!layerSet.has(enemy.layer_id)) {
       errors.push(`${label}: layer_id ${JSON.stringify(enemy.layer_id)} is not in the PR 1 era layer set`);

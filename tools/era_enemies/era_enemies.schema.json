@@ -217,17 +217,18 @@
           "minLength": 1
         },
         "layer_id": {
-          "type": "string",
+          "type": ["string", "null"],
           "pattern": "^[a-z0-9_]+__(past|future)_[a-z0-9_]+$"
         },
         "world_id": {
-          "type": "string",
+          "type": ["string", "null"],
           "pattern": "^[a-z0-9_]+$"
         },
         "era": {
           "enum": [
             "past",
-            "future"
+            "future",
+            null
           ]
         },
         "tier": {
