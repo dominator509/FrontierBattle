@@ -11,7 +11,7 @@ const COMPANION_MORE = preload("res://assets/opening_preview/companion_more_moti
 const AGENT_MORE = preload("res://assets/opening_preview/pressure_agent_more_motion.png")
 const KNEEL_SHEET = preload("res://assets/opening_preview/battle_kneel_sheet.png")
 const COLUMNS := {"down_right": 0, "down_left": 1, "up_right": 2, "up_left": 3}
-const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 9, 4, 10, 5, 9, 1, 10], "action": [6, 11, 11, 12, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
+const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [9, 9, 4, 4, 10, 10, 5, 5], "action": [6, 11, 11, 12, 12, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
 const IDLE_SCALE := [1.0, 0.99, 0.98, 0.99]
 const FRAME_SECONDS := 0.12
 const WALK_CELL_SECONDS := 0.36
@@ -34,7 +34,6 @@ var _atlas: Texture2D
 var _shown_direction := ""
 var _turn_from := ""
 var _turn_elapsed := TURN_SECONDS
-var _turn_overlay: TextureRect
 
 func _ready() -> void:
 	_set_atlas(SHEET)
@@ -110,8 +109,6 @@ func stop() -> void:
 	_walk_points.clear()
 	_layout_synced = false
 	_shown_direction = ""
-	if is_instance_valid(_turn_overlay):
-		_turn_overlay.hide()
 
 func sync_layout() -> void:
 	if is_instance_valid(_slot):
@@ -154,22 +151,13 @@ func _draw_direction(row: int, desired: String) -> void:
 		_turn_from = _shown_direction
 		_shown_direction = desired
 		_turn_elapsed = 0.0
-	_slot.texture = _frames[row * 4 + int(COLUMNS[_shown_direction])]
-	if _turn_elapsed < TURN_SECONDS and COLUMNS.has(_turn_from) and not _reduced:
-		if not is_instance_valid(_turn_overlay):
-			_turn_overlay = TextureRect.new()
-			_turn_overlay.name = "FacingTransition"
-			_turn_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_slot.add_child(_turn_overlay)
-			_turn_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_turn_overlay.expand_mode = _slot.expand_mode
-		_turn_overlay.stretch_mode = _slot.stretch_mode
-		_turn_overlay.texture = _frames[row * 4 + int(COLUMNS[_turn_from])]
-		_turn_overlay.modulate.a = 1.0 - clampf(_turn_elapsed / TURN_SECONDS, 0.0, 1.0)
-		_turn_overlay.show()
-	elif is_instance_valid(_turn_overlay):
-		_turn_overlay.hide()
-	_slot.set_meta("motion_render_direction", _shown_direction)
+	var turning := not _reduced and _turn_elapsed < TURN_SECONDS and COLUMNS.has(_turn_from)
+	var direction := _turn_from if turning and _turn_elapsed < TURN_SECONDS * 0.5 else _shown_direction
+	# Hold one neutral, planted pose while the body pivots; never draw two figures.
+	var pose := 0 if turning and _mode == "walk" else row
+	_slot.texture = _frames[pose * 4 + int(COLUMNS[direction])]
+	_slot.set_meta("motion_render_direction", direction)
+	_slot.set_meta("motion_turning", turning)
 
 func _set_shadow_offset(offset: Vector2) -> void:
 	if not is_instance_valid(_slot):
@@ -224,7 +212,10 @@ func _render() -> void:
 	_draw_direction(row, desired_direction)
 	_slot.flip_h = false
 	_slot.pivot_offset = Vector2(_slot.size.x / 2.0, _slot.size.y)
-	_slot.scale = Vector2(1.0, IDLE_SCALE[index] if _mode == "idle" and not _reduced else 1.0)
+	var turn_weight := sin(PI * clampf(_turn_elapsed / TURN_SECONDS, 0.0, 1.0)) if not _reduced and _turn_elapsed < TURN_SECONDS else 0.0
+	var idle_height: float = IDLE_SCALE[index] if _mode == "idle" and not _reduced else 1.0
+	# The bottom pivot keeps the planted feet in place during the short weight shift.
+	_slot.scale = Vector2(1.0 - 0.15 * turn_weight, idle_height * (1.0 - 0.035 * turn_weight))
 	var alpha: float = [1.0, 1.0, 1.0, 0.75, 0.5, 0.25][index] if _mode == "defeat" and not _reduced else 1.0
 	_slot.modulate = Color(1.0, 1.0, 1.0, alpha)
 	_slot.set_meta("motion_mode", _mode)
