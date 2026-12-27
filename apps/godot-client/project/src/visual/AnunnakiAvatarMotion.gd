@@ -9,6 +9,8 @@ const COMPANION_INBETWEENS = preload("res://assets/opening_preview/companion_inb
 const HERO_MORE = preload("res://assets/opening_preview/anunnaki_more_motion.png")
 const COMPANION_MORE = preload("res://assets/opening_preview/companion_more_motion.png")
 const AGENT_MORE = preload("res://assets/opening_preview/pressure_agent_more_motion.png")
+const HERO_PLANTED = preload("res://assets/opening_preview/anunnaki_planted_motion.png")
+const AGENT_PLANTED = preload("res://assets/opening_preview/pressure_agent_planted_motion.png")
 const KNEEL_SHEET = preload("res://assets/opening_preview/battle_kneel_sheet.png")
 const COLUMNS := {"down_right": 0, "down_left": 1, "up_right": 2, "up_left": 3}
 const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [9, 9, 4, 4, 10, 10, 5, 5], "action": [6, 11, 11, 12, 12, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
@@ -62,6 +64,14 @@ func _set_atlas(atlas: Texture2D) -> void:
 			pose.atlas = more
 			pose.region = Rect2(column * 256, row * 256, 256, 256)
 			_frames.append(pose)
+	if atlas == SHEET or atlas == AGENT_SHEET:
+		var planted := HERO_PLANTED if atlas == SHEET else AGENT_PLANTED
+		for row in range(4):
+			for column in range(4):
+				var drawing := AtlasTexture.new()
+				drawing.atlas = planted
+				drawing.region = Rect2(column * 256, row * 256, 256, 256)
+				_frames.append(drawing)
 
 func source_sheet() -> Texture2D:
 	return _atlas
@@ -153,8 +163,9 @@ func _draw_direction(row: int, desired: String) -> void:
 		_turn_elapsed = 0.0
 	var turning := not _reduced and _turn_elapsed < TURN_SECONDS and COLUMNS.has(_turn_from)
 	var direction := _turn_from if turning and _turn_elapsed < TURN_SECONDS * 0.5 else _shown_direction
-	# Hold one neutral, planted pose while the body pivots; never draw two figures.
-	var pose := 0 if turning and _mode == "walk" else row
+	# Hero and pressure agent have an original planted pivot; other actors retain their neutral pose.
+	var has_planted := _atlas == SHEET or _atlas == AGENT_SHEET
+	var pose := (13 if has_planted else 0) if turning and _mode == "walk" else row
 	_slot.texture = _frames[pose * 4 + int(COLUMNS[direction])]
 	_slot.set_meta("motion_render_direction", direction)
 	_slot.set_meta("motion_turning", turning)
@@ -205,6 +216,13 @@ func _render() -> void:
 		desired_direction = _travel_direction(_walk_points[segment + 1] - _walk_points[segment])
 		index = mini(sequence.size() - 1, int(phase * sequence.size()))
 	var row := frame_row(_mode, index)
+	if not _reduced and (_atlas == SHEET or _atlas == AGENT_SHEET):
+		if _mode == "walk" and index in [0, 1]:
+			row = 14 # drawn foot contact
+		elif _mode == "action" and index == 4:
+			row = 15 # follow-through after contact
+		elif _mode == "action" and index == 5:
+			row = 16 # recover toward guard
 	if _layout_synced:
 		_slot.position = _base_position + travel
 	_set_shadow_offset(travel)
@@ -212,7 +230,8 @@ func _render() -> void:
 	_draw_direction(row, desired_direction)
 	_slot.flip_h = false
 	_slot.pivot_offset = Vector2(_slot.size.x / 2.0, _slot.size.y)
-	var turn_weight := sin(PI * clampf(_turn_elapsed / TURN_SECONDS, 0.0, 1.0)) if not _reduced and _turn_elapsed < TURN_SECONDS else 0.0
+	var use_drawn_pivot := _mode == "walk" and (_atlas == SHEET or _atlas == AGENT_SHEET)
+	var turn_weight := sin(PI * clampf(_turn_elapsed / TURN_SECONDS, 0.0, 1.0)) if not _reduced and not use_drawn_pivot and _turn_elapsed < TURN_SECONDS else 0.0
 	var idle_height: float = IDLE_SCALE[index] if _mode == "idle" and not _reduced else 1.0
 	# The bottom pivot keeps the planted feet in place during the short weight shift.
 	_slot.scale = Vector2(1.0 - 0.15 * turn_weight, idle_height * (1.0 - 0.035 * turn_weight))

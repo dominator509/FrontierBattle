@@ -92,10 +92,11 @@ func update_focus(tiles: Dictionary) -> void:
 					enlarge = false
 					break
 				near_action = true
-		var padding := 4.5 if near_action and enlarge else (6.7 if enlarge else 0.0)
+		# Wide drawn follow-through poses keep their center and grounded bottom origin.
+		var padding := 2.0 if near_action and enlarge else (6.7 if enlarge else 0.0)
 		slot.offset_left = -padding
 		slot.offset_right = padding
-		slot.offset_top = -31.0 if near_action and enlarge else (-35.4 if enlarge else -22.0)
+		slot.offset_top = -26.0 if near_action and enlarge else (-35.4 if enlarge else -22.0)
 		slot.offset_bottom = -22.0
 		slot.set_meta("figure_enlarged", enlarge)
 	var directions := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]

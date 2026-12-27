@@ -222,7 +222,14 @@ func _run() -> void:
 		# This only changes transient controls, then show_turn restores the real state.
 		var widest_texture := hero_art.texture
 		var widest_image := widest_texture.get_image()
-		var widest_used := widest_image.get_used_rect().grow(2)
+		var widest_used := widest_image.get_used_rect()
+		# Include the new planted and walking silhouettes in the conservative bound.
+		for planted in [preload("res://assets/opening_preview/anunnaki_planted_motion.png"), preload("res://assets/opening_preview/pressure_agent_planted_motion.png")]:
+			var sheet: Image = planted.get_image()
+			for row in [0, 1]:
+				for column in range(4):
+					widest_used = widest_used.merge(sheet.get_region(Rect2i(column * 256, row * 256, 256, 256)).get_used_rect())
+		widest_used = widest_used.grow(2)
 		var combat: Control = resumed.get("_combat")
 		var tile_map: Dictionary = combat.get("_tiles")
 		for test_tile in all_tiles:
@@ -247,7 +254,7 @@ func _run() -> void:
 		var attack_texture := ImageTexture.create_from_image(attack_image)
 		var attack_used := attack_image.get_used_rect()
 		# Include every new actor's anticipation/contact silhouette in the conservative bound.
-		for more in [preload("res://assets/opening_preview/anunnaki_more_motion.png"), preload("res://assets/opening_preview/companion_more_motion.png"), preload("res://assets/opening_preview/pressure_agent_more_motion.png")]:
+		for more in [preload("res://assets/opening_preview/anunnaki_more_motion.png"), preload("res://assets/opening_preview/companion_more_motion.png"), preload("res://assets/opening_preview/pressure_agent_more_motion.png"), preload("res://assets/opening_preview/anunnaki_planted_motion.png"), preload("res://assets/opening_preview/pressure_agent_planted_motion.png")]:
 			var sheet: Image = more.get_image()
 			for row in [2, 3]:
 				for column in range(4):
@@ -266,6 +273,7 @@ func _run() -> void:
 				first_art.show()
 				second_art.show()
 				board.call("update_focus", tile_map)
+				_check(first_art.offset_bottom == -22.0 and is_equal_approx(first_art.offset_left, -first_art.offset_right) and is_equal_approx(first_art.offset_right - first_art.offset_left, first_art.offset_bottom - first_art.offset_top), "nearby action keeps its grounded center and square proportions")
 				_check(not _silhouette_rect(first, attack_used, attack_image.get_size()).intersects(_silhouette_rect(second, widest_used, widest_image.get_size())), "Attack silhouette overlaps neighbor: %s and %s" % [first.name, second.name])
 				first_art.set_meta("motion_mode", "")
 				first_art.hide()

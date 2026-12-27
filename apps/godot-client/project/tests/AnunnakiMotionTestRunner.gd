@@ -35,11 +35,11 @@ func _run() -> void:
 	var bent: Array[Vector2] = [Vector2(-44, -44), Vector2(0, -22), Vector2(-44, 0)]
 	player.start_walk(bent, 0.0, "up_left")
 	assert(slot.get_node_or_null("FacingTransition") == null and slot.get_meta("motion_render_direction") == "up_left")
-	assert(slot.get_meta("motion_turning") and (slot.texture as AtlasTexture).region.position.y == 0)
+	assert(slot.get_meta("motion_turning") and (slot.texture as AtlasTexture).atlas == Motion.HERO_PLANTED and (slot.texture as AtlasTexture).region.position.y == 0)
 	var held: Vector2 = slot.get_meta("motion_travel_offset")
 	player._process(0.06)
 	assert((slot.get_meta("motion_travel_offset") as Vector2).is_equal_approx(held))
-	assert(slot.get_meta("motion_render_direction") == "down_right" and slot.scale.x < 0.9 and slot.modulate.a == 1.0)
+	assert(slot.get_meta("motion_render_direction") == "down_right" and slot.scale == Vector2.ONE and slot.modulate.a == 1.0)
 	assert(slot.get_node_or_null("FacingTransition") == null)
 	player._process(0.42)
 	assert(slot.get_meta("motion_turning") and slot.get_meta("motion_render_direction") == "down_right")
@@ -79,6 +79,23 @@ func _run() -> void:
 		player._process(0.13)
 		assert((slot.texture as AtlasTexture).atlas == actor[1])
 		player._process(0.24)
+		assert((slot.texture as AtlasTexture).atlas == actor[1] and (slot.texture as AtlasTexture).region.position.y == 768)
+	# Both new sheets use the same fixed 256x256 origin and grounded baseline.
+	for actor in [[Motion.SHEET, Motion.HERO_PLANTED], [Motion.AGENT_SHEET, Motion.AGENT_PLANTED]]:
+		var image: Image = actor[1].get_image()
+		for y in range(4):
+			for x in range(4):
+				var bounds := image.get_region(Rect2i(x * 256, y * 256, 256, 256)).get_used_rect()
+				assert(bounds.size.x > 0 and bounds.end.y == 248)
+		player.configure(slot, "down_right", "walk", false, false, actor[0])
+		player.sync_layout()
+		var step: Array[Vector2] = [Vector2(-44, -22), Vector2.ZERO]
+		player.start_walk(step, 0.0, "down_right")
+		assert((slot.texture as AtlasTexture).atlas == actor[1] and (slot.texture as AtlasTexture).region.position.y == 256)
+		player.configure(slot, "down_right", "action", false, false, actor[0])
+		player._process(0.49)
+		assert((slot.texture as AtlasTexture).atlas == actor[1] and (slot.texture as AtlasTexture).region.position.y == 512)
+		player._process(0.12)
 		assert((slot.texture as AtlasTexture).atlas == actor[1] and (slot.texture as AtlasTexture).region.position.y == 768)
 	player.configure(slot, "down_right", "defeat", false, false, Motion.COMPANION_SHEET)
 	player._process(0.13)
