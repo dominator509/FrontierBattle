@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const SCHEMA_URL = new URL("./era_items.schema.json", import.meta.url);
 const ITEMS_URL = new URL("../../content/item-fixtures/era_items_v0.json", import.meta.url);
 const LORE_URL = new URL("../../content/lore-fixtures/era_lore_v0.json", import.meta.url);
+const LAYERS_URL = new URL("../../content/world-fixtures/era_layers_v0.json", import.meta.url);
 
 export const TRUE_LANCE_ID = "holy_lance_true";
 export const DECOY_IDS = [
@@ -168,6 +169,46 @@ function duplicates(list, key, path, errors) {
   }
 }
 
+function isBlank(value) {
+  return typeof value === "string" && value.trim() === "";
+}
+
+// Reject history text that is only whitespace (schema minLength counts spaces).
+function checkBlankHistory(node, path, errors) {
+  if (Array.isArray(node)) {
+    node.forEach((child, i) => checkBlankHistory(child, `${path}[${i}]`, errors));
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  for (const [key, child] of Object.entries(node)) {
+    if (HISTORY_KEYS.has(key)) {
+      if (isBlank(child)) errors.push(`${path}.${key}: historical text must not be blank (whitespace only)`);
+      if (child && typeof child === "object" && !Array.isArray(child)) {
+        for (const field of ["summary", "text"]) {
+          if (isBlank(child[field])) errors.push(`${path}.${key}.${field}: historical text must not be blank (whitespace only)`);
+        }
+      }
+    }
+    checkBlankHistory(child, `${path}.${key}`, errors);
+  }
+}
+
+/** Real era layer ids and world ids from the PR 1 era layers fixture (null if unreadable). */
+function loadRealLayers() {
+  try {
+    const doc = JSON.parse(readFileSync(LAYERS_URL, "utf8"));
+    const layerIds = new Set((Array.isArray(doc.layers) ? doc.layers : []).map((l) => l?.layer_id).filter((id) => typeof id === "string"));
+    const worldIds = new Set((Array.isArray(doc.worlds) ? doc.worlds : []).map((w) => w?.world_id).filter((id) => typeof id === "string"));
+    for (const layer of Array.isArray(doc.layers) ? doc.layers : []) {
+      if (typeof layer?.world_id === "string") worldIds.add(layer.world_id);
+    }
+    if (layerIds.size === 0) return null;
+    return { layerIds, worldIds };
+  } catch {
+    return null;
+  }
+}
+
 function isDecoy(item) {
   return item?.role === "decoy" || DECOY_IDS.includes(item?.item_id);
 }
@@ -182,6 +223,8 @@ export function validateEraItems(itemsData) {
   const schema = loadSchema();
   const errors = validate(itemsData, schema.$defs.era_items, "$", schema);
   checkHistoricalSources(itemsData, "$", null, errors);
+  checkBlankHistory(itemsData, "$", errors);
+  const real = loadRealLayers();
 
   const items = Array.isArray(itemsData?.items) ? itemsData.items : [];
   duplicates(items, "item_id", "$.items", errors);
@@ -223,6 +266,18 @@ export function validateEraItems(itemsData) {
     }
   }
 
+  // Each decoy has its own proposed stat profile.
+  const decoyProfiles = new Map();
+  for (const item of items) {
+    if (!isDecoy(item) || !item?.stats || typeof item.stats !== "object") continue;
+    const profile = JSON.stringify(STAT_FIELDS.map((field) => item.stats[field] ?? null));
+    if (decoyProfiles.has(profile) && decoyProfiles.get(profile) !== item.item_id) {
+      errors.push(`$.items: decoy relic ${item.item_id} has the same stats as decoy relic ${decoyProfiles.get(profile)}; decoy stats must be distinct`);
+    } else if (!decoyProfiles.has(profile)) {
+      decoyProfiles.set(profile, item.item_id);
+    }
+  }
+
   for (const item of items) {
     if (!isDecoy(item)) continue;
     if (item.repeatable !== true) {
@@ -237,11 +292,41 @@ export function validateEraItems(itemsData) {
   }
 
   const knownLayers = new Set(itemsData?.era_layer_ids_ref?.layer_ids ?? []);
+  // The fixture's own reference list cannot invent layers: every listed id must be a real PR 1 era layer.
+  if (real) {
+    for (const layer of itemsData?.era_layer_ids_ref?.layer_ids ?? []) {
+      if (!real.layerIds.has(layer)) {
+        errors.push(`$.era_layer_ids_ref: ${layer} is not an era layer in content/world-fixtures/era_layers_v0.json`);
+      }
+    }
+  }
   for (const item of items) {
     for (const layer of item?.era_layer_ids ?? []) {
       if (knownLayers.size > 0 && !knownLayers.has(layer)) {
         errors.push(`$.items: ${item.item_id} points to unknown era layer ${layer}`);
       }
+      if (real && !real.layerIds.has(layer)) {
+        errors.push(`$.items: ${item.item_id} points to era layer ${layer}, which is not in content/world-fixtures/era_layers_v0.json`);
+      }
+      if (typeof item?.world_id === "string" && typeof layer === "string" && !layer.startsWith(`${item.world_id}__`)) {
+        errors.push(`$.items: ${item.item_id} world_id ${item.world_id} does not match era layer ${layer}`);
+      }
+    }
+    if (real && typeof item?.world_id === "string" && !real.worldIds.has(item.world_id)) {
+      errors.push(`$.items: ${item.item_id} has unknown world_id ${item.world_id}`);
+    }
+    // The one-of-a-kind true lance is never placed in an era layer.
+    if (item?.item_id === TRUE_LANCE_ID) {
+      if (item.world_id !== null && item.world_id !== undefined) {
+        errors.push(`$.items: ${TRUE_LANCE_ID} must stay unplaced (world_id must be null, got ${JSON.stringify(item.world_id)})`);
+      }
+      if (Array.isArray(item.era_layer_ids) && item.era_layer_ids.length > 0) {
+        errors.push(`$.items: ${TRUE_LANCE_ID} must stay unplaced (era_layer_ids must be empty)`);
+      }
+    }
+    // Only the true lance has the proposed boss holder.
+    if (isDecoy(item) && item.boss_framing !== undefined) {
+      errors.push(`$.items: decoy relic ${item.item_id} must not have boss_framing (only ${TRUE_LANCE_ID} is held by the proposed boss)`);
     }
     if (item?.role === "era_item" && (item.one_of_a_kind === true || item.repeatable !== true)) {
       errors.push(`$.items: era item ${item.item_id} must be repeatable and not one_of_a_kind`);
@@ -254,6 +339,17 @@ export function validateEraLore(loreData) {
   const schema = loadSchema();
   const errors = validate(loreData, schema.$defs.era_lore, "$", schema);
   checkHistoricalSources(loreData, "$", null, errors);
+  checkBlankHistory(loreData, "$", errors);
+  const real = loadRealLayers();
+  if (real) {
+    for (const entry of Array.isArray(loreData?.entries) ? loreData.entries : []) {
+      for (const world of Array.isArray(entry?.world_ids) ? entry.world_ids : []) {
+        if (!real.worldIds.has(world)) {
+          errors.push(`$.entries: ${entry.lore_id} names unknown world ${world}`);
+        }
+      }
+    }
+  }
   duplicates(loreData?.entries, "lore_id", "$.entries", errors);
 
   for (const entry of Array.isArray(loreData?.entries) ? loreData.entries : []) {

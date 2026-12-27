@@ -71,6 +71,18 @@ function validate(value, schema, path) {
   return errors;
 }
 
+export const TRUE_LANCE_ID = "holy_lance_true";
+export const DECOY_IDS = [
+  "holy_lance_jerusalem",
+  "holy_lance_antioch",
+  "holy_lance_vatican",
+  "holy_lance_vienna",
+];
+
+function isBlank(value) {
+  return typeof value === "string" && value.trim() === "";
+}
+
 export function checkRelicSet(relicSet) {
   const errors = validate(relicSet, JSON.parse(readFileSync(SCHEMA_URL, "utf8")), "$");
 
@@ -81,6 +93,39 @@ export function checkRelicSet(relicSet) {
       if (seen.has(relic?.relic_id)) errors.push(`$.relics: duplicate relic_id ${relic.relic_id}`);
       seen.add(relic?.relic_id);
     }
+
+    const relics = relicSet.relics;
+    // The one original is the true lance, and the holy_lance_true links depend on that id.
+    const originals = relics.filter((relic) => relic?.role === "original");
+    if (!relics.some((relic) => relic?.relic_id === TRUE_LANCE_ID)) {
+      errors.push(`$.relics: missing ${TRUE_LANCE_ID}`);
+    }
+    for (const relic of originals) {
+      if (relic.relic_id !== TRUE_LANCE_ID) {
+        errors.push(`$.relics: the original relic must be ${TRUE_LANCE_ID} (got ${JSON.stringify(relic.relic_id)})`);
+      }
+      if (!relic.game_fiction || typeof relic.game_fiction !== "object" || relic.game_fiction.holder === undefined || relic.game_fiction.holder === null) {
+        errors.push(`$.relics: ${TRUE_LANCE_ID} must keep its proposed holder (game_fiction.holder)`);
+      }
+    }
+    // Exactly the four known decoys.
+    for (const id of DECOY_IDS) {
+      if (!relics.some((relic) => relic?.relic_id === id && relic?.role === "decoy")) {
+        errors.push(`$.relics: missing decoy relic ${id}`);
+      }
+    }
+    relics.forEach((relic, i) => {
+      if (!relic || typeof relic !== "object") return;
+      if (relic.role === "decoy" && relic.game_fiction && typeof relic.game_fiction === "object" && relic.game_fiction.holder !== undefined) {
+        errors.push(`$.relics[${i}]: decoy relic ${relic.relic_id} must not have a holder of the lance (game_fiction.holder)`);
+      }
+      if (isBlank(relic.history?.summary)) {
+        errors.push(`$.relics[${i}].history.summary: must not be blank (whitespace only)`);
+      }
+      if (isBlank(relic.display_name)) {
+        errors.push(`$.relics[${i}].display_name: must not be blank (whitespace only)`);
+      }
+    });
   }
   return errors;
 }

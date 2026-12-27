@@ -1,9 +1,8 @@
-// Invalid game data that check_era_items.mjs should reject but currently accepts.
+// Invalid game data that check_era_items.mjs must reject.
 //
 // Each case changes a copy of the real fixture and expects at least one error.
-// Default runs stay green: each gap is an expected failure (vitest `test.fails`,
-// node:test `todo`). STRICT_GAPS=1 runs them as normal tests, so they fail.
-// Once a gap is fixed, turn its case into a normal test.
+// Each case below was a known gap (PR #99). The gaps are closed (ops-hub #404),
+// so every case now runs as a normal test and must be rejected by the checker.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -88,9 +87,6 @@ test("control: every gap input runs through the checker without throwing", () =>
 });
 
 for (const gap of gaps) {
-  const title = `GAP: ${gap.name}`;
-  const body = () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`);
-  if (process.env.STRICT_GAPS === "1") test(title, body);
-  else if (inVitest) test.fails(title, body);
-  else test(title, { todo: "known gap: the checker accepts this input" }, body);
+  const title = `rejects: ${gap.name}`;
+  test(title, () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`));
 }

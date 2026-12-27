@@ -102,7 +102,10 @@ function scanForbiddenKeys(value, path, errors) {
     value.forEach((v, i) => scanForbiddenKeys(v, `${path}[${i}]`, errors));
   } else if (isObject(value)) {
     for (const [k, v] of Object.entries(value)) {
-      const normalized = k.replace(/([a-z0-9])([A-Z])/g, "$1_$2");
+      // Split camelCase and acronym boundaries (NFTMetadata -> NFT_Metadata) before matching.
+      const normalized = k
+        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2");
       if (FORBIDDEN_KEY.test(normalized)) errors.push(`${path}.${k}: forbidden NFT/chain/minting field`);
       scanForbiddenKeys(v, `${path}.${k}`, errors);
     }
@@ -114,6 +117,28 @@ function checkRewardFlags(obj, path, errors) {
   if (obj.grants_unique_reward === true) errors.push(`${path}: grants_unique_reward must not be true (era layers cannot grant unique rewards)`);
   if (obj.unique_reward_duplication_allowed === true) errors.push(`${path}: unique_reward_duplication_allowed must not be true`);
   if (obj.rewrites_core_canon === true) errors.push(`${path}: rewrites_core_canon must not be true (time travel cannot rewrite core canon)`);
+}
+
+export const TRUE_LANCE_ID = "holy_lance_true";
+export const FULL_TIME_TRAVEL_RULE = "paradox_managed_late_game_only";
+
+function isBlank(value) {
+  return typeof value === "string" && value.trim() === "";
+}
+
+/** Find every place the one-of-a-kind true lance id appears (as a value or a key). */
+function findTrueLanceRefs(value, path, hits) {
+  if (typeof value === "string") {
+    if (value.trim() === TRUE_LANCE_ID) hits.push(path);
+  } else if (Array.isArray(value)) {
+    value.forEach((v, i) => findTrueLanceRefs(v, `${path}[${i}]`, hits));
+  } else if (isObject(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (k.trim() === TRUE_LANCE_ID) hits.push(`${path}.${k}`);
+      findTrueLanceRefs(v, `${path}.${k}`, hits);
+    }
+  }
+  return hits;
 }
 
 function rewardIsUnique(reward) {
@@ -158,6 +183,14 @@ export function validateEraLayers(data, validWorldIds, options = {}) {
     if (rules.approved_content_records_only !== true) errors.push("$.parallax_collider_rules: approved_content_records_only must be true");
     if (rules.paradox_managed_time_travel !== true) errors.push("$.parallax_collider_rules: paradox_managed_time_travel must be true");
     if (rules.rewrites_core_canon !== false) errors.push("$.parallax_collider_rules: rewrites_core_canon must be false");
+    if ("full_time_travel_rule" in rules && rules.full_time_travel_rule !== FULL_TIME_TRAVEL_RULE) {
+      errors.push(`$.parallax_collider_rules.full_time_travel_rule: must be ${JSON.stringify(FULL_TIME_TRAVEL_RULE)} (full time travel stays late game only), got ${JSON.stringify(rules.full_time_travel_rule)}`);
+    }
+  }
+
+  // Era layers may never hand out the one-of-a-kind true lance, through rewards or any extra field (e.g. drops).
+  for (const hit of findTrueLanceRefs(data, "$", [])) {
+    errors.push(`${hit}: references ${TRUE_LANCE_ID}; era layers cannot grant or drop the one-of-a-kind true lance`);
   }
 
   const layers = Array.isArray(data.layers) ? data.layers : [];
@@ -185,6 +218,7 @@ export function validateEraLayers(data, validWorldIds, options = {}) {
         errors.push(`${label}: layer_id era "${m[2]}" does not match era_direction "${layer.era_direction}"`);
       }
     }
+    if (isBlank(layer.display_name)) errors.push(`${label}.display_name: must not be blank (whitespace only)`);
     checkRewardFlags(layer, label, errors);
     if (layer.approved_content_records_only !== true) errors.push(`${label}: approved_content_records_only must be true`);
     if (layer.paradox_managed_time_travel !== true) errors.push(`${label}: paradox_managed_time_travel must be true`);
@@ -213,8 +247,22 @@ export function validateEraLayers(data, validWorldIds, options = {}) {
       declaredWorlds.add(w.world_id);
     }
     if (Array.isArray(w.layer_ids)) {
+      const listed = new Set();
       for (const lid of w.layer_ids) {
         if (!layerIds.has(lid)) errors.push(`${path}: layer_ids references missing layer "${lid}"`);
+        if (listed.has(lid)) errors.push(`${path}: layer_ids lists "${lid}" more than once`);
+        listed.add(lid);
+        const owner = layers.find((l) => isObject(l) && l.layer_id === lid);
+        if (owner && typeof w.world_id === "string" && typeof owner.world_id === "string" && owner.world_id !== w.world_id) {
+          errors.push(`${path}: layer_ids lists "${lid}", which belongs to world "${owner.world_id}", not "${w.world_id}"`);
+        }
+      }
+      if (typeof w.world_id === "string") {
+        for (const layer of byWorld.get(w.world_id) ?? []) {
+          if (typeof layer.layer_id === "string" && !listed.has(layer.layer_id)) {
+            errors.push(`${path}: layer_ids omits "${layer.layer_id}", which belongs to world "${w.world_id}"`);
+          }
+        }
       }
     }
   });
