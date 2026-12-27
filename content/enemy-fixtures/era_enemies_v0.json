@@ -1,0 +1,1616 @@
+{
+  "schema_version": "era_enemies.v0",
+  "fixture_id": "era_enemies_v0",
+  "display_name": "Frontier Battle era enemies",
+  "status": "proposed",
+  "canonical_authority": false,
+  "settlement_authority": false,
+  "stat_model": {
+    "source": "content/combat-fixtures/dev_encounter_fixture_phase10_20260527.json",
+    "fields": [
+      "hp",
+      "attack",
+      "defense",
+      "move",
+      "range",
+      "initiative"
+    ],
+    "status": "proposed"
+  },
+  "layer_source": {
+    "fixture": "content/world-fixtures/era_layers_v0.json",
+    "fallback": "canonical_layer_ids in tools/era_enemies/era_enemies.schema.json",
+    "note": "Layer ids match the PR 1 era-layer set for the 16 Parallax-approved worlds."
+  },
+  "stat_ranges": {
+    "status": "proposed",
+    "note": "Proposed bounds only. Final numbers are undecided. Stats follow the Phase 10 combat fixture fields hp, attack, defense, move, range, initiative.",
+    "standard": {
+      "hp": {
+        "min": 4,
+        "max": 14
+      },
+      "attack": {
+        "min": 1,
+        "max": 6
+      },
+      "defense": {
+        "min": 0,
+        "max": 4
+      },
+      "move": {
+        "min": 1,
+        "max": 4
+      },
+      "range": {
+        "min": 1,
+        "max": 5
+      },
+      "initiative": {
+        "min": 1,
+        "max": 9
+      }
+    },
+    "elite": {
+      "hp": {
+        "min": 12,
+        "max": 28
+      },
+      "attack": {
+        "min": 3,
+        "max": 9
+      },
+      "defense": {
+        "min": 1,
+        "max": 6
+      },
+      "move": {
+        "min": 1,
+        "max": 5
+      },
+      "range": {
+        "min": 1,
+        "max": 6
+      },
+      "initiative": {
+        "min": 2,
+        "max": 10
+      }
+    },
+    "boss": {
+      "hp": {
+        "min": 24,
+        "max": 80
+      },
+      "attack": {
+        "min": 5,
+        "max": 14
+      },
+      "defense": {
+        "min": 2,
+        "max": 10
+      },
+      "move": {
+        "min": 1,
+        "max": 5
+      },
+      "range": {
+        "min": 1,
+        "max": 6
+      },
+      "initiative": {
+        "min": 2,
+        "max": 12
+      }
+    }
+  },
+  "enemies": [
+    {
+      "enemy_id": "era_citadel_gate_sentinel",
+      "display_name": "Citadel Gate Sentinel",
+      "layer_id": "alpha_primus__past_origin_citadel",
+      "world_id": "alpha_primus",
+      "era": "past",
+      "tier": "standard",
+      "role": "sentinel",
+      "status": "proposed",
+      "stats": {
+        "hp": 10,
+        "attack": 3,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "citadel_gate",
+        "radiant_stone"
+      ],
+      "lore_note": "A stone-and-light guardian posted at the first gate of the origin citadel."
+    },
+    {
+      "enemy_id": "era_fallen_watcher_scout",
+      "display_name": "Fallen Watcher Scout",
+      "layer_id": "alpha_primus__past_origin_citadel",
+      "world_id": "alpha_primus",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "outer_steps",
+        "cloud_terrace"
+      ],
+      "lore_note": "A strayed watcher who tests travelers on the outer steps before the citadel council is told."
+    },
+    {
+      "enemy_id": "era_ascendant_spire_warden",
+      "display_name": "Ascendant Spire Warden",
+      "layer_id": "alpha_primus__future_ascendant_spire",
+      "world_id": "alpha_primus",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "spire_shaft",
+        "light_bridge"
+      ],
+      "lore_note": "A later-era warden that keeps the ascendant spire sealed to anyone without a calibrated route."
+    },
+    {
+      "enemy_id": "era_radiant_drone_chorister",
+      "display_name": "Radiant Drone Chorister",
+      "layer_id": "alpha_primus__future_ascendant_spire",
+      "world_id": "alpha_primus",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "singing_gallery",
+        "light_bridge"
+      ],
+      "lore_note": "A small hovering chorister that fires focused light along the spire's singing galleries."
+    },
+    {
+      "enemy_id": "era_collapse_ash_reaver",
+      "display_name": "Collapse Ash Reaver",
+      "layer_id": "omega_ultimus__past_first_collapse",
+      "world_id": "omega_ultimus",
+      "era": "past",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "ash_field",
+        "broken_causeway"
+      ],
+      "lore_note": "A scavenger born in the ash of the first collapse, hunting anything that still carries heat."
+    },
+    {
+      "enemy_id": "era_cinder_hound",
+      "display_name": "Cinder Hound",
+      "layer_id": "omega_ultimus__past_first_collapse",
+      "world_id": "omega_ultimus",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "cracked_street",
+        "ash_field"
+      ],
+      "lore_note": "A low, fast beast that runs the cracked streets left by the first collapse."
+    },
+    {
+      "enemy_id": "era_entropy_horizon_stalker",
+      "display_name": "Entropy Horizon Stalker",
+      "layer_id": "omega_ultimus__future_entropy_horizon",
+      "world_id": "omega_ultimus",
+      "era": "future",
+      "tier": "elite",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 16,
+        "attack": 6,
+        "defense": 3,
+        "move": 4,
+        "range": 1,
+        "initiative": 7
+      },
+      "terrain_affinity": [
+        "thin_horizon",
+        "entropy_shelf"
+      ],
+      "lore_note": "A patient hunter that waits where the horizon thins and strikes when a route destabilizes."
+    },
+    {
+      "enemy_id": "era_decay_swarm",
+      "display_name": "Decay Swarm",
+      "layer_id": "omega_ultimus__future_entropy_horizon",
+      "world_id": "omega_ultimus",
+      "era": "future",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "entropy_shelf",
+        "rust_drift"
+      ],
+      "lore_note": "A drifting cloud of corroded fragments that wears down armor over several rounds."
+    },
+    {
+      "enemy_id": "era_agora_hoplite_deserter",
+      "display_name": "Agora Hoplite Deserter",
+      "layer_id": "earth_ancient_greece__past_classical_agora",
+      "world_id": "earth_ancient_greece",
+      "era": "past",
+      "tier": "standard",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 11,
+        "attack": 3,
+        "defense": 3,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "agora_edge",
+        "colonnade"
+      ],
+      "lore_note": "A former hoplite turned brigand who shakes down merchants at the edge of the classical agora."
+    },
+    {
+      "enemy_id": "era_hill_road_bandit",
+      "display_name": "Hill-Road Bandit",
+      "layer_id": "earth_ancient_greece__past_classical_agora",
+      "world_id": "earth_ancient_greece",
+      "era": "past",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "hill_road",
+        "olive_grove"
+      ],
+      "lore_note": "A slinger who ambushes carts on the hill road above the agora."
+    },
+    {
+      "enemy_id": "era_helios_acropolis_automaton",
+      "display_name": "Helios Acropolis Automaton",
+      "layer_id": "earth_ancient_greece__future_helios_acropolis",
+      "world_id": "earth_ancient_greece",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "solar_terrace",
+        "bronze_stair"
+      ],
+      "lore_note": "A bronze-and-solar automaton that still patrols the future acropolis on an old civic schedule."
+    },
+    {
+      "enemy_id": "era_sun_mirror_sentry",
+      "display_name": "Sun-Mirror Sentry",
+      "layer_id": "earth_ancient_greece__future_helios_acropolis",
+      "world_id": "earth_ancient_greece",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "upper_court",
+        "solar_terrace"
+      ],
+      "lore_note": "A fixed sentry that turns polished mirrors to burn intruders crossing the upper court."
+    },
+    {
+      "enemy_id": "era_ice_expedition_saboteur",
+      "display_name": "Ice Expedition Saboteur",
+      "layer_id": "earth_antarctic_white_base__past_ice_expedition",
+      "world_id": "earth_antarctic_white_base",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "ice_shelf",
+        "expedition_camp"
+      ],
+      "lore_note": "A saboteur who cuts supply lines between the expedition tents and the ice shelf."
+    },
+    {
+      "enemy_id": "era_crevasse_prowler",
+      "display_name": "Crevasse Prowler",
+      "layer_id": "earth_antarctic_white_base__past_ice_expedition",
+      "world_id": "earth_antarctic_white_base",
+      "era": "past",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "crevasse",
+        "ice_shelf"
+      ],
+      "lore_note": "A pale predator that waits at crevasse edges for stragglers from the expedition."
+    },
+    {
+      "enemy_id": "era_cryo_arcology_enforcer",
+      "display_name": "Cryo Arcology Enforcer",
+      "layer_id": "earth_antarctic_white_base__future_cryo_arcology",
+      "world_id": "earth_antarctic_white_base",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "cryo_corridor",
+        "frost_lock"
+      ],
+      "lore_note": "A cold-suited enforcer that locks down arcology corridors when an unregistered arrival is detected."
+    },
+    {
+      "enemy_id": "era_frost_maintenance_drone",
+      "display_name": "Frost Maintenance Drone",
+      "layer_id": "earth_antarctic_white_base__future_cryo_arcology",
+      "world_id": "earth_antarctic_white_base",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "service_lane",
+        "cryo_corridor"
+      ],
+      "lore_note": "A maintenance drone repurposed to tag and slow anyone outside the marked lanes."
+    },
+    {
+      "enemy_id": "era_serpent_sanctum_guardian",
+      "display_name": "Serpent Sanctum Guardian",
+      "layer_id": "earth_patala_naga_loka__past_serpent_sanctum",
+      "world_id": "earth_patala_naga_loka",
+      "era": "past",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "sanctum_stair",
+        "jewel_pool"
+      ],
+      "lore_note": "A naga guardian who bars the inner serpent sanctum to those who have not been invited."
+    },
+    {
+      "enemy_id": "era_sanctum_coil_adept",
+      "display_name": "Sanctum Coil Adept",
+      "layer_id": "earth_patala_naga_loka__past_serpent_sanctum",
+      "world_id": "earth_patala_naga_loka",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "outer_coil",
+        "jewel_pool"
+      ],
+      "lore_note": "A young adept who circles intruders in the outer coils of the sanctum."
+    },
+    {
+      "enemy_id": "era_abyss_lantern_hunter",
+      "display_name": "Abyss Lantern Hunter",
+      "layer_id": "earth_patala_naga_loka__future_bioluminescent_abyss",
+      "world_id": "earth_patala_naga_loka",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "glow_trench",
+        "abyss_shelf"
+      ],
+      "lore_note": "A deep hunter that uses a living lantern to blind prey in the bioluminescent abyss."
+    },
+    {
+      "enemy_id": "era_glow_eel_pack",
+      "display_name": "Glow-Eel Pack",
+      "layer_id": "earth_patala_naga_loka__future_bioluminescent_abyss",
+      "world_id": "earth_patala_naga_loka",
+      "era": "future",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "safe_current",
+        "glow_trench"
+      ],
+      "lore_note": "A pack of luminous eels that herds travelers away from the safe current."
+    },
+    {
+      "enemy_id": "era_ekur_founding_labor_overseer",
+      "display_name": "Ekur Founding Labor Overseer",
+      "layer_id": "nibiru__past_ekur_founding",
+      "world_id": "nibiru",
+      "era": "past",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "foundation_pit",
+        "mudbrick_yard"
+      ],
+      "lore_note": "An overseer from the founding works who treats unregistered visitors as escaped labor."
+    },
+    {
+      "enemy_id": "era_foundation_pit_digger",
+      "display_name": "Foundation Pit Digger",
+      "layer_id": "nibiru__past_ekur_founding",
+      "world_id": "nibiru",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "foundation_pit",
+        "spoil_heap"
+      ],
+      "lore_note": "A pit worker pressed into guarding the founding trenches with heavy tools."
+    },
+    {
+      "enemy_id": "era_orbital_ring_custodian",
+      "display_name": "Orbital Ring Custodian",
+      "layer_id": "nibiru__future_ekur_orbital_ring",
+      "world_id": "nibiru",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "docking_spine",
+        "ring_concourse"
+      ],
+      "lore_note": "A custodian construct that keeps the Ekur orbital ring's docking spine clear of unapproved traffic."
+    },
+    {
+      "enemy_id": "era_ring_gantry_drone",
+      "display_name": "Ring Gantry Drone",
+      "layer_id": "nibiru__future_ekur_orbital_ring",
+      "world_id": "nibiru",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "outer_gantry",
+        "docking_spine"
+      ],
+      "lore_note": "A gantry drone that fires tether bolts along the ring's outer gantries."
+    },
+    {
+      "enemy_id": "era_luminous_grove_shade",
+      "display_name": "Luminous Grove Shade",
+      "layer_id": "pleiades_erra__past_luminous_grove",
+      "world_id": "pleiades_erra",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "grove_path",
+        "glow_root"
+      ],
+      "lore_note": "A shade that slips between the glowing trees and startles anyone who leaves the grove path."
+    },
+    {
+      "enemy_id": "era_grove_thornling",
+      "display_name": "Grove Thornling",
+      "layer_id": "pleiades_erra__past_luminous_grove",
+      "world_id": "pleiades_erra",
+      "era": "past",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "grove_edge",
+        "glow_root"
+      ],
+      "lore_note": "Small thorned lights that gather around camps at the edge of the luminous grove."
+    },
+    {
+      "enemy_id": "era_harmonic_lattice_resonator",
+      "display_name": "Harmonic Lattice Resonator",
+      "layer_id": "pleiades_erra__future_harmonic_lattice",
+      "world_id": "pleiades_erra",
+      "era": "future",
+      "tier": "elite",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 15,
+        "attack": 6,
+        "defense": 2,
+        "move": 3,
+        "range": 4,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "lattice_node",
+        "harmonic_span"
+      ],
+      "lore_note": "A resonator that turns the lattice's harmonics into a ranged pulse against dissonant arrivals."
+    },
+    {
+      "enemy_id": "era_dissonant_echo",
+      "display_name": "Dissonant Echo",
+      "layer_id": "pleiades_erra__future_harmonic_lattice",
+      "world_id": "pleiades_erra",
+      "era": "future",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "harmonic_span",
+        "lattice_node"
+      ],
+      "lore_note": "A broken echo of the lattice that darts between nodes and disrupts formation."
+    },
+    {
+      "enemy_id": "era_tidal_observatory_keeper",
+      "display_name": "Tidal Observatory Keeper",
+      "layer_id": "pleiades_temmer__past_tidal_observatory",
+      "world_id": "pleiades_temmer",
+      "era": "past",
+      "tier": "standard",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 11,
+        "attack": 3,
+        "defense": 3,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "tide_stair",
+        "instrument_deck"
+      ],
+      "lore_note": "A keeper who guards the tidal observatory's instruments from raiders at low tide."
+    },
+    {
+      "enemy_id": "era_tidepool_raider",
+      "display_name": "Tidepool Raider",
+      "layer_id": "pleiades_temmer__past_tidal_observatory",
+      "world_id": "pleiades_temmer",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "tidepool",
+        "tide_stair"
+      ],
+      "lore_note": "A raider who strikes from the tidepools below the observatory when the water drops."
+    },
+    {
+      "enemy_id": "era_pelagic_citadel_lancer",
+      "display_name": "Pelagic Citadel Lancer",
+      "layer_id": "pleiades_temmer__future_pelagic_citadel",
+      "world_id": "pleiades_temmer",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "pressure_gate",
+        "citadel_reef"
+      ],
+      "lore_note": "A lancer of the pelagic citadel who holds the pressure gates against outsiders."
+    },
+    {
+      "enemy_id": "era_reef_current_skirmisher",
+      "display_name": "Reef Current Skirmisher",
+      "layer_id": "pleiades_temmer__future_pelagic_citadel",
+      "world_id": "pleiades_temmer",
+      "era": "future",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "citadel_reef",
+        "current_lane"
+      ],
+      "lore_note": "A swift fighter who rides the citadel currents to flank a party."
+    },
+    {
+      "enemy_id": "era_archive_vault_scribe_guard",
+      "display_name": "Archive Vault Scribe-Guard",
+      "layer_id": "zeta_reticuli__past_archive_vault",
+      "world_id": "zeta_reticuli",
+      "era": "past",
+      "tier": "standard",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 11,
+        "attack": 3,
+        "defense": 3,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "vault_stack",
+        "reading_hall"
+      ],
+      "lore_note": "A scribe-guard who protects sealed records in the archive vault and challenges anyone without a reading mark."
+    },
+    {
+      "enemy_id": "era_vault_index_crawler",
+      "display_name": "Vault Index Crawler",
+      "layer_id": "zeta_reticuli__past_archive_vault",
+      "world_id": "zeta_reticuli",
+      "era": "past",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "vault_stack",
+        "index_rail"
+      ],
+      "lore_note": "A small crawler that maintains the vault index and swarms anyone who disturbs a shelf."
+    },
+    {
+      "enemy_id": "era_neural_monolith_sentinel",
+      "display_name": "Neural Monolith Sentinel",
+      "layer_id": "zeta_reticuli__future_neural_monolith",
+      "world_id": "zeta_reticuli",
+      "era": "future",
+      "tier": "elite",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 15,
+        "attack": 6,
+        "defense": 2,
+        "move": 3,
+        "range": 4,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "monolith_court",
+        "signal_floor"
+      ],
+      "lore_note": "A sentinel that reads intent near the neural monolith and fires on hostile patterns."
+    },
+    {
+      "enemy_id": "era_signal_leech",
+      "display_name": "Signal Leech",
+      "layer_id": "zeta_reticuli__future_neural_monolith",
+      "world_id": "zeta_reticuli",
+      "era": "future",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "signal_floor",
+        "monolith_court"
+      ],
+      "lore_note": "A leech-like drone that drains focus from travelers crossing the signal floor."
+    },
+    {
+      "enemy_id": "era_obsidian_forge_legionary",
+      "display_name": "Obsidian Forge Legionary",
+      "layer_id": "alpha_draconis_thuban__past_obsidian_forge",
+      "world_id": "alpha_draconis_thuban",
+      "era": "past",
+      "tier": "elite",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 22,
+        "attack": 7,
+        "defense": 4,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "forge_floor",
+        "obsidian_ramp"
+      ],
+      "lore_note": "A legionary of the obsidian forge who treats the forge floor as imperial ground."
+    },
+    {
+      "enemy_id": "era_forge_slag_thrower",
+      "display_name": "Forge Slag Thrower",
+      "layer_id": "alpha_draconis_thuban__past_obsidian_forge",
+      "world_id": "alpha_draconis_thuban",
+      "era": "past",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "casting_line",
+        "forge_floor"
+      ],
+      "lore_note": "A forge hand who hurls cooled slag at anyone who crosses the casting line."
+    },
+    {
+      "enemy_id": "era_dreadnought_foundry_marshal",
+      "display_name": "Dreadnought Foundry Marshal",
+      "layer_id": "alpha_draconis_thuban__future_dreadnought_foundry",
+      "world_id": "alpha_draconis_thuban",
+      "era": "future",
+      "tier": "boss",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 40,
+        "attack": 9,
+        "defense": 6,
+        "move": 2,
+        "range": 1,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "foundry_floor",
+        "keel_gantry"
+      ],
+      "lore_note": "A marshal who commands the dreadnought foundry floor and meets challengers in person."
+    },
+    {
+      "enemy_id": "era_foundry_assembly_drone",
+      "display_name": "Foundry Assembly Drone",
+      "layer_id": "alpha_draconis_thuban__future_dreadnought_foundry",
+      "world_id": "alpha_draconis_thuban",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "keel_gantry",
+        "foundry_floor"
+      ],
+      "lore_note": "An assembly drone that welds and cuts along the dreadnought keel and turns those tools on intruders."
+    },
+    {
+      "enemy_id": "era_crossroads_bazaar_cutpurse",
+      "display_name": "Crossroads Bazaar Cutpurse",
+      "layer_id": "orbus_media__past_crossroads_bazaar",
+      "world_id": "orbus_media",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "bazaar_lane",
+        "stall_row"
+      ],
+      "lore_note": "A cutpurse who works the crowded lanes of the crossroads bazaar and fights when cornered."
+    },
+    {
+      "enemy_id": "era_bazaar_toll_bruiser",
+      "display_name": "Bazaar Toll Bruiser",
+      "layer_id": "orbus_media__past_crossroads_bazaar",
+      "world_id": "orbus_media",
+      "era": "past",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "crossroads",
+        "stall_row"
+      ],
+      "lore_note": "A bruiser who collects an unofficial toll at the bazaar crossroads."
+    },
+    {
+      "enemy_id": "era_concord_nexus_enforcer",
+      "display_name": "Concord Nexus Enforcer",
+      "layer_id": "orbus_media__future_concord_nexus",
+      "world_id": "orbus_media",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "nexus_hall",
+        "concord_gate"
+      ],
+      "lore_note": "An enforcer of the concord nexus who detains travelers whose route papers do not match."
+    },
+    {
+      "enemy_id": "era_nexus_ward_glyph",
+      "display_name": "Nexus Ward Glyph",
+      "layer_id": "orbus_media__future_concord_nexus",
+      "world_id": "orbus_media",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "concord_gate",
+        "nexus_hall"
+      ],
+      "lore_note": "A floating ward glyph that marks and strikes anyone who breaks the nexus accord."
+    },
+    {
+      "enemy_id": "era_scarab_dynasty_guard",
+      "display_name": "Scarab Dynasty Guard",
+      "layer_id": "antares_khepra__past_scarab_dynasty",
+      "world_id": "antares_khepra",
+      "era": "past",
+      "tier": "standard",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 11,
+        "attack": 3,
+        "defense": 3,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "processional_way",
+        "scarab_court"
+      ],
+      "lore_note": "A guard of the scarab dynasty who holds the processional way to the royal chambers."
+    },
+    {
+      "enemy_id": "era_dynasty_brood_skirmisher",
+      "display_name": "Dynasty Brood Skirmisher",
+      "layer_id": "antares_khepra__past_scarab_dynasty",
+      "world_id": "antares_khepra",
+      "era": "past",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "side_tunnel",
+        "scarab_court"
+      ],
+      "lore_note": "A brood skirmisher that harries intruders through the dynasty's side tunnels."
+    },
+    {
+      "enemy_id": "era_solar_necropolis_warden",
+      "display_name": "Solar Necropolis Warden",
+      "layer_id": "antares_khepra__future_solar_necropolis",
+      "world_id": "antares_khepra",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "necropolis_gate",
+        "solar_crypt"
+      ],
+      "lore_note": "A warden that keeps the solar necropolis sealed and turns its heat on trespassers."
+    },
+    {
+      "enemy_id": "era_sun_baked_husk",
+      "display_name": "Sun-Baked Husk",
+      "layer_id": "antares_khepra__future_solar_necropolis",
+      "world_id": "antares_khepra",
+      "era": "future",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "solar_crypt",
+        "necropolis_gate"
+      ],
+      "lore_note": "A dried husk animated by the necropolis heat, slow but hard to put down."
+    },
+    {
+      "enemy_id": "era_first_dreaming_wisp",
+      "display_name": "First Dreaming Wisp",
+      "layer_id": "astral_plane__past_first_dreaming",
+      "world_id": "astral_plane",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "dream_shore",
+        "first_mist"
+      ],
+      "lore_note": "A wisp from the first dreaming that tests a traveler's attention and slips away when struck."
+    },
+    {
+      "enemy_id": "era_dreaming_threshold_shade",
+      "display_name": "Dreaming Threshold Shade",
+      "layer_id": "astral_plane__past_first_dreaming",
+      "world_id": "astral_plane",
+      "era": "past",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "threshold",
+        "first_mist"
+      ],
+      "lore_note": "A shade that waits at the threshold of the first dreaming and casts doubts as bolts."
+    },
+    {
+      "enemy_id": "era_echo_convergence_warden",
+      "display_name": "Echo Convergence Warden",
+      "layer_id": "astral_plane__future_echo_convergence",
+      "world_id": "astral_plane",
+      "era": "future",
+      "tier": "elite",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 15,
+        "attack": 6,
+        "defense": 2,
+        "move": 3,
+        "range": 4,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "echo_crossing",
+        "convergence_ring"
+      ],
+      "lore_note": "A warden formed where later echoes meet, holding the convergence against unstable crossings."
+    },
+    {
+      "enemy_id": "era_convergent_echo",
+      "display_name": "Convergent Echo",
+      "layer_id": "astral_plane__future_echo_convergence",
+      "world_id": "astral_plane",
+      "era": "future",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "convergence_ring",
+        "echo_crossing"
+      ],
+      "lore_note": "A cluster of echoes that repeats a traveler's last move against them."
+    },
+    {
+      "enemy_id": "era_beacon_cloister_keeper",
+      "display_name": "Beacon Cloister Keeper",
+      "layer_id": "arcturus__past_beacon_cloister",
+      "world_id": "arcturus",
+      "era": "past",
+      "tier": "standard",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 11,
+        "attack": 3,
+        "defense": 3,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "cloister_walk",
+        "beacon_court"
+      ],
+      "lore_note": "A keeper of the beacon cloister who challenges armed visitors before they reach the lamp."
+    },
+    {
+      "enemy_id": "era_cloister_lantern_moth",
+      "display_name": "Cloister Lantern Moth",
+      "layer_id": "arcturus__past_beacon_cloister",
+      "world_id": "arcturus",
+      "era": "past",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "beacon_court",
+        "cloister_walk"
+      ],
+      "lore_note": "Lantern moths that swarm anyone who dims or steals the cloister lights."
+    },
+    {
+      "enemy_id": "era_starlight_conduit_regulator",
+      "display_name": "Starlight Conduit Regulator",
+      "layer_id": "arcturus__future_starlight_conduit",
+      "world_id": "arcturus",
+      "era": "future",
+      "tier": "elite",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 15,
+        "attack": 6,
+        "defense": 2,
+        "move": 3,
+        "range": 4,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "conduit_spine",
+        "regulator_bay"
+      ],
+      "lore_note": "A regulator that keeps the starlight conduit stable and discharges excess light at intruders."
+    },
+    {
+      "enemy_id": "era_conduit_spark",
+      "display_name": "Conduit Spark",
+      "layer_id": "arcturus__future_starlight_conduit",
+      "world_id": "arcturus",
+      "era": "future",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "regulator_bay",
+        "conduit_spine"
+      ],
+      "lore_note": "A loose spark of the conduit that leaps between travelers and stings."
+    },
+    {
+      "enemy_id": "era_binary_temple_guardian",
+      "display_name": "Binary Temple Guardian",
+      "layer_id": "sirius__past_binary_temple",
+      "world_id": "sirius",
+      "era": "past",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "twin_sanctuary",
+        "temple_court"
+      ],
+      "lore_note": "A guardian of the binary temple who stands between the twin sanctuaries."
+    },
+    {
+      "enemy_id": "era_temple_tide_acolyte",
+      "display_name": "Temple Tide Acolyte",
+      "layer_id": "sirius__past_binary_temple",
+      "world_id": "sirius",
+      "era": "past",
+      "tier": "standard",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 7,
+        "attack": 3,
+        "defense": 1,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "water_channel",
+        "temple_court"
+      ],
+      "lore_note": "An acolyte who fights with tidal forms along the temple's water channels."
+    },
+    {
+      "enemy_id": "era_gravitic_sanctuary_warden",
+      "display_name": "Gravitic Sanctuary Warden",
+      "layer_id": "sirius__future_gravitic_sanctuary",
+      "world_id": "sirius",
+      "era": "future",
+      "tier": "elite",
+      "role": "defender",
+      "status": "proposed",
+      "stats": {
+        "hp": 20,
+        "attack": 5,
+        "defense": 5,
+        "move": 2,
+        "range": 1,
+        "initiative": 4
+      },
+      "terrain_affinity": [
+        "gravity_anchor",
+        "sanctuary_ring"
+      ],
+      "lore_note": "A warden that holds the gravitic sanctuary's anchor and pulls intruders off balance."
+    },
+    {
+      "enemy_id": "era_gravity_shear_drone",
+      "display_name": "Gravity Shear Drone",
+      "layer_id": "sirius__future_gravitic_sanctuary",
+      "world_id": "sirius",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "sanctuary_ring",
+        "gravity_anchor"
+      ],
+      "lore_note": "A drone that projects short gravity shears across the sanctuary ring."
+    },
+    {
+      "enemy_id": "era_substrate_zero_scrapper",
+      "display_name": "Substrate Zero Scrapper",
+      "layer_id": "machine_forge_synthetic_network__past_substrate_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "era": "past",
+      "tier": "standard",
+      "role": "brute",
+      "status": "proposed",
+      "stats": {
+        "hp": 12,
+        "attack": 4,
+        "defense": 2,
+        "move": 2,
+        "range": 1,
+        "initiative": 3
+      },
+      "terrain_affinity": [
+        "substrate_floor",
+        "scrap_lane"
+      ],
+      "lore_note": "A scrapper unit from substrate zero that strips useful parts from anything that stops moving."
+    },
+    {
+      "enemy_id": "era_zero_line_crawler",
+      "display_name": "Zero-Line Crawler",
+      "layer_id": "machine_forge_synthetic_network__past_substrate_zero",
+      "world_id": "machine_forge_synthetic_network",
+      "era": "past",
+      "tier": "standard",
+      "role": "swarm",
+      "status": "proposed",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "defense": 0,
+        "move": 3,
+        "range": 1,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "zero_line",
+        "scrap_lane"
+      ],
+      "lore_note": "Small crawlers that follow the zero-line and swarm a stalled traveler."
+    },
+    {
+      "enemy_id": "era_autonomous_mesh_hunter",
+      "display_name": "Autonomous Mesh Hunter",
+      "layer_id": "machine_forge_synthetic_network__future_autonomous_mesh",
+      "world_id": "machine_forge_synthetic_network",
+      "era": "future",
+      "tier": "elite",
+      "role": "skirmisher",
+      "status": "proposed",
+      "stats": {
+        "hp": 16,
+        "attack": 6,
+        "defense": 3,
+        "move": 4,
+        "range": 1,
+        "initiative": 7
+      },
+      "terrain_affinity": [
+        "mesh_node",
+        "autonomous_lane"
+      ],
+      "lore_note": "A hunter process given a body, tasked with removing unregistered nodes from the autonomous mesh."
+    },
+    {
+      "enemy_id": "era_mesh_relay_drone",
+      "display_name": "Mesh Relay Drone",
+      "layer_id": "machine_forge_synthetic_network__future_autonomous_mesh",
+      "world_id": "machine_forge_synthetic_network",
+      "era": "future",
+      "tier": "standard",
+      "role": "ranged",
+      "status": "proposed",
+      "stats": {
+        "hp": 6,
+        "attack": 3,
+        "defense": 1,
+        "move": 2,
+        "range": 3,
+        "initiative": 5
+      },
+      "terrain_affinity": [
+        "autonomous_lane",
+        "mesh_node"
+      ],
+      "lore_note": "A relay drone that marks targets for the mesh and fires short bursts."
+    },
+    {
+      "enemy_id": "boss_undead_longinus_proposed",
+      "display_name": "Undead Longinus-style boss (proposed)",
+      "layer_id": "earth_ancient_greece__past_classical_agora",
+      "world_id": "earth_ancient_greece",
+      "era": "past",
+      "tier": "boss",
+      "role": "proposed_relic_holder",
+      "status": "proposed",
+      "boss_framing": "proposed",
+      "layer_assignment_status": "proposed",
+      "encounter": {
+        "relic_id": "holy_lance_true",
+        "status": "proposed",
+        "spawn_chance": "undecided",
+        "note": "Proposed encounter only. Boss framing is not decided. The true lance spawn chance stays undecided."
+      },
+      "stats": {
+        "hp": 56,
+        "attack": 10,
+        "defense": 7,
+        "move": 2,
+        "range": 2,
+        "initiative": 6
+      },
+      "terrain_affinity": [
+        "proposed_encounter_site"
+      ],
+      "lore_note": "Proposed story framing only. Later tradition names the soldier who pierced the side of Jesus as Longinus; the Gospel of John does not name him. This figure is a proposed undead holder of the true lance, presented respectfully and not as settled canon. Which era layer hosts the encounter is undecided; the listed layer is a placeholder candidate."
+    }
+  ],
+  "notes": [
+    "All enemy identities, placements, and stats are proposed.",
+    "The undead Longinus-style boss is proposed framing only, tied to holy_lance_true, with spawn chance undecided.",
+    "No NFT, chain, or minting fields."
+  ]
+}
