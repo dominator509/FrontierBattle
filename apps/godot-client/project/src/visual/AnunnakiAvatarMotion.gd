@@ -6,12 +6,16 @@ const ANUNNAKI_INBETWEENS = preload("res://assets/opening_preview/anunnaki_inbet
 const AGENT_INBETWEENS = preload("res://assets/opening_preview/pressure_agent_inbetweens.png")
 const COMPANION_SHEET = preload("res://assets/opening_preview/companion_motion_sheet.png")
 const COMPANION_INBETWEENS = preload("res://assets/opening_preview/companion_inbetweens.png")
+const HERO_MORE = preload("res://assets/opening_preview/anunnaki_more_motion.png")
+const COMPANION_MORE = preload("res://assets/opening_preview/companion_more_motion.png")
+const AGENT_MORE = preload("res://assets/opening_preview/pressure_agent_more_motion.png")
 const KNEEL_SHEET = preload("res://assets/opening_preview/battle_kneel_sheet.png")
 const COLUMNS := {"down_right": 0, "down_left": 1, "up_right": 2, "up_left": 3}
-const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 4, 5, 4, 1, 4], "action": [6, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
+const SEQUENCES := {"idle": [0, 0, 0, 0], "walk": [1, 9, 4, 10, 5, 9, 1, 10], "action": [6, 11, 11, 12, 2, 7, 0], "hit": [3, 7, 0], "defeat": [3, 8, 8, 8, 8, 8]}
 const IDLE_SCALE := [1.0, 0.99, 0.98, 0.99]
 const FRAME_SECONDS := 0.12
 const WALK_CELL_SECONDS := 0.36
+const TURN_SECONDS := 0.12
 var _slot: TextureRect
 var _direction := "down_right"
 var _mode := "idle"
@@ -22,8 +26,15 @@ var _hide_after_defeat := false
 var _base_position := Vector2.ZERO
 var _layout_synced := false
 var _walk_points: Array[Vector2] = []
+var _walk_turns: Array[float] = []
+var _walk_duration := 0.0
+var _walk_initial_facing := ""
 var _frames: Array[AtlasTexture] = []
 var _atlas: Texture2D
+var _shown_direction := ""
+var _turn_from := ""
+var _turn_elapsed := TURN_SECONDS
+var _turn_overlay: TextureRect
 
 func _ready() -> void:
 	_set_atlas(SHEET)
@@ -45,6 +56,13 @@ func _set_atlas(atlas: Texture2D) -> void:
 		kneel.atlas = KNEEL_SHEET
 		kneel.region = Rect2(column * 256, kneel_row * 256, 256, 256)
 		_frames.append(kneel)
+	var more := HERO_MORE if atlas == SHEET else (COMPANION_MORE if atlas == COMPANION_SHEET else AGENT_MORE)
+	for row in range(4):
+		for column in range(4):
+			var pose := AtlasTexture.new()
+			pose.atlas = more
+			pose.region = Rect2(column * 256, row * 256, 256, 256)
+			_frames.append(pose)
 
 func source_sheet() -> Texture2D:
 	return _atlas
@@ -91,6 +109,9 @@ func stop() -> void:
 	_elapsed = 0.0
 	_walk_points.clear()
 	_layout_synced = false
+	_shown_direction = ""
+	if is_instance_valid(_turn_overlay):
+		_turn_overlay.hide()
 
 func sync_layout() -> void:
 	if is_instance_valid(_slot):
@@ -101,13 +122,54 @@ func sync_layout() -> void:
 func walk_snapshot() -> Dictionary:
 	if _mode != "walk" or _reduced or _walk_points.size() < 2:
 		return {}
-	return {"points": _walk_points.duplicate(), "elapsed": _elapsed}
+	return {"points": _walk_points.duplicate(), "elapsed": _elapsed, "initial_facing": _walk_initial_facing}
 
-func start_walk(points: Array[Vector2], elapsed: float = 0.0) -> void:
+func start_walk(points: Array[Vector2], elapsed: float = 0.0, initial_facing: String = "") -> void:
 	if _mode == "walk" and not _reduced and _layout_synced and points.size() >= 2:
 		_walk_points = points.duplicate()
 		_elapsed = elapsed
+		_walk_initial_facing = initial_facing if COLUMNS.has(initial_facing) else _shown_direction
+		if COLUMNS.has(_walk_initial_facing):
+			_shown_direction = _walk_initial_facing
+			_turn_from = _walk_initial_facing
+			_turn_elapsed = TURN_SECONDS
+		_walk_turns.clear()
+		_walk_duration = 0.0
+		var prior := _walk_initial_facing
+		for i in range(_walk_points.size() - 1):
+			var direction := _travel_direction(_walk_points[i + 1] - _walk_points[i])
+			var turn := TURN_SECONDS if COLUMNS.has(prior) and direction != prior else 0.0
+			_walk_turns.append(turn)
+			_walk_duration += turn + WALK_CELL_SECONDS
+			prior = direction
 		_render()
+
+static func _travel_direction(delta: Vector2) -> String:
+	return ("up_" if delta.y < 0.0 else "down_") + ("left" if delta.x < 0.0 else "right")
+
+func _draw_direction(row: int, desired: String) -> void:
+	if _shown_direction.is_empty():
+		_shown_direction = desired
+	if desired != _shown_direction:
+		_turn_from = _shown_direction
+		_shown_direction = desired
+		_turn_elapsed = 0.0
+	_slot.texture = _frames[row * 4 + int(COLUMNS[_shown_direction])]
+	if _turn_elapsed < TURN_SECONDS and COLUMNS.has(_turn_from) and not _reduced:
+		if not is_instance_valid(_turn_overlay):
+			_turn_overlay = TextureRect.new()
+			_turn_overlay.name = "FacingTransition"
+			_turn_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_slot.add_child(_turn_overlay)
+			_turn_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_turn_overlay.expand_mode = _slot.expand_mode
+		_turn_overlay.stretch_mode = _slot.stretch_mode
+		_turn_overlay.texture = _frames[row * 4 + int(COLUMNS[_turn_from])]
+		_turn_overlay.modulate.a = 1.0 - clampf(_turn_elapsed / TURN_SECONDS, 0.0, 1.0)
+		_turn_overlay.show()
+	elif is_instance_valid(_turn_overlay):
+		_turn_overlay.hide()
+	_slot.set_meta("motion_render_direction", _shown_direction)
 
 func _set_shadow_offset(offset: Vector2) -> void:
 	if not is_instance_valid(_slot):
@@ -122,7 +184,8 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	_elapsed += delta
-	var duration: float = WALK_CELL_SECONDS * maxi(1, _walk_points.size() - 1) if _mode == "walk" else FRAME_SECONDS * SEQUENCES[_mode].size()
+	_turn_elapsed += delta
+	var duration: float = _walk_duration if _mode == "walk" and _walk_points.size() >= 2 else FRAME_SECONDS * SEQUENCES[_mode].size()
 	if _mode != "idle" and _elapsed >= duration:
 		if _mode == "defeat" and _hide_after_defeat:
 			_slot.hide()
@@ -141,19 +204,24 @@ func _render() -> void:
 		return
 	var sequence: Array = SEQUENCES[_mode]
 	var index := 0 if _reduced else posmod(int(_elapsed / FRAME_SECONDS), sequence.size())
-	if _mode == "walk" and not _reduced:
-		index = mini(sequence.size() - 1, int(fmod(_elapsed, WALK_CELL_SECONDS) / WALK_CELL_SECONDS * sequence.size()))
-	var row := frame_row(_mode, index)
 	var travel := Vector2.ZERO
+	var desired_direction := _direction
 	if _mode == "walk" and not _reduced and _walk_points.size() >= 2:
-		var progress := clampf(_elapsed / WALK_CELL_SECONDS, 0.0, float(_walk_points.size() - 1))
-		var segment := mini(int(progress), _walk_points.size() - 2)
-		travel = _walk_points[segment].lerp(_walk_points[segment + 1], progress - segment)
+		var segment := 0
+		var remaining := _elapsed
+		while segment < _walk_turns.size() - 1 and remaining >= _walk_turns[segment] + WALK_CELL_SECONDS:
+			remaining -= _walk_turns[segment] + WALK_CELL_SECONDS
+			segment += 1
+		var phase := clampf((remaining - _walk_turns[segment]) / WALK_CELL_SECONDS, 0.0, 1.0)
+		travel = _walk_points[segment].lerp(_walk_points[segment + 1], phase)
+		desired_direction = _travel_direction(_walk_points[segment + 1] - _walk_points[segment])
+		index = mini(sequence.size() - 1, int(phase * sequence.size()))
+	var row := frame_row(_mode, index)
 	if _layout_synced:
 		_slot.position = _base_position + travel
 	_set_shadow_offset(travel)
 	_slot.set_meta("motion_travel_offset", travel)
-	_slot.texture = _frames[row * 4 + int(COLUMNS[_direction])]
+	_draw_direction(row, desired_direction)
 	_slot.flip_h = false
 	_slot.pivot_offset = Vector2(_slot.size.x / 2.0, _slot.size.y)
 	_slot.scale = Vector2(1.0, IDLE_SCALE[index] if _mode == "idle" and not _reduced else 1.0)

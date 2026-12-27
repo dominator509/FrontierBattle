@@ -136,9 +136,9 @@ func _run() -> void:
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).length() > 0.0, "walk starts at the prior tile")
 		var moving_player := motion_slot.get_node("AnunnakiMotion")
 		var expected_mid: Vector2 = (motion_view.get("_board").call("cell_position", Vector2i(1, 1)) - motion_view.get("_board").call("cell_position", Vector2i(2, 1))) / motion_view.get("_board").call("board_scale")
-		moving_player._process(0.36)
+		moving_player._process(float(moving_player.get("_walk_turns")[0]) + 0.36)
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_equal_approx(expected_mid), "two-cell walk passes through the intermediate cell")
-		moving_player._process(0.36)
+		moving_player._process(float(moving_player.get("_walk_turns")[1]) + 0.36)
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).is_zero_approx(), "walk ends at the new tile")
 		# Two accepted moves before the first visual walk has finished must not jump.
 		synthetic_state["units"]["hero"]["x"] = 1
@@ -151,10 +151,11 @@ func _run() -> void:
 		motion_view.show_turn(synthetic)
 		var after_rapid: Vector2 = rapid_board.call("cell_position", Vector2i(2, 1)) / rapid_board.call("board_scale") + motion_slot.get_meta("motion_travel_offset")
 		_check(before_rapid.distance_to(after_rapid) < 0.1, "rapid accepted moves preserve visual position")
-		(motion_slot.get_node("AnunnakiMotion"))._process(0.24)
+		var rapid_player := motion_slot.get_node("AnunnakiMotion")
+		rapid_player._process(float(rapid_player.get("_walk_turns")[0]) + 0.36 - 0.12)
 		var junction: Vector2 = (rapid_board.call("cell_position", Vector2i(1, 1)) - rapid_board.call("cell_position", Vector2i(2, 1))) / rapid_board.call("board_scale")
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).distance_to(junction) < 0.1, "rapid walk finishes the original cell before returning")
-		(motion_slot.get_node("AnunnakiMotion"))._process(0.36)
+		rapid_player._process(float(rapid_player.get("_walk_turns")[1]) + 0.36)
 		_check((motion_slot.get_meta("motion_travel_offset") as Vector2).length() < 0.1, "rapid walk reaches its final cell")
 		var opponent: String = synthetic_state["opponent"]
 		synthetic_state["events"] = [{"attacker": "hero", "defender": opponent, "damage": 1}]
@@ -244,7 +245,15 @@ func _run() -> void:
 		var atlas := preload("res://assets/opening_preview/anunnaki_motion_sheet.png").get_image()
 		var attack_image := atlas.get_region(Rect2i(0, 512, 256, 256))
 		var attack_texture := ImageTexture.create_from_image(attack_image)
-		var attack_used := attack_image.get_used_rect().grow(2)
+		var attack_used := attack_image.get_used_rect()
+		# Include every new actor's anticipation/contact silhouette in the conservative bound.
+		for more in [preload("res://assets/opening_preview/anunnaki_more_motion.png"), preload("res://assets/opening_preview/companion_more_motion.png"), preload("res://assets/opening_preview/pressure_agent_more_motion.png")]:
+			var sheet: Image = more.get_image()
+			for row in [2, 3]:
+				for column in range(4):
+					var used := sheet.get_region(Rect2i(column * 256, row * 256, 256, 256)).get_used_rect()
+					attack_used = attack_used.merge(used)
+		attack_used = attack_used.grow(2)
 		for i in range(all_tiles.size()):
 			for j in range(i + 1, all_tiles.size()):
 				var first: Button = all_tiles[i]

@@ -160,7 +160,7 @@ func _run() -> void:
 		push_error("Rapid second move was not accepted")
 		quit(1)
 		return
-	await _frames("rapid_move", 16)
+	await _frames("rapid_move", 32)
 	# Let the opposing side take a real turn before attempting to win.
 	for member in ["hero", "companion"]:
 		if not await _activate("ArchiveGuard"):

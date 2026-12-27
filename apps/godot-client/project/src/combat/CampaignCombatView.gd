@@ -177,12 +177,15 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var state: Dictionary = checkpoint["encounter"]
 	# Capture in-flight visual walks before the per-tile slots are reassigned.
 	var previous_walks := {}
+	var previous_facing := {}
 	for id in _visual_units:
 		var unit: Dictionary = _visual_units[id]
 		var old_cell := Vector2i(int(unit.get("x", -1)), int(unit.get("y", -1)))
 		if _tiles.has(old_cell):
 			var old_slot := (_tiles[old_cell] as Button).get_node_or_null("ArtSpriteSlot")
 			var old_motion: Node = old_slot.get_node_or_null("AnunnakiMotion") if old_slot != null else null
+			if old_slot != null:
+				previous_facing[id] = old_slot.get_meta("motion_render_direction", old_slot.get_meta("battle_facing", ""))
 			if old_motion != null:
 				var snapshot: Dictionary = old_motion.walk_snapshot()
 				if not snapshot.is_empty():
@@ -488,6 +491,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 					for point in _visual_walk_paths[actor_id]:
 						points.append((_board.call("cell_position", point) - _board.call("cell_position", cell)) / _board.call("board_scale"))
 					var elapsed := 0.0
+					var initial_facing := str(previous_facing.get(actor_id, ""))
 					if previous_walks.has(actor_id):
 						var previous: Dictionary = previous_walks[actor_id]
 						var shift: Vector2 = (_board.call("cell_position", previous["cell"]) - _board.call("cell_position", cell)) / _board.call("board_scale")
@@ -498,7 +502,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 							combined.append(points[i])
 						points = combined
 						elapsed = float(previous["elapsed"])
-					animator.start_walk(points, elapsed)
+						initial_facing = str(previous["initial_facing"])
+					animator.start_walk(points, elapsed, initial_facing)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
