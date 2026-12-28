@@ -29,7 +29,6 @@ const PROHIBITED = new RegExp(
     [
       "nfts?",
       "non[\\s\\p{Pd}_]*fungibles?",
-      "tokens?",
       "tokeni[sz](?:e|es|ed|ing|ation)",
       "minting",
       "minted",
@@ -40,8 +39,34 @@ const PROHIBITED = new RegExp(
       "(?:on|off)[\\p{Pd}_]*chain",
       "smart[\\s\\p{Pd}_]*contracts?",
       "crypto(?:currenc(?:y|ies)|assets?|coins?)?",
-      "settlements?",
     ].join("|") +
+    ")(?![a-z])",
+  "giu",
+);
+// "Settlement" alone can be a village, so only the chain or payment sense is
+// rejected: a chain or payment word right beside it.
+const GAP = "[\\s\\p{Pd}_]+";
+const SETTLEMENT = new RegExp(
+  "(?<![a-z])(?:" +
+    "(?:(?:on|off)[\\p{Pd}_]?chain|block[\\s\\p{Pd}_]?chain|(?<!(?:island|mountain)[\\s\\p{Pd}_])chain|" +
+    "tokens?|nfts?|crypto(?:currency)?|payments?|wallets?|transactions?|ledger|financial|currency|assets?|canonical)" +
+    `${GAP}settlements?` +
+    "|" +
+    `settlements?${GAP}(?:(?:on|off)[\\s\\p{Pd}_]?(?:(?:the|a)${GAP})?(?:block[\\s\\p{Pd}_]?)?chain` +
+    `|of${GAP}(?:(?:the|a|all|these)${GAP})?(?:payments?|tokens?|nfts?|transactions?|trades|funds|assets|debts)` +
+    "|layer|authority|contracts?|fees?|currency|transactions?)" +
+    ")(?![a-z])",
+  "giu",
+);
+// A "token" can be a clay token or a token of thanks, so only the crypto and
+// economy uses are rejected. Unclear uses are left to the human reviewer.
+const TOKEN = new RegExp(
+  "(?<![a-z])(?:" +
+    `(?:crypto(?:currency)?|block[\\s\\p{Pd}_]?chain|nfts?|governance|utility|reward|erc(?:[\\p{Pd}_ ]?\\d+)?)${GAP}tokens?` +
+    "|" +
+    `tokens?${GAP}(?:sales?|supply|supplies|econom(?:y|ies)|contracts?|holders?|airdrops?|gating|gated)` +
+    "|" +
+    `mint(?:s|ed|ing)?${GAP}(?:(?:a|an|the|new|your|their|its|this|these|each|one)${GAP}){0,2}tokens?` +
     ")(?![a-z])",
   "giu",
 );
@@ -110,7 +135,11 @@ export function checkZoneProposal(markdown, catalog) {
   const { titles, head, sections } = outline(String(markdown));
 
   // The raw text, so comments and links are covered too.
-  const banned = new Set((String(markdown).match(PROHIBITED) ?? []).map((w) => w.toLowerCase().replace(/\s+/g, " ")));
+  const banned = new Set(
+    [PROHIBITED, SETTLEMENT, TOKEN]
+      .flatMap((rule) => String(markdown).match(rule) ?? [])
+      .map((w) => w.toLowerCase().replace(/\s+/g, " ")),
+  );
   for (const word of banned) fail("prohibited", `guide step 5 rules out "${word}"`);
 
   if (titles.length !== 1 || titles[0] === "") fail("title", `expected one "# zone name" heading for one zone, found ${titles.length}`);

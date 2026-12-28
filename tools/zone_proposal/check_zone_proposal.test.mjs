@@ -122,16 +122,16 @@ test("keeps fiction separate from history", () => {
   assert.match(errorsAfter("**Sources:** None — entirely fictional", "**Sources:** A book"), /HTTPS link/);
 });
 
-test("rejects crypto and settlement references anywhere", () => {
+test("rejects crypto references anywhere", () => {
   for (const text of [
-    "An NFT.", "Two NFTs.", "A non-fungible prize.", "A token.", "Reward tokens.", "Tokenized loot.",
+    "An NFT.", "Two NFTs.", "A non-fungible prize.", "Tokenized loot.",
     "Minting opens.", "A minted prize.", "Players mint a badge.", "It uses a blockchain.", "A block chain.",
     "Stored on-chain.", "Stored onchain.", "Kept off\u2011chain.", "A smart-contract.", "Smart\ncontracts.",
-    "Pays crypto.", "Pays cryptocurrency.", "Needs settlement.", "New SETTLEMENTS.", "<!-- nft -->",
+    "Pays crypto.", "Pays cryptocurrency.", "<!-- nft -->",
   ]) {
     assert.match(errorsAfter("Test story.", text), /guide step 5/, text);
   }
-  assert.match(errorsAfter("# Test Zone", "# Token Vault"), /guide step 5/);
+  assert.match(errorsAfter("# Test Zone", "# Crypto Vault"), /guide step 5/);
   assert.match(errorsAfter("- Foe A", "- NFT Golem"), /guide step 5/);
   assert.match(errorsAfter("Test question?", "Should this mint the reward?"), /guide step 5/);
   assert.match(
@@ -146,6 +146,61 @@ test("allows ordinary words that only look similar", () => {
     "A chain of islands.", "Mint leaves grow here.", "A crypt under a cryptic sign.",
     "Settlers settle by the river.", "A block, chained to the wall.", "A contract with a smith.",
     "The tokamak hums.",
+  ]) {
+    assert.equal(errorsAfter("Test story.", text), "", text);
+  }
+});
+
+test("rejects settlement in the chain or payment sense", () => {
+  for (const text of [
+    "On-chain settlement.", "Onchain settlements.", "Token settlement.", "Crypto settlement.", "Payment settlement.",
+    "PAYMENT\nSETTLEMENT.", "Wallet settlement.", "Chain settlement.", "Blockchain settlement.",
+    "Changes canonical settlement authority.", "A settlement layer.", "Settlement on-chain.",
+    "Settlement on the blockchain.", "Settlement of payments.", "Settlement of all transactions.",
+    "A settlement fee.", "<!-- payment settlement -->",
+  ]) {
+    assert.match(errorsAfter("Test story.", text), /guide step 5 rules out "[^"]*settlement/, text);
+  }
+  assert.match(
+    errorsAfter("**Sources:** None — entirely fictional", "**Sources:** [Page](https://example.org/payment_settlement)"),
+    /settlement/,
+  );
+});
+
+test("allows settlement as a place", () => {
+  for (const text of [
+    "A small settlement by the river.", "The village settlement trades bread.", "Two settlements share a well.",
+    "A chain of settlements.", "Island chain settlements trade fish.", "The settlement changes hands each winter.",
+    "A settlement of fishers.", "The elders pay for the settlement.",
+  ]) {
+    assert.equal(errorsAfter("Test story.", text), "", text);
+  }
+  assert.equal(
+    errorsAfter("**Sources:** None — entirely fictional", "**Sources:** [Page](https://example.org/Human_settlement)"),
+    "",
+  );
+});
+
+test("rejects token in the crypto or economy sense", () => {
+  for (const text of [
+    "A crypto token.", "A blockchain token.", "An NFT token.", "Governance tokens.", "A utility token.",
+    "Reward tokens.", "An ERC token.", "An ERC-20 token.", "A token sale.", "The token supply.", "A token economy.",
+    "A token contract.", "Token holders vote.", "A token airdrop.", "Token gating.", "A token-gated door.",
+    "Minting a token.", "Players mint tokens.", "TOKEN\nSALE.",
+  ]) {
+    assert.match(errorsAfter("Test story.", text), /guide step 5 rules out "[^"]*token/, text);
+  }
+  assert.match(errorsAfter("Test story.", "They tokenize loot."), /rules out "tokenize"/);
+  assert.match(
+    errorsAfter("**Sources:** None — entirely fictional", "**Sources:** [Page](https://example.org/token_sale)"),
+    /token_sale/,
+  );
+});
+
+test("allows everyday uses of token", () => {
+  for (const text of [
+    "A token of thanks.", "A clay token.", "Tokens of friendship.", "Each guard carries a brass token.",
+    "A token gesture.", "Trade the token at the shrine.", "A mint sprig and a clay token.",
   ]) {
     assert.equal(errorsAfter("Test story.", text), "", text);
   }
