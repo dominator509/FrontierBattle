@@ -23,7 +23,7 @@ export const SCHEMA_PATH = resolve(HERE, "era_enemies.schema.json");
 
 export const STAT_FIELDS = ["hp", "attack", "defense", "move", "range", "initiative"];
 export const TIERS = ["standard", "elite", "boss"];
-export const PROPOSED_BOSS_ID = "boss_undead_longinus_proposed";
+export const PROPOSED_BOSS_ID = "boss_undead_cursed_thief_proposed";
 
 const FORBIDDEN_KEY = /(^|_)(nfts?|mint|minted|minting|mints|blockchain|chain|chains|onchain|on_chain|token_id|contract_address|erc_?721|erc_?1155|smart_contract)(_|$)/i;
 

@@ -17,7 +17,7 @@ export const DECOY_IDS = [
   "holy_lance_vienna",
 ];
 export const LANCE_IDS = [TRUE_LANCE_ID, ...DECOY_IDS];
-export const HOLDER_ID = "boss_undead_longinus_proposed";
+export const HOLDER_ID = "boss_undead_cursed_thief_proposed";
 
 export const DEFAULT_PATHS = [
   "../../content/relic-fixtures/holy_lance_v0.json",
@@ -25,7 +25,7 @@ export const DEFAULT_PATHS = [
   "../../content/enemy-fixtures/era_enemies_v0.json",
 ].map((path) => fileURLToPath(new URL(path, import.meta.url)));
 
-const HOLDER_PHRASE = /undead longinus-style boss/i;
+const HOLDER_PHRASE = /undead cursed thief/i;
 const SHARED_FIELDS = ["display_name", "role", "rarity", "one_of_a_kind", "repeatable", "respawns"];
 const PROFILE_FIELDS = ["attack", "defense", "crit_chance"];
 const LANCE_ID_IN_TEXT = /holy_lance_[a-z0-9_]+/g;
@@ -87,11 +87,11 @@ function checkHolder(relics, items, enemiesDoc, errors) {
 
   const relicHolder = relics.get(TRUE_LANCE_ID)?.game_fiction?.holder;
   if (!HOLDER_PHRASE.test(relicHolder?.description ?? "")) {
-    errors.push("relic set: true lance holder must be the undead Longinus-style boss");
+    errors.push("relic set: true lance holder must be the undead cursed thief");
   }
   const itemHolder = items.get(TRUE_LANCE_ID)?.boss_framing;
   if (!HOLDER_PHRASE.test(itemHolder?.holder ?? "")) {
-    errors.push("era items: true lance holder must be the undead Longinus-style boss");
+    errors.push("era items: true lance holder must be the undead cursed thief");
   }
 
   const holders = list(enemiesDoc?.enemies).filter((enemy) => enemy.enemy_id === HOLDER_ID);
@@ -101,7 +101,7 @@ function checkHolder(relics, items, enemiesDoc, errors) {
   }
   const [boss] = holders;
   if (!HOLDER_PHRASE.test(boss.display_name ?? "")) {
-    errors.push(`era enemies: ${HOLDER_ID} is not named as the undead Longinus-style boss`);
+    errors.push(`era enemies: ${HOLDER_ID} is not named as the undead cursed thief`);
   }
   if (boss.tier !== "boss") errors.push(`era enemies: ${HOLDER_ID} must be tier boss`);
   if (boss.encounter?.relic_id !== TRUE_LANCE_ID) {

@@ -1578,8 +1578,8 @@
       "lore_note": "A relay drone that marks targets for the mesh and fires short bursts."
     },
     {
-      "enemy_id": "boss_undead_longinus_proposed",
-      "display_name": "Undead Longinus-style boss (proposed)",
+      "enemy_id": "boss_undead_cursed_thief_proposed",
+      "display_name": "Undead Cursed Thief (proposed)",
       "layer_id": null,
       "world_id": null,
       "era": null,
@@ -1605,12 +1605,12 @@
       "terrain_affinity": [
         "proposed_encounter_site"
       ],
-      "lore_note": "Proposed story framing only. Later tradition names the soldier who pierced the side of Jesus as Longinus; the Gospel of John does not name him. This figure is a proposed undead holder of the true lance, presented respectfully and not as settled canon. Where this figure lives is undecided, so it is not placed in any world or era layer."
+      "lore_note": "Proposed side-quest story framing only. An undead cursed thief who stole Longinus's spear holds the true lance; Longinus is not the villain. Later tradition names the soldier who pierced the side of Jesus as Longinus; the Gospel of John does not name him. Presented respectfully and not as settled canon. Where this figure lives is undecided, so it is not placed in any world or era layer."
     }
   ],
   "notes": [
     "All enemy identities, placements, and stats are proposed.",
-    "The undead Longinus-style boss is proposed framing only, tied to holy_lance_true, with spawn chance undecided.",
+    "The undead cursed thief boss is proposed framing only, tied to holy_lance_true, with spawn chance undecided.",
     "No NFT, chain, or minting fields."
   ]
 }

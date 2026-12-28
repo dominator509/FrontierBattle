@@ -53,7 +53,7 @@ test("rejects shared fields that disagree", () => {
 test("rejects a holder that does not match", () => {
   rejects((f) => { item(f, TRUE_LANCE_ID).boss_framing.holder = "Roman centurion"; }, /era items: true lance holder/);
   rejects((f) => { delete relic(f, TRUE_LANCE_ID).game_fiction.holder; }, /relic set: true lance holder/);
-  rejects((f) => { boss(f).display_name = "Grave Knight"; }, /not named as the undead Longinus-style boss/);
+  rejects((f) => { boss(f).display_name = "Grave Knight"; }, /not named as the undead cursed thief/);
   rejects((f) => { boss(f).encounter.relic_id = DECOY_IDS[0]; }, /encounter must hold holy_lance_true/);
   rejects((f) => { boss(f).boss_framing = "canon"; }, /must be "proposed"/);
   rejects((f) => { f.eraEnemies.enemies = f.eraEnemies.enemies.filter((e) => e.enemy_id !== HOLDER_ID); }, /found 0/);
@@ -65,7 +65,7 @@ test("rejects a decoy with its own holder", () => {
 });
 
 test("rejects another enemy that drops or holds the true lance", () => {
-  const pattern = /only boss_undead_longinus_proposed encounter\.relic_id may reference/;
+  const pattern = /only boss_undead_cursed_thief_proposed encounter\.relic_id may reference/;
   rejects((f) => { other(f).drops = [{ item_id: TRUE_LANCE_ID }]; }, pattern);
   rejects((f) => { other(f).encounter = { ...boss(f).encounter }; }, pattern);
   rejects((f) => { other(f).loot_table_id = `loot_${TRUE_LANCE_ID}`; }, pattern);

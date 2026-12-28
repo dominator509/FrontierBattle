@@ -142,7 +142,7 @@ test("real unedited fixtures: worst findings carry the expected entry ids", () =
     "holy_lance_vatican",
     "holy_lance_vienna",
   ]);
-  assert.deepEqual(ids(report.unplaced.enemies, "enemy_id"), ["boss_undead_longinus_proposed"]);
+  assert.deepEqual(ids(report.unplaced.enemies, "enemy_id"), ["boss_undead_cursed_thief_proposed"]);
 });
 
 test("real fixtures: --json emits parseable JSON with the rule and per world/era pockets", () => {
