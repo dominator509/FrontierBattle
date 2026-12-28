@@ -18,6 +18,14 @@ const synthetic = () => ({
     { rumor_id: "u1", content_kind: "history", text: "t", source_url: URL_OK },
     { rumor_id: "u2", content_kind: "game_fiction", text: "t" },
   ] },
+  side_quest: {
+    fixture_id: "q1",
+    content_kind: "game_fiction",
+    boss: { content_kind: "game_fiction", description: "d" },
+    steps: [{ step_id: "s1", content_kind: "game_fiction", objective: "o" }],
+    history: { historical_claims: [], note: "n" },
+  },
+  spear_thief_rumors: { rumors: [{ rumor_id: "t1", content_kind: "game_fiction", text: "t" }] },
 });
 
 // Returns "rule id" strings for the findings after one change to clean data.
@@ -72,18 +80,54 @@ test("flags game fiction presented as history, and unclear labels", () => {
   flagged((d) => { item(d).era_layer_ids = ["a__future_b"]; }, "i1");
 });
 
+const quest = (d) => d.side_quest;
+const claimsOf = (d) => quest(d).history.historical_claims;
+
+test("an empty claim list is valid and not counted as historical", () => {
+  const { counts, findings } = auditHistorySources(synthetic());
+  assert.deepEqual(findings, []);
+  assert.deepEqual(counts.side_quest, { records: 1, historical: 0 });
+});
+
+test("flags a quest claim with no HTTPS source", () => {
+  const where = (change) => {
+    const docs = synthetic();
+    change(docs);
+    return auditHistorySources(docs).findings.map((f) => `${f.rule} ${f.id} ${f.detail}`);
+  };
+  const missing = ["no_https_source q1 history.historical_claims.0"];
+  for (const claim of ["a bare claim", { text: "t" }, { text: "t", sources: [] }, { text: "t", source_url: "http://example.org" }, null]) {
+    assert.deepEqual(where((d) => claimsOf(d).push(claim)), missing, JSON.stringify(claim));
+  }
+  // A source beside the list does not cover a claim.
+  assert.deepEqual(where((d) => { claimsOf(d).push({ text: "t" }); quest(d).history.sources = [URL_OK]; }).filter((f) => f.startsWith("no_https_source q1 history.historical_claims")), missing);
+  assert.deepEqual(where((d) => { quest(d).history.historical_claims = "a claim"; }), missing);
+  assert.deepEqual(where((d) => claimsOf(d).push({ text: "t", sources: [URL_OK] }, { text: "t", source_url: URL_OK })), []);
+  assert.deepEqual(findingsAfter((d) => claimsOf(d).push({ text: "t", source_url: "https:///x" })), ["url_without_host q1", "no_https_source q1"]);
+});
+
+test("still checks history blocks, part labels and spear thief rumors", () => {
+  assert.ok(findingsAfter((d) => { quest(d).history.summary = "s"; }).includes("no_https_source q1"));
+  assert.ok(findingsAfter((d) => { quest(d).history = {}; }).includes("no_https_source q1"));
+  assert.deepEqual(findingsAfter((d) => { quest(d).steps[0].content_kind = "history"; }), ["no_https_source q1"]);
+  assert.deepEqual(findingsAfter((d) => { quest(d).boss.game_fiction = { historical_claims: [{ sources: [URL_OK] }] }; }), ["fiction_as_history q1"]);
+  assert.deepEqual(findingsAfter((d) => { d.spear_thief_rumors.rumors[0].content_kind = "history"; }), ["no_https_source t1"]);
+  assert.deepEqual(findingsAfter((d) => { d.spear_thief_rumors.rumors[0].source_url = URL_OK; }), ["fiction_as_history t1"]);
+});
+
 test("throws on a missing or empty list instead of passing", () => {
-  for (const change of [(d) => { delete d.rumors; }, (d) => { d.holy_lance.relics = []; }, (d) => { d.era_lore.entries = [null]; }]) {
+  for (const change of [(d) => { delete d.rumors; }, (d) => { d.holy_lance.relics = []; }, (d) => { d.era_lore.entries = [null]; }, (d) => { delete d.side_quest; }, (d) => { d.side_quest = {}; }, (d) => { d.spear_thief_rumors.rumors = []; }]) {
     const docs = synthetic();
     change(docs);
     assert.throws(() => auditHistorySources(docs), /expected a non-empty/);
   }
 });
 
-test("audits all four repo fixtures", () => {
+test("audits all six repo fixtures", () => {
   const { counts } = auditHistorySources(loadFixtures());
-  assert.deepEqual(Object.keys(counts), ["era_items", "era_lore", "holy_lance", "rumors"]);
-  for (const c of Object.values(counts)) assert.ok(c.historical > 0);
+  assert.deepEqual(Object.keys(counts), ["era_items", "era_lore", "holy_lance", "rumors", "side_quest", "spear_thief_rumors"]);
+  for (const c of Object.values(counts)) assert.ok(c.records > 0);
+  for (const name of ["era_items", "era_lore", "holy_lance", "rumors"]) assert.ok(counts[name].historical > 0, name);
 });
 
 // Findings in the real content are the audit's output, not a test failure.

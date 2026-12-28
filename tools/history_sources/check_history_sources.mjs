@@ -15,6 +15,9 @@ export const FIXTURES = Object.freeze([
   // Relics carry no content_kind: history and game_fiction are separate blocks.
   { name: "holy_lance", path: fixture("relic-fixtures/holy_lance_v0.json"), list: "relics", id: "relic_id", labelled: false },
   { name: "rumors", path: fixture("quest-fixtures/holy_lance_rumors_v0.json"), list: "rumors", id: "rumor_id", labelled: true },
+  // The quest file is one record, so it has no list.
+  { name: "side_quest", path: fixture("quest-fixtures/spear_thief_side_quest_v0.json"), list: null, id: "fixture_id", labelled: true },
+  { name: "spear_thief_rumors", path: fixture("quest-fixtures/spear_thief_rumors_v0.json"), list: "rumors", id: "rumor_id", labelled: true },
 ]);
 
 export const RULES = Object.freeze({
@@ -60,18 +63,35 @@ function sourcesOf(node) {
   );
 }
 
+// A history block that only lists claims (plus a note) asserts nothing itself,
+// so each listed claim is audited instead and an empty list is valid.
+const isClaimList = (block) =>
+  isObject(block) && "historical_claims" in block && Object.keys(block).every((key) => key === "historical_claims" || key === "note");
+
+// Returns whether the record holds anything historical.
 function auditRecord(record, labelled, add) {
   const label = record.content_kind;
   const isHistory = HISTORY_LABELS.includes(label);
   const isFiction = label === "game_fiction";
   const blocks = [];
+  const claims = [];
+  let nestedHistory = false;
 
   for (const [node, path] of objects(record)) {
     for (const { key, url } of sourcesOf(node)) {
       if (hostOf(url) === "") add("url_without_host", `${[...path, key].join(".")}: ${JSON.stringify(url)}`);
     }
+    for (const [i, claim] of [node.historical_claims ?? []].flat().entries()) {
+      claims.push({ claim, path: [...path, "historical_claims", String(i)] });
+    }
+    // Parts of a record, such as a quest step, can carry their own label.
+    if (path.length > 0 && HISTORY_LABELS.includes(node.content_kind)) {
+      nestedHistory = true;
+      const own = [node, ...HISTORY_KEYS.map((key) => node[key])].flatMap(sourcesOf);
+      if (!own.some(({ url }) => isHttps(url))) add("no_https_source", path.join("."));
+    }
     for (const key of HISTORY_KEYS) {
-      if (node[key] === undefined || node[key] === null) continue;
+      if (node[key] === undefined || node[key] === null || isClaimList(node[key])) continue;
       blocks.push({ key, block: node[key], parent: node, path: [...path, key] });
     }
   }
@@ -83,7 +103,15 @@ function auditRecord(record, labelled, add) {
     if (path.includes("game_fiction")) add("fiction_as_history", `${path.join(".")} sits inside game_fiction`);
   }
 
-  if (isHistory && blocks.length === 0) {
+  // Each listed claim must cite its own source.
+  for (const { claim, path } of claims) {
+    if (!sourcesOf(claim).some(({ url }) => isHttps(url))) add("no_https_source", path.join("."));
+    if (path.includes("game_fiction")) add("fiction_as_history", `${path.join(".")} sits inside game_fiction`);
+  }
+
+  const historical = isHistory || nestedHistory || claims.length > 0 || blocks.some(({ parent }) => parent === record);
+
+  if (isHistory && blocks.length === 0 && claims.length === 0) {
     // A rumor states its claim in "text" and cites it on the record itself.
     const citesItself = typeof record.text === "string";
     if (!sourcesOf(record).some(({ url }) => isHttps(url))) add("no_https_source", "record");
@@ -92,7 +120,7 @@ function auditRecord(record, labelled, add) {
     }
   }
 
-  if (!labelled) return;
+  if (!labelled) return historical;
   if (!isHistory && !isFiction) {
     add("fiction_as_history", `content_kind is ${JSON.stringify(label) ?? "missing"}`);
   }
@@ -104,23 +132,28 @@ function auditRecord(record, labelled, add) {
   if (isHistory && layers.length > 0 && layers.every((id) => String(id).includes("__future_"))) {
     add("fiction_as_history", `labelled ${label} but placed only in future era layers`);
   }
+  return historical;
 }
 
-// documents: { era_items, era_lore, holy_lance, rumors } as parsed JSON.
+// documents: parsed JSON keyed by each FIXTURES name.
 export function auditHistorySources(documents) {
   const findings = [];
   const counts = {};
   for (const { name, list, id, labelled } of FIXTURES) {
-    const records = documents[name]?.[list];
+    const document = documents[name];
+    if (list === null && (!isObject(document) || Object.keys(document).length === 0)) {
+      throw new Error(`${name}: expected a non-empty object`);
+    }
+    const records = list === null ? [document] : document?.[list];
     if (!Array.isArray(records) || records.length === 0 || !records.every(isObject)) {
       throw new Error(`${name}: expected a non-empty "${list}" array of objects`);
     }
     let historical = 0;
     for (const [i, record] of records.entries()) {
-      if (HISTORY_LABELS.includes(record.content_kind) || HISTORY_KEYS.some((key) => record[key] != null)) historical += 1;
-      auditRecord(record, labelled, (rule, detail) =>
+      const isHistorical = auditRecord(record, labelled, (rule, detail) =>
         findings.push({ rule, fixture: name, id: record[id] ?? `#${i}`, detail }),
       );
+      if (isHistorical) historical += 1;
     }
     counts[name] = { records: records.length, historical };
   }
