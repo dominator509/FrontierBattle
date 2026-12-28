@@ -1,0 +1,48 @@
+{
+  "fixture_id": "spear_thief_rumors_v0",
+  "title": "Whispers Below the Broken Seal",
+  "status": "proposed",
+  "content_kind": "game_fiction",
+  "quest_fixture_id": "spear_thief_side_quest_v0",
+  "quest_type": "side_quest",
+  "required_for_main_story": false,
+  "summary": "A few optional rumors that lead players toward the side quest The Thief Beneath the Seals. They are not part of the main story.",
+  "content_note": "Every rumor here is invented game fiction, not a claim about history, Cappadocia, Longinus or a real relic. The villain is the undead cursed thief. Real faiths and traditions are treated with respect.",
+  "rumors": [
+    {
+      "rumor_id": "rumor_thief_missing_offerings",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "leads_to_step_id": "investigate_seal",
+      "text": "A candle seller says the offerings left by the old tombs keep vanishing overnight, and the caretaker has stopped blaming the foxes."
+    },
+    {
+      "rumor_id": "rumor_thief_broken_seal",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "leads_to_step_id": "investigate_seal",
+      "text": "A stonecutter swears that one of the tomb seals was broken from the inside. He will not go back to mend it, though the caretaker is asking for anyone who will look."
+    },
+    {
+      "rumor_id": "rumor_thief_scratched_passage",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "leads_to_step_id": "follow_the_marks",
+      "text": "A goatherd speaks of fresh scratches along the carved passages, as if someone had dragged a long shaft past them toward a chamber nobody remembers."
+    },
+    {
+      "rumor_id": "rumor_thief_own_theft",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "leads_to_step_id": "uncover_the_theft",
+      "text": "An old storyteller tells of a thief who stole the spear of Longinus and was cursed by his own theft, so that even death would not let him put it down."
+    },
+    {
+      "rumor_id": "rumor_thief_hoarder_below",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "leads_to_step_id": "confront_the_thief",
+      "text": "A frightened porter says something dead still counts its stolen things in the lowest chamber, and it does not welcome anyone who could name what it did."
+    }
+  ]
+}
