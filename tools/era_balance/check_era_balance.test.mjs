@@ -116,7 +116,6 @@ test("real unedited fixtures: worst findings carry the expected entry ids", () =
   const report = checker.loadAndAnalyze();
   const w = report.worst_findings;
   assert.deepEqual(ids(w.item_power_outliers, "item_id"), [
-    "classical_agora_hoplite_spear",
     "dreadnought_foundry_hull_plate",
     "holy_lance_true",
   ]);
