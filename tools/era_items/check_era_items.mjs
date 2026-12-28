@@ -193,20 +193,52 @@ function checkBlankHistory(node, path, errors) {
   }
 }
 
-/** Real era layer ids and world ids from the PR 1 era layers fixture (null if unreadable). */
+const CATALOG_LABEL = "content/world-fixtures/era_layers_v0.json";
+
+/**
+ * Real era layer ids, world ids, and layer -> owning world from the PR 1 era layers catalog.
+ * Fails CLOSED: { ok: false, problem } when the catalog is missing, unreadable, malformed, or empty.
+ */
 function loadRealLayers() {
+  let text;
   try {
-    const doc = JSON.parse(readFileSync(LAYERS_URL, "utf8"));
-    const layerIds = new Set((Array.isArray(doc.layers) ? doc.layers : []).map((l) => l?.layer_id).filter((id) => typeof id === "string"));
-    const worldIds = new Set((Array.isArray(doc.worlds) ? doc.worlds : []).map((w) => w?.world_id).filter((id) => typeof id === "string"));
-    for (const layer of Array.isArray(doc.layers) ? doc.layers : []) {
-      if (typeof layer?.world_id === "string") worldIds.add(layer.world_id);
-    }
-    if (layerIds.size === 0) return null;
-    return { layerIds, worldIds };
-  } catch {
-    return null;
+    text = readFileSync(LAYERS_URL, "utf8");
+  } catch (error) {
+    return { ok: false, problem: `cannot read ${CATALOG_LABEL}: ${error.code ?? error.message}` };
   }
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (error) {
+    return { ok: false, problem: `${CATALOG_LABEL} is not valid JSON: ${error.message}` };
+  }
+  if (!doc || typeof doc !== "object" || Array.isArray(doc) || !Array.isArray(doc.layers) || doc.layers.length === 0) {
+    return { ok: false, problem: `${CATALOG_LABEL} is malformed or empty (no layers array with entries)` };
+  }
+  const layerIds = new Set();
+  const layerWorld = new Map();
+  const worldIds = new Set();
+  for (const layer of doc.layers) {
+    if (!layer || typeof layer !== "object" || typeof layer.layer_id !== "string" || layer.layer_id === "") {
+      return { ok: false, problem: `${CATALOG_LABEL} is malformed (a layer has no layer_id)` };
+    }
+    layerIds.add(layer.layer_id);
+    if (typeof layer.world_id === "string" && layer.world_id !== "") {
+      layerWorld.set(layer.layer_id, layer.world_id);
+      worldIds.add(layer.world_id);
+    }
+  }
+  if (Array.isArray(doc.worlds)) {
+    for (const world of doc.worlds) {
+      if (typeof world?.world_id === "string" && world.world_id !== "") worldIds.add(world.world_id);
+    }
+  }
+  if (worldIds.size === 0) return { ok: false, problem: `${CATALOG_LABEL} is malformed or empty (no world ids)` };
+  return { ok: true, layerIds, worldIds, layerWorld };
+}
+
+function catalogError(real) {
+  return `canonical era layers catalog unavailable, failing closed: ${real.problem}`;
 }
 
 function isDecoy(item) {
@@ -225,6 +257,7 @@ export function validateEraItems(itemsData) {
   checkHistoricalSources(itemsData, "$", null, errors);
   checkBlankHistory(itemsData, "$", errors);
   const real = loadRealLayers();
+  if (!real.ok) errors.push(`$.era_layer_ids_ref: ${catalogError(real)}`);
 
   const items = Array.isArray(itemsData?.items) ? itemsData.items : [];
   duplicates(items, "item_id", "$.items", errors);
@@ -293,7 +326,7 @@ export function validateEraItems(itemsData) {
 
   const knownLayers = new Set(itemsData?.era_layer_ids_ref?.layer_ids ?? []);
   // The fixture's own reference list cannot invent layers: every listed id must be a real PR 1 era layer.
-  if (real) {
+  if (real.ok) {
     for (const layer of itemsData?.era_layer_ids_ref?.layer_ids ?? []) {
       if (!real.layerIds.has(layer)) {
         errors.push(`$.era_layer_ids_ref: ${layer} is not an era layer in content/world-fixtures/era_layers_v0.json`);
@@ -305,14 +338,25 @@ export function validateEraItems(itemsData) {
       if (knownLayers.size > 0 && !knownLayers.has(layer)) {
         errors.push(`$.items: ${item.item_id} points to unknown era layer ${layer}`);
       }
-      if (real && !real.layerIds.has(layer)) {
+      if (real.ok && !real.layerIds.has(layer)) {
         errors.push(`$.items: ${item.item_id} points to era layer ${layer}, which is not in content/world-fixtures/era_layers_v0.json`);
       }
       if (typeof item?.world_id === "string" && typeof layer === "string" && !layer.startsWith(`${item.world_id}__`)) {
         errors.push(`$.items: ${item.item_id} world_id ${item.world_id} does not match era layer ${layer}`);
       }
+      // Catalog ownership: the layer's own world_id in the canonical catalog must be the item's world.
+      const owner = real.ok && typeof layer === "string" ? real.layerWorld.get(layer) : undefined;
+      if (owner !== undefined && typeof item?.world_id === "string" && item.world_id !== owner) {
+        errors.push(`$.items: ${item.item_id} world_id ${item.world_id} does not own era layer ${layer} (catalog world ${owner})`);
+      }
     }
-    if (real && typeof item?.world_id === "string" && !real.worldIds.has(item.world_id)) {
+    // A placed item (non-empty era_layer_ids) must name a real, non-empty world.
+    if (Array.isArray(item?.era_layer_ids) && item.era_layer_ids.length > 0) {
+      if (typeof item.world_id !== "string" || item.world_id.trim() === "") {
+        errors.push(`$.items: ${item.item_id} is placed in era layers but has no world_id (got ${JSON.stringify(item.world_id)})`);
+      }
+    }
+    if (real.ok && typeof item?.world_id === "string" && !real.worldIds.has(item.world_id)) {
       errors.push(`$.items: ${item.item_id} has unknown world_id ${item.world_id}`);
     }
     // The one-of-a-kind true lance is never placed in an era layer.
@@ -341,7 +385,8 @@ export function validateEraLore(loreData) {
   checkHistoricalSources(loreData, "$", null, errors);
   checkBlankHistory(loreData, "$", errors);
   const real = loadRealLayers();
-  if (real) {
+  if (!real.ok) errors.push(`$: ${catalogError(real)}`);
+  if (real.ok) {
     for (const entry of Array.isArray(loreData?.entries) ? loreData.entries : []) {
       for (const world of Array.isArray(entry?.world_ids) ? entry.world_ids : []) {
         if (!real.worldIds.has(world)) {

@@ -66,3 +66,18 @@ for (const gap of gaps) {
   const title = `rejects: ${gap.name}`;
   test(title, () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`));
 }
+
+// Regression cases for Bruno's PR #103 review (ops-hub #407): variants of the closed gaps.
+test("regression (gap 25): rejects a whitespace-only proposed holder description on the true lance", () => {
+  for (const blank of [" ", "   ", "\t", "\n"]) {
+    const set = relics();
+    set.relics[0].game_fiction.holder.description = blank;
+    assert.ok(checkRelicSet(set).length > 0, `checker accepted holder.description ${JSON.stringify(blank)}`);
+  }
+});
+
+test("regression (gap 25): rejects a missing proposed holder description on the true lance", () => {
+  const set = relics();
+  delete set.relics[0].game_fiction.holder.description;
+  assert.ok(checkRelicSet(set).length > 0, "checker accepted a missing holder.description");
+});

@@ -104,8 +104,12 @@ export function checkRelicSet(relicSet) {
       if (relic.relic_id !== TRUE_LANCE_ID) {
         errors.push(`$.relics: the original relic must be ${TRUE_LANCE_ID} (got ${JSON.stringify(relic.relic_id)})`);
       }
-      if (!relic.game_fiction || typeof relic.game_fiction !== "object" || relic.game_fiction.holder === undefined || relic.game_fiction.holder === null) {
+      const holder = relic.game_fiction && typeof relic.game_fiction === "object" ? relic.game_fiction.holder : undefined;
+      if (!holder || typeof holder !== "object" || Array.isArray(holder)) {
         errors.push(`$.relics: ${TRUE_LANCE_ID} must keep its proposed holder (game_fiction.holder)`);
+      } else if (typeof holder.description !== "string" || holder.description.trim() === "") {
+        // The holder stays proposed; its description just must not be blank.
+        errors.push(`$.relics: ${TRUE_LANCE_ID} proposed holder needs a non-blank game_fiction.holder.description (got ${JSON.stringify(holder.description)})`);
       }
     }
     // Exactly the four known decoys.

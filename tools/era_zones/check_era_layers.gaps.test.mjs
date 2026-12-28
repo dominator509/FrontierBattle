@@ -80,3 +80,21 @@ for (const gap of gaps) {
   const title = `rejects: ${gap.name}`;
   test(title, () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`));
 }
+
+// Regression cases for Bruno's PR #103 review (ops-hub #407): variants of the closed gaps.
+test("regression (gap 5): rejects deleting parallax_collider_rules.full_time_travel_rule", () => {
+  const data = zones();
+  delete data.parallax_collider_rules.full_time_travel_rule;
+  assert.ok(check(data).length > 0, "checker accepted a missing full_time_travel_rule");
+});
+
+test("regression (gap 5): rejects a missing parallax_collider_rules object, a non-string rule, and a wrong rule", () => {
+  const missing = zones();
+  delete missing.parallax_collider_rules;
+  assert.ok(check(missing).length > 0, "checker accepted missing parallax_collider_rules");
+  for (const bad of [null, 1, true, "", "free_from_start"]) {
+    const data = zones();
+    data.parallax_collider_rules.full_time_travel_rule = bad;
+    assert.ok(check(data).length > 0, `checker accepted full_time_travel_rule ${JSON.stringify(bad)}`);
+  }
+});

@@ -183,9 +183,11 @@ export function validateEraLayers(data, validWorldIds, options = {}) {
     if (rules.approved_content_records_only !== true) errors.push("$.parallax_collider_rules: approved_content_records_only must be true");
     if (rules.paradox_managed_time_travel !== true) errors.push("$.parallax_collider_rules: paradox_managed_time_travel must be true");
     if (rules.rewrites_core_canon !== false) errors.push("$.parallax_collider_rules: rewrites_core_canon must be false");
-    if ("full_time_travel_rule" in rules && rules.full_time_travel_rule !== FULL_TIME_TRAVEL_RULE) {
-      errors.push(`$.parallax_collider_rules.full_time_travel_rule: must be ${JSON.stringify(FULL_TIME_TRAVEL_RULE)} (full time travel stays late game only), got ${JSON.stringify(rules.full_time_travel_rule)}`);
-    }
+  }
+  // Required unconditionally: a missing rules object, a deleted/missing rule, a non-string, or a wrong value all fail.
+  if (!isObject(rules) || rules.full_time_travel_rule !== FULL_TIME_TRAVEL_RULE) {
+    const got = isObject(rules) ? rules.full_time_travel_rule : undefined;
+    errors.push(`$.parallax_collider_rules.full_time_travel_rule: must be present and equal ${JSON.stringify(FULL_TIME_TRAVEL_RULE)} (full time travel stays late game only), got ${isObject(rules) && !("full_time_travel_rule" in rules) ? "missing" : JSON.stringify(got)}`);
   }
 
   // Era layers may never hand out the one-of-a-kind true lance, through rewards or any extra field (e.g. drops).
