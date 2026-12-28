@@ -21,6 +21,30 @@ const SOURCES = "Sources";
 const NONE = /^["“]?none(\s*[—–-]\s*entirely fictional)?\.?["”]?\.?$/i;
 // A bracketed run that is not a Markdown link is left-over template text.
 const PLACEHOLDER = /\[[^\]\n]*\](?![([:])/g;
+// Guide step 5: no token, minting, chain or settlement proposals. A bare "chain"
+// is left alone, so physical chains and chain mail pass. Letter lookarounds
+// (not \b) also catch these words inside link paths and snake_case IDs.
+const PROHIBITED = new RegExp(
+  "(?<![a-z])(?:" +
+    [
+      "nfts?",
+      "non[\\s\\p{Pd}_]*fungibles?",
+      "tokens?",
+      "tokeni[sz](?:e|es|ed|ing|ation)",
+      "minting",
+      "minted",
+      "mintable",
+      // "mint" alone is also a herb, so only the verb form before an object.
+      "mints?(?=\\s+(?:a|an|the|new|your|their|its|this|these|each|one)(?![a-z]))",
+      "block[\\s\\p{Pd}_]*chains?",
+      "(?:on|off)[\\p{Pd}_]*chain",
+      "smart[\\s\\p{Pd}_]*contracts?",
+      "crypto(?:currenc(?:y|ies)|assets?|coins?)?",
+      "settlements?",
+    ].join("|") +
+    ")(?![a-z])",
+  "giu",
+);
 const URLS = /\bhttps?:[^\s)>\]"”]*/gi;
 
 export function loadCatalog() {
@@ -84,6 +108,10 @@ export function checkZoneProposal(markdown, catalog) {
   const errors = [];
   const fail = (where, message) => errors.push(`${where}: ${message}`);
   const { titles, head, sections } = outline(String(markdown));
+
+  // The raw text, so comments and links are covered too.
+  const banned = new Set((String(markdown).match(PROHIBITED) ?? []).map((w) => w.toLowerCase().replace(/\s+/g, " ")));
+  for (const word of banned) fail("prohibited", `guide step 5 rules out "${word}"`);
 
   if (titles.length !== 1 || titles[0] === "") fail("title", `expected one "# zone name" heading for one zone, found ${titles.length}`);
   for (const found of String(markdown).replace(/<!--[\s\S]*?-->/g, "").match(PLACEHOLDER) ?? []) {

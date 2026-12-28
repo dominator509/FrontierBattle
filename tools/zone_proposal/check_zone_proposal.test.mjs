@@ -40,7 +40,7 @@ Proposed stats, levels, and spawn rules remain undecided pending balancing.
 
 ## Items or rewards (1–2)
 
-- Token A — test use; repeatable: yes; one-of-a-kind: no.
+- Reward A — test use; repeatable: yes; one-of-a-kind: no.
 
 ## Lore
 
@@ -105,7 +105,7 @@ test("allows repeatable rewards only", () => {
   assert.match(errorsAfter("one-of-a-kind: no", "one-of-a-kind: yes"), /one-of-a-kind: no/);
   assert.match(errorsAfter("; repeatable: yes", ""), /repeatable: yes/);
   assert.match(errorsAfter("repeatable: yes;", "repeatable: yes; repeatable: no;"), /repeatable: yes/);
-  assert.match(errorsAfter("Token A", "The True Lance"), /one-of-a-kind item/);
+  assert.match(errorsAfter("Reward A", "The True Lance"), /one-of-a-kind item/);
 });
 
 test("keeps fiction separate from history", () => {
@@ -120,6 +120,35 @@ test("keeps fiction separate from history", () => {
   assert.match(errorsAfter("**Game fiction:**", "A loose claim.\n\n**Game fiction:**"), /outside a label/);
   assert.match(errorsAfter("**Game fiction:**", "**Story:**"), /unexpected label/);
   assert.match(errorsAfter("**Sources:** None — entirely fictional", "**Sources:** A book"), /HTTPS link/);
+});
+
+test("rejects crypto and settlement references anywhere", () => {
+  for (const text of [
+    "An NFT.", "Two NFTs.", "A non-fungible prize.", "A token.", "Reward tokens.", "Tokenized loot.",
+    "Minting opens.", "A minted prize.", "Players mint a badge.", "It uses a blockchain.", "A block chain.",
+    "Stored on-chain.", "Stored onchain.", "Kept off\u2011chain.", "A smart-contract.", "Smart\ncontracts.",
+    "Pays crypto.", "Pays cryptocurrency.", "Needs settlement.", "New SETTLEMENTS.", "<!-- nft -->",
+  ]) {
+    assert.match(errorsAfter("Test story.", text), /guide step 5/, text);
+  }
+  assert.match(errorsAfter("# Test Zone", "# Token Vault"), /guide step 5/);
+  assert.match(errorsAfter("- Foe A", "- NFT Golem"), /guide step 5/);
+  assert.match(errorsAfter("Test question?", "Should this mint the reward?"), /guide step 5/);
+  assert.match(
+    errorsAfter("**Sources:** None — entirely fictional", "**Sources:** [Page](https://example.org/crypto_wallet)"),
+    /guide step 5/,
+  );
+});
+
+test("allows ordinary words that only look similar", () => {
+  for (const text of [
+    "A heavy chain holds the gate.", "Guards wear chain mail.", "Chainmail hangs on chains.",
+    "A chain of islands.", "Mint leaves grow here.", "A crypt under a cryptic sign.",
+    "Settlers settle by the river.", "A block, chained to the wall.", "A contract with a smith.",
+    "The tokamak hums.",
+  ]) {
+    assert.equal(errorsAfter("Test story.", text), "", text);
+  }
 });
 
 test("command validates exactly one file and never passes the template", () => {
