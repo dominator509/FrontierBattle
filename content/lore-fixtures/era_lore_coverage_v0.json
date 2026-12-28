@@ -1,0 +1,143 @@
+{
+  "schema_version": "era_lore_coverage.v0",
+  "fixture_id": "era_lore_coverage_v0",
+  "status": "proposed",
+  "authority": "PROPOSED_ERA_LORE_DATA_NOT_CANONICAL",
+  "canonical_authority": false,
+  "description": "Proposed game fiction for the past and future layers of four worlds. Nothing here is canon unless approved, and nothing here is a historical claim. Cross-layer effects remain undecided.",
+  "source_refs": {
+    "era_layers_fixture": "content/world-fixtures/era_layers_v0.json",
+    "era_items_fixture": "content/item-fixtures/era_items_v0.json",
+    "era_enemies_fixture": "content/enemy-fixtures/era_enemies_v0.json"
+  },
+  "entries": [
+    {
+      "lore_id": "alpha_primus_past_origin_citadel_draft",
+      "title": "The first oath",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "alpha_primus"
+      ],
+      "era_layer_ids": [
+        "alpha_primus__past_origin_citadel"
+      ],
+      "game_fiction": {
+        "text": "In the telling of Alpha Primus, the citadel was raised around a single sworn promise: that the gate would be watched. Its sentinels still hold their posts, and they challenge anyone who arrives without saying why. A scout who broke the oath is said to watch from outside the walls, unable to come in and unwilling to leave."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "alpha_primus_future_ascendant_spire_draft",
+      "title": "The spire that kept growing",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "alpha_primus"
+      ],
+      "era_layer_ids": [
+        "alpha_primus__future_ascendant_spire"
+      ],
+      "game_fiction": {
+        "text": "In one possible future the citadel never stopped building upward. The spire's wardens no longer remember what the first oath asked of them, only that the climb must be guarded. Choristers circle the upper reaches singing its words, and visitors argue over whether anyone still understands them."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "omega_ultimus_past_first_collapse_draft",
+      "title": "Ash before the crucible",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "omega_ultimus"
+      ],
+      "era_layer_ids": [
+        "omega_ultimus__past_first_collapse"
+      ],
+      "game_fiction": {
+        "text": "The oldest stories of Omega Ultimus say the crucible was not built but left behind when everything above it fell. Survivors carried cooled cinders to prove they had been there. Reavers and hounds still pick through the ash, each certain that something worth keeping lies under it."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "omega_ultimus_future_entropy_horizon_draft",
+      "title": "Where the heat runs out",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "omega_ultimus"
+      ],
+      "era_layer_ids": [
+        "omega_ultimus__future_entropy_horizon"
+      ],
+      "game_fiction": {
+        "text": "Far along one branch of Omega Ultimus, the crucible is slowly going cold. Some gather the quiet cold in vials and call it rest. Others stalk the dimming edge or move in restless swarms, taking whatever warmth is left. No story there agrees on whether the cooling can be turned back."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "astral_plane_past_first_dreaming_draft",
+      "title": "Threads of the first dreaming",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "astral_plane"
+      ],
+      "era_layer_ids": [
+        "astral_plane__past_first_dreaming"
+      ],
+      "game_fiction": {
+        "text": "The Astral Plane tells of a first dreaming that had no dreamer anyone can name. Its layers are said to have been drawn out of it like threads from cloth. Wisps drift where the weave is loose, and shades wait at the threshold to learn whether a visitor is awake."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "astral_plane_future_echo_convergence_draft",
+      "title": "When the echoes meet",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "astral_plane"
+      ],
+      "era_layer_ids": [
+        "astral_plane__future_echo_convergence"
+      ],
+      "game_fiction": {
+        "text": "In a future the plane may or may not reach, the echoes of many dreamings arrive at the same place at once. Wardens try to keep one voice apart from another. An echo that has merged too far answers to every name and belongs to none."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "machine_forge_synthetic_network_past_substrate_zero_draft",
+      "title": "The first substrate",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "machine_forge_synthetic_network"
+      ],
+      "era_layer_ids": [
+        "machine_forge_synthetic_network__past_substrate_zero"
+      ],
+      "game_fiction": {
+        "text": "Inside the game's Machine Forge, the network remembers a bare foundation laid before it could think of itself as one thing. Scrappers and line crawlers still work it, repairing and stripping the same rows. Chips pulled from it carry instructions that nobody has been able to say the author of."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "machine_forge_synthetic_network_future_autonomous_mesh_draft",
+      "title": "The mesh that governs itself",
+      "topic": "world_era_fiction",
+      "content_kind": "game_fiction",
+      "world_ids": [
+        "machine_forge_synthetic_network"
+      ],
+      "era_layer_ids": [
+        "machine_forge_synthetic_network__future_autonomous_mesh"
+      ],
+      "game_fiction": {
+        "text": "In one possible future the network routes its own decisions and asks nobody's permission. Its hunters and relay drones treat an unknown visitor as a message without an address. Whether the mesh is protecting something or has simply forgotten how to stop is left open."
+      },
+      "status": "proposed"
+    }
+  ]
+}
