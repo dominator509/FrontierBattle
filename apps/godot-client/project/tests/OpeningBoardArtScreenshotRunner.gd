@@ -53,10 +53,33 @@ func _mouse_click(point: Vector2) -> void:
 	root.push_input(press, true)
 	await process_frame
 
+func _touch(point: Vector2) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 0
+	event.position = point
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
 func _accept() -> void:
 	var event := InputEventJoypadButton.new()
 	event.device = 0
 	event.button_index = JOY_BUTTON_A
+	event.pressed = true
+	Input.parse_input_event(event)
+	await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
+func _space() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_SPACE
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame
@@ -122,9 +145,61 @@ func _run() -> void:
 		capture_failed = true
 		dpad_focus = _button(view, "CampaignTile1_2")
 	await _capture(view, dpad_focus, "opening-44px", directory)
+	if requested_width >= 1200:
+		var wide_scroll := view.get("_opening_scroll") as ScrollContainer
+		var wide_board := dpad_focus.get_parent() as Control
+		if not wide_scroll.get_global_rect().encloses(wide_board.get_global_rect()):
+			push_error("Wide Ekur board is clipped")
+			capture_failed = true
+		var focused_name := str(dpad_focus.name)
+		var before_opening_resize := FileAccess.get_sha256(path)
+		root.size = Vector2i(390, 720)
+		await process_frame
+		await process_frame
+		await process_frame
+		var compact_focus := _button(view, focused_name)
+		if compact_focus == null or not compact_focus.has_focus() or not compact_focus.size.is_equal_approx(Vector2(44, 44)) or FileAccess.get_sha256(path) != before_opening_resize:
+			push_error("Opening focus or checkpoint changed on compact resize")
+			capture_failed = true
+		root.size = Vector2i(requested_width, requested_height)
+		await process_frame
+		await process_frame
+		await process_frame
+		dpad_focus = _button(view, focused_name)
+		if dpad_focus == null or not dpad_focus.has_focus() or FileAccess.get_sha256(path) != before_opening_resize:
+			push_error("Opening focus or checkpoint changed on wide resize")
+			capture_failed = true
+		print("OPENING wide/narrow resize and focus checked")
+	if requested_width < 700:
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		var board := dpad_focus.get_parent() as Control
+		if opening_scroll.scroll_horizontal != 0 or not opening_scroll.get_global_rect().encloses(board.get_global_rect()):
+			push_error("Compact Ekur board does not fit without horizontal scrolling")
+			capture_failed = true
+		print("OPENING compact board fits=", opening_scroll.get_global_rect().encloses(board.get_global_rect()), " horizontal=", opening_scroll.scroll_horizontal)
+		var viewport_rect := opening_scroll.get_global_rect()
+		var board_rect := board.get_global_rect()
+		if absf(board_rect.position.x - viewport_rect.position.x) > 1.0 or absf(board_rect.end.x - viewport_rect.end.x) > 1.0:
+			push_error("Compact Ekur board does not fill the available width evenly")
+			capture_failed = true
+		for tile in board.get_children():
+			if tile is Button and str(tile.name).begins_with("CampaignTile"):
+				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
+				if not board_rect.encloses(tile.get_global_rect()) or (slot.visible and not board_rect.encloses(slot.get_global_rect().grow(2.0))):
+					push_error("Compact Ekur tile or sprite is clipped: " + str(tile.name))
+					capture_failed = true
+		print("OPENING board edge margins left=", board_rect.position.x - viewport_rect.position.x, " right=", viewport_rect.end.x - board_rect.end.x)
+
 	var blocked := _button(view, "CampaignTile2_2")
 	var blocked_before := FileAccess.get_sha256(path)
-	await _mouse_click(blocked.get_global_transform() * Vector2(28, 16))
+	if requested_width < 700:
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		if not opening_scroll.get_global_rect().encloses(blocked.get_global_rect()):
+			push_error("Blocked opening target was not visible during touch check")
+			capture_failed = true
+		await _touch(blocked.get_global_transform() * Vector2(22, 22))
+	else:
+		await _mouse_click(blocked.get_global_transform() * Vector2(22, 22))
 	if FileAccess.get_sha256(path) != blocked_before:
 		push_error("Blocked projected tile changed the checkpoint")
 		capture_failed = true
@@ -137,8 +212,20 @@ func _run() -> void:
 		capture_failed = true
 	_button(view, "CampaignMentor").pressed.emit()
 	var return_step := _button(view, "CampaignTile0_2")
+	if requested_width < 700:
+		return_step.grab_focus()
+		await process_frame
+		await process_frame
+		await process_frame
+		var opening_scroll := view.get("_opening_board_scroll") as ScrollContainer
+		if not return_step.has_focus() or not opening_scroll.get_global_rect().encloses(return_step.get_global_rect()):
+			push_error("Legal opening target was not fully revealed")
+			capture_failed = true
 	var before_click := FileAccess.get_sha256(path)
-	await _mouse_click(return_step.get_global_transform() * Vector2(28, 16))
+	if requested_width < 700:
+		await _touch(return_step.get_global_transform() * Vector2(22, 22))
+	else:
+		await _mouse_click(return_step.get_global_transform() * Vector2(22, 22))
 	print("POINTER projected return changed_checkpoint=", FileAccess.get_sha256(path) != before_click)
 	if return_step.get_node("ArtSpriteSlot").get_meta("art_role") != "hero":
 		push_error("Pointer did not move to the projected return tile")
@@ -171,6 +258,74 @@ func _run() -> void:
 		capture_failed = true
 	var move := _button(view, "ArchiveTile2_1")
 	await _capture(view, move, "archive-44px", directory)
+	if OS.get_environment("FRONTIER_ANIM_CAPTURE") == "1":
+		var hero_tile := _button(view, "ArchiveTile0_1")
+		var hero_slot := hero_tile.get_node("ArtSpriteSlot") as TextureRect
+		var player := hero_slot.get_node("AnunnakiMotion")
+		var unchanged := FileAccess.get_sha256(path)
+		for mode in ["idle", "walk", "action", "hit"]:
+			player.configure(hero_slot, "down_right", mode, false)
+			player.set_process(false)
+			if mode in ["walk", "action"]:
+				player._process(0.13)
+			var combat := view.get("_combat") as Control
+			opening_board.call("update_focus", combat.get("_tiles"))
+			player.sync_layout()
+			player._process(0.0)
+			await RenderingServer.frame_post_draw
+			var file := directory.path_join("anunnaki-" + mode + ".png")
+			var err := root.get_texture().get_image().save_png(file)
+			print("ANUNNAKI FRAME ", mode, " path=", file, " sprite=", hero_slot.get_global_rect(), " root=", root.size, " save_error=", err)
+			if err != OK or FileAccess.get_sha256(path) != unchanged:
+				capture_failed = true
+		player.configure(hero_slot, "down_right", "", true)
+		var agent_tile := _button(view, "ArchiveTile3_1")
+		var agent_slot := agent_tile.get_node("ArtSpriteSlot") as TextureRect
+		var agent_player := agent_slot.get_node("AnunnakiMotion")
+		var agent_sheet := preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
+		for mode in ["idle", "walk", "action", "hit"]:
+			agent_player.configure(agent_slot, "up_left", mode, false, false, agent_sheet)
+			agent_player.set_process(false)
+			if mode in ["walk", "action"]:
+				agent_player._process(0.13)
+			var combat := view.get("_combat") as Control
+			opening_board.call("update_focus", combat.get("_tiles"))
+			agent_player.sync_layout()
+			agent_player._process(0.0)
+			await RenderingServer.frame_post_draw
+			var file := directory.path_join("pressure-agent-" + mode + ".png")
+			var err := root.get_texture().get_image().save_png(file)
+			print("PRESSURE AGENT FRAME ", mode, " path=", file, " sprite=", agent_slot.get_global_rect(), " root=", root.size, " save_error=", err)
+			if err != OK or FileAccess.get_sha256(path) != unchanged:
+				capture_failed = true
+		agent_player.configure(agent_slot, "up_left", "", true, false, agent_sheet)
+	if requested_width >= 1200:
+		var left_rail := view.find_child("ArchiveActionOverlay", true, false) as Control
+		var right_rail := view.find_child("ArchiveInfoOverlay", true, false) as Control
+		var details := _button(view, "ArchiveUnitDetailsToggle")
+		var roster := view.find_child("ArchiveRoster", true, false) as Label
+		if left_rail == null or right_rail == null or details == null or roster == null:
+			push_error("Archive overlay controls missing")
+			capture_failed = true
+		else:
+			for node in opening_board.get_children():
+				if node is Button and str(node.name).begins_with("ArchiveTile") and (left_rail.get_global_rect().intersects(node.get_global_rect()) or right_rail.get_global_rect().intersects(node.get_global_rect())):
+					push_error("Overlay covers Archive hit target: " + str(node.name))
+					capture_failed = true
+			var before_details := FileAccess.get_sha256(path)
+			details.grab_focus()
+			await process_frame
+			await _space()
+			if not roster.visible or not details.has_focus() or FileAccess.get_sha256(path) != before_details:
+				push_error("Keyboard did not open Archive details safely")
+				capture_failed = true
+			await _space()
+			if roster.visible or not details.has_focus() or FileAccess.get_sha256(path) != before_details:
+				push_error("Keyboard did not close Archive details safely")
+				capture_failed = true
+			print("ARCHIVE OVERLAY keyboard details passed; rails do not cover hit targets")
+			move.grab_focus()
+			await process_frame
 	var neighbor: Button
 	var dpad_button := -1
 	for candidate in [[move.focus_neighbor_left, JOY_BUTTON_DPAD_LEFT], [move.focus_neighbor_right, JOY_BUTTON_DPAD_RIGHT], [move.focus_neighbor_top, JOY_BUTTON_DPAD_UP], [move.focus_neighbor_bottom, JOY_BUTTON_DPAD_DOWN]]:
@@ -224,6 +379,32 @@ func _run() -> void:
 	if target_error != OK or not target.size.is_equal_approx(Vector2(44, 44)) or target_slot.get_meta("art_role") != "target" or target.get("_highlight") != "target":
 		push_error("Target-state capture failed")
 		capture_failed = true
+	if requested_width >= 1200:
+		var overlay: RefCounted = view.get("_archive_overlay")
+		var original_entries: Array = overlay.get("_entries").duplicate()
+		var before_resize := FileAccess.get_sha256(path)
+		root.size = Vector2i(390, 720)
+		await process_frame
+		await process_frame
+		var resized_heading := view.get("_heading") as Control
+		var resized_layout := view.get("_layout") as Control
+		var resized_strike := _button(view, "ArchiveStrike")
+		var combat := view.get("_combat") as Control
+		if resized_heading.get_parent() != resized_layout or resized_strike.get_parent() != combat or FileAccess.get_sha256(path) != before_resize:
+			push_error("Archive controls were not restored safely on narrow resize")
+			capture_failed = true
+		for item in original_entries:
+			var original_node: Control = item["node"]
+			if original_node.get_parent() != item["parent"] or original_node.get_index() != int(item["index"]) or original_node.tooltip_text != item["tooltip"]:
+				push_error("Archive overlay failed to restore control: " + str(original_node.name))
+				capture_failed = true
+		root.size = Vector2i(requested_width, requested_height)
+		await process_frame
+		await process_frame
+		if view.find_child("ArchiveActionOverlay", true, false) == null or FileAccess.get_sha256(path) != before_resize:
+			push_error("Archive overlay did not return safely on wide resize")
+			capture_failed = true
+		print("ARCHIVE OVERLAY wide/narrow resize checked")
 	view.free()
 	progression.free()
 	quit(1 if capture_failed else 0)

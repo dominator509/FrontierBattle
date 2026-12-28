@@ -32,6 +32,9 @@ var _board_height := 0
 var _turn := Label.new()
 var _roster := Label.new()
 var _details_toggle := Button.new()
+var _motion_toggle := Button.new()
+# -1 follows the system; 0/1 are an explicit session-only choice.
+var _motion_choice := -1
 var _events := Label.new()
 var _strike := Button.new()
 const FIELD_AID_HELP := "Use Field Aid once per fight to heal yourself or an adjacent party member, including a downed ally on an empty tile. Special Power determines how much HP it restores."
@@ -83,6 +86,11 @@ func _ready() -> void:
 	_details_toggle.hide()
 	_details_toggle.pressed.connect(_toggle_unit_details)
 	add_child(_details_toggle)
+	_motion_toggle.name = "ArchiveMotionToggle"
+	_motion_toggle.custom_minimum_size.y = 44
+	_motion_toggle.pressed.connect(_toggle_motion)
+	_motion_toggle.hide()
+	add_child(_motion_toggle)
 	add_child(_events)
 	_strike.name = "ArchiveStrike"
 	_strike.custom_minimum_size.y = 44
@@ -154,9 +162,36 @@ func focused_inset_action() -> Control:
 	return null
 
 const OpeningBoardArtSlots = preload("res://src/visual/OpeningBoardArtSlots.gd")
+const BattleFacing = preload("res://src/visual/BattleFacing.gd")
+const BattleVisualPath = preload("res://src/visual/BattleVisualPath.gd")
+const AnunnakiMotion = preload("res://src/visual/AnunnakiAvatarMotion.gd")
+const PressureAgentSheet = preload("res://assets/opening_preview/pressure_agent_motion_sheet.png")
+var _visual_units: Dictionary = {}
+var _visual_events: Array = []
+var _visual_walk_paths: Dictionary = {}
+var _visual_blockers: Array = []
 
 func show_turn(checkpoint: Dictionary) -> void:
+	_guard.disabled = false
+	_details_toggle.disabled = false
 	var state: Dictionary = checkpoint["encounter"]
+	# Capture in-flight visual walks before the per-tile slots are reassigned.
+	var previous_walks := {}
+	var previous_facing := {}
+	for id in _visual_units:
+		var unit: Dictionary = _visual_units[id]
+		var old_cell := Vector2i(int(unit.get("x", -1)), int(unit.get("y", -1)))
+		if _tiles.has(old_cell):
+			var old_slot := (_tiles[old_cell] as Button).get_node_or_null("ArtSpriteSlot")
+			var old_motion: Node = old_slot.get_node_or_null("AnunnakiMotion") if old_slot != null else null
+			if old_slot != null:
+				previous_facing[id] = old_slot.get_meta("motion_render_direction", old_slot.get_meta("battle_facing", ""))
+			if old_motion != null:
+				var snapshot: Dictionary = old_motion.walk_snapshot()
+				if not snapshot.is_empty():
+					snapshot["cell"] = old_cell
+					previous_walks[id] = snapshot
+	var motion_triggers := _visual_motion_triggers(state)
 	var opponent: String = state["opponent"]
 	var display: Array = OPPONENT_DISPLAY[opponent]
 	var captions := {"hero": "1", "companion": "2", opponent: display[0]}
@@ -338,6 +373,8 @@ func show_turn(checkpoint: Dictionary) -> void:
 	_events.text = " ".join(events)
 	_events.visible = not events.is_empty()
 	var projected: bool = state.get("id", "") == Encounter.ID
+	_motion_toggle.visible = projected
+	_update_motion_toggle()
 	if projected != (_board is OpeningIsometricBoard):
 		var index := _board.get_index()
 		_board.free()
@@ -363,6 +400,7 @@ func show_turn(checkpoint: Dictionary) -> void:
 	var first_move: Button
 	for cell in _tiles:
 		var tile: Button = _tiles[cell]
+		tile.set_meta("visual_defeat_shadow", false)
 		var coordinate := {"x": cell.x, "y": cell.y}
 		var id: String = occupied.get(cell, "")
 		var blocked: bool = state["blocked_cells"].has(coordinate)
@@ -402,10 +440,70 @@ func show_turn(checkpoint: Dictionary) -> void:
 			var art_sprite := id if id in ["hero", "companion"] else ("enemy" if id == opponent else "")
 			var art_highlight := "target" if id == opponent and state["strike_damage"] > 0 else ("move" if not tile.disabled else "")
 			OpeningBoardArtSlots.assign(tile, "blocker" if blocked else "floor", art_sprite, art_highlight, cell.x + 2 * cell.y)
+			if art_sprite.is_empty():
+				var empty_slot := tile.get_node("ArtSpriteSlot") as TextureRect
+				var old_motion := empty_slot.get_node_or_null("AnunnakiMotion")
+				if old_motion != null:
+					old_motion.stop()
+				# A defeated character may briefly remain as a visual-only reaction;
+				# the existing tile's availability and accessible name stay unchanged.
+				if not _reduce_motion():
+					for fallen in ["hero", "companion", opponent]:
+						var unit: Dictionary = state["units"].get(fallen, {})
+						var character: Dictionary = checkpoint.get(fallen, {})
+						if "defeat" in str(motion_triggers.get(fallen, "")).split("|") and (fallen == opponent or fallen == "companion" or str(character.get("species_id", "")).to_lower() == "anunnaki") and Vector2i(unit.get("x", -1), unit.get("y", -1)) == cell:
+							if old_motion == null:
+								old_motion = AnunnakiMotion.new()
+								old_motion.name = "AnunnakiMotion"
+								empty_slot.add_child(old_motion)
+							empty_slot.show()
+							tile.set_meta("visual_defeat_shadow", true)
+							tile.queue_redraw()
+							old_motion.configure(empty_slot, BattleFacing.direction(state, fallen), motion_triggers[fallen], false, true, PressureAgentSheet if fallen == opponent else (AnunnakiMotion.COMPANION_SHEET if fallen == "companion" else AnunnakiMotion.SHEET))
+			if not art_sprite.is_empty():
+				var facing: String = BattleFacing.direction(state, id)
+				var slot := tile.get_node("ArtSpriteSlot") as TextureRect
+				slot.set_meta("battle_facing", facing)
+				slot.flip_h = facing.ends_with("left")
+				var motion := slot.get_node_or_null("AnunnakiMotion")
+				var character: Dictionary = checkpoint.get(id, {}) if id in ["hero", "companion"] else {}
+				if id == opponent or id == "companion" or str(character.get("species_id", "")).to_lower() == "anunnaki":
+					if motion == null:
+						motion = AnunnakiMotion.new()
+						motion.name = "AnunnakiMotion"
+						slot.add_child(motion)
+					motion.configure(slot, facing, motion_triggers.get(id, ""), _reduce_motion(), false, PressureAgentSheet if id == opponent else (AnunnakiMotion.COMPANION_SHEET if id == "companion" else AnunnakiMotion.SHEET))
+				elif motion != null:
+					motion.stop()
+
 		else:
 			OpeningBoardArtSlots.clear(tile)
 	if _board is OpeningIsometricBoard:
 		_board.call("update_focus", _tiles)
+		for cell in _tiles:
+			var actor_id: String = occupied.get(cell, "")
+			var slot := (_tiles[cell] as Button).get_node("ArtSpriteSlot") as TextureRect
+			var animator := slot.get_node_or_null("AnunnakiMotion")
+			if animator != null:
+				animator.sync_layout()
+				if _visual_walk_paths.has(actor_id):
+					var points: Array[Vector2] = []
+					for point in _visual_walk_paths[actor_id]:
+						points.append((_board.call("cell_position", point) - _board.call("cell_position", cell)) / _board.call("board_scale"))
+					var elapsed := 0.0
+					var initial_facing := str(previous_facing.get(actor_id, ""))
+					if previous_walks.has(actor_id):
+						var previous: Dictionary = previous_walks[actor_id]
+						var shift: Vector2 = (_board.call("cell_position", previous["cell"]) - _board.call("cell_position", cell)) / _board.call("board_scale")
+						var combined: Array[Vector2] = []
+						for point in previous["points"]:
+							combined.append(point + shift)
+						for i in range(1, points.size()):
+							combined.append(points[i])
+						points = combined
+						elapsed = float(previous["elapsed"])
+						initial_facing = str(previous["initial_facing"])
+					animator.start_walk(points, elapsed, initial_facing)
 	_action = "finish" if state["can_finish"] else "strike"
 	_strike.disabled = state["strike_damage"] == 0
 	if state["can_finish"]:
@@ -473,6 +571,77 @@ func show_turn(checkpoint: Dictionary) -> void:
 		first_move.grab_focus()
 	else:
 		_guard.grab_focus()
+
+# An unknown system preference defaults to reduced motion until the player opts in.
+func _system_motion_preference() -> int:
+	return int(DisplayServer.call("accessibility_should_reduce_animation")) if DisplayServer.has_method("accessibility_should_reduce_animation") else -1
+
+func _reduce_motion() -> bool:
+	var system := _system_motion_preference()
+	if system == 1:
+		return true
+	return _motion_choice == 1 if _motion_choice >= 0 else system != 0
+
+func _update_motion_toggle() -> void:
+	var locked := _system_motion_preference() == 1
+	_motion_toggle.disabled = locked
+	_motion_toggle.text = "Motion reduced by system" if locked else ("Enable motion" if _reduce_motion() else "Reduce motion")
+	_motion_toggle.accessibility_name = _motion_toggle.text
+	_motion_toggle.tooltip_text = "Motion is reduced when the system requests it. Otherwise this choice lasts for this session."
+
+func _toggle_motion() -> void:
+	if _system_motion_preference() == 1:
+		return
+	_motion_choice = 0 if _reduce_motion() else 1
+	_update_motion_toggle()
+	for tile in _tiles.values():
+		var slot := tile.get_node_or_null("ArtSpriteSlot") as TextureRect
+		if slot == null or not slot.visible or not slot.texture is AtlasTexture:
+			continue
+		var animator := slot.get_node_or_null("AnunnakiMotion")
+		if animator != null:
+			animator.configure(slot, str(slot.get_meta("battle_facing", "")), "", _reduce_motion(), false, animator.source_sheet())
+			animator.sync_layout()
+
+func lock_outcome_controls() -> void:
+	for tile in _tiles.values():
+		tile.disabled = true
+		tile.focus_mode = Control.FOCUS_NONE
+	for button in [_strike, _special_attack, _mark_target, _rally, _reroute, _clear_rubble, _guard, _details_toggle, _motion_toggle] + _field_aid_buttons.values():
+		button.disabled = true
+
+func _visual_motion_triggers(state: Dictionary) -> Dictionary:
+	var triggers := {}
+	_visual_walk_paths.clear()
+	var units: Dictionary = state.get("units", {})
+	var events: Array = state.get("events", [])
+	if not _visual_units.is_empty():
+		for id in ["hero", "companion", str(state.get("opponent", ""))]:
+			if units.has(id) and _visual_units.has(id):
+				var now: Dictionary = units[id]
+				var before: Dictionary = _visual_units[id]
+				if now.get("x") != before.get("x") or now.get("y") != before.get("y"):
+					var destination := Vector2i(int(now["x"]), int(now["y"]))
+					var route := BattleVisualPath.path(int(state.get("width", 0)), int(state.get("height", 0)), _visual_blockers, _visual_units, id, destination)
+					if route.size() >= 2:
+						triggers[id] = "walk"
+						_visual_walk_paths[id] = route
+		if events != _visual_events:
+			for event in events:
+				var attacker: String = event.get("attacker", "")
+				var defender: String = event.get("defender", "")
+				if attacker in ["hero", "companion", str(state.get("opponent", ""))]:
+					_append_motion(triggers, attacker, "action")
+				if defender in ["hero", "companion", str(state.get("opponent", ""))] and not event.get("missed", false):
+					_append_motion(triggers, defender, "defeat" if int(units.get(defender, {}).get("hp", 0)) <= 0 else "hit")
+	_visual_units = units.duplicate(true)
+	_visual_events = events.duplicate(true)
+	_visual_blockers = state.get("blocked_cells", []).duplicate(true)
+	return triggers
+
+func _append_motion(triggers: Dictionary, actor: String, mode: String) -> void:
+	var previous: String = triggers.get(actor, "")
+	triggers[actor] = previous + "|" + mode if not previous.is_empty() else mode
 
 func _show_scout_mark(ability: Dictionary, marked: bool, shielded: bool, cost: int) -> void:
 	_mark_target.visible = not ability.is_empty()

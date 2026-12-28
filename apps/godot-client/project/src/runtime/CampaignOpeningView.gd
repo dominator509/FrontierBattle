@@ -176,6 +176,7 @@ var _catalog: ProgressionView
 var _campaign: Campaign
 var _origins: OriginView
 var _layout: VBoxContainer
+var _archive_overlay = preload("res://src/visual/ArchiveBattleOverlay.gd").new()
 var _opening_scroll: ScrollContainer
 var _default_canvas_size: Vector2i
 var _heading: Label
@@ -191,6 +192,7 @@ var _origin_input: OptionButton
 var _back: Button
 var _confirm: Button
 var _map_grid: Control
+var _opening_board_scroll: ScrollContainer
 var _mentor: Button
 var _return: Button
 var _engage: Button
@@ -700,6 +702,20 @@ func _update_opening_viewport() -> void:
 	if window.content_scale_size != canvas:
 		window.content_scale_size = canvas
 	_opening_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8 if narrow else 24)
+	# Rebuild only the Archive presentation when a live window changes size.
+	if is_instance_valid(_combat) and is_instance_valid(_layout) and _checkpoint.get("encounter", {}).get("status") == "active" and _checkpoint.get("encounter", {}).get("id") == ArchiveEncounter.ID:
+		_archive_overlay.detach()
+		_combat.set("_board_width", 0)
+		_refresh_opening()
+	elif is_instance_valid(_map_grid) and _map_grid is OpeningIsometricBoard and _checkpoint.get("zone", "") == "origin" and _checkpoint.get("encounter", {}).get("status") != "active":
+		var current_focus := get_viewport().gui_get_focus_owner()
+		var focus_name := str(current_focus.name) if current_focus != null and _map_grid.is_ancestor_of(current_focus) else ""
+		_active_map_key = ""
+		_refresh_opening()
+		if not focus_name.is_empty():
+			var replacement := _map_grid.find_child(focus_name, false, false) as Button
+			if replacement != null and not replacement.disabled:
+				replacement.grab_focus()
 
 func _exit_tree() -> void:
 	var window := get_window()
@@ -755,6 +771,7 @@ func _unmark_tile(tile: Button) -> void:
 
 
 func _show_creation(companion: bool) -> void:
+	_archive_overlay.detach()
 	_heading.text = "Choose a companion" if companion else "Halls of The Creator"
 	_description.text = "Your party will enter " + _campaign.resolve_hero(_hero).get("resolved_starting_area_name", "") + "." if companion else "A voice speaks through the light. Choose the first form you will carry into this world."
 	_name_keyboard.close(false)
@@ -925,6 +942,7 @@ func _encounter_heading(encounter_id: String) -> String:
 
 
 func _show_resume() -> void:
+	_archive_overlay.detach()
 	_heading.text = "FrontierBattle"
 	var hero_name := str(_checkpoint["hero"]["name"])
 	var origin_name := str(_checkpoint["origin"]["resolved_starting_area_name"])
@@ -951,18 +969,37 @@ func _arrive(state: Dictionary) -> void:
 	_origin_map["opening_scene_beat"] = quest.get("opening_scene_beat", "")
 	_refresh_opening()
 
-const OpeningIsometricBoard = preload("res://src/visual/OpeningIsometricBoard.gd")
-const OpeningIsometricTile = preload("res://src/visual/OpeningIsometricTile.gd")
+const OpeningIsometricBoard = preload("res://src/visual/OpeningPaintBoard.gd")
+const OpeningIsometricTile = preload("res://src/visual/ArchivePaintTile.gd")
 
 func _configure_map_projection(use_isometric: bool, width: int, height: int) -> void:
 	if use_isometric == (_map_grid is GridContainer):
+		var old_parent := _map_grid.get_parent()
 		var old_index := _map_grid.get_index()
 		var was_visible := _map_grid.visible
 		_map_grid.free()
 		_map_grid = OpeningIsometricBoard.new() if use_isometric else GridContainer.new()
-		_layout.add_child(_map_grid)
-		_layout.move_child(_map_grid, old_index)
+		old_parent.add_child(_map_grid)
+		old_parent.move_child(_map_grid, old_index)
 		_map_grid.visible = was_visible
+	if use_isometric and not is_instance_valid(_opening_board_scroll):
+		var index := _map_grid.get_index()
+		_layout.remove_child(_map_grid)
+		_opening_board_scroll = ScrollContainer.new()
+		_opening_board_scroll.name = "EkurBoardScroll"
+		_opening_board_scroll.follow_focus = true
+		_opening_board_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_opening_board_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_layout.add_child(_opening_board_scroll)
+		_layout.move_child(_opening_board_scroll, index)
+		_opening_board_scroll.add_child(_map_grid)
+	elif not use_isometric and is_instance_valid(_opening_board_scroll):
+		var index := _opening_board_scroll.get_index()
+		_opening_board_scroll.remove_child(_map_grid)
+		_layout.add_child(_map_grid)
+		_layout.move_child(_map_grid, index)
+		_opening_board_scroll.free()
+		_opening_board_scroll = null
 	if _map_grid is GridContainer:
 		var grid := _map_grid as GridContainer
 		grid.columns = maxi(1, width)
@@ -970,6 +1007,8 @@ func _configure_map_projection(use_isometric: bool, width: int, height: int) -> 
 		grid.add_theme_constant_override("v_separation", 4)
 	else:
 		_map_grid.call("configure", width, height)
+		_opening_board_scroll.custom_minimum_size.x = _map_grid.custom_minimum_size.x if get_viewport_rect().size.x >= 1200.0 else 0.0
+		_opening_board_scroll.custom_minimum_size.y = _map_grid.custom_minimum_size.y + (18.0 if get_viewport_rect().size.x < 700.0 else 0.0)
 
 func _build_map(map: Dictionary) -> void:
 	var layout: Dictionary = map.get("map_layout", {})
@@ -1162,6 +1201,7 @@ func _build_map(map: Dictionary) -> void:
 			tile.custom_minimum_size = Vector2(44, 44)
 			if use_isometric:
 				tile.call("configure_depth", x + y)
+				tile.focus_entered.connect(_reveal_ekur_target.bind(tile))
 				tile.scale = Vector2.ONE * float(_map_grid.call("board_scale"))
 				tile.position = _map_grid.call("cell_position", cell)
 			tile.text = "·"
@@ -1180,15 +1220,42 @@ func _build_map(map: Dictionary) -> void:
 			_tiles[cell] = tile
 			_map_grid.add_child(tile)
 
+func _reveal_ekur_target(tile: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(tile) or not tile.has_focus():
+		return
+	if not is_instance_valid(_opening_board_scroll):
+		return
+	_opening_board_scroll.ensure_control_visible(tile)
+	_opening_scroll.ensure_control_visible(_opening_board_scroll)
+	await get_tree().process_frame
+	if not is_instance_valid(tile) or not tile.has_focus() or not is_instance_valid(_opening_board_scroll):
+		return
+	var target := tile.get_global_rect()
+	var viewport := _opening_board_scroll.get_global_rect()
+	var right_excess := target.end.x - viewport.end.x + 1.0
+	var left_excess := viewport.position.x - target.position.x + 1.0
+	if right_excess > 0.0:
+		_opening_board_scroll.scroll_horizontal += ceili(right_excess)
+	elif left_excess > 0.0:
+		_opening_board_scroll.scroll_horizontal -= ceili(left_excess)
+
 func _refresh_opening() -> void:
 	var active: bool = _checkpoint["encounter"].get("status") == "active"
 	var archive_painted: bool = active and _checkpoint["encounter"].get("id", "") == ArchiveEncounter.ID
+	var opening_painted: bool = not active and _checkpoint.get("zone", "") == "origin" and _origin_map.get("area_id", "") == ArchiveEncounter.AREA_ID
+	var archive_wide := archive_painted and get_viewport_rect().size.x >= 1200.0
+	if not archive_wide:
+		_archive_overlay.detach()
 	var frame := _layout.get_parent() as MarginContainer
-	var horizontal_margin := 2 if archive_painted else 20
+	var horizontal_margin := 2 if archive_painted or opening_painted else 20
+	_layout.custom_minimum_size.x = maxf(300.0, get_viewport_rect().size.x - 20.0) if opening_painted and get_viewport_rect().size.x < 700.0 else 300.0
 	frame.add_theme_constant_override("margin_left", horizontal_margin)
 	frame.add_theme_constant_override("margin_right", horizontal_margin)
 	_layout.add_theme_constant_override("separation", 0 if archive_painted else 12)
 	_map_grid.visible = not active
+	if is_instance_valid(_opening_board_scroll):
+		_opening_board_scroll.visible = not active
 	_mentor.visible = not active
 	_return.visible = not active
 	_combat.visible = active
@@ -1290,6 +1357,16 @@ func _refresh_opening() -> void:
 		_briefing.hide()
 		_refresh_equipment([])
 		_combat.show_turn(_checkpoint)
+		if archive_wide:
+			var board: Control = _combat.get("_board")
+			var info: Array[Control] = [_heading, _description, _combat.get("_turn"), _combat.get("_roster"), _combat.get("_events")]
+			var actions: Array[Control] = [_combat.get("_strike"), _combat.get("_special_attack"), _combat.get("_mark_target"), _combat.get("_rally")]
+			var aid: Dictionary = _combat.get("_field_aid_buttons")
+			for member in ["hero", "companion"]:
+				actions.append(aid[member])
+			actions.append_array([_combat.get("_reroute"), _combat.get("_clear_rubble"), _combat.get("_guard"), _combat.get("_details_toggle"), _combat.get("_motion_toggle")])
+			_archive_overlay.attach(board, info, actions)
+			_archive_overlay.sync()
 		if _combat.focused_inset_action() != null:
 			_reveal_inset_combat_action()
 		return
@@ -1981,7 +2058,18 @@ func _engage_archive() -> void:
 	_apply_campaign_result(_campaign.enter_archive_conflict())
 
 func _combat_command(actor: String, action: String, destination: Vector2i) -> void:
-	_apply_campaign_result(_campaign.combat_command(actor, action, destination))
+	var result: Dictionary = _campaign.combat_command(actor, action, destination)
+	if result.get("ok", false) and _checkpoint.get("encounter", {}).get("status") == "active" and result.get("encounter", {}).get("id", "") == ArchiveEncounter.ID and result.get("encounter", {}).get("status") == "won" and not _combat._reduce_motion():
+		# The result is already saved. Keep only the visual board briefly for the
+		# final reaction; all commands stay disabled while it plays.
+		_checkpoint = result
+		_combat.show_turn(_checkpoint)
+		_combat.lock_outcome_controls()
+		await get_tree().create_timer(1.4).timeout
+		if is_inside_tree() and _checkpoint == result:
+			_refresh_opening()
+		return
+	_apply_campaign_result(result)
 
 func _speak_to_warden() -> void:
 	_apply_campaign_result(_campaign.speak_to_warden())
