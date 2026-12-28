@@ -394,7 +394,7 @@
       "layer_placement_status": "proposed",
       "stats": {
         "status": "proposed",
-        "attack": 14,
+        "attack": 12,
         "defense": 4,
         "crit_chance": 0.05,
         "special_effect": "Proposed: small attack bonus when fighting beside an ally."
