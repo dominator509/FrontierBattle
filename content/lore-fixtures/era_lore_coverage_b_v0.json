@@ -1,0 +1,213 @@
+{
+  "schema_version": "era_lore_coverage_b.v0",
+  "fixture_id": "era_lore_coverage_b_v0",
+  "status": "proposed",
+  "authority": "PROPOSED_ERA_LORE_DATA_NOT_CANONICAL",
+  "canonical_authority": false,
+  "description": "Proposed game-fiction lore for 15 Frontier Battle era layers that had no lore entry on main (ops-hub #414, slice 7 part B). Every entry is invented game fiction marked content_kind game_fiction with no historical claims and no sources, because none of these entries make a real-world claim. Real faiths and traditions touched by a world (for example the Naga tradition and the scarab imagery) are handled respectfully and only as fiction. Proposed only: lore stays proposed until Dominic approves it. No new zones, no edits to existing fixtures.",
+  "source_refs": {
+    "era_layers_fixture": "content/world-fixtures/era_layers_v0.json",
+    "era_lore_fixture": "content/lore-fixtures/era_lore_v0.json",
+    "ops_hub_card": "dominator509/ops-hub#414",
+    "ops_hub_backlog": "dominator509/ops-hub#410 (slice 7, part B: Pumba)"
+  },
+  "target_layers": [
+    "earth_ancient_greece__future_helios_acropolis",
+    "earth_patala_naga_loka__future_bioluminescent_abyss",
+    "pleiades_erra__past_luminous_grove",
+    "pleiades_erra__future_harmonic_lattice",
+    "pleiades_temmer__past_tidal_observatory",
+    "pleiades_temmer__future_pelagic_citadel",
+    "zeta_reticuli__future_neural_monolith",
+    "orbus_media__past_crossroads_bazaar",
+    "orbus_media__future_concord_nexus",
+    "antares_khepra__past_scarab_dynasty",
+    "antares_khepra__future_solar_necropolis",
+    "arcturus__past_beacon_cloister",
+    "arcturus__future_starlight_conduit",
+    "sirius__past_binary_temple",
+    "sirius__future_gravitic_sanctuary"
+  ],
+  "entries": [
+    {
+      "lore_id": "helios_acropolis_future_layer",
+      "title": "Helios Acropolis, the sunlit upper court",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["earth_ancient_greece"],
+      "era_layer_ids": ["earth_ancient_greece__future_helios_acropolis"],
+      "game_fiction": {
+        "text": "A speculative future acropolis where bronze stairs climb past solar terraces to an upper court lined with mirrors. Helios automata still walk a civic schedule nobody remembers setting, and sun-mirror sentries turn at the first unauthorized step. Proposed game fiction: this acropolis is an imagined continuation of classical civic ideals, not a historical place."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "bioluminescent_abyss_future_layer",
+      "title": "The Bioluminescent Abyss",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["earth_patala_naga_loka"],
+      "era_layer_ids": ["earth_patala_naga_loka__future_bioluminescent_abyss"],
+      "game_fiction": {
+        "text": "A proposed future depth of the serpent realm where glowing trenches have become a living city. Glow-eel packs drift along the safe currents while abyss lantern hunters read the dark with living lights. The abyss is game fiction, framed with respect for the Naga tradition the world draws on; nothing here is a claim about Indian religious belief or practice."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "luminous_grove_past_layer",
+      "title": "The Luminous Grove of Erra",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["pleiades_erra"],
+      "era_layer_ids": ["pleiades_erra__past_luminous_grove"],
+      "game_fiction": {
+        "text": "A proposed mythic past in which a grove of softly glowing trees sheltered the first experiments in harmonic light. Grove thornlings gather at the grove edge and luminous grove shades slip between the glow roots to startle travelers off the path. Proposed game fiction: Erra's grove and its people are invented."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "harmonic_lattice_future_layer",
+      "title": "The Harmonic Lattice",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["pleiades_erra"],
+      "era_layer_ids": ["pleiades_erra__future_harmonic_lattice"],
+      "game_fiction": {
+        "text": "A proposed far-future Erra wrapped in a lattice of harmonic light. Resonators pulse along the harmonic spans while dissonant echoes flicker from node to node, and tuning forks are carried along the lattice to steady its tones. Proposed game fiction for a speculative future, with no claim about real astronomy."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "tidal_observatory_past_layer",
+      "title": "The Tidal Observatory",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["pleiades_temmer"],
+      "era_layer_ids": ["pleiades_temmer__past_tidal_observatory"],
+      "game_fiction": {
+        "text": "A proposed mythic past when observers of Temmer read the tides from an instrument deck above a tide stair. Keepers and tidepool raiders meet along the tide stair, and a tide chart is kept as the observatory's living record. Proposed game fiction: Temmer's observatory and its keepers are invented."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "pelagic_citadel_future_layer",
+      "title": "The Pelagic Citadel",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["pleiades_temmer"],
+      "era_layer_ids": ["pleiades_temmer__future_pelagic_citadel"],
+      "game_fiction": {
+        "text": "A proposed future citadel of Temmer raised among open water and current lanes. Lancers hold the pressure gates while reef-current skirmishers ride the water around the citadel reef, and a current sail marks a citadel pilot. Proposed game fiction for a speculative future."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "neural_monolith_future_layer",
+      "title": "The Neural Monolith",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["zeta_reticuli"],
+      "era_layer_ids": ["zeta_reticuli__future_neural_monolith"],
+      "game_fiction": {
+        "text": "A proposed future Zeta Reticuli centered on a monolith that stores and routes neural data. Signal leeches drift across the signal floor while monolith sentinels read intent and guard the court, and memory filaments are gathered from its edges. Proposed game fiction; it makes no claim about the real star system."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "crossroads_bazaar_past_layer",
+      "title": "The Crossroads Bazaar",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["orbus_media"],
+      "era_layer_ids": ["orbus_media__past_crossroads_bazaar"],
+      "game_fiction": {
+        "text": "A proposed earlier era of Orbus Media where a crossroads bazaar traded magic and goods between kingdoms. Cutpurses work the stall rows and a toll bruiser collects an unofficial fee at the crossing, while trade weights change hands as the only shared measure. Proposed game fiction, not a description of any real market or people."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "concord_nexus_future_layer",
+      "title": "The Concord Nexus",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["orbus_media"],
+      "era_layer_ids": ["orbus_media__future_concord_nexus"],
+      "game_fiction": {
+        "text": "A proposed future Orbus Media where the kingdoms join around a shared nexus. Enforcers check route papers at the concord gate while ward glyphs mark anyone who breaks the accord, and an accord seal is carried as proof of passage. Proposed game fiction for a speculative future."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "scarab_dynasty_past_layer",
+      "title": "The Scarab Dynasty of Khepra",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["antares_khepra"],
+      "era_layer_ids": ["antares_khepra__past_scarab_dynasty"],
+      "game_fiction": {
+        "text": "A proposed mythic past of Khepra's hive under a scarab dynasty, told with respect for the imagery it touches. Guards keep the processional way to the scarab court, brood skirmishers work the side tunnels, and carved scarabs are kept as tokens of the house. Proposed game fiction only; no claim is made about real Egyptian religion or history."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "solar_necropolis_future_layer",
+      "title": "The Solar Necropolis",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["antares_khepra"],
+      "era_layer_ids": ["antares_khepra__future_solar_necropolis"],
+      "game_fiction": {
+        "text": "A proposed future Khepra where the hive's memorial halls are warmed by captured sunlight. Wardens keep the necropolis gate and sun-baked husks walk the solar crypt, while sun lamps light the halls for honoring the dead. Proposed game fiction; the halls and their rites are invented for the game."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "beacon_cloister_past_layer",
+      "title": "The Beacon Cloister",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["arcturus"],
+      "era_layer_ids": ["arcturus__past_beacon_cloister"],
+      "game_fiction": {
+        "text": "A proposed earlier era of Arcturus, a quiet cloister built around a healing beacon. A keeper challenges armed visitors on the cloister walk before they reach the beacon court, lantern moths swarm anyone who dims the lights, and a healing salve is prepared in the still rooms. Proposed game fiction."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "starlight_conduit_future_layer",
+      "title": "The Starlight Conduit",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["arcturus"],
+      "era_layer_ids": ["arcturus__future_starlight_conduit"],
+      "game_fiction": {
+        "text": "A proposed future Arcturus where starlight is channeled through a vast conduit to heal and sustain the station. Regulators keep the regulator bay stable and conduit sparks leap between travelers along the conduit spine, while a focus ring channels a little of that light. Proposed game fiction for a speculative future."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "binary_temple_past_layer",
+      "title": "The Binary Temple",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["sirius"],
+      "era_layer_ids": ["sirius__past_binary_temple"],
+      "game_fiction": {
+        "text": "A proposed mythic past of Sirius, a tide temple aligned to its twin stars and kept by guardian orders. A binary temple guardian stands between the twin sanctuaries while temple tide acolytes move along the water channel, and a tide shell is kept as a mark of the orders. Proposed game fiction; the temple and its orders are invented."
+      },
+      "status": "proposed"
+    },
+    {
+      "lore_id": "gravitic_sanctuary_future_layer",
+      "title": "The Gravitic Sanctuary",
+      "topic": "world_era_history",
+      "content_kind": "game_fiction",
+      "world_ids": ["sirius"],
+      "era_layer_ids": ["sirius__future_gravitic_sanctuary"],
+      "game_fiction": {
+        "text": "A proposed future Sirius shaped by the gravity of its two stars. Wardens hold the gravity anchor while gravity shear drones patrol the sanctuary ring, and an anchor weight keeps a traveler steady where the pull shifts. Proposed game fiction for a speculative future."
+      },
+      "status": "proposed"
+    }
+  ]
+}

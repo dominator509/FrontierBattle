@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frontierbattle.invalid/schemas/era_lore_coverage_b.schema.json",
+  "title": "Frontier Battle proposed era lore coverage B (ops-hub #414)",
+  "description": "Shape reference only. The dependency-free checker check_era_lore_coverage_b.mjs enforces the same rules plus the 15-layer coverage list and cross-references to era_layers_v0.json. Every entry is proposed game fiction with no historical claim.",
+  "type": "object",
+  "required": ["schema_version", "fixture_id", "status", "canonical_authority", "target_layers", "entries"],
+  "properties": {
+    "schema_version": { "const": "era_lore_coverage_b.v0" },
+    "fixture_id": { "type": "string" },
+    "status": { "const": "proposed" },
+    "canonical_authority": { "const": false },
+    "target_layers": { "type": "array", "minItems": 15, "maxItems": 15, "items": { "type": "string" } },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lore_id", "title", "topic", "content_kind", "world_ids", "era_layer_ids", "game_fiction", "status"],
+        "additionalProperties": true,
+        "properties": {
+          "lore_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "topic": { "type": "string", "minLength": 1 },
+          "content_kind": { "const": "game_fiction" },
+          "world_ids": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "type": "string" } },
+          "era_layer_ids": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "type": "string" } },
+          "game_fiction": {
+            "type": "object",
+            "required": ["text"],
+            "properties": { "text": { "type": "string", "minLength": 40 } }
+          },
+          "status": { "const": "proposed" }
+        }
+      }
+    }
+  }
+}
