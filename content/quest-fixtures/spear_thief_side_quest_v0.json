@@ -1,0 +1,80 @@
+{
+  "fixture_id": "spear_thief_side_quest_v0",
+  "title": "The Thief Beneath the Seals",
+  "status": "proposed",
+  "content_kind": "game_fiction",
+  "quest_type": "side_quest",
+  "required_for_main_story": false,
+  "hook": "A fictional tomb caretaker asks the player to investigate a broken seal and a trail of stolen offerings. The caretaker fears that an undead cursed thief has returned to the caves with a stolen spear associated with Longinus.",
+  "location": {
+    "status": "proposed",
+    "content_kind": "game_fiction",
+    "era_direction": "past",
+    "zone_inspiration": "Cappadocia-inspired fictional rock-cut cave tombs",
+    "setting": "An invented complex of carved passages, sealed chambers and narrow courtyards; not a real sanctuary or identified historical burial site.",
+    "placement_status": "undecided"
+  },
+  "boss": {
+    "status": "proposed",
+    "content_kind": "game_fiction",
+    "name": "The Cursed Spear Thief",
+    "role": "undead_cursed_thief",
+    "is_longinus": false,
+    "stole_longinus_spear": true,
+    "description": "An undead thief cursed by his own theft. He hoards what was stolen and strikes at anyone who would expose him. Longinus is not the enemy or a target of this quest."
+  },
+  "steps": [
+    {
+      "step_id": "investigate_seal",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "kind": "investigate",
+      "objective": "Accept the caretaker's optional request and inspect the broken seal."
+    },
+    {
+      "step_id": "follow_the_marks",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "kind": "explore",
+      "objective": "Follow the thief's marks through invented rock-cut cave tombs and locate a hidden chamber."
+    },
+    {
+      "step_id": "uncover_the_theft",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "kind": "investigate",
+      "objective": "Read fictional remnants of the theft and identify the cursed thief, not Longinus, as the culprit."
+    },
+    {
+      "step_id": "confront_the_thief",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "kind": "confront_boss",
+      "objective": "Defeat the undead cursed thief if the encounter is available under approved spear rules. The quest does not set the encounter's availability or grant the spear."
+    },
+    {
+      "step_id": "report_to_caretaker",
+      "status": "proposed",
+      "content_kind": "game_fiction",
+      "kind": "resolve",
+      "objective": "Report the culprit and seal the chamber. The optional quest reward is independent of the unique spear's disposition."
+    }
+  ],
+  "artifact_policy": {
+    "item_id": "holy_lance_true",
+    "reference_only": true,
+    "one_of_a_kind": true,
+    "repeatable": false,
+    "respawns": false,
+    "spawn_chance": "undecided",
+    "award_on_completion": false,
+    "changes_existing_spawn_or_claim_rules": false
+  },
+  "reward_item_ids": ["classical_agora_olive_oil_flask"],
+  "reward_delivery": "proposed_existing_inventory_handoff",
+  "reward_note": "Proposed modest repeatable reward from existing inventory, not a new spawn placement or tomb drop. Acquisition and handoff remain subject to canon approval. The unique spear is not a routine reward.",
+  "history": {
+    "historical_claims": [],
+    "note": "All characters, quest events and this cave complex are game fiction. The setting is visual inspiration, not a historical claim about Cappadocia, Longinus or a real relic. Real faiths and traditions are treated with respect."
+  }
+}
