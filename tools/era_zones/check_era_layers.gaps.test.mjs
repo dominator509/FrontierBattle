@@ -1,9 +1,8 @@
-// Invalid game data that check_era_layers.mjs should reject but currently accepts.
+// Invalid game data that check_era_layers.mjs must reject.
 //
 // Each case changes a copy of the real fixture and expects at least one error.
-// Default runs stay green: each gap is an expected failure (vitest `test.fails`,
-// node:test `todo`). STRICT_GAPS=1 runs them as normal tests, so they fail.
-// Once a gap is fixed, turn its case into a normal test.
+// Each case below was a known gap (PR #99). The gaps are closed (ops-hub #404),
+// so every case now runs as a normal test and must be rejected by the checker.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -78,9 +77,24 @@ test("control: every gap input runs through the checker without throwing", () =>
 });
 
 for (const gap of gaps) {
-  const title = `GAP: ${gap.name}`;
-  const body = () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`);
-  if (process.env.STRICT_GAPS === "1") test(title, body);
-  else if (inVitest) test.fails(title, body);
-  else test(title, { todo: "known gap: the checker accepts this input" }, body);
+  const title = `rejects: ${gap.name}`;
+  test(title, () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`));
 }
+
+// Regression cases for Bruno's PR #103 review (ops-hub #407): variants of the closed gaps.
+test("regression (gap 5): rejects deleting parallax_collider_rules.full_time_travel_rule", () => {
+  const data = zones();
+  delete data.parallax_collider_rules.full_time_travel_rule;
+  assert.ok(check(data).length > 0, "checker accepted a missing full_time_travel_rule");
+});
+
+test("regression (gap 5): rejects a missing parallax_collider_rules object, a non-string rule, and a wrong rule", () => {
+  const missing = zones();
+  delete missing.parallax_collider_rules;
+  assert.ok(check(missing).length > 0, "checker accepted missing parallax_collider_rules");
+  for (const bad of [null, 1, true, "", "free_from_start"]) {
+    const data = zones();
+    data.parallax_collider_rules.full_time_travel_rule = bad;
+    assert.ok(check(data).length > 0, `checker accepted full_time_travel_rule ${JSON.stringify(bad)}`);
+  }
+});

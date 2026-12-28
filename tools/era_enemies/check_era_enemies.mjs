@@ -104,7 +104,10 @@ function scanForbiddenKeys(value, path, errors) {
     value.forEach((v, i) => scanForbiddenKeys(v, `${path}[${i}]`, errors));
   } else if (isObject(value)) {
     for (const [k, v] of Object.entries(value)) {
-      const normalized = k.replace(/([a-z0-9])([A-Z])/g, "$1_$2");
+      // Split camelCase and acronym boundaries (NFTMetadata -> NFT_Metadata) before matching.
+      const normalized = k
+        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2");
       if (FORBIDDEN_KEY.test(normalized)) errors.push(`${path}.${k}: forbidden NFT/chain/minting field`);
       scanForbiddenKeys(v, `${path}.${k}`, errors);
     }
@@ -168,6 +171,24 @@ export function resolveLayerIds(options = {}) {
     return { ids, source: `PR 1 fixture ${defaultLayers}` };
   }
   return { ids: canonicalLayerIds(options.schema ?? loadSchema()), source: "canonical allowlist in tools/era_enemies/era_enemies.schema.json" };
+}
+
+export const TRUE_LANCE_ID = "holy_lance_true";
+const BOSS_ENCOUNTER_KEYS = new Set(["relic_id", "status", "spawn_chance", "note"]);
+
+/** Exact true-lance id references inside a value (lore prose that mentions the id is not an exact match). */
+function findTrueLanceRefs(value, path, hits) {
+  if (typeof value === "string") {
+    if (value.trim() === TRUE_LANCE_ID) hits.push(path);
+  } else if (Array.isArray(value)) {
+    value.forEach((v, i) => findTrueLanceRefs(v, `${path}[${i}]`, hits));
+  } else if (isObject(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (k.trim() === TRUE_LANCE_ID) hits.push(`${path}.${k}`);
+      findTrueLanceRefs(v, `${path}.${k}`, hits);
+    }
+  }
+  return hits;
 }
 
 function checkStatRanges(ranges, errors) {
@@ -285,6 +306,22 @@ export function validateEraEnemies(data, validLayerIds, options = {}) {
         errors.push(`${label}: world_id ${JSON.stringify(enemy.world_id)} does not match layer ${enemy.layer_id}`);
       }
     }
+    if (id !== PROPOSED_BOSS_ID) {
+      // Placed enemies must name their world and era; null is only for the unplaced proposed boss.
+      if (typeof enemy.world_id !== "string" || enemy.world_id === "") {
+        errors.push(`${label}: placed enemy must have a world_id string (got ${JSON.stringify(enemy.world_id)})`);
+      }
+      if (typeof enemy.era !== "string" || enemy.era === "") {
+        errors.push(`${label}: placed enemy must have an era string (got ${JSON.stringify(enemy.era)})`);
+      }
+      // Only the proposed boss may carry the true lance encounter or drop the true lance.
+      if (enemy.encounter !== undefined) {
+        errors.push(`${label}: only ${PROPOSED_BOSS_ID} may have a true lance encounter`);
+      }
+      for (const hit of findTrueLanceRefs(enemy, label, [])) {
+        errors.push(`${hit}: references ${TRUE_LANCE_ID}; only ${PROPOSED_BOSS_ID} may be tied to the true lance`);
+      }
+    }
     checkEnemyStats(enemy, label, data.stat_ranges, errors);
   });
 
@@ -306,6 +343,12 @@ export function validateEraEnemies(data, validLayerIds, options = {}) {
     } else {
       if (encounter.status !== "proposed") errors.push(`${PROPOSED_BOSS_ID}: encounter status must be "proposed"`);
       if (encounter.spawn_chance !== "undecided") errors.push(`${PROPOSED_BOSS_ID}: spawn_chance must be "undecided"`);
+      // No second chance/probability field may decide the spawn beside spawn_chance "undecided".
+      for (const key of Object.keys(encounter)) {
+        if (!BOSS_ENCOUNTER_KEYS.has(key)) {
+          errors.push(`${PROPOSED_BOSS_ID}.encounter: unexpected field "${key}"; spawn_chance must stay "undecided"`);
+        }
+      }
     }
   }
 

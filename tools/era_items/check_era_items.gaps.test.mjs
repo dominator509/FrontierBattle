@@ -1,9 +1,8 @@
-// Invalid game data that check_era_items.mjs should reject but currently accepts.
+// Invalid game data that check_era_items.mjs must reject.
 //
 // Each case changes a copy of the real fixture and expects at least one error.
-// Default runs stay green: each gap is an expected failure (vitest `test.fails`,
-// node:test `todo`). STRICT_GAPS=1 runs them as normal tests, so they fail.
-// Once a gap is fixed, turn its case into a normal test.
+// Each case below was a known gap (PR #99). The gaps are closed (ops-hub #404),
+// so every case now runs as a normal test and must be rejected by the checker.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -88,9 +87,101 @@ test("control: every gap input runs through the checker without throwing", () =>
 });
 
 for (const gap of gaps) {
-  const title = `GAP: ${gap.name}`;
-  const body = () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`);
-  if (process.env.STRICT_GAPS === "1") test(title, body);
-  else if (inVitest) test.fails(title, body);
-  else test(title, { todo: "known gap: the checker accepts this input" }, body);
+  const title = `rejects: ${gap.name}`;
+  test(title, () => assert.ok(errorsFor(gap).length > 0, `checker accepted invalid data: ${gap.name}`));
 }
+
+// Regression cases for Bruno's PR #103 review (ops-hub #407): variants of the closed gaps.
+import { mkdtempSync, mkdirSync, cpSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const placedItem = (data) => data.items.find((item) => item.item_id === "origin_citadel_oath_stone");
+
+test("regression (gap 17): rejects a placed item whose world_id is null, missing, or blank", () => {
+  const nulled = items();
+  placedItem(nulled).world_id = null;
+  assert.deepEqual(placedItem(nulled).era_layer_ids, ["alpha_primus__past_origin_citadel"]);
+  assert.ok(checkItems(nulled).length > 0, "checker accepted a placed item with world_id null");
+
+  const missing = items();
+  delete placedItem(missing).world_id;
+  assert.ok(checkItems(missing).length > 0, "checker accepted a placed item with no world_id");
+
+  const blank = items();
+  placedItem(blank).world_id = " ";
+  assert.ok(checkItems(blank).length > 0, "checker accepted a placed item with a blank world_id");
+});
+
+test("regression (gap 17): rejects a placed item whose world_id is not the layer's owning world in the catalog", () => {
+  const data = items();
+  placedItem(data).world_id = "sirius";
+  assert.ok(checkItems(data).length > 0, "checker accepted a placed item owned by another world");
+});
+
+// Copy the checker and its schema into a temp tree, optionally with a catalog file,
+// so the canonical layers catalog can be missing, empty, or malformed without touching the repo.
+async function checkerInTempTree(catalogText) {
+  const dir = mkdtempSync(join(tmpdir(), "era-items-catalog-"));
+  mkdirSync(join(dir, "tools", "era_items"), { recursive: true });
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  cpSync(join(here, "check_era_items.mjs"), join(dir, "tools", "era_items", "check_era_items.mjs"));
+  cpSync(join(here, "era_items.schema.json"), join(dir, "tools", "era_items", "era_items.schema.json"));
+  if (catalogText !== undefined) {
+    mkdirSync(join(dir, "content", "world-fixtures"), { recursive: true });
+    writeFileSync(join(dir, "content", "world-fixtures", "era_layers_v0.json"), catalogText);
+  }
+  const mod = await import(pathToFileURL(join(dir, "tools", "era_items", "check_era_items.mjs")).href);
+  return { mod, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+function inventedLayerItems() {
+  const data = items();
+  data.era_layer_ids_ref.layer_ids.push("alpha_primus__past_nonexistent_review");
+  Object.assign(placedItem(data), { era_layer_ids: ["alpha_primus__past_nonexistent_review"] });
+  return data;
+}
+
+function inventedLoreWorld() {
+  const data = lore();
+  data.entries[0].world_ids = ["nonexistent_review_world"];
+  return data;
+}
+
+test("regression (gaps 16/20): with the real catalog, invented layers and lore worlds are rejected", () => {
+  assert.ok(checkItems(inventedLayerItems()).length > 0);
+  assert.ok(checkLore(inventedLoreWorld()).length > 0);
+});
+
+for (const [label, catalogText] of [
+  ["missing", undefined],
+  ["empty", JSON.stringify({ layers: [], worlds: [] })],
+  ["malformed (invalid JSON)", "{ not json"],
+  ["malformed (no layers array)", JSON.stringify({ worlds: [] })],
+]) {
+  test(`regression (gaps 16/20): fails closed when the canonical layers catalog is ${label}`, async () => {
+    const { mod, cleanup } = await checkerInTempTree(catalogText);
+    try {
+      const closed = /failing closed/;
+      const realErrors = mod.validateAll(items(), lore());
+      assert.ok(realErrors.some((e) => closed.test(e)), `real fixtures did not fail closed (${label}): ${JSON.stringify(realErrors)}`);
+      const layerErrors = mod.validateAll(inventedLayerItems(), lore());
+      assert.ok(layerErrors.some((e) => closed.test(e)), `invented layer did not fail closed (${label}): ${JSON.stringify(layerErrors)}`);
+      const loreErrors = mod.validateAll(items(), inventedLoreWorld());
+      assert.ok(loreErrors.some((e) => closed.test(e)), `invented lore world did not fail closed (${label}): ${JSON.stringify(loreErrors)}`);
+    } finally {
+      cleanup();
+    }
+  });
+}
+
+test("regression (gaps 16/20): a temp tree WITH the real catalog still accepts the real fixtures", async () => {
+  const catalog = readFileSync(new URL("../../content/world-fixtures/era_layers_v0.json", import.meta.url), "utf8");
+  const { mod, cleanup } = await checkerInTempTree(catalog);
+  try {
+    assert.deepEqual(mod.validateAll(items(), lore()), []);
+  } finally {
+    cleanup();
+  }
+});
