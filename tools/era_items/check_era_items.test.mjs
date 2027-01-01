@@ -43,7 +43,7 @@ test("true lance is the only one-of-a-kind item and decoys carry proposed stats"
   assert.equal(truth.spawn.chance, null);
   assert.equal(truth.spawn.status, "undecided");
   assert.equal(truth.spawn.design_intent, "Near impossible spawn rate.");
-  assert.equal(truth.boss_framing.holder, "undead Longinus-style boss");
+  assert.equal(truth.boss_framing.holder, "undead cursed thief");
   assert.equal(truth.boss_framing.status, "proposed");
 
   const profiles = new Set();

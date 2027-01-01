@@ -15,7 +15,7 @@ const load = (path) => JSON.parse(readFileSync(new URL(`../../content/${path}`, 
 const enemies = () => load("enemy-fixtures/era_enemies_v0.json");
 const layerIds = resolveLayerIds().ids;
 const check = (data) => validateEraEnemies(data, layerIds).errors;
-const boss = (data) => data.enemies.find((e) => e.enemy_id === "boss_undead_longinus_proposed");
+const boss = (data) => data.enemies.find((e) => e.enemy_id === "boss_undead_cursed_thief_proposed");
 
 const gaps = [
   {

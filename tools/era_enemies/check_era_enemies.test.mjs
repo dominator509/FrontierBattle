@@ -43,8 +43,8 @@ test("accepts the real era enemies fixture", () => {
   assert.deepEqual(result.errors, []);
   assert.equal(result.ok, true);
   assert.equal(result.coveredLayerCount, 32);
-  const boss = data.enemies.find((e) => e.enemy_id === "boss_undead_longinus_proposed");
-  assert.ok(boss, "proposed undead Longinus-style boss is present");
+  const boss = data.enemies.find((e) => e.enemy_id === "boss_undead_cursed_thief_proposed");
+  assert.ok(boss, "proposed undead cursed thief boss is present");
   assert.equal(boss.status, "proposed");
   assert.equal(boss.encounter.relic_id, "holy_lance_true");
   assert.equal(boss.encounter.spawn_chance, "undecided");
@@ -56,7 +56,7 @@ test("accepts the real era enemies fixture", () => {
 
 test("keeps the proposed lance holder unplaced", () => {
   const data = loadFixture();
-  const boss = data.enemies.find((e) => e.enemy_id === "boss_undead_longinus_proposed");
+  const boss = data.enemies.find((e) => e.enemy_id === "boss_undead_cursed_thief_proposed");
   assert.equal(boss.layer_id, null);
   boss.layer_id = "earth_ancient_greece__past_classical_agora";
   const result = validateEraEnemies(data, layerIds());
