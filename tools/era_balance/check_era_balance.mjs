@@ -209,12 +209,17 @@ function worldFromLayerId(layerId) {
   return i > 0 ? layerId.slice(0, i) : null;
 }
 
+export const ENEMY_TIERS = Object.freeze(["standard", "elite", "boss"]);
+export const ERAS = Object.freeze(["past", "future"]);
+export const ITEM_RARITIES = Object.freeze(["unique", "rare", "uncommon", "common"]);
+
 function nonEmptyString(v) {
   return typeof v === "string" && v.trim() !== "" ? v : null;
 }
 
 export function normalizeEnemies(doc) {
   const list = requireArray(doc, "enemies", "enemy");
+  if (list.length === 0) throw new InputError("enemy fixture has an empty enemies list");
   const seen = new Set();
   return list.map((e, i) => {
     if (!e || typeof e !== "object" || Array.isArray(e)) throw new InputError(`enemy at index ${i} is not an object`);
@@ -223,13 +228,22 @@ export function normalizeEnemies(doc) {
     if (seen.has(id)) throw new InputError(`duplicate enemy_id ${id}`);
     seen.add(id);
     requireStats(e, Object.keys(ENEMY_STRENGTH_WEIGHTS), "enemy", id);
+    for (const f of Object.keys(ENEMY_STRENGTH_WEIGHTS)) {
+      if (e.stats[f] < 0) throw new InputError(`enemy ${id} stats.${f} is negative (${e.stats[f]})`);
+    }
     const tier = nonEmptyString(e.tier);
     if (!tier) throw new InputError(`enemy ${id} has no tier`);
+    if (!ENEMY_TIERS.includes(tier)) throw new InputError(`enemy ${id} has unknown tier ${JSON.stringify(tier)} (expected one of ${ENEMY_TIERS.join(", ")})`);
     let world = nonEmptyString(e.world_id);
     let era = nonEmptyString(e.era);
     const layer = nonEmptyString(e.layer_id);
+    if (era && !ERAS.includes(era)) throw new InputError(`enemy ${id} era ${JSON.stringify(era)} is neither past nor future`);
     if (!era && layer) era = eraFromLayerId(layer);
     if (!world && layer) world = worldFromLayerId(layer);
+    const layerWorld = layer ? worldFromLayerId(layer) : null;
+    if (world && layerWorld && world !== layerWorld) {
+      throw new InputError(`enemy ${id} world_id ${JSON.stringify(world)} does not match layer ${layer}`);
+    }
     const placed = Boolean(world && era);
     return {
       enemy_id: id,
@@ -246,6 +260,7 @@ export function normalizeEnemies(doc) {
 
 export function normalizeItems(doc) {
   const list = requireArray(doc, "items", "item");
+  if (list.length === 0) throw new InputError("item fixture has an empty items list");
   const seen = new Set();
   return list.map((it, i) => {
     if (!it || typeof it !== "object" || Array.isArray(it)) throw new InputError(`item at index ${i} is not an object`);
@@ -254,14 +269,33 @@ export function normalizeItems(doc) {
     if (seen.has(id)) throw new InputError(`duplicate item_id ${id}`);
     seen.add(id);
     requireStats(it, Object.keys(ITEM_POWER_WEIGHTS), "item", id);
-    const rarity = nonEmptyString(it.rarity) || "unspecified";
-    const layers = Array.isArray(it.era_layer_ids) ? it.era_layer_ids.filter((l) => typeof l === "string") : [];
+    const crit = it.stats.crit_chance;
+    if (crit < 0 || crit > 1) throw new InputError(`item ${id} stats.crit_chance must be between 0 and 1 (got ${crit})`);
+    const rarity = nonEmptyString(it.rarity);
+    if (!rarity) throw new InputError(`item ${id} has no rarity`);
+    if (!ITEM_RARITIES.includes(rarity)) throw new InputError(`item ${id} has unknown rarity ${JSON.stringify(rarity)} (expected one of ${ITEM_RARITIES.join(", ")})`);
+    if (it.era_layer_ids !== undefined && it.era_layer_ids !== null && !Array.isArray(it.era_layer_ids)) {
+      throw new InputError(`item ${id} era_layer_ids must be an array (got ${JSON.stringify(it.era_layer_ids)})`);
+    }
+    const layers = Array.isArray(it.era_layer_ids) ? it.era_layer_ids : [];
+    const seenLayers = new Set();
+    for (const layer of layers) {
+      if (typeof layer !== "string" || layer.trim() === "") throw new InputError(`item ${id} has an invalid era layer id ${JSON.stringify(layer)}`);
+      if (seenLayers.has(layer)) throw new InputError(`item ${id} lists era layer ${layer} more than once`);
+      seenLayers.add(layer);
+    }
     const placements = [];
     const unparsed_layers = [];
     for (const layer of layers) {
       const era = eraFromLayerId(layer);
-      const world = nonEmptyString(it.world_id) || worldFromLayerId(layer);
-      if (era && world) placements.push({ world_id: world, era, layer_id: layer });
+      if (!era) throw new InputError(`item ${id} era layer ${layer} names neither past nor future`);
+      const layerWorld = worldFromLayerId(layer);
+      const itemWorld = nonEmptyString(it.world_id);
+      if (itemWorld && layerWorld && itemWorld !== layerWorld) {
+        throw new InputError(`item ${id} world_id ${JSON.stringify(itemWorld)} does not match layer ${layer}`);
+      }
+      const world = itemWorld || layerWorld;
+      if (world) placements.push({ world_id: world, era, layer_id: layer });
       else unparsed_layers.push(layer);
     }
     // Items with no era layer (global/relic items) or whose layers carry no readable era are unplaced.

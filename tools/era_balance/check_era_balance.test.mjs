@@ -358,3 +358,81 @@ test("exit codes: 0 for a clean synthetic report, 2 only with --fail-on-outliers
   assert.equal(help.status, 0);
   assert.match(help.stdout, /--fail-on-outliers/);
 });
+
+// Cases moved from check_era_balance.gaps.test.mjs (PR #102 gaps, closed for ops-hub #411).
+// A rejection is an InputError; outlier findings are reports, not rejections.
+const gapLoad = (path) => JSON.parse(readFileSync(new URL(`../../content/${path}`, import.meta.url), "utf8"));
+const gapMake = () => ({
+  enemies: gapLoad("enemy-fixtures/era_enemies_v0.json"),
+  items: gapLoad("item-fixtures/era_items_v0.json"),
+});
+function gapErrors({ enemies, items }) {
+  try {
+    checker.analyze(enemies, items);
+    return [];
+  } catch (error) {
+    if (error.name !== "InputError") throw error;
+    return [error.message];
+  }
+}
+const gapEnemy = (d) => d.enemies.enemies.find((e) => e.layer_id !== null);
+const gapItem = (d) => d.items.items.find((i) => i.era_layer_ids.length > 0);
+
+const closedGaps = [
+  {
+    name: "the enemy list is empty",
+    change: (d) => { d.enemies.enemies = []; },
+  },
+  {
+    name: "the item list is empty",
+    change: (d) => { d.items.items = []; },
+  },
+  {
+    name: "an enemy has negative hp",
+    change: (d) => { gapEnemy(d).stats.hp = -50; },
+  },
+  {
+    name: "an item's crit_chance is 5 (500%)",
+    change: (d) => { gapItem(d).stats.crit_chance = 5; },
+  },
+  {
+    name: "an enemy has an unknown tier",
+    change: (d) => { gapEnemy(d).tier = "legendary"; },
+  },
+  {
+    name: "an item has no rarity",
+    change: (d) => { delete gapItem(d).rarity; },
+  },
+  {
+    name: "an enemy's era is neither past nor future",
+    change: (d) => { gapEnemy(d).era = "present"; },
+  },
+  {
+    name: "an enemy's world_id does not match its layer",
+    change: (d) => { gapEnemy(d).world_id = "atlantis"; },
+  },
+  {
+    name: "an item's world_id does not match its layer",
+    change: (d) => { gapItem(d).world_id = "atlantis"; },
+  },
+  {
+    name: "an item's layer id has no past or future, so it silently drops out of its pocket",
+    change: (d) => { gapItem(d).era_layer_ids = ["alpha_primus__nowhere"]; },
+  },
+  {
+    name: "an item's era_layer_ids is a string, not a list",
+    change: (d) => { gapItem(d).era_layer_ids = gapItem(d).era_layer_ids[0]; },
+  },
+  {
+    name: "an item lists the same layer twice and is counted twice",
+    change: (d) => { const i = gapItem(d); i.era_layer_ids = [i.era_layer_ids[0], i.era_layer_ids[0]]; },
+  },
+];
+
+for (const gap of closedGaps) {
+  test(`rejects: ${gap.name}`, () => {
+    const data = gapMake();
+    gap.change(data);
+    assert.ok(gapErrors(data).length > 0, `checker accepted invalid data: ${gap.name}`);
+  });
+}

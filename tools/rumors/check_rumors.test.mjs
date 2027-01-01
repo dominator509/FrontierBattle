@@ -95,3 +95,55 @@ test('CLI exits 0 on the real fixture and non-zero on bad input', () => {
   assert.notEqual(failed.status, 0);
   assert.match(failed.stderr, /unknown relic id/);
 });
+
+// Cases moved from check_rumors.gaps.test.mjs (PR #102 gaps, closed for ops-hub #411).
+const closedGaps = [
+  {
+    name: "relic_ids is empty while rumors still use the five ids",
+    change: (d) => { d.relic_ids = []; },
+  },
+  {
+    name: "relic_ids lists the same lance five times",
+    change: (d) => { d.relic_ids = Array(5).fill(d.relic_ids[0]); },
+  },
+  {
+    name: "every rumor points at one lance",
+    change: (d) => { for (const r of d.rumors) r.relic_id = d.relic_ids[0]; },
+  },
+  {
+    name: "the required status field is missing",
+    change: (d) => { delete d.status; },
+  },
+  {
+    name: "a rumor's text is only spaces",
+    change: (d) => { d.rumors[0].text = "   "; },
+  },
+  {
+    name: "a history source_url has no host",
+    change: (d) => { d.rumors[0].source_url = "https:///lance"; },
+  },
+  {
+    name: "a game_fiction source_url is a number",
+    change: (d) => { d.rumors.find((r) => r.content_kind === "game_fiction").source_url = 5; },
+  },
+  {
+    name: "a spawn chance sits at the top level",
+    change: (d) => { d.spawn_chance = 0.05; },
+  },
+  {
+    name: "a spawn chance is nested inside a rumor",
+    change: (d) => { d.rumors[0].meta = { spawn_chance: 0.05 }; },
+  },
+  {
+    name: "a rumor carries an NFT field",
+    change: (d) => { d.rumors[0].nft_token_id = "1"; },
+  },
+];
+
+for (const gap of closedGaps) {
+  test(`rejects: ${gap.name}`, () => {
+    const bad = clone();
+    gap.change(bad);
+    assert.ok(validateRumors(bad).length > 0, `checker accepted invalid data: ${gap.name}`);
+  });
+}
